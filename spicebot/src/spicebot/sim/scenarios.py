@@ -40,6 +40,8 @@ class Family:
     param_jitter: float = 0.0
     rules_jitter: float = 0.0
     clones: int = 0
+    #: Probability that the map carries no geometry (zone membership hidden during the auction).
+    hidden_membership_share: float = 0.0
     #: Map settings forced to a value whatever the map kind, e.g. ``{"stores_per_player": 1.0}``.
     map_spec: dict[str, float] = field(default_factory=dict)
     #: Auction settings forced to a value, e.g. ``{"max_stores_per_team": 3}``.
@@ -102,6 +104,9 @@ def parse_family(name: str, raw: dict[str, Any]) -> Family:
         param_jitter=_share(name, "param_jitter", raw.get("param_jitter", 0.0), upper=0.9),
         rules_jitter=_share(name, "rules_jitter", raw.get("rules_jitter", 0.0), upper=0.9),
         clones=clones,
+        hidden_membership_share=_share(
+            name, "hidden_membership_share", raw.get("hidden_membership_share", 0.0)
+        ),
         map_spec=forced_map,
         rules=forced_rules,
     )
@@ -223,5 +228,6 @@ def draw_scenario(
         reveal_game_length=rng.random() < family.reveal_share,
         limits=Limits(sim.max_live_contracts, sim.max_total_contracts),
         beliefs=beliefs,
+        membership_known=rng.random() >= family.hidden_membership_share,
     )
     return Scenario(family.name, teams, spec, config)

@@ -36,6 +36,7 @@ Scopul lui este să compare strategii pe aceleași jocuri, repede și reproducti
 | Un bot este întrebat cel mult o dată pe felie și numai când s-a schimbat ceva. | Boții care ar licita de mai multe ori pe secundă sunt ușor dezavantajați. |
 | Toți boții decid pe aceeași stare, apoi acțiunile se aplică în ordine aleatoare. | Pe server ordinea o dă viteza fiecărui bot; contează la furnizorii disputați (prioritatea la egalitate de preț o dă ordinea sosirii). |
 | Fără latență, erori de rețea, limite de trafic. | Acestea se testează separat: teste unitare pe client și pe ciclul de viață, meciuri pe serverul local. |
+| Implicit, boții văd de la început ce magazine deservesc fiecare zonă. | Corect doar dacă serverul publică geometria hărții. Pe harta Default nu o publică; familiile `blind` modelează acel caz și trebuie citite împreună cu celelalte (E18). |
 | Hărțile sunt o reconstrucție. | Dacă hărțile de concurs au altă structură (O2), concluziile despre licitație se pot schimba. De aceea există familia `randomized`. |
 
 ## 3. Familii de scenarii
@@ -51,6 +52,7 @@ Definite în [`config/scenarios.toml`](../config/scenarios.toml); fiecare joc î
 | `randomized` | Totul variază: 3–30 de echipe, 0,8–4 magazine per echipă, zone mici sau mari, 1–12 furnizori, prețuri de la 0,3× la 20×, ofertă strânsă sau largă, parametri ascunși, setări de licitație, 10–800 de tick-uri. |
 | `selfplay` | Jumătate din echipe joacă strategia noastră (efecte de turmă). |
 | `mirror` | Toate echipele joacă strategia noastră. |
+| `blind`, `blind-mirror` | Harta fără geometrie, ca harta Default a organizatorilor: zonele unui magazin se află abia când intră la licitație (E18). |
 | `scarce`, `scarce-parallel`, `scarce-mirror` | Tot atâtea magazine câte echipe, cu plafon 2: o parte din echipe rămân sigur fără magazin (DNQ). |
 
 O familie nouă înseamnă o tabelă nouă în fișier; codul nu se modifică.

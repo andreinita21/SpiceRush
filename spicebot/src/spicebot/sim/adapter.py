@@ -67,6 +67,24 @@ def shared_view(world: World, classifications: Mapping[str, str] | None = None) 
     return SharedView(stores, zones, suppliers, standings)
 
 
+def mask_membership(view: SharedView, seen: Iterable[int]) -> SharedView:
+    """The public view when the server publishes no map geometry: which zones a store serves is
+    learned only from its auction round (and, during PLAYING, from the zone statistics).
+
+    ``seen`` are the stores whose round has opened so far. That is the situation on the organizers'
+    Default map (docs/API_ANALYSIS.md: ``GET /game/map`` answers ``data: null`` there)."""
+    known = frozenset(seen)
+    stores = {
+        sid: s if sid in known else StoreInfo(s.id, s.name, None, None, s.owner, s.rating)
+        for sid, s in view.stores.items()
+    }
+    zones = {
+        zid: ZoneInfo(z.id, z.name, z.population, tuple(i for i in z.store_ids if i in known), False)
+        for zid, z in view.zones.items()
+    }
+    return SharedView(stores, zones, view.suppliers, view.standings)
+
+
 def observe(
     world: World,
     team: str,

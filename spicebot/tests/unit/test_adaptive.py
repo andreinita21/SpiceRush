@@ -23,7 +23,7 @@ from spicebot.core.model import (
 )
 from spicebot.rules.engine import ACTIVE, CANCELLED, QUEUED, Store, Supplier, World, Zone
 from spicebot.rules.formulas import GameParams
-from spicebot.sim.adapter import apply, observe
+from spicebot.sim.adapter import SharedView, apply, mask_membership, observe
 from spicebot.strategy.adaptive import AdaptiveAgent, AdaptiveConfig
 from spicebot.strategy.baseline import BaselineAgent, BaselineConfig
 from spicebot.strategy.fallback import FallbackAgent
@@ -42,6 +42,7 @@ OFF: dict[str, Any] = {
     "learn_demand": False,
     "first_store_cover": 1.0,
     "max_reserve_share": 1.0,
+    "estimate_unseen_stores": False,
 }
 
 
@@ -405,6 +406,45 @@ def test_a_neighbour_with_a_visible_bidder_counts_as_a_competitor() -> None:
     calm = agent._appeal(auction_observation(w, "C", rules=one_each, open_rounds=quiet), ("North",), 1)
     tense = agent._appeal(auction_observation(w, "C", rules=one_each, open_rounds=contested), ("North",), 1)
     assert tense == pytest.approx(200.0) and calm == pytest.approx(400 / (1 + 2 / 3))
+
+
+# ---------------------------------------------------------------- map without geometry
+
+
+def blind(obs: Observation, seen: tuple[int, ...]) -> Observation:
+    """The observation a server without map geometry allows: only ``seen`` stores are placed."""
+    view = mask_membership(SharedView(obs.stores, obs.zones, obs.suppliers, obs.standings), seen)
+    return dataclasses.replace(obs, stores=view.stores, zones=view.zones)
+
+
+def test_neighbours_that_have_not_come_up_yet_are_expected_not_forgotten() -> None:
+    w = unsold()
+    full = auction_observation(w, "C", rules=RULES, open_rounds=(round_for(w, 1),))
+    obs = blind(full, seen=(1,))
+    careful, naive = only(estimate_unseen_stores=True, unseen_store_threshold=0.5), only()
+    # One store placed (in North), three still unknown, 4 stores over 3 zones = 1.33 per zone.
+    unseen = careful._unseen_neighbours(obs)
+    north, south, east = (
+        next(z.id for z in obs.zones.values() if z.name == n) for n in ("North", "South", "East")
+    )
+    assert sum(unseen.values()) == pytest.approx(3.0), "every unplaced store is expected somewhere"
+    assert unseen[north] == pytest.approx(1 / 3) and unseen[south] == unseen[east] == pytest.approx(4 / 3)
+    assert naive._appeal(obs, ("North",), 1) == pytest.approx(400.0), "looks alone in its zone"
+    assert careful._appeal(obs, ("North",), 1) == pytest.approx(400 / (1 + 1 / 3))
+    assert naive._unseen_neighbours(obs) == {} and careful._unseen_neighbours(full) == {}
+
+
+def test_a_store_is_also_compared_with_stores_that_may_still_come_up() -> None:
+    w = unsold()
+    east_round = round_for(w, 4)
+    obs = blind(auction_observation(w, "C", rules=RULES, open_rounds=(east_round,)), seen=(4,))
+    careful, naive = only(estimate_unseen_stores=True, unseen_store_threshold=0.5), only()
+    assert naive._quality(obs, east_round) == 1.0, "nothing known to compare it with"
+    # East has 200 people; North (400) is still expected to get stores: this one is not the best.
+    assert careful._quality(obs, east_round) < 0.75
+    north_round = round_for(w, 1)
+    obs = blind(auction_observation(w, "C", rules=RULES, open_rounds=(north_round,)), seen=(1,))
+    assert careful._quality(obs, north_round) == 1.0
 
 
 # ---------------------------------------------------------------- always legal

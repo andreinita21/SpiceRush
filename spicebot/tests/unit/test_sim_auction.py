@@ -274,6 +274,27 @@ def test_observation_during_the_auction_tracks_progress() -> None:
     assert open_round.zone_names == tuple(z.name for z in world.zones if open_round.store_id in z.store_ids)
 
 
+def test_without_map_geometry_a_stores_zones_are_revealed_only_by_its_round() -> None:
+    world = small_world(n_stores=4, zones=[Zone(1, "Z1", 300, (1, 2)), Zone(2, "Z2", 200, (3, 4))])
+    watcher = Scripted("a")
+    run_auction(world, {"A": watcher, "B": Scripted("b")}, RULES, random.Random(11), membership_known=False)
+    placed_counts = []
+    for obs in watcher.observations:
+        (open_round,) = obs.open_rounds
+        placed = {sid for sid, s in obs.stores.items() if s.zone_ids is not None}
+        assert placed == obs.auctioned_store_ids | {open_round.store_id}
+        assert open_round.zone_names, "the round itself says where the store is"
+        assert all(s.capacity is None for sid, s in obs.stores.items() if sid not in placed)
+        for zone in obs.zones.values():
+            assert set(zone.store_ids) <= placed and not zone.complete
+        placed_counts.append(len(placed))
+    assert placed_counts[0] == 1 and placed_counts[-1] == 4
+
+    told = Scripted("a")
+    run_auction(small_world(n_stores=4), {"A": told, "B": Scripted("b")}, RULES, random.Random(11))
+    assert all(s.zone_ids is not None for obs in told.observations for s in obs.stores.values())
+
+
 def test_zone_batches_cover_every_store_once_and_merge_single_store_batches() -> None:
     world = small_world(
         n_stores=5,

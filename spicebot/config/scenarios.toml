@@ -12,6 +12,7 @@
 #   param_jitter         hidden rule parameters differ from what the bots believe by up to this fraction
 #   rules_jitter         published auction settings (budget, store cap, round length, cooldown) vary
 #   clones               extra teams that play our own strategy
+#   hidden_membership_share  probability that the map has no geometry: a store's zones are learned only at its round
 #   map_spec             table of map settings forced to a value (fields of sim/mapgen.py MapSpec)
 #   rules                table of auction settings forced to a value (fields of AuctionRules)
 #
@@ -85,3 +86,19 @@ map = "organizers"
 playing_ticks = [50, 300]
 clones = 10
 map_spec = { stores_per_player = 1.0 }
+
+# --- the server publishes no map geometry (the case on the organizers' Default map): during the
+# auction nobody knows which stores share a zone until each store's round opens.
+
+[blind]
+description = "Default rules, zone membership hidden during the auction."
+map = "organizers"
+playing_ticks = [50, 150, 300, 600]
+hidden_membership_share = 1.0
+
+[blind-mirror]
+description = "Hidden zone membership and half of the field playing our own strategy."
+map = "organizers"
+playing_ticks = [50, 300]
+clones = 10
+hidden_membership_share = 1.0

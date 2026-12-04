@@ -235,6 +235,24 @@ Limitări comune: latențele sunt locale (sub 20 ms) și nu spun nimic despre pr
   - Întrerupătorul de circuit nu s-a deschis; stream-ul a fost refăcut după fiecare tăiere.
 - **Limitări:** un singur meci per configurație; adversari slabi; latența adăugată este simetrică și uniformă, nu are rafale; proxy-ul nu simulează pierderi de pachete la nivel TCP, ci doar conexiuni închise.
 
+## E18 — Simulatorul le spunea boților mai mult decât spune serverul: harta fără geometrie
+
+- **Ce am observat:** pe serverul local, cu harta Default, `GET /game/map` întoarce `data: null` (E1, E3), deci în timpul licitației un bot află zonele unui magazin abia când magazinul intră în rundă. Simulatorul dădea de la început toată harta. În meciurile locale (E8, E14) botul lua, de fapt, primele două magazine apărute.
+- **Modelare:** scenariile au acum `hidden_membership_share`; familiile `blind` și `blind-mirror` ascund apartenența la zone până când se deschide runda fiecărui magazin (`sim/adapter.mask_membership`).
+- **Măsurătoare** (24 de jocuri per familie, 22 de adversari, aceleași jocuri):
+
+| Familie | Variantă | Portofoliu | Avere netă / buget | Rang mediu | Primii 3 | Primii 7 |
+|---|---|---|---|---|---|---|
+| `organizers` (harta cunoscută) | oricare | 1,52 | 20,58 | 2,8 | 75% | 96% |
+| `blind` | fără estimare | 0,88 | 10,26 | 10,2 | 21% | 38% |
+| `blind` | cu estimarea vecinilor nevăzuți | 1,30 | 16,95 | 3,5 | 62% | 92% |
+| `blind-mirror` | fără estimare | 1,05 | 8,30 | 8,5 | 25% | 38% |
+| `blind-mirror` | cu estimare | 1,14 | 9,85 | 7,3 | 25% | 42% |
+
+- **Cauză:** la începutul licitației orice magazin pare singur în zona lui, pentru că vecinii nu au apărut încă; botul îl credea monopol și plătea până la plafon (34% din buget în medie) pentru magazine obișnuite.
+- **Corecție** (`AdaptiveAgent._unseen_neighbours`): numărul magazinelor încă neplasate și numărul mediu de zone per magazin văzut până atunci dau câți vecini mai sunt de așteptat în fiecare zonă. Ei intră atât în evaluarea magazinului, cât și în comparația cu „ce ar mai putea apărea”.
+- **Ce rămâne:** cu harta ascunsă portofoliul este 1,30, față de 1,52 cu harta cunoscută; diferența este prețul informației lipsă. Dacă serverul de producție publică geometria (întrebarea O10), botul o folosește automat. Adversarii din simulator au și ei aceeași informație redusă.
+
 ## Neexecutat încă
 
 Limitele de trafic sub încărcare, ratinguri la limite, jocuri de sute sau mii de tick-uri pe serverul real, repornire chiar înaintea termenului unei runde de licitație, licitație `ZONE_PARALLEL` pe serverul real împotriva unor adversari care licitează serios, orice rulare pe serverul de producție.

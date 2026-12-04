@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from spicebot.api.contract import PHASE_AUCTION
 from spicebot.core.model import Agent, AuctionRules, RoundInfo, SetPrice
 from spicebot.rules.engine import World
-from spicebot.sim.adapter import apply, observe, shared_view
+from spicebot.sim.adapter import apply, mask_membership, observe, shared_view
 
 SEQUENTIAL = "SEQUENTIAL"
 ZONE_PARALLEL = "ZONE_PARALLEL"
@@ -96,11 +96,15 @@ def run_auction(
     *,
     strategy: str = SEQUENTIAL,
     reveal_game_length: bool = True,
+    membership_known: bool = True,
 ) -> AuctionResult:
     """Auction every store of ``world`` (which must not have started playing) among ``agents``.
 
     Mutates ``world``: winners become owners and pay their bid. Agents whose ``auction_bid`` or
     ``actions`` raises are counted in ``agent_errors`` and treated as silent for that call.
+
+    With ``membership_known=False`` bots learn which zones a store serves only when its round
+    opens, as on a server whose map carries no geometry.
     """
     result = AuctionResult(
         paid=dict.fromkeys(agents, 0),
@@ -116,6 +120,7 @@ def run_auction(
     zone_names = {sid: tuple(z.name for z in world.zones if sid in z.store_ids) for sid in world.stores}
     teams = list(agents)
     auctioned: set[int] = set()
+    opened: set[int] = set()  # stores whose round has opened
     clock = 0  # slices since the auction began; cooldowns carry over between rounds
     ready_at = dict.fromkeys(agents, 0)
     next_round_id = 1
@@ -133,7 +138,8 @@ def run_auction(
         visible = {sid: (0, None) for sid in batch}
         seen: dict[tuple[str, int], tuple[int, str | None]] = {}
         sequence = 0
-        view = shared_view(world)
+        opened.update(batch)
+        view = shared_view(world) if membership_known else mask_membership(shared_view(world), opened)
         closing = result.closing_bids
 
         for s in range(slices):
@@ -244,7 +250,7 @@ def run_auction(
             auctioned.add(sid)
 
         # Between rounds bots may act; during the auction only price changes are legal.
-        view = shared_view(world)
+        view = shared_view(world) if membership_known else mask_membership(shared_view(world), opened)
         for team in agents:
             obs = observe(
                 world,

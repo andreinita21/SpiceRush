@@ -185,6 +185,8 @@ max_reserve_share = 0.3      # working capital held back from bidding never exce
 last_resort_reserve_share = 0.1  # cash kept even when bidding everything for a first store: enough for sales to rebuild it
 first_store_cover = 2.0      # stores left per team without a store below which our ceiling for a first store starts to rise (1 = never)
 loss_escalation = 0.34       # each decisive bid lost while we have no store moves the next bid this far from the visible price to our ceiling
+estimate_unseen_stores = true # without map geometry: count the zone-mates that have not come up for auction yet
+unseen_store_threshold = 0.5 # a zone expected to get at least this many more stores counts as "may still offer a store"
 learn_demand = true          # replace the believed demand curve by the one measured from our own sales
 demand_min_spread = 2.0      # price spread (credits, standard deviation) needed before the measured slope is trusted
 initial_markup = 0.6         # until then: cautious price = cost + this share of the believed best markup

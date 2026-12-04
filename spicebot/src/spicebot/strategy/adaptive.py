@@ -21,6 +21,10 @@ behaves exactly like the baseline, which is how each one is evaluated (docs/BENC
   visible bid until there is evidence that this is not enough: each last-moment bid that loses
   raises the next one, and when the stores left no longer cover the teams without one the bid
   is the whole amount.
+* **Stores not seen yet.** Without map geometry a store's zones are revealed only when its round
+  opens, so early in the auction every store looks alone in its zone. The neighbours still to
+  come are estimated from the number of stores not placed yet, both when a store is valued and
+  when it is compared with what may still come up.
 * **Learning demand.** How much a customer buys and the price nobody pays are hidden settings.
   The documented defaults are used as a starting belief only: the first prices are cautious and
   differ between stores, and from then on the demand curve measured from our own sales replaces
@@ -61,6 +65,8 @@ class AdaptiveConfig(BaselineConfig):
     rival_price_memory: float = setting(ge=0, le=1)
     min_margin: float = setting(ge=0)
     parallel_select: bool = setting()
+    estimate_unseen_stores: bool = setting()
+    unseen_store_threshold: float = setting(ge=0)
     max_reserve_share: float = setting(ge=0, le=1)
     last_resort_reserve_share: float = setting(ge=0, le=1)
     first_store_cover: float = setting(ge=1)
@@ -228,12 +234,37 @@ class AdaptiveAgent(BaselineAgent):
         # bid with; contracts are then sized to the cash there is (see ``_duration``).
         return min(super()._reserve(obs, stores), math.floor(self.cfg.max_reserve_share * obs.balance))
 
+    def _unseen_neighbours(self, obs: Observation) -> dict[int, float]:
+        """Per zone: how many stores we have not been told about are expected to serve it.
+
+        Without map geometry the server reveals a store's zones only when its round opens. A store
+        that looks alone in its zone early in the auction usually is not: its neighbours simply
+        have not come up yet. What is known is the number of stores still unplaced and how many
+        zones a store serves on average so far; they are spread over the zones in proportion to
+        how far each one is below the average number of stores per zone.
+        """
+        if not self.cfg.estimate_unseen_stores:
+            return {}
+        placed = [s for s in obs.stores.values() if s.zone_ids is not None]
+        unplaced = len(obs.stores) - len(placed)
+        zones = [z for z in obs.zones.values() if not z.complete]
+        if unplaced <= 0 or not zones:
+            return {}
+        per_store = sum(len(s.zone_ids or ()) for s in placed) / len(placed) if placed else 1.0
+        per_zone = len(obs.stores) * per_store / len(obs.zones)
+        missing = {z.id: max(0.0, per_zone - len(z.store_ids)) for z in zones}
+        total = sum(missing.values())
+        if total <= 0:
+            return {}
+        return {zone_id: unplaced * per_store * gap / total for zone_id, gap in missing.items()}
+
     def _appeal(self, obs: Observation, zone_names: Sequence[str], store_id: int | None) -> float:
-        if not self.cfg.parallel_select or len(obs.open_rounds) <= 1:
+        parallel = self.cfg.parallel_select and len(obs.open_rounds) > 1
+        unseen = self._unseen_neighbours(obs)
+        if not parallel and not unseen:
             return super()._appeal(obs, zone_names, store_id)
         # Zone-mates on offer right now: a visible bidder means a competitor, whoever it is.
-        bid_on = {r.store_id for r in obs.open_rounds if r.leader is not None}
-        on_offer = {r.store_id for r in obs.open_rounds}
+        bid_on = {r.store_id for r in obs.open_rounds if r.leader is not None} if parallel else set()
         by_name = {z.name: z for z in obs.zones.values()}
         remaining = max(1, len(obs.stores) - len(obs.auctioned_store_ids) - 1)
         fill = min(1.0, self._rival_open_slots(obs) / remaining)
@@ -242,16 +273,44 @@ class AdaptiveAgent(BaselineAgent):
             zone = by_name.get(name)
             if zone is None:
                 continue
-            rivals = 0.0
+            rivals = fill * unseen.get(zone.id, 0.0)
             for sid in zone.store_ids:
                 if sid == store_id or sid not in obs.stores:
                     continue
                 if obs.stores[sid].owner is not None or sid in bid_on:
                     rivals += 1.0
-                elif sid in on_offer or sid not in obs.auctioned_store_ids:
+                elif sid not in obs.auctioned_store_ids:
                     rivals += fill
             total += zone.population / (1.0 + rivals)
         return total
+
+    def _quality(self, obs: Observation, rnd: RoundInfo) -> float:
+        quality = super()._quality(obs, rnd)
+        unseen = self._unseen_neighbours(obs)
+        if not unseen:
+            return quality
+        # Stores nobody has seen yet can still come up. The best of them is, at most, one more
+        # store in the zone where an extra store would attract the most customers.
+        mine = self._appeal(obs, rnd.zone_names, rnd.store_id)
+        remaining = max(1, len(obs.stores) - len(obs.auctioned_store_ids) - 1)
+        fill = min(1.0, self._rival_open_slots(obs) / remaining)
+        best_unseen = 0.0
+        for zone in obs.zones.values():
+            expected = unseen.get(zone.id, 0.0)
+            if expected < self.cfg.unseen_store_threshold:
+                continue
+            rivals = fill * max(0.0, expected - 1.0)
+            for sid in zone.store_ids:
+                if sid not in obs.stores:
+                    continue
+                if obs.stores[sid].owner is not None:
+                    rivals += 1.0
+                elif sid not in obs.auctioned_store_ids:
+                    rivals += fill
+            best_unseen = max(best_unseen, zone.population / (1.0 + rivals))
+        if best_unseen <= mine or mine <= 0:
+            return quality
+        return min(quality, mine / best_unseen)
 
     # ------------------------------------------------------------------ supply
 

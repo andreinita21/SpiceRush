@@ -27,6 +27,9 @@ class GameConfig:
     limits: Limits | None = None
     #: Rule parameters the bots *believe* (``None`` = the truth). Lets a run test wrong priors.
     beliefs: GameParams | None = None
+    #: False = the server publishes no map geometry: during the auction a store's zones are
+    #: learned only when its round opens.
+    membership_known: bool = True
 
 
 @dataclass(slots=True)
@@ -99,6 +102,7 @@ def run_game(
         rng,
         strategy=config.auction_strategy,
         reveal_game_length=config.reveal_game_length,
+        membership_known=config.membership_known,
     )
     owned = {t: len(world.stores_of(t)) for t in agents}
     classification = {t: CLASS_DNQ for t in agents if owned[t] == 0}

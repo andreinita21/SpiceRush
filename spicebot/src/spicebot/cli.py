@@ -348,8 +348,9 @@ def _cmd_benchmark(args: argparse.Namespace) -> int:
             "wall_s": round(time.monotonic() - started, 1),
             "workers": workers,
             "summary": summary,
-            "games": records_as_json(records),
         }
+        if not args.no_games:
+            document["games"] = records_as_json(records)
         out.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         out.with_suffix(".md").write_text(text + "\n", encoding="utf-8")
         print(f"written: {out} and {out.with_suffix('.md')}", file=sys.stderr)
@@ -423,6 +424,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--out", help="write the full results to this JSON file (and the tables next to it as .md)"
+    )
+    p.add_argument(
+        "--no-games",
+        action="store_true",
+        help="with --out: keep the configuration and the summary, leave out the per-game rows",
     )
     p.set_defaults(func=_cmd_benchmark)
     return parser
