@@ -200,6 +200,7 @@ Limitări comune: latențele sunt locale (sub 20 ms) și nu spun nimic despre pr
 
 - **Alte două defecte găsite:** (1) într-o lume cu marfă scumpă față de buget, rezerva de capital de lucru depășea tot bugetul, toate ofertele ieșeau sub prețul vizibil și botul nu a licitat deloc în 26 de runde; rezerva este acum plafonată la 30% din numerar. (2) Varianta care licita absolut tot numerarul lăsa botul fără bani de marfă (avere medie 0,93 × buget); se păstrează acum o rezervă de ultimă instanță de 10%, din care vânzările refac numerarul (4,92 × buget, tot 0% DNQ).
 - **Verificare finală:** 5 familii × 48 de jocuri cu 22 de adversari: **0 DNQ în 240 de jocuri** pentru botul nostru și 0 în 1.440 de jocuri ale copiilor lui.
+- **Actualizare:** după calibrarea licitației (E19) aceeași verificare dă 0 DNQ și fără această regulă, la un cost mai mic; regula a fost oprită implicit (E20). Plafonarea rezervei de lucru a rămas.
 - **Limitări:** zero din 240 nu înseamnă risc zero; limita superioară de încredere de 95% este în jur de 1,2%. Împotriva unor echipe care licitează tot bugetul din prima rundă, fără rezervă, protecția noastră intră în joc abia după prima ofertă pierdută.
 
 ## E14 — Strategia `adaptive` pe serverul real
@@ -280,6 +281,79 @@ Limitări comune: latențele sunt locale (sub 20 ms) și nu spun nimic despre pr
 - **Cauză:** la începutul licitației orice magazin pare singur în zona lui, pentru că vecinii nu au apărut încă; botul îl credea monopol și plătea până la plafon (34% din buget în medie) pentru magazine obișnuite.
 - **Corecție** (`AdaptiveAgent._unseen_neighbours`): numărul magazinelor încă neplasate și numărul mediu de zone per magazin văzut până atunci dau câți vecini mai sunt de așteptat în fiecare zonă. Ei intră atât în evaluarea magazinului, cât și în comparația cu „ce ar mai putea apărea”.
 - **Ce rămâne:** cu harta ascunsă portofoliul este 1,30, față de 1,52 cu harta cunoscută; diferența este prețul informației lipsă. Dacă serverul de producție publică geometria (întrebarea O10), botul o folosește automat. Adversarii din simulator au și ei aceeași informație redusă.
+
+## E19 — Calibrarea licitației
+
+- **De ce:** după E11 și E16, licitația rămânea locul unde se decide cel mai mult. Cu adversarii definitivi, botul cheltuia 7–15% din buget și obținea un portofoliu de 1,5, în timp ce adversarii „strategi” plăteau 60–75% pentru 1,3–1,5.
+- **Metodă:** turnee pereche, 24 de jocuri per familie, 22 de tipuri de adversari. Fiecare tabel compară variante pe aceleași jocuri; referința este setarea de dinainte (prag de calitate 0,6; cote 0,35 / 0,25).
+
+**1. Plafoane și prag de calitate** (`organizers`, `blind`, `organizers-parallel`, `misbelief`; 96 de jocuri):
+
+| Variantă | Avere netă / buget | Față de referință | Victorii | Portofoliu | Plătit |
+|---|---|---|---|---|---|
+| referință (0,35 / 0,25; prag 0,6) | 17,97 | — | 41% | 1,57 | 18% |
+| cote 0,5 / 0,4; prag 0,75 | 18,73 | +0,76 ± 1,11 | 49% | 1,76 | 27% |
+| cote 0,5 / 0,4; prag 0,85 | 19,27 | +1,30 ± 1,38 | 54% | 1,84 | 24% |
+| cote 0,6 / 0,5; prag 0,85 | 19,33 | +1,36 ± 1,34 | 57% | 1,84 | 28% |
+| cote 0,6 / 0,5; prag 0,92 | 19,38 | +1,41 ± 1,37 | 58% | 1,84 | 23% |
+
+  Cote mai mari *fără* prag mai strict strică rezultatul (în alt tabel: −0,84 și −0,55 față de referință); câștigul vine din a fi mai pretențios, nu din a plăti mai mult.
+
+**2. Când jumătate din echipe joacă la fel ca noi** (`selfplay`): cu pragul 0,85 botul rămânea cu 1,33–1,42 magazine în loc de 2, pentru că toate copiile vor aceleași magazine. Trei remedii încercate:
+
+| Remediu | Efect măsurat | Decizie |
+|---|---|---|
+| Pragul scade spre zero pe ultimul sfert din runde | 2 magazine în `selfplay`, dar `organizers` 23,47 → 21,28 (cumpără un magazin mediocru în loc să-l aștepte pe cel bun) | respins; păstrată doar o fereastră de 6% din runde |
+| Pragul scade cu 15% la fiecare ofertă pierdută | 15,95 → 14,74 pe cinci familii (−8%): ofertele se pierd des și împotriva adversarilor obișnuiți | respins |
+| Pragul urmează raportul dintre magazinele care mai urmează și locurile libere (ale noastre și ale rivalilor) | 2,00 magazine în toate familiile; `selfplay` 6,02 → 7,01 | **adoptat** (`quality_slack_full`) |
+
+**3. Cât să licităm în ultima clipă.** Urmele licitațiilor au arătat că botul pierdea des magazine foarte bune cu oferte de ~500 de credite, în fața altor oferte din ultima clipă. Rundele care se închid peste oferta vizibilă la apelul final arată cât costă o astfel de victorie; botul țintește acum peste cele mai recente (`snipe_markup`).
+
+| Variantă (cinci familii, 120 de jocuri) | Avere netă / buget | Față de referință | Victorii | Primii 3 | Magazine | Plătit |
+|---|---|---|---|---|---|---|
+| referință | 15,91 | — | 35% | 70% | 1,98 | 15% |
+| prag 0,85 | 16,84 | +0,92 ± 1,07 | 49% | 73% | 1,88 | 13% |
+| prag 0,85 + raport de locuri | 16,61 | +0,70 ± 1,00 | 48% | 72% | 2,00 | 11% |
+| prag 0,85 + prețuri din ultima clipă | 17,97 | +2,05 ± 1,04 | 51% | 78% | 1,89 | 35% |
+| toate trei (**adoptat**; raport 1,3) | 17,85 | +1,94 ± 1,02 | 51% | 78% | 2,00 | 35% |
+| la fel, dar doar magazine de calitate apropiată (±0,15) | 17,20 | +1,29 ± 1,11 | 45% | 75% | 2,00 | 33% |
+| toate trei + cote 0,5 / 0,4 | 16,83 | +0,91 ± 1,13 | 44% | 69% | 2,00 | 50% |
+
+  Pe lungimi de joc, plata mai mare pentru magazine este neutră la 50 de tick-uri (3,42 → 3,31) și aduce +6–8% la 300 și 600.
+- **La nivel de serie** (trei runde combinate, 8 serii per familie): varianta adoptată câștigă 68% din serii față de 38% și are același rang mediu (2,4). În `selfplay`, botul nostru individual a ieșit mai slab (50% în primii 7, față de 88%), dar grupul celor 11 boți identici are același rezultat cu ambele setări (rang mediu 7,7–8,0 și avere 6,84–6,94 pe 240 de jocuri-bot); diferența botului individual este zgomot de eșantionare pe 8 serii.
+- **Limitări:** calibrat împotriva adversarilor noștri, pe hărți reconstruite, cu un amestec egal de lungimi de joc (50–600 de tick-uri). Dacă rundele reale sunt foarte scurte, plata mai mare la licitație nu se mai amortizează; dacă se anunță o lungime sub ~100 de tick-uri, `snipe_markup = 0` este alegerea prudentă.
+
+## E20 — După calibrare, escaladarea pentru primul magazin nu mai previne niciun DNQ
+
+- **De ce am verificat:** în testul „câte o adăugire oprită” ([BENCHMARKS.md](BENCHMARKS.md), B2), varianta fără regula din E13 a ieșit mai bine în `scarce-mirror` și tot fără DNQ. Regula fusese introdusă înainte de calibrarea licitației (E19).
+- **Metodă:** 5 familii × 48 de jocuri, aceleași jocuri cu regula pornită (`first_store_cover = 2.0`) și oprită (`1.0`); plafonarea rezervei de lucru rămâne pornită în ambele.
+
+| Familie | Cu escaladare: rang mediu / avere / plătit / primii 7 | Fără: rang mediu / avere / plătit / primii 7 |
+|---|---|---|
+| `scarce` | 3,4 / 9,83 / 51% / 92% | 3,1 / 9,65 / 54% / 96% |
+| `scarce-parallel` | 3,0 / 13,67 / 59% / 92% | 2,6 / 14,55 / 57% / 96% |
+| `scarce-mirror` | 9,3 / 6,13 / 78% / 44% | 6,9 / 6,72 / 42% / 62% |
+| `randomized` | 5,0 / 30,99 / 46% / 77% (cel mai slab joc 0,04) | 4,6 / 34,99 / 42% / 81% (cel mai slab 0,32) |
+| `mirror` | identic | identic |
+
+- **DNQ:** 0 din 240 de jocuri pentru botul nostru și 0 din 1.440 pentru copiile lui, **în ambele variante**. Pereche, fără escaladare față de cu: +1,06 ± 1,04 bugete și −0,70 ± 0,39 locuri (65 de jocuri mai bune, 50 mai slabe, 125 identice).
+- **De ce nu mai e nevoie de ea:** ce a rezolvat de fapt problema din E13 este acum în logica obișnuită a licitației: pragul de calitate dispare când magazinele care urmează abia acoperă locurile dorite, oferta din ultima clipă țintește peste ce au plătit alții pentru astfel de victorii, plafonul urcă oricum când magazinele se împuținează (regula din strategia de bază), iar rezerva de lucru nu mai poate bloca ofertele.
+- **Decizie:** escaladarea este oprită implicit și rămâne un comutator (`first_store_cover`). Zero din 1.680 de jocuri-bot înseamnă o limită superioară de încredere de 95% de aproximativ 0,2% pentru rata de DNQ în aceste familii.
+- **Limitări:** concluzia ține pentru adversarii din simulator. Împotriva unor echipe care licitează tot bugetul pe primul magazin apărut, nicio variantă nu câștigă sigur; cu escaladarea pornită am pierde doar mai puțin des.
+
+## E21 — Configurația finală pe serverul real
+
+- **Ce s-a rulat**, după ultimele schimbări de configurare (E19, E20), pe serverul local al organizatorilor, cu harta Default și 3 boți de referință: testele de integrare (`make test-integration`) și două meciuri complete de 50 de tick-uri × 500 ms, cu runde de 2 s, prin `experiments/local_match.py`.
+
+| Rulare | Loc și scor | Magazine | Acțiuni trimise / respinse | Termene ratate | Scrieri incerte | Erori de strategie / preluări de către strategia de bază | Avertismente în log |
+|---|---|---|---|---|---|---|---|
+| teste de integrare | 2 din 2 trecute | — | — | — | — | — | — |
+| licitație `SEQUENTIAL` | 1, 681.688 | 2 (579 și 695 de credite) | 239 / 0 | 0 | 0 | 0 / 0 | niciunul |
+| licitație `ZONE_PARALLEL` | 1, 357.314 | 2 (597 și 717 credite) | 230 / 0 | 0 | 0 | 0 / 0 | niciunul |
+
+  Fișiere: `experiments/results/E21_final_local_match_sequential.json`, `E21_final_local_match_zone_parallel.json`.
+- **Ce arată:** configurația care a ieșit din calibrare funcționează prin tot lanțul real, în ambele moduri de licitație, pe o hartă fără geometrie.
+- **Ce nu arată:** nimic despre adversari puternici (boții de referință rămân la aproximativ 100.000) și nimic despre serverul de producție. Scorurile celor două rulări nu sunt comparabile între ele.
 
 ## Neexecutat încă
 

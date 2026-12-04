@@ -173,32 +173,36 @@ contention_factor = 1.5      # a supplier counts as contested while cheaper capa
 # The adaptive strategy = the baseline (it reads [strategy.baseline] too; a key repeated here
 # overrides it) plus the additions below. Each switch can be turned off to measure its effect.
 [strategy.adaptive]
+# --- auction: which stores, and how much ---
+min_quality = 0.85           # (overrides the baseline's 0.6) bid only on stores this close to the best one still obtainable ...
+quality_slack_full = 1.3     # ... as long as this many stores are still to come per slot still wanted (ours and rivals'); at 1 store per slot any store will do (1 = rule off)
+quality_relax_share = 0.06   # over this last share of the rounds the quality threshold falls to zero, so that no slot stays empty (0 = never)
+quality_loss_decay = 1.0     # every decisive bid we lose multiplies the quality threshold by this (1 = never; lower values cost 8% in E19)
+snipe_markup = 1.2           # aim this multiple above the recent prices at which rivals won rounds in the last moments (0 = off)
+snipe_memory = 5             # how many such rounds are remembered
+snipe_quality_band = 1.0     # only rounds for stores whose quality was within this distance of the current one count (1 = all of them)
+parallel_select = true       # with several rounds open at once, aim the decisive bid at the best store
+estimate_unseen_stores = true # without map geometry: count the zone-mates that have not come up for auction yet
+unseen_store_threshold = 0.5 # a zone expected to get at least this many more stores counts as "may still offer a store"
+max_reserve_share = 0.3      # working capital held back from bidding never exceeds this share of our cash (1 = the baseline's reserve)
+# Extra escalation for a first store under shortage. Needed before the auction was calibrated (21% DNQ
+# in the hardest scenario, E13); with the settings above it no longer prevented any DNQ in 1,680
+# bot-games and cost about one budget per game where stores are short (E20). Off, kept as a switch.
+first_store_cover = 1.0      # stores left per team without a store below which our ceiling for a first store starts to rise (1 = never; 2.0 was the value used when on)
+loss_escalation = 0.34       # with that rule on: each decisive bid lost while we have no store moves the next bid this far from the visible price to our ceiling
+last_resort_reserve_share = 0.1  # with that rule on: cash kept even when bidding everything, enough for sales to rebuild it
+# --- supply ---
 roll_contracts = true        # replace a contract two ticks before its end and cancel it one tick before
 min_roll_duration = 3        # ... only if the replacement lasts at least this long
 contract_budget = 5000       # contracts a team may sign in one game (application.yml: security.max-contracts-per-team)
 roll_budget_share = 0.6      # stop rolling once this share of that budget is used; the rest is kept for plain supply
 cash_aware_duration = true   # shorter contracts for the full quantity when cash cannot pay the longest
+# --- pricing ---
 rating_weight = 0.5          # weight of future rating in pricing (0 = maximise this tick only)
 assumed_ticks = 150          # game length assumed for planning until the real one is learned
 rival_price_memory = 0.7     # how much of the previous estimate of rivals' price is kept each tick
 min_margin = 0.05            # never price below unit cost plus this fraction
-parallel_select = true       # with several rounds open at once, aim the decisive bid at the best store
-min_quality = 0.85           # (overrides the baseline's 0.6) bid only on stores this close to the best one still obtainable ...
-max_reserve_share = 0.3      # working capital held back from bidding never exceeds this share of our cash (1 = the baseline's reserve)
-last_resort_reserve_share = 0.1  # cash kept even when bidding everything for a first store: enough for sales to rebuild it
-# Extra escalation for a first store under shortage. Needed before the auction was calibrated (21% DNQ
-# in the hardest scenario, E13); with the settings above it no longer prevented any DNQ in 1,680
-# bot-games and cost about one budget per game where stores are short (E20). Off, kept as a switch.
-first_store_cover = 1.0      # stores left per team without a store below which our ceiling for a first store starts to rise (1 = never; 2.0 was the value used when on)
-loss_escalation = 0.34       # each decisive bid lost while we have no store moves the next bid this far from the visible price to our ceiling
-quality_slack_full = 1.3     # ... as long as this many stores are still to come per slot still wanted (ours and rivals'); at 1 store per slot any store will do (1 = rule off)
-quality_relax_share = 0.06   # over this last share of the rounds the quality threshold falls to zero, so that no slot stays empty (0 = never)
-quality_loss_decay = 1.0     # every decisive bid we lose multiplies the quality threshold by this (1 = never; lower values cost 8% in E19)
-estimate_unseen_stores = true # without map geometry: count the zone-mates that have not come up for auction yet
-unseen_store_threshold = 0.5 # a zone expected to get at least this many more stores counts as "may still offer a store"
-snipe_markup = 1.2           # aim this multiple above the recent prices at which rivals won rounds in the last moments (0 = off)
-snipe_memory = 5             # how many such rounds are remembered
-snipe_quality_band = 1.0     # only rounds for stores whose quality was within this distance of the current one count (1 = all of them)
+# --- learning the demand curve ---
 learn_demand = true          # replace the believed demand curve by the one measured from our own sales
 demand_min_spread = 2.0      # price spread (credits, standard deviation) needed before the measured slope is trusted
 initial_markup = 0.6         # until then: cautious price = cost + this share of the believed best markup

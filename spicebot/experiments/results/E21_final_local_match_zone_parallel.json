@@ -1,0 +1,83 @@
+{
+ "game_id": 32,
+ "us": "Team Wild Owls b127908e",
+ "elapsed_s": 42.6,
+ "standings": [
+  {
+   "rank": 1,
+   "teamName": "Team Wild Owls b127908e",
+   "finalScore": 357314,
+   "balance": 330783,
+   "totalRevenue": 533027,
+   "inventoryValue": 6030,
+   "contractRefundValue": 20501,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Crimson Cobras 9ff8421a",
+   "finalScore": 98819,
+   "balance": 98819,
+   "totalRevenue": 13770,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  },
+  {
+   "rank": 3,
+   "teamName": "Team Mighty Wolves 264052bb",
+   "finalScore": 98749,
+   "balance": 98749,
+   "totalRevenue": 14850,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  },
+  {
+   "rank": 4,
+   "teamName": "Team Coral Falcons 3e2e8b67",
+   "finalScore": 98659,
+   "balance": 97739,
+   "totalRevenue": 12690,
+   "inventoryValue": 0,
+   "contractRefundValue": 920,
+   "ownedStores": 1
+  }
+ ],
+ "restarts": [],
+ "chaos": null,
+ "bot_summary": {
+  "games": [
+   {
+    "game": "it-37f7c7",
+    "tick": 50,
+    "rank": 1,
+    "teams": 4,
+    "score": 357314,
+    "classification": null,
+    "top": [
+     [
+      "Team Wild Owls b127908e",
+      357314,
+      null
+     ],
+     [
+      "Team Crimson Cobras 9ff8421a",
+      98819,
+      null
+     ],
+     [
+      "Team Mighty Wolves 264052bb",
+      98749,
+      null
+     ],
+     [
+      "Team Coral Falcons 3e2e8b67",
+      98659,
+      null
+     ]
+    ]
+   }
+  ]
+ }
+}

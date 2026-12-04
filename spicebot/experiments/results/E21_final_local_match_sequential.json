@@ -1,0 +1,83 @@
+{
+ "game_id": 31,
+ "us": "Team Bold Lions 5224661a",
+ "elapsed_s": 78.1,
+ "standings": [
+  {
+   "rank": 1,
+   "teamName": "Team Bold Lions 5224661a",
+   "finalScore": 681688,
+   "balance": 629888,
+   "totalRevenue": 1248651,
+   "inventoryValue": 2970,
+   "contractRefundValue": 48830,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Silver Lynxes de02bc05",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 3,
+   "teamName": "Team Solar Badgers a47f7675",
+   "finalScore": 98815,
+   "balance": 98079,
+   "totalRevenue": 11880,
+   "inventoryValue": 0,
+   "contractRefundValue": 736,
+   "ownedStores": 1
+  },
+  {
+   "rank": 4,
+   "teamName": "Team Silver Cobras 8d2d4929",
+   "finalScore": 98749,
+   "balance": 98749,
+   "totalRevenue": 14850,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  }
+ ],
+ "restarts": [],
+ "chaos": null,
+ "bot_summary": {
+  "games": [
+   {
+    "game": "it-483d96",
+    "tick": 50,
+    "rank": 1,
+    "teams": 4,
+    "score": 681688,
+    "classification": null,
+    "top": [
+     [
+      "Team Bold Lions 5224661a",
+      681688,
+      null
+     ],
+     [
+      "Team Silver Lynxes de02bc05",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Solar Badgers a47f7675",
+      98815,
+      null
+     ],
+     [
+      "Team Silver Cobras 8d2d4929",
+      98749,
+      null
+     ]
+    ]
+   }
+  ]
+ }
+}

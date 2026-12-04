@@ -78,12 +78,13 @@ Niciun procent de mai jos nu este în cod: toate sunt chei în `[strategy.baseli
 
 | Situație | Plafon | Suma licitată efectiv |
 |---|---|---|
-| Magazine destule pentru toți | o cotă din numerarul rămas după rezervă (`share_first`, `share_next`), înmulțită cu calitatea magazinului | cu un pas peste oferta vizibilă, în ultima clipă a rundei |
-| Magazinele rămase abia acoperă echipele fără magazin | cota urcă treptat spre tot numerarul (`first_store_cover`) | rămâne aproape de oferta vizibilă cât timp ofertele noastre câștigă; urcă după fiecare ofertă pierdută (`loss_escalation`) |
-| Mai puține magazine decât echipe fără magazin și o ofertă deja pierdută | tot numerarul minus rezerva de ultimă instanță | plafonul întreg |
+| Magazine destule pentru toți | o cotă din numerarul rămas după rezervă (`share_first` 35%, `share_next` 25%), înmulțită cu calitatea magazinului | în ultima clipă a rundei: un pas peste oferta vizibilă sau, dacă rivalii au câștigat recent runde în ultima clipă, 1,2 × prețul acelor runde (`snipe_markup`), fără a depăși plafonul |
+| Magazinele rămase nu ajung pentru toate locurile libere și nu avem încă niciun magazin | cota urcă spre tot numerarul rămas după rezervă, pe măsură ce rundele se împuținează (regula strategiei de bază) | la fel ca mai sus; în ultimele runde, cel puțin 1,5 × cel mai mare preț de închidere de până atunci (`urgent_markup`) |
+| Opțional (`first_store_cover` > 1, oprit implicit) | tot numerarul minus rezerva de ultimă instanță, când rămân mai puține magazine decât echipe fără magazin | plafonul întreg, după prima ofertă pierdută |
 
 - **Rezerva de lucru** este costul a `reserve_ticks` tick-uri de marfă pentru magazinele vizate, dar cel mult `max_reserve_share` (30%) din numerar. Fără plafon, într-o lume cu marfă scumpă rezerva depășea tot bugetul și botul nu mai putea licita deloc (E13).
-- **Rezerva de ultimă instanță** (`last_resort_reserve_share`, 10% din numerar) se păstrează chiar și când licităm „tot”: un magazin fără niciun ban de marfă ne clasifică, dar nu produce nimic. Din 10% vânzările refac numerarul în câteva tick-uri, pentru că marja brută este de aproximativ 2× costul (măsurat în E13: 4,92 × buget față de 0,93 fără această rezervă).
+- **Rezerva de ultimă instanță** (`last_resort_reserve_share`, 10% din numerar) contează doar cu escaladarea opțională pornită: se păstrează chiar și când licităm „tot”, pentru că un magazin fără niciun ban de marfă ne clasifică, dar nu produce nimic (măsurat în E13: 4,92 × buget față de 0,93 fără această rezervă). Escaladarea este oprită implicit: după calibrare nu mai prevenea niciun DNQ și costa în medie un buget pe joc acolo unde magazinele sunt puține (E20).
+- **Cât se cheltuie de fapt:** în benchmark-ul final, 31–38% din buget pe două magazine în scenariile obișnuite și 45–57%, de regulă pe unul singur, când magazinele sunt puține ([BENCHMARKS.md](BENCHMARKS.md), coloana `paid`). Plata mai mare decât înainte de calibrare (7–15%) este neutră în jocurile de 50 de tick-uri și aduce 6–8% în cele de 300–600 (E19).
 - De ce contează mai mult *ce* magazine luăm decât *cât* plătim: în simulator, portofoliul (clienți obținuți față de o împărțire egală) explică cea mai mare parte din diferențele de rezultat (E11), iar soldul rămas necheltuit valorează la final cel mult un buget, față de 15–40 de bugete câștigate din vânzări într-un joc lung.
 
 ### 6.2 Contracte: lungime, rulare, cozi

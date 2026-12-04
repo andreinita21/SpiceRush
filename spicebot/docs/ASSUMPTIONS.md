@@ -73,7 +73,7 @@ Separare strictă între fapte și presupuneri. Regulile confirmate sunt detalia
 | Ipoteză | Stare | Ce face botul acum |
 |---|---|---|
 | I2 (parametrii economici impliciți) | Nu mai depindem de ea pentru cerere: botul învață cererea per client și prețul de rezervare din vânzările proprii (E12). Parametrii de rating și penalizarea rămân crezuți. | Prețuri de început prudente, apoi curba măsurată. |
-| I3 (mai multe magazine decât locuri) | Nu mai depindem de ea: cu magazine puține botul plătește mai mult pentru primul magazin; 0 DNQ în 240 de jocuri de test (E13). | Plafonul și oferta urmăresc raportul dintre magazinele rămase și echipele fără magazin. |
+| I3 (mai multe magazine decât locuri) | Nu mai depindem de ea: 0 DNQ în 1.680 de jocuri-bot din familiile cu penurie (E13, E20). | Pragul de calitate și plafonul urmăresc raportul dintre magazinele care mai urmează și locurile libere. |
 | I6 (geometria hărții în `/game/map`) | **Infirmată pe harta Default**: serverul local întoarce `data: null`. Simulatorul a fost corectat să modeleze și acest caz (E18). | Estimează vecinii încă nevăzuți; cu geometrie o folosește direct. |
 | I7 (licitație `SEQUENTIAL`) | Nu mai depindem de ea: calea cu mai multe runde deschise deodată este implementată, măsurată în simulator și rulată o dată pe serverul local (E14). | Detectează modul după numărul de runde deschise. |
 | I9 (latența permite oferte în ultima fereastră) | Testată doar local și printr-un proxy cu latență: cu 150–400 ms și variație mare, o parte din oferte ajung prea devreme sau deloc (E17). | Trimite după latența măsurată; rundele pierdute se recuperează în rundele următoare. |

@@ -125,7 +125,7 @@ Degradare controlată:
 
 | Nivel | Ce acoperă acum | Cum se rulează |
 |---|---|---|
-| Unitar | configurare, jurnalizare, limitare, backoff, întrerupător, ceas, parsare, client, flux, reguli, ambele strategii, estimatorul, oglinda stării, ciclul de viață al botului pe un server simulat, simulatorul, turneele, adversarii | `make test` (fără rețea; numărul curent de teste este în [BENCHMARKS.md](BENCHMARKS.md)) |
+| Unitar | configurare, jurnalizare, limitare, backoff, întrerupător, ceas, parsare, client, flux, reguli, ambele strategii, estimatorul, oglinda stării, ciclul de viață al botului pe un server simulat, simulatorul, turneele, adversarii | `make test` (895 de teste la 4 decembrie, fără rețea, circa 30 s) |
 | Property-based | găleata cu jetoane, backoff, intervalul de ceas, alocarea stocului, rambursări, conservarea banilor și a capacității, legalitatea acțiunilor ambelor strategii pe hărți aleatoare (și cu credințe greșite), căutarea prețului în fereastră față de căutarea exhaustivă | incluse în `make test` |
 | Integrare | clientul pe un joc complet (lobby, licitație, contracte, anulare, final) și botul întreg jucând nesupravegheat | `make test-integration` (2 teste, necesită serverul local) |
 | Regresie pe date reale | parsarea răspunsurilor capturate de la server; reluarea unui joc de 40 de tick-uri înregistrat de pe server prin motorul nostru | incluse în `make test` |

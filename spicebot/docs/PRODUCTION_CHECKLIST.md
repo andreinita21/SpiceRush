@@ -16,7 +16,7 @@ Tot ce e bifabil aici a fost exersat pe serverul **local** al organizatorilor. N
 - [ ] Valorile **anunțate explicit** de organizatori merg în `[overrides]`, de exemplu `SPICEBOT_OVERRIDES__PLAYING_TICKS=…`. Ce nu a fost anunțat rămâne nesetat: botul descoperă sau învață singur (limita de durată a contractelor, intervalul de tick, cererea).
 - [ ] `make check-config` afișează configurarea așteptată, cu cheia mascată și `strategy.name = adaptive`.
 - [ ] `make smoke` raportează `"ok": true`. De notat din raport: faza, numărul de magazine și de echipe, `stores_per_team_slot`, `zone_membership_available`, latența p95 și incertitudinea ceasului.
-- [ ] Dacă `stores_per_team_slot` este sub 1: nu ajung magazine pentru toți. Botul tratează singur situația (plătește mai mult pentru primul magazin); de știut doar că runda va fi scumpă.
+- [ ] Dacă `stores_per_team_slot` este sub 1: nu ajung magazine pentru toate locurile. Botul tratează singur situația (nu mai e pretențios și plătește mai mult pentru primul magazin). Dacă numărul de magazine este chiar sub numărul de echipe și vrem siguranță maximă cu prețul profitului, escaladarea suplimentară se pornește cu `SPICEBOT_STRATEGY__ADAPTIVE__FIRST_STORE_COVER=2.0` (E13, E20).
 
 ## Înaintea fiecărei runde
 

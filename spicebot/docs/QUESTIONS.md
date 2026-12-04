@@ -50,7 +50,7 @@ Răspunsurile la O1 (lungimea jocului) și O10 (geometria hărții) au devenit m
 
 ## B. Pentru tine
 
-Stadiu la 4 decembrie: ai confirmat continuarea în Python, cu ordinea de priorități propusă și commit-uri pe branch-ul `spicebot` (U1, U5, U6). U2, U3, U4 și U7 rămân deschise. Până la un răspuns la U4 am mers pe recomandarea de acolo: protecția contra DNQ are prioritate față de profit (E13).
+Stadiu la 4 decembrie: ai confirmat continuarea în Python, cu ordinea de priorități propusă și commit-uri pe branch-ul `spicebot` (U1, U5, U6). U2, U3, U4 și U7 rămân deschise. Până la un răspuns la U4 am mers pe recomandarea de acolo: întâi nicio rundă fără magazin, apoi profit. În simulator configurația implicită are 0 DNQ; o escaladare și mai prudentă există ca comutator, dar costă profit fără să mai prevină ceva măsurabil (E13, E20).
 
 
 | # | Întrebare | De ce contează | Recomandarea mea |

@@ -89,7 +89,7 @@ Toate rândurile de mai jos sunt implementate și au teste; coloana „Dovadă�
 | # | Situație | Ce se întâmpla | Gestionare implementată | Dovadă |
 |---|---|---|---|---|
 | S1 | Parametrii ascunși ai cererii diferă de cei impliciți | Prețul cerut era peste ce plătește oricine (vânzări zero) sau comenzile erau duble față de cerere | Cererea se învață din vânzările proprii; prețuri de început prudente; prima comandă redusă | E12 |
-| S2 | Tot atâtea magazine câte echipe, mai multe echipe care licitează la fel ca noi | Fără magazin (DNQ) în 21% din jocuri | Plafonul urcă odată cu penuria, oferta urcă după oferte pierdute, tot bugetul minus o rezervă de 10% când magazinele nu mai ajung | E13 |
+| S2 | Tot atâtea magazine câte echipe, mai multe echipe care licitează la fel ca noi | Fără magazin (DNQ) în 21% din jocuri, cu logica de licitație de atunci | Pragul de calitate dispare când magazinele abia ajung, oferta țintește peste prețurile din ultima clipă ale rivalilor, plafonul urcă odată cu penuria; escaladarea până la tot bugetul a rămas un comutator oprit | E13, E19, E20 |
 | S3 | Marfă foarte scumpă față de buget | Rezerva de capital de lucru depășea soldul, nicio ofertă nu trecea de prețul vizibil | Rezerva este plafonată ca parte din numerar | E13 |
 | S4 | Harta fără geometrie (ca harta Default) | La începutul licitației orice magazin pare singur în zonă; botul cumpăra primele magazine apărute | Vecinii nevăzuți încă sunt estimați din ce s-a aflat până atunci | E18 |
 | S5 | Botul este repornit în timpul licitației sau al jocului | O schimbare de fază aflată la resincronizare nu pornea jocul; sfârșitul nu era înregistrat | Un singur loc tratează tranzițiile de fază; watchdog armat de la începutul jocului | E10 |

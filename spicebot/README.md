@@ -13,7 +13,20 @@ Tot ce produce echipa stă în acest director. Restul repository-ului (`README.m
 | 5. Optimizare și validare | În curs: adăugirile au fost măsurate una câte una; parametrii de licitație sunt calibrați pe adversarii din simulator ([BENCHMARKS.md](docs/BENCHMARKS.md)). |
 | 6. Producție | Parțial: repornire, instanță unică, rețea degradată și rezervă de strategie sunt testate pe serverul local; nimic nu a fost exersat pe serverul de concurs ([PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md)). |
 
-**Botul joacă un meci complet, nesupravegheat**, de la lobby la scorul final, și își revine singur după o repornire în orice fază (E10, E14). Rezultatele din simulator sunt comparații între variante ale strategiei noastre pe aceleași jocuri, împotriva unor adversari scriși tot de noi; nu sunt o predicție pentru concurs.
+**Botul joacă un meci complet, nesupravegheat**, de la lobby la scorul final, și își revine singur după o repornire în orice fază (E10, E14).
+
+În simulator (720 de jocuri, 12 familii de scenarii, 22 de tipuri de adversari; [BENCHMARKS.md](docs/BENCHMARKS.md)):
+
+| | Strategia folosită (`adaptive`) | Strategia de bază |
+|---|---|---|
+| Fără magazin (DNQ) | 0 din 360 de jocuri | 1 din 360 |
+| Scenariul implicit al organizatorilor: locul 1 / primii 3 / primii 7 | 70% / 90% / 100% | 23% / 63% / 90% |
+| Parametri ascunși diferiți de cei impliciți: primii 3 | 97% | 27% |
+| Hartă fără geometrie (ca harta Default): primii 3 | 70% | 13% |
+| Toate familiile: serii de trei runde câștigate / în primii 7 | 46% / 83% | 12% / 65% |
+| Acțiuni respinse de reguli, erori ale strategiei | 0, 0 | 0, 0 |
+
+Sunt comparații între variante ale strategiei noastre pe aceleași jocuri, împotriva unor adversari scriși tot de noi; nu sunt o predicție pentru concurs. Când jumătate sau toate echipele joacă la fel ca noi, botul ajunge la mijlocul clasamentului, cum e de așteptat.
 
 ## Pornire rapidă
 
