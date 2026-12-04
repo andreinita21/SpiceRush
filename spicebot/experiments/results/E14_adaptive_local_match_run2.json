@@ -1,0 +1,82 @@
+{
+ "game_id": 20,
+ "us": "Team Bold Geckos 8e122670",
+ "elapsed_s": 78.0,
+ "standings": [
+  {
+   "rank": 1,
+   "teamName": "Team Bold Geckos 8e122670",
+   "finalScore": 282925,
+   "balance": 265581,
+   "totalRevenue": 374069,
+   "inventoryValue": 4140,
+   "contractRefundValue": 13204,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Jade Jaguars fd4f64ae",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Mighty Cobras c94fdf81",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 4,
+   "teamName": "Team Lunar Herons cba88ca3",
+   "finalScore": 98749,
+   "balance": 98749,
+   "totalRevenue": 14850,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  }
+ ],
+ "restarts": [],
+ "bot_summary": {
+  "games": [
+   {
+    "game": "it-4bc3b2",
+    "tick": 50,
+    "rank": 1,
+    "teams": 4,
+    "score": 282925,
+    "classification": null,
+    "top": [
+     [
+      "Team Bold Geckos 8e122670",
+      282925,
+      null
+     ],
+     [
+      "Team Jade Jaguars fd4f64ae",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Mighty Cobras c94fdf81",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Lunar Herons cba88ca3",
+      98749,
+      null
+     ]
+    ]
+   }
+  ]
+ }
+}

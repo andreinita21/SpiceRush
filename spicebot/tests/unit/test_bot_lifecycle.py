@@ -14,6 +14,7 @@ import pytest
 
 from conftest import fixture_json, make_settings, run
 from spicebot.api.client import ApiClient
+from spicebot.api.models import AuctionEvent
 from spicebot.api.sse import SignalKind, StreamEvent, StreamSignal
 from spicebot.core.model import Action, CancelContract, Observation, RoundInfo, SetPrice, SubmitContract
 from spicebot.runtime.bot import LiveBot
@@ -249,6 +250,60 @@ def test_a_stream_that_keeps_dying_right_after_opening_is_reported(caplog: pytes
         assert reports() == 0
         run(flap(3, 0.01))
         assert reports() == 1, "reported once, not on every further close"
+
+
+class EarlyBidder(Scripted):
+    """Bids whenever it is asked before the final call (as our strategy does for a second store
+    when several rounds are open at once)."""
+
+    def auction_bid(self, obs: Observation, rnd: RoundInfo, *, final: bool) -> int | None:
+        return None if final else rnd.high_bid + 10
+
+
+def test_no_early_bid_when_its_cooldown_would_block_the_decisive_one() -> None:
+    server, clock = FakeServer("AUCTION"), FakeClock()
+    for sid in OWN:
+        server.stores[sid]["owner"] = None
+    bot = make_bot(server, EarlyBidder(), clock)
+
+    def frame(round_id: int, store: str, ends_in_s: float) -> StreamEvent:
+        data = {
+            "roundId": round_id,
+            "storeName": store,
+            "shelfCapacity": 400,
+            "currentHighBid": 100,
+            "currentLeader": "Team Beta",
+            "endsAtEpochMs": int(clock.wall_ms() + ends_in_s * 1000),
+            "restricted": False,
+            "status": "OPEN",
+            "zoneNames": [],
+            "winOutcome": None,
+        }
+        return stream_event(clock, "auction", data)
+
+    async def scenario() -> None:
+        await bot._discover(full=True)
+        assert bot.state.auction is not None and bot.state.auction.bid_cooldown_ms == 500
+        round_s = bot.state.auction.round_duration_s
+
+        def open_round(round_id: int, store_id: int, ends_in_s: float) -> None:
+            ev = frame(round_id, server.stores[store_id]["name"], ends_in_s)
+            bot.state.apply_auction(AuctionEvent.from_json(ev.data))
+            bot._round_first_seen_ms[round_id] = clock.wall_ms() - (round_s - ends_in_s) * 1000.0
+
+        # Far from the deadline an early bid is fine.
+        open_round(1, 5, 8.0)
+        await bot._bid(1, final=False, deadline=None)
+        assert [b["amount"] for b in server.sent("POST", "/auction/bid")] == [110]
+        # 0.6 s before a round ends: cooldown (0.5 s) plus the round trip would overlap the last bid.
+        clock.advance(2.0)
+        open_round(2, 9, 0.6)
+        await bot._bid(2, final=False, deadline=None)
+        await bot._bid(1, final=False, deadline=None)  # the other open round is held back too
+        assert len(server.sent("POST", "/auction/bid")) == 1
+
+    run(scenario())
+    assert bot.counters.bids_accepted == 1 and bot.counters.agent_errors == 0
 
 
 def test_only_one_bot_per_server_and_key_on_this_machine(tmp_path: Path) -> None:

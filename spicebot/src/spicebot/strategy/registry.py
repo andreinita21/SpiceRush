@@ -1,4 +1,7 @@
-"""Build the configured strategy by name."""
+"""Build the configured strategy by name.
+
+:func:`make_agent_from` returns the bare strategy (the simulator wants to see its errors);
+:func:`make_agent` is what the live bot uses."""
 
 from __future__ import annotations
 
@@ -9,6 +12,7 @@ from spicebot.config import ConfigError, Settings
 from spicebot.core.model import Agent
 from spicebot.strategy.adaptive import AdaptiveAgent, AdaptiveConfig
 from spicebot.strategy.baseline import BaselineAgent, BaselineConfig
+from spicebot.strategy.fallback import FallbackAgent
 
 STRATEGIES = ("baseline", "adaptive")
 
@@ -24,4 +28,9 @@ def make_agent_from(strategy: Mapping[str, Any]) -> Agent:
 
 
 def make_agent(settings: Settings) -> Agent:
-    return make_agent_from(settings.strategy)
+    """The configured strategy for live play. Anything other than the baseline is wrapped so that
+    a failure inside it is answered by the baseline instead of by silence."""
+    agent = make_agent_from(settings.strategy)
+    if isinstance(agent, BaselineAgent) and type(agent) is BaselineAgent:
+        return agent
+    return FallbackAgent(agent, BaselineAgent(BaselineConfig.from_strategy(settings.strategy)))

@@ -533,6 +533,24 @@ class LiveBot:
         send_ms = local_deadline_ms - rtt - cfg.snipe_margin_ms
         return now_m + (send_ms - now_w) / 1000.0, now_m + (local_deadline_ms - now_w) / 1000.0
 
+    def _early_bid_would_block_final(self) -> bool:
+        """Every bid starts the cooldown. An early bid sent too close to the end of the rounds now
+        open would still be cooling down when the decisive bid has to leave, and that is the bid
+        rivals cannot answer."""
+        st = self.state
+        if st.auction is None:
+            return False
+        lat = self.api.latency("POST /auction/bid")
+        p95 = lat.percentile(95) if lat is not None and lat.count >= 3 else None
+        rtt_ms = p95 if p95 is not None else self.settings.auction.assumed_rtt_ms
+        busy_s = (st.auction.bid_cooldown_ms + rtt_ms + self.settings.auction.snipe_margin_ms) / 1000.0
+        now = self.clock.monotonic()
+        for round_id in st.open_rounds:
+            timing = self._bid_timing(round_id)
+            if timing is not None and now + busy_s >= timing[0]:
+                return True
+        return False
+
     async def _play_round(self, round_id: int) -> None:
         try:
             await self._bid(round_id, final=False, deadline=None)
@@ -567,6 +585,8 @@ class LiveBot:
         st = self.state
         rnd = st.open_rounds.get(round_id)
         if rnd is None or st.me is None:
+            return
+        if not final and self._early_bid_would_block_final():
             return
         try:
             amount = self.agent.auction_bid(st.observation(), rnd, final=final)
@@ -758,17 +778,32 @@ class LiveBot:
         )
 
     async def _execute(self, actions: Sequence[Action], deadline: float | None) -> None:
-        """Cancellations first (they free cash), then prices (they affect the very next tick),
-        then new contracts one by one (each depends on the cash left by the previous one)."""
+        """Send everything at once: the whole decision then costs one round trip, not one per
+        action, which is what keeps it inside the tick on a slow link.
+
+        The actions of one decision do not depend on each other's outcome: the strategy sizes its
+        orders from the cash it has now, not from refunds of the cancellations it asks for. Orders
+        are still checked against the running balance first, in the strategy's order of priority,
+        so that together they can never ask for more than we hold.
+        """
         cancels = [a for a in actions if isinstance(a, CancelContract)]
         prices = [a for a in actions if isinstance(a, SetPrice)]
-        orders = [a for a in actions if isinstance(a, SubmitContract)]
-        if cancels:
-            await asyncio.gather(*(self._do_cancel(a, deadline) for a in cancels))
-        if prices:
-            await asyncio.gather(*(self._do_price(a, deadline) for a in prices))
-        for order in orders:
-            await self._do_order(order, deadline)
+        available = self.state.balance
+        orders: list[SubmitContract] = []
+        for a in actions:
+            if not isinstance(a, SubmitContract):
+                continue
+            if a.cost > available:
+                self.counters.actions_skipped += 1
+                self._record("order", a, "skipped_unaffordable", balance=available)
+                continue
+            available -= a.cost
+            orders.append(a)
+        await asyncio.gather(
+            *(self._do_cancel(a, deadline) for a in cancels),
+            *(self._do_price(a, deadline) for a in prices),
+            *(self._do_order(a, deadline) for a in orders),
+        )
 
     def _record(self, kind: str, action: Action, outcome: str, **extra: Any) -> None:
         self.journal.write(
@@ -815,10 +850,6 @@ class LiveBot:
 
     async def _do_order(self, a: SubmitContract, deadline: float | None) -> None:
         st = self.state
-        if a.cost > st.balance:
-            self.counters.actions_skipped += 1
-            self._record("order", a, "skipped_unaffordable", balance=st.balance)
-            return
         try:
             await self.api.submit_contract(
                 supplier_id=a.supplier_id,
@@ -867,6 +898,8 @@ class LiveBot:
             "deadlines_missed": k.deadlines_missed,
             "uncertain_writes": k.uncertain_writes,
             "agent_errors": k.agent_errors,
+            # Calls the configured strategy failed on and the fallback strategy answered.
+            "strategy_fallbacks": getattr(self.agent, "failures", 0),
             "bids_accepted": k.bids_accepted,
             "bids_refused": k.bids_refused,
             "resyncs": k.resyncs,

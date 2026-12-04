@@ -1,0 +1,104 @@
+# Simulatorul local
+
+Simulatorul joacă partide complete în proces, fără rețea: licitația, tick-urile, clasamentul. Aceeași logică de decizie (`Agent`) rulează neschimbată aici și pe serverul real; diferă doar cine construiește observația și cine execută acțiunile ([ARCHITECTURE.md](ARCHITECTURE.md), secțiunea 6).
+
+Scopul lui este să compare strategii pe aceleași jocuri, repede și reproductibil. Nu înlocuiește serverul organizatorilor: orice concluzie care contează se verifică și pe serverul local real ([EXPERIMENTS.md](EXPERIMENTS.md), E8, E10, E14).
+
+## 1. Componente
+
+| Modul | Rol | Sursa regulilor |
+|---|---|---|
+| `rules/engine.py` | Un tick: livrări, cozi la furnizori, expirări, cumpărături, ratinguri, scor. | Portat din `SimulationEngine.java` și serviciile aferente; reproduce exact un joc de 40 de tick-uri înregistrat pe server (testul „golden”, E2). |
+| `sim/auction.py` | Licitația pe un ceas virtual, în felii de un interval de polling. | `AuctionService`, `SimulationEngine.auctionTick`; comportamente verificate pe server în E2 și E3. |
+| `sim/mapgen.py` | Hărți cu forma celor ale organizatorilor (setările se citesc la rulare din `game-server/.../generation.json`) și hărți deliberat diferite. | Reconstrucție din setările generatorului și din harta Default; **nu** avem generatorul. |
+| `sim/game.py` | Un joc complet și foaia de rezultate în ordinea de concurs (echipele fără magazin, DNQ, la coadă). | `GameService.getCompetitionClassification`. |
+| `sim/adapter.py` | Observația: doar ce ar vedea echipa prin API. Prețurile, stocurile și contractele rivalilor lipsesc. | [API_ANALYSIS.md](API_ANALYSIS.md). |
+| `sim/scenarios.py`, `config/scenarios.toml` | Familii de scenarii, ca date. | — |
+| `sim/tournament.py` | Turnee: jocuri identice pentru toți concurenții, serii, procese paralele, metrici. | — |
+| `sim/opponents/` | 22 de adversari, în trei grupe. | Secțiunea 5. |
+
+## 2. Ce este fidel și ce este simplificat
+
+**Fidel (verificat):** ordinea operațiilor într-un tick, rotunjirile (`Math.round` din Java), împărțirea stocului pe zone, formulele de cerere și de rating, contractele (plată în avans, activare, livrări, expirare, rambursare, penalizare), limitele de contracte per echipă, scorul.
+
+**Licitația, modelată:**
+
+- O rundă este tăiată în felii de un interval de polling. În fiecare felie boții văd starea publicată la sfârșitul feliei precedente; ofertele din aceeași felie sunt procesate în ordine aleatoare (pe server decide latența).
+- Ofertele din ultima felie nu mai sunt publicate înainte de închidere, deci nu mai pot fi contracarate. Este exact proprietatea pe care se bazează oferta noastră „din ultima clipă”.
+- Fiecare încercare, acceptată sau nu, pornește cooldown-ul echipei.
+- `ZONE_PARALLEL`: nimic nu se rezervă; rundele se închid în ordinea descrescătoare a ofertei maxime, cu trecere la următorul ofertant care mai poate plăti și mai are loc.
+
+**Simplificări, de avut în vedere când citim rezultatele:**
+
+| Simplificare | Efect posibil |
+|---|---|
+| Oferta din ultima felie ajunge întotdeauna la timp. | Pe server, o ofertă trimisă prea târziu este refuzată. Botul real își ia marja din latența măsurată (E8: acceptate în 7–14 ms local); cu latență mare riscul există și nu este în simulator. |
+| Un bot este întrebat cel mult o dată pe felie și numai când s-a schimbat ceva. | Boții care ar licita de mai multe ori pe secundă sunt ușor dezavantajați. |
+| Toți boții decid pe aceeași stare, apoi acțiunile se aplică în ordine aleatoare. | Pe server ordinea o dă viteza fiecărui bot; contează la furnizorii disputați (prioritatea la egalitate de preț o dă ordinea sosirii). |
+| Fără latență, erori de rețea, limite de trafic. | Acestea se testează separat: teste unitare pe client și pe ciclul de viață, meciuri pe serverul local. |
+| Hărțile sunt o reconstrucție. | Dacă hărțile de concurs au altă structură (O2), concluziile despre licitație se pot schimba. De aceea există familia `randomized`. |
+
+## 3. Familii de scenarii
+
+Definite în [`config/scenarios.toml`](../config/scenarios.toml); fiecare joc își trage condițiile din propriul seed. Lungimea reală a jocului nu este cunoscută (O1), deci fiecare familie acoperă mai multe lungimi.
+
+| Familie | Ce verifică |
+|---|---|
+| `organizers` | Forma hărților organizatorilor și regulile implicite; 50, 150, 300 și 600 de tick-uri. |
+| `organizers-parallel` | La fel, cu licitație `ZONE_PARALLEL`. |
+| `announced` | Lungimea jocului anunțată înainte de licitație. |
+| `misbelief` | Parametrii ascunși (cerere per client, elasticitate, rating, penalizare, fracția de durată) diferă cu până la ±40% de valorile implicite pe care le cred boții. |
+| `randomized` | Totul variază: 3–30 de echipe, 0,8–4 magazine per echipă, zone mici sau mari, 1–12 furnizori, prețuri de la 0,3× la 20×, ofertă strânsă sau largă, parametri ascunși, setări de licitație, 10–800 de tick-uri. |
+| `selfplay` | Jumătate din echipe joacă strategia noastră (efecte de turmă). |
+| `mirror` | Toate echipele joacă strategia noastră. |
+| `scarce`, `scarce-parallel`, `scarce-mirror` | Tot atâtea magazine câte echipe, cu plafon 2: o parte din echipe rămân sigur fără magazin (DNQ). |
+
+O familie nouă înseamnă o tabelă nouă în fișier; codul nu se modifică.
+
+## 4. Turnee
+
+```bash
+uv run spicebot benchmark --family organizers --games 30
+```
+
+- **Concurenți.** Strategia configurată (`current`) și, opțional, variante: `--variant nume:cheie=valoare,...` schimbă chei ale strategiei active, iar `name=<strategie>` schimbă strategia. Toți concurenții joacă **exact aceleași jocuri**: aceeași hartă, aceiași adversari pe aceleași locuri, aceleași numere aleatoare. Diferențele sunt deci pereche, ceea ce elimină cea mai mare parte din zgomot.
+- **Serii.** Jocurile sunt grupate câte `simulation.rounds_per_series` (3, ca rundele punctate) cu aceleași echipe. O serie este clasată ca în concurs: întâi echipele clasificate în toate rundele, apoi după scorul total.
+- **Reproductibilitate.** Totul derivă dintr-un seed; rezultatul nu depinde de numărul de procese (testat). `--out fișier.json` salvează configurația completă, commit-ul, seed-ul, fiecare joc și tabelele.
+- **Un joc care crapă** (defect în simulator) este raportat în tabel și dă cod de ieșire 1; nu oprește turneul și nu dispare.
+
+**Metrici per concurent:** victorii, top 3, „finalist” (primii `simulation.finalists`, adică 7), rata DNQ, rang mediu și median, percentilă în clasament, avere netă raportată la bugetul inițial (medie, interval de 95%, cel mai slab joc), magazine, acțiuni respinse, erori ale strategiei, timp de decizie (p50, p95, p99, maxim).
+
+**Două măsuri de diagnostic** separă cele două jumătăți ale unui rezultat:
+
+- *portofoliu*: clienții obținuți la licitație raportați la o împărțire egală a populației (1,0 = partea echitabilă);
+- *profit per client și tick*: profitul din operare (fără plata magazinelor) împărțit la clienții de la începutul jocului și la numărul de tick-uri.
+
+Un singur joc, cu foaia lui de rezultate:
+
+```bash
+uv run spicebot simulate --family organizers --ticks 300 --seed 7
+```
+
+## 5. Adversarii
+
+22 de boți, fiecare o subclasă a `BaseOpponent`, cu aceleași informații și aceleași limite ca orice echipă reală (primesc aceeași `Observation`). Niciunul nu este slăbit intenționat; cei doi boți „de referință” reproduc botul organizatorilor, cu și fără defectele lui, pentru că este probabil ca unele echipe să pornească de la el.
+
+Lista cu descrierea fiecăruia se generează din cod:
+
+```bash
+uv run python -c "from spicebot.sim.opponents import all_opponents; [print(f'{n:24s} {c.description}') for n, c in all_opponents().items()]"
+```
+
+| Grupă | Boți | Ce îi deosebește |
+|---|---|---|
+| `bidders.py` (licitație) | `reference_naive`, `reference_fixed`, `jump_bidder`, `incremental_bidder`, `early_dominator`, `late_patient`, `opportunist` | Cum și când licitează: o singură ofertă mare, urcare în trepte, dominare timpurie, răbdare, vânătoare de chilipiruri în ultima clipă. |
+| `traders.py` (preț și aprovizionare) | `conservative`, `margin_maximizer`, `rating_builder`, `sell_through_greedy`, `risk_manager`, `efficiency_maximizer`, `stochastic`, `phase_switcher` | Cum vând: marjă maximă pe tick, rating înaintea profitului, reguli fără model, gestiunea riscului, cost minim de contractare, comportament aleator, strategie pe faze. |
+| `strategists.py` (modele și adaptare) | `bayesian_estimator`, `lookahead_optimizer`, `monte_carlo_planner`, `zone_average_follower`, `market_controller`, `contrarian`, `leader_hunter` | Estimare bayesiană a cererii, optimizare cu model exact pe câteva tick-uri, planificare Monte Carlo, urmărirea prețului mediu al zonei, control al furnizorilor ieftini, contrarian, bot construit împotriva liderului și a ofertelor din ultima clipă. |
+
+Categoriile cerute în brief și boții care le acoperă: agresiv (`jump_bidder`, `early_dominator`), defensiv și conservator (`conservative`, `risk_manager`), profit imediat (`margin_maximizer`), termen lung (`rating_builder`, `phase_switcher`), dominare timpurie (`early_dominator`), acumulare târzie (`late_patient`), oportunist (`opportunist`), adaptiv (`bayesian_estimator`, `zone_average_follower`), probabilistic și stocastic (`stochastic`, `monte_carlo_planner`), optimizare matematică (`lookahead_optimizer`), greedy (`sell_through_greedy`), Monte Carlo (`monte_carlo_planner`), gestiunea riscului (`risk_manager`), eficiența resurselor (`efficiency_maximizer`), controlul pieței (`market_controller`), contrarian (`contrarian`), hibrid (`phase_switcher`), contra botului nostru (`leader_hunter`).
+
+## 6. Limite cunoscute
+
+- Adversarii sunt scriși de noi. Echipele reale pot face lucruri la care nu ne-am gândit; de aceea contează familiile `mirror` și `selfplay` (ce se întâmplă dacă alții joacă exact ca noi) mai mult decât rata de victorii împotriva boților.
+- Un clasament bun în simulator nu este o predicție pentru concurs. Este o măsură relativă între variante ale strategiei noastre, pe aceleași jocuri.
+- Nu există încă un „server simulat” prin care botul real (cu HTTP și SSE) să joace contra acestor adversari; calea aceea este acoperită doar de meciurile de pe serverul local, contra boților de referință.

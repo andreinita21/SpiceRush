@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import math
 import random
 
 from hypothesis import given, settings
@@ -79,6 +80,30 @@ def test_best_price_is_the_clearing_price_when_stock_is_short() -> None:
         best_price(pools, stock=None, unit_cost=70.0, params=P, wholesale_mean=20.0, max_price=1_000_000)
         is None
     )
+
+
+@given(
+    st.lists(st.integers(1, 4_000), min_size=1, max_size=3),
+    st.one_of(st.none(), st.integers(1, 9_000)),
+    st.floats(4.0, 600.0),
+    st.floats(0.2, 1.6),
+    st.floats(1.3, 4.5),
+)
+@settings(max_examples=300, deadline=None)
+def test_windowed_search_finds_the_same_price_as_trying_every_price(
+    pools: list[int], stock: int | None, mean: float, cost_ratio: float, k: float
+) -> None:
+    """Where goods are dear the price range is wide and only a window is searched: the answer
+    must not change."""
+    from spicebot.strategy import forecast
+
+    params = dataclasses.replace(P, demand_elasticity_k=k)
+    args = {"stock": stock, "unit_cost": mean * cost_ratio, "params": params, "wholesale_mean": mean}
+    quick = best_price(pools, max_price=1_000_000, **args)  # type: ignore[arg-type]
+    top = max(1, math.ceil(reservation_price(k, mean)))
+    low = max(1, math.ceil(mean * cost_ratio))
+    every = forecast._best_in(pools, range(low, top + 1), stock, mean * cost_ratio, params, mean)
+    assert quick == every
 
 
 def test_closed_price_kills_demand() -> None:

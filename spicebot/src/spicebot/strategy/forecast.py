@@ -55,6 +55,11 @@ def total_willing(pools: Sequence[int], price: int, params: GameParams, wholesal
     return sum(min(jround(pool * fraction), pool) for pool in pools)
 
 
+#: Up to this many candidate prices every one is tried; beyond it only a window around the
+#: analytic optimum, which is where the best price must lie (see :func:`best_price`).
+_EXHAUSTIVE_PRICES = 300
+
+
 def best_price(
     pools: Sequence[int],
     *,
@@ -70,13 +75,44 @@ def best_price(
     at which willing demand just matches the shelf: more revenue per unit and no unserved demand.
     Returns ``(price, units, profit)`` or ``None`` if no price yields a sale. Ties go to the lower
     price, which is kinder to the rating.
+
+    Where goods are dear the range of prices is wide (thousands of credits). Demand is linear up
+    to rounding, so profit is a parabola with a ripple of at most one unit's margin: the best
+    whole price lies within a bounded distance of the parabola's peak (or of the price at which
+    demand falls to the stock, if that is higher), and only that window is searched.
     """
     reserve = reservation_price(params.demand_elasticity_k, wholesale_mean)
     if reserve <= 0 or not pools:
         return None
     top = min(max_price, max(1, math.ceil(reserve)))
+    low = max(1, math.ceil(unit_cost))
+    if top - low <= _EXHAUSTIVE_PRICES:
+        return _best_in(pools, range(low, top + 1), stock, unit_cost, params, wholesale_mean)
+
+    total_pool = sum(pools)
+    peak = (reserve + unit_cost) / 2.0
+    if stock is not None and 0 < stock < total_pool:
+        # Below this price demand exceeds the shelf, and profit only rises with the price.
+        peak = max(peak, reserve * (1.0 - stock / total_pool))
+    # One unit of demand is lost every reserve / pool credits and is worth at most the margin at
+    # the peak; the parabola loses that much within sqrt(margin * reserve / pool) credits.
+    margin = max(1.0, reserve - unit_cost)
+    reach = math.sqrt(margin * reserve / max(1, total_pool))
+    half = math.ceil(2.0 * reach + 2.0 * reserve / max(1, total_pool) + len(pools) + 4)
+    window = range(max(low, math.floor(peak) - half), min(top, math.ceil(peak) + half) + 1)
+    return _best_in(pools, window, stock, unit_cost, params, wholesale_mean)
+
+
+def _best_in(
+    pools: Sequence[int],
+    prices: range,
+    stock: int | None,
+    unit_cost: float,
+    params: GameParams,
+    wholesale_mean: float,
+) -> tuple[int, int, float] | None:
     best: tuple[int, int, float] | None = None
-    for price in range(max(1, math.ceil(unit_cost)), top + 1):
+    for price in prices:
         units = total_willing(pools, price, params, wholesale_mean)
         if stock is not None:
             units = min(units, stock)

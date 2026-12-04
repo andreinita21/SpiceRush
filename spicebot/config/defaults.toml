@@ -34,8 +34,10 @@ jitter = 0.5               # 0 = fixed delays, 1 = fully random in [0, delay]
 # 1000 requests/s and 100 writes/s per team), which are not exposed through the API.
 requests_per_s = 40.0
 requests_burst = 80.0
-mutations_per_s = 10.0
-mutations_burst = 20.0
+# Rolling contracts means a cancellation and a new contract per supplier every few ticks; with
+# 500 ms ticks that reached 20 writes/s and our own limiter made actions miss the tick (E15).
+mutations_per_s = 30.0
+mutations_burst = 40.0
 decrease_factor = 0.5      # multiplicative decrease after a 429
 min_rate_fraction = 0.1    # never throttle ourselves below this fraction of the nominal rate
 recovery_s = 30.0          # time to climb back to the nominal rate
@@ -138,10 +140,10 @@ max_contract_duration_fraction = 0.1
 
 # ---------------------------------------------------------------------------------------------
 # Strategy. Decision logic reads every number from here; nothing is tuned inside the code.
-# These starting values are placeholders for the baseline and are meant to be calibrated in the
-# simulator (see docs/EXPERIMENTS.md), not treated as recommendations.
+#   baseline  simple and frozen: the yardstick, and what answers if the chosen strategy fails
+#   adaptive  the baseline plus the additions measured in the simulator (docs/BENCHMARKS.md)
 [strategy]
-name = "baseline"
+name = "adaptive"
 
 [strategy.baseline]
 # --- auction ---

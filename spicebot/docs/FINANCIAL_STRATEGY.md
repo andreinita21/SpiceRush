@@ -1,6 +1,6 @@
-# Mecanica financiară — constatări din Faza 1
+# Mecanica financiară și regulile de alocare a bugetului
 
-**Statut:** mecanica banilor este confirmată din cod și experimente (vezi [GAME_RULES.md](GAME_RULES.md)). Regulile de alocare a bugetului se proiectează în Faza 4 și vor fi calculate la rulare, nu fixate. Cifrele de aici sunt exemple cu parametrii impliciți.
+**Statut:** mecanica banilor este confirmată din cod și experimente (vezi [GAME_RULES.md](GAME_RULES.md)). Secțiunile 1–5 descriu mecanica; secțiunea 6 descrie ce face efectiv strategia `adaptive` cu banii și ce a fost măsurat. Cifrele sunt exemple cu parametrii impliciți; botul le recalculează la rulare din ce observă.
 
 ## 1. Fluxul de numerar
 
@@ -70,12 +70,45 @@ Consecințe pentru licitație:
 - Contract viu la final: 80% din valoarea rămasă. Un contract care se termină la un tick după final lasă 1,6 c în scor; unul care expiră exact la ultimul tick lasă 0.
 - Banii blocați în contracte QUEUED la final contează la 80%, cât timp nu au ajuns la `endTick`.
 
-## 6. Verificări financiare prevăzute
+## 6. Regulile de alocare implementate (strategia `adaptive`)
 
-De implementat în Fazele 2–4, toate calculate din starea serverului:
+Niciun procent de mai jos nu este în cod: toate sunt chei în `[strategy.baseline]` și `[strategy.adaptive]` din `config/defaults.toml`, iar sumele se calculează la rulare din sold, din harta primită și din vânzările observate.
 
-1. Nicio cerere de contract sau ofertă care depășește soldul confirmat minus rezerva de lucru.
-2. Reconcilierea soldului local cu `GET /teams/me` și cu clasamentul după fiecare tick; la diferență, serverul are dreptate.
-3. Limită de expunere în contracte QUEUED și anulare automată înainte de `endTick`.
-4. Simularea tick-ului următor cu modelul exact înainte de a trimite comenzile.
+### 6.1 Cât se cheltuie la licitație
+
+| Situație | Plafon | Suma licitată efectiv |
+|---|---|---|
+| Magazine destule pentru toți | o cotă din numerarul rămas după rezervă (`share_first`, `share_next`), înmulțită cu calitatea magazinului | cu un pas peste oferta vizibilă, în ultima clipă a rundei |
+| Magazinele rămase abia acoperă echipele fără magazin | cota urcă treptat spre tot numerarul (`first_store_cover`) | rămâne aproape de oferta vizibilă cât timp ofertele noastre câștigă; urcă după fiecare ofertă pierdută (`loss_escalation`) |
+| Mai puține magazine decât echipe fără magazin și o ofertă deja pierdută | tot numerarul minus rezerva de ultimă instanță | plafonul întreg |
+
+- **Rezerva de lucru** este costul a `reserve_ticks` tick-uri de marfă pentru magazinele vizate, dar cel mult `max_reserve_share` (30%) din numerar. Fără plafon, într-o lume cu marfă scumpă rezerva depășea tot bugetul și botul nu mai putea licita deloc (E13).
+- **Rezerva de ultimă instanță** (`last_resort_reserve_share`, 10% din numerar) se păstrează chiar și când licităm „tot”: un magazin fără niciun ban de marfă ne clasifică, dar nu produce nimic. Din 10% vânzările refac numerarul în câteva tick-uri, pentru că marja brută este de aproximativ 2× costul (măsurat în E13: 4,92 × buget față de 0,93 fără această rezervă).
+- De ce contează mai mult *ce* magazine luăm decât *cât* plătim: în simulator, portofoliul (clienți obținuți față de o împărțire egală) explică cea mai mare parte din diferențele de rezultat (E11), iar soldul rămas necheltuit valorează la final cel mult un buget, față de 15–40 de bugete câștigate din vânzări într-un joc lung.
+
+### 6.2 Contracte: lungime, rulare, cozi
+
+- **Rulare.** Fiecare contract este înlocuit cu două tick-uri înainte de sfârșit și anulat cu un tick înainte, dar numai după ce înlocuitorul chiar livrează. Costul pe livrare scade de la `D/(D−1)` la `(D−1,6)/(D−2)` (tabelul din secțiunea 2). Rularea se face doar dacă rambursarea pentru două tick-uri depășește costul livrării înlocuitoare, adică la o penalizare sub aproximativ 40%; penalizarea folosită este cea crezută (20%), nu una măsurată.
+- **Efect măsurat** (aceeași hartă, 50 de tick-uri, un singur bot): scor 280.402 cu rulare față de 257.283 fără, adică +15% profit; în turnee, +12% avere netă în jocurile de 50 de tick-uri și +2% la 300 (E11–E12, [BENCHMARKS.md](BENCHMARKS.md)).
+- **Ceasul rambursării pornește la activare, nu la semnare.** Un contract care a stat `w` tick-uri în coadă livrează mai puțin, dar anulat cu un tick înainte de `endTick` primește înapoi 80% din `w + 2` tick-uri. Lăsat să expire pierde tot ce nu a livrat. De aceea rularea se aplică tuturor contractelor active, inclusiv celor activate târziu.
+- **Lungime adaptată la numerar.** Când banii nu ajung pentru cel mai lung contract la cantitatea necesară, se semnează contracte mai scurte pentru toată cantitatea, nu contracte lungi pentru o parte din ea. Rafturile sunt pline din primele tick-uri, iar durata crește singură pe măsură ce intră încasări.
+- **Cel mult `max_cash_share` (70%) din numerar** intră în contractele noi ale unui tick.
+- **Coada la furnizor.** Comandăm doar cât încape acum la fiecare furnizor și cel mult cota noastră proporțională cu cererea; la furnizorii pe care piața îi va umple oferim un credit în plus, fără să depășim prețul următorului furnizor. Un contract rămas în coadă este anulat după `queue_patience_ticks` și oricum înainte de `endTick`, când ar pierde toată valoarea.
+
+### 6.3 Prima comandă și învățarea cererii
+
+Până la prima vânzare nu știm dacă cererea crezută este cea reală. Prima comandă este `initial_supply_share` (60%) din cererea crezută: dacă cererea reală e mai mică, pierderea e limitată; dacă e cea crezută, raftul se golește la un preț ceva mai mare și profitul scade cu sub 1% pentru două tick-uri. De la primele vânzări cantitățile se calculează din curba măsurată (E12).
+
+### 6.4 Verificări care rulează la fiecare decizie
+
+1. Comenzile unei decizii sunt verificate pe rând față de sold înainte de trimitere; cele care nu mai încap sunt sărite și numărate (`actions_skipped`).
+2. Soldul local se reconciliază cu `GET /teams/me` la reconectare, înaintea fiecărei oferte decisive și după orice scriere cu rezultat incert; la diferență, serverul are dreptate.
+3. O comandă cu rezultat incert (cerere trimisă, răspuns pierdut) **nu se retrimite**: ar putea crea un al doilea contract plătit. Următorul eveniment `contracts` arată dacă există.
+4. Cât timp imaginea contractelor este veche (stream întrerupt) nu se trimit nici comenzi, nici anulări; doar prețuri.
+
+### 6.5 Ce nu este implementat
+
+- Penalizarea de anulare nu este măsurată din rambursările primite; dacă organizatorii o ridică peste ~40%, rularea ar pierde bani până o oprim din configurare (`roll_contracts = false`).
+- Lungimea contractelor nu ține cont de riscul de coadă: un contract lung prins în coadă costă 20% din toată valoarea lui la anulare.
+- Valoarea în credite a unui magazin nu intră în plafonul de licitație; plafonul este o cotă din numerar. Lungimea jocului, necunoscută în timpul licitației, ar fi necesară pentru o evaluare în credite.
 5. Urmărirea profitului pe magazin și pe tick, ca să detectăm rapid un magazin care pierde bani.

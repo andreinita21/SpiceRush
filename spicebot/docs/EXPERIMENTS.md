@@ -155,6 +155,67 @@ Limitări comune: latențele sunt locale (sub 20 ms) și nu spun nimic despre pr
 - **Teste care fixează comportamentul:** `tests/unit/test_bot_lifecycle.py` (6 teste, pe un server simulat prin `httpx.MockTransport`).
 - **Limitări:** latență locală; o singură rulare după corecții; pauză de 3 s; nu a fost încercată o repornire în ultimele secunde ale unei runde de licitație (oferta decisivă a acelei runde s-ar pierde); două instanțe pe mașini diferite sunt doar detectate și raportate, nu rezolvate. Scorurile celor două rulări nu sunt comparabile între ele (magazine diferite la licitație).
 
+## E11 — Primele turnee în simulator: unde se câștigă
+
+- **Întrebare:** cât de bună este strategia de bază împotriva unor adversari diferiți și de unde îi vine rezultatul?
+- **Configurație:** `spicebot benchmark --family organizers`, 21 de echipe (botul nostru și 20 de adversari), hărți cu forma celor ale organizatorilor, 50–600 de tick-uri, parametri impliciți. La momentul rulării existau doar cei 7 adversari axați pe licitație, în versiuni intermediare; cifrele finale, cu toți cei 22, sunt în [BENCHMARKS.md](BENCHMARKS.md).
+- **Rezultat (12 jocuri):** strategia de bază a câștigat 42% din jocuri, a fost în primii 3 în 67% și în primii 7 în toate; toate cele 4 serii de câte 3 runde câștigate.
+- **Diagnosticul care a contat:** am separat rezultatul în *portofoliu* (clienții obținuți la licitație față de o împărțire egală) și *profit per client și tick* (operare). Strategia de bază avea portofoliul 1,93, adversarii 0,94–1,19, iar la operare toți boții rezonabili erau între 8,8 și 10,3 (maximul teoretic cu preț miop este 11,67 minus costul contractării). **Avantajul venea aproape integral din licitație**: botul alege magazine în zone unde vecinii rămân nevânduți și le ia în ultima clipă, pe sume mici (18% din buget, față de 60–70% la adversarii agresivi).
+- **Consecințe:** (1) îmbunătățirile de operare (contracte, preț) valorează câteva procente fiecare; (2) orice schimbare la licitație trebuie măsurată întâi pe portofoliu; (3) adversarii care învață să aleagă magazinele la fel reduc avantajul, deci familiile `mirror` și `selfplay` sunt testul relevant.
+- **Limitări:** adversari scriși de noi; 12 jocuri; hărți reconstruite.
+
+## E12 — Parametrii ascunși diferă de cei crezuți: de la faliment la 94–99% din optim
+
+- **Ipoteză de risc:** organizatorii pot rula concursul cu alți parametri economici decât cei impliciți (întrebarea O4). API-ul nu îi expune.
+- **Ce am găsit** (familiile `misbelief` și `randomized`, strategia de bază și prima variantă `adaptive` fără învățare): în jocurile cu elasticitate mai mică decât cea crezută botul **nu vindea nimic** și termina cu 0,12–0,18 din buget. Exemplu: `k` real 1,84 înseamnă preț de rezervare 40,5; botul, crezând `k = 3`, cerea 44–45, peste ce plătește oricine, și continua să cumpere marfă. Cu cerere per client mai mică decât cea crezută, comanda dublu, iar marfa se pierdea pe raft.
+- **Corecție:** `strategy/estimator.py` învață din vânzările proprii cererea per client și prețul de rezervare. Un tick cu marfă rămasă pe raft dă un punct exact al dreptei cererii; un raft golit dă o limită inferioară; un raft plin la care nu a cumpărat nimeni dă o limită superioară pentru prețul de rezervare. Până când curba este măsurată (două prețuri diferite cu marfă rămasă): prima comandă este 60% din cererea crezută, unul dintre magazine pornește cu un preț prudent și celălalt cu prețul crezut optim, iar un raft care se golește urcă prețul.
+- **Verificare izolată** (hartă de 4 magazine, un singur bot activ, 40 de tick-uri; profit = scor − 100.000):
+
+| Parametri reali (cerere per client, `k`) | Învață | Se încrede în valorile implicite | Cunoaște adevărul din start | Estimare finală |
+|---|---|---|---|---|
+| 1,5 / 3,0 (chiar cei impliciți) | 111.006 | 111.195 | 111.195 | 1,49 / 3,01 |
+| 1,5 / 1,84 | 18.215 | −90.776 | 19.230 | 1,47 / 1,85 |
+| 2,2 / 4,0 | 284.928 | 114.673 | 291.842 | 2,19 / 4,01 |
+| 0,9 / 2,4 | 37.265 | −89.958 | 38.310 | 0,92 / 2,39 |
+| 0,75 / 4,2 | 122.501 | 80.348 | 129.892 | 0,75 / 4,21 |
+| 2,4 / 1,9 | 28.163 | −90.776 | 28.245 | 2,41 / 1,91 |
+
+  Curba a fost măsurată în toate cazurile până la tick-ul 3–5. Când valorile implicite sunt corecte, învățarea costă 0,2% din profit.
+- **Două defecte găsite pe drum:** (1) starea „curbă măsurată” se baza pe varianța prețurilor, care scade când se adună observații la același preț, așa că botul reintra în explorare; acum se bazează pe suma abaterilor pătratice, care nu scade niciodată. (2) Când strategia anula un contract în aceeași decizie, stocul așteptat (din care deduce vânzările) era prea mare, iar un punct fals strica dreapta; memoria se corectează acum după decizie (`test_sales_are_read_against_the_stock_that_really_arrives`).
+- **În turnee** (24 de jocuri per familie, 14 adversari la momentul rulării, aceleași jocuri cu și fără învățare): `misbelief` 10,13 → 14,38 × buget în medie, cel mai slab joc 0,13 → 1,97; `randomized` 7,01 → 21,47; `organizers` 23,14 → 22,75.
+- **Limitări:** parametrii de rating și penalizarea de anulare nu sunt învățați (doar crezuți); modelul presupune cerere liniară, ca în codul serverului. Dacă serverul de producție calculează altfel cererea, estimatorul va potrivi cea mai apropiată dreaptă.
+
+## E13 — Riscul de a rămâne fără magazin (DNQ) când magazinele sunt puține
+
+- **De ce contează:** în clasamentul combinat, o echipă cu DNQ într-o rundă stă sub toate echipele clasificate, indiferent de scor.
+- **Ce am găsit:** cu tot atâtea magazine câte echipe și jumătate din echipe jucând strategia noastră (`scarce-mirror`), botul rămânea fără magazin în **21% din jocuri** (24 de jocuri; la fel și strategia de bază). Cauza: toate copiile licitează aceeași sumă în ultima clipă (loterie), iar regula de urgență pornea abia în ultimele 3 runde, când nu mai ajungeau magazinele.
+- **Încercări, pe aceleași jocuri:**
+
+| Variantă | DNQ în `scarce-mirror` | Efect în rest |
+|---|---|---|
+| Fără protecție suplimentară | 21% | — |
+| Tot bugetul de la prima rundă, când magazinele abia acoperă echipele | 0% | `scarce`: rang mediu 3,6 → 8,2; `scarce-parallel`: 2,3 → 11,0 (plătea 85% pe primul magazin apărut) |
+| Oferta urcă după fiecare ofertă pierdută, oriunde | 0% | în jocurile normale plătea 29–76% din buget fără motiv (`organizers`: 23,0 → 20,4) |
+| **Aleasă:** plafonul urcă cu penuria; oferta urcă doar după oferte pierdute *și* doar când e penurie; tot bugetul abia când rămân mai puține magazine decât echipe fără magazin și s-a pierdut deja o ofertă | 0% | `scarce`: rang mediu 4,7; `scarce-parallel`: 2,7; `organizers`, `mirror`: neschimbate |
+
+- **Alte două defecte găsite:** (1) într-o lume cu marfă scumpă față de buget, rezerva de capital de lucru depășea tot bugetul, toate ofertele ieșeau sub prețul vizibil și botul nu a licitat deloc în 26 de runde; rezerva este acum plafonată la 30% din numerar. (2) Varianta care licita absolut tot numerarul lăsa botul fără bani de marfă (avere medie 0,93 × buget); se păstrează acum o rezervă de ultimă instanță de 10%, din care vânzările refac numerarul (4,92 × buget, tot 0% DNQ).
+- **Verificare finală:** 5 familii × 48 de jocuri cu 22 de adversari: **0 DNQ în 240 de jocuri** pentru botul nostru și 0 în 1.440 de jocuri ale copiilor lui.
+- **Limitări:** zero din 240 nu înseamnă risc zero; limita superioară de încredere de 95% este în jur de 1,2%. Împotriva unor echipe care licitează tot bugetul din prima rundă, fără rezervă, protecția noastră intră în joc abia după prima ofertă pierdută.
+
+## E14 — Strategia `adaptive` pe serverul real
+
+- **Configurație:** ca în E8 (serverul local, harta Default, botul nostru și 3 boți de referință, 50 de tick-uri × 500 ms, runde de 2 s), cu `--set 'strategy.name="adaptive"'`.
+- **Rezultate** (`experiments/results/E14_adaptive_local_match_run1.json`, `..._run2.json`): locul 1 în ambele, 474.903 și 282.925; câte 2 magazine; 249 și 196 de acțiuni trimise, **0 respinse, 0 termene ratate, 0 erori de strategie**; decizie maximă 0,82 și 1,75 ms.
+- **Ce arată și ce nu:** că strategia nouă funcționează prin tot lanțul real (HTTP, SSE, starea locală). Nu arată că e mai bună decât cea de bază: scorurile nu sunt comparabile între rulări (alte magazine la licitație); comparația se face în simulator, pe aceleași jocuri.
+
+## E15 — Testul de integrare a picat cu strategia nouă: termene ratate
+
+- **Context:** după ce `adaptive` a devenit strategia implicită, `tests/integration/test_live_bot.py` (30 de tick-uri × 500 ms) a raportat 8 termene ratate.
+- **Cauză:** într-un joc de 30 de tick-uri limita de durată este 3, deci fiecare contract este înlocuit și anulat la fiecare tick: circa 8–10 scrieri pe tick, adică 16–20 pe secundă, peste limita pe care ne-o impuneam singuri (10 pe secundă). Cererile așteptau jetoane și depășeau fereastra de decizie. În plus, contractele noi se trimiteau unul după altul.
+- **Corecții:** toate acțiunile unei decizii pleacă simultan, după ce comenzile au fost verificate pe rând față de sold (decizia costă un singur drum dus-întors); limita proprie de scrieri este 30 pe secundă (serverul documentează 100).
+- **Verificare:** testele de integrare trec din nou (0 respinse, 0 termene ratate, 0 scrieri incerte).
+- **De reținut:** cu tick-uri de 2 s, cum este implicit pe server, aceeași strategie trimite sub 5 scrieri pe secundă.
+
 ## Neexecutat încă
 
 Latență și erori de rețea injectate între bot și server, limitele de trafic sub încărcare, ratinguri la limite, jocuri de sute sau mii de tick-uri pe serverul real, repornire chiar înaintea termenului unei runde de licitație.

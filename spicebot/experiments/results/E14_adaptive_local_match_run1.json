@@ -1,0 +1,82 @@
+{
+ "game_id": 19,
+ "us": "Team Crimson Ravens 9ef85918",
+ "elapsed_s": 77.6,
+ "standings": [
+  {
+   "rank": 1,
+   "teamName": "Team Crimson Ravens 9ef85918",
+   "finalScore": 474903,
+   "balance": 438624,
+   "totalRevenue": 786153,
+   "inventoryValue": 7308,
+   "contractRefundValue": 28971,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Coral Falcons 391df8cc",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Cosmic Eagles 7530ef13",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 4,
+   "teamName": "Team Lunar Tigers 307a41fb",
+   "finalScore": 98749,
+   "balance": 98749,
+   "totalRevenue": 14850,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  }
+ ],
+ "restarts": [],
+ "bot_summary": {
+  "games": [
+   {
+    "game": "it-fe45e6",
+    "tick": 50,
+    "rank": 1,
+    "teams": 4,
+    "score": 474903,
+    "classification": null,
+    "top": [
+     [
+      "Team Crimson Ravens 9ef85918",
+      474903,
+      null
+     ],
+     [
+      "Team Coral Falcons 391df8cc",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Cosmic Eagles 7530ef13",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Lunar Tigers 307a41fb",
+      98749,
+      null
+     ]
+    ]
+   }
+  ]
+ }
+}

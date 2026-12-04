@@ -26,8 +26,9 @@ from spicebot.rules.formulas import GameParams
 from spicebot.sim.adapter import apply, observe
 from spicebot.strategy.adaptive import AdaptiveAgent, AdaptiveConfig
 from spicebot.strategy.baseline import BaselineAgent, BaselineConfig
+from spicebot.strategy.fallback import FallbackAgent
 from spicebot.strategy.forecast import zone_pools
-from spicebot.strategy.registry import make_agent_from
+from spicebot.strategy.registry import make_agent, make_agent_from
 
 P = GameParams(1.5, 3.0, 0.8, 0.02, 0.05, 0.05, 3.0, 0.5, 5.0, 20, 0.1)
 RULES = AuctionRules(100_000, 10, 250, 500, 2, 1, 1_000_000)
@@ -491,3 +492,54 @@ def test_dear_goods_do_not_leave_the_bot_unable_to_bid() -> None:
     assert careful._first_store_pressure(last) == (1.0, 0.0), "one store left for two teams without one"
     assert careful.auction_bid(last, round_for(w, 3, high_bid=60_000, leader="A"), final=True) == 61_260
     assert short.balance == 70_000
+
+
+# ---------------------------------------------------------------- fallback
+
+
+class Broken:
+    name = "broken"
+
+    def __init__(self) -> None:
+        self.fail = True
+
+    def auction_bid(self, obs: Observation, rnd: Any, *, final: bool) -> int | None:
+        if self.fail:
+            raise ZeroDivisionError("bug in the new strategy")
+        return 7
+
+    def actions(self, obs: Observation) -> list[Any]:
+        if self.fail:
+            raise KeyError("bug in the new strategy")
+        return [SetPrice(1, 33)]
+
+
+def test_a_failing_strategy_is_answered_by_the_baseline_and_gets_the_next_call_again(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    broken = Broken()
+    baseline = BaselineAgent(BaselineConfig.from_strategy(STRATEGY))
+    agent = FallbackAgent(broken, baseline)
+    w = world()
+    obs = observe(w, "A", auction=RULES)
+    with caplog.at_level("ERROR", logger="spicebot.strategy"):
+        rescued = list(agent.actions(obs))
+    assert rescued == list(BaselineAgent(BaselineConfig.from_strategy(STRATEGY)).actions(obs)) != []
+    assert agent.failures == 1 and "strategy_failed_using_fallback" in caplog.text
+    auction = auction_observation(unsold(), "C", rules=RULES)
+    rnd = round_for(unsold(), 1, high_bid=10, leader="B")
+    assert agent.auction_bid(auction, rnd, final=True) == baseline.auction_bid(auction, rnd, final=True)
+    assert agent.failures == 2
+    broken.fail = False
+    assert agent.actions(obs) == [SetPrice(1, 33)] and agent.auction_bid(auction, rnd, final=True) == 7
+    assert agent.failures == 2 and agent.name == "broken"
+
+
+def test_live_play_wraps_the_adaptive_strategy_and_leaves_the_baseline_bare() -> None:
+    live = make_agent(make_settings({"strategy": {"name": "adaptive"}}, profile="simulation"))
+    assert isinstance(live, FallbackAgent) and isinstance(live.primary, AdaptiveAgent)
+    assert type(live.fallback) is BaselineAgent and live.name == "adaptive"
+    assert (
+        type(make_agent(make_settings({"strategy": {"name": "baseline"}}, profile="simulation")))
+        is BaselineAgent
+    )
