@@ -1,6 +1,6 @@
-# Strategie — observații din Faza 1
+# Strategie
 
-**Statut:** strategia principală nu este aleasă. Există o strategie de bază (secțiunea 5). Sunt oportunitățile și riscurile identificate din reguli, cu ce le susține și ce mai trebuie validat. Strategia principală se alege în Faza 4, după comparații în simulator față de un baseline.
+**Statut:** strategia folosită este `adaptive` (secțiunea 6): strategia de bază plus adăugiri măsurate una câte una în simulator, pe aceleași jocuri. Strategia de bază (secțiunea 5) rămâne înghețată, ca reper și ca variantă de rezervă dacă cea nouă eșuează. Secțiunile 1–4 sunt analiza din Faza 1, pe care se sprijină restul.
 
 Cifrele folosesc parametrii impliciți și harta Default: preț de rezervă ≈ 65,6; cost efectiv de aprovizionare ≈ 20,4 pe unitate. Sursa lor este studiul numeric E5 ([EXPERIMENTS.md](EXPERIMENTS.md)), care folosește formulele validate în E2. Cu alți parametri cifrele se schimbă, dar relațiile rămân.
 
@@ -59,9 +59,9 @@ Trei constatări fixează cadrul:
 | K9 | Optimizare excesivă pe adversarii simulați | Medie | Randomizarea parametrilor și a adversarilor; scenarii de evaluare separate. |
 | K10 | Timp insuficient până duminică | Mare | Ordine de priorități: robustețe, apoi licitație și aprovizionare, apoi optimizare. |
 
-## 5. Strategia de bază (implementată)
+## 5. Strategia de bază (reper și rezervă)
 
-`strategy/baseline.py` este reperul față de care se măsoară orice îmbunătățire și varianta de rezervă. Toți parametrii ei sunt în `[strategy.baseline]` din `config/defaults.toml`; valorile de acolo sunt puncte de plecare necalibrate.
+`strategy/baseline.py` este reperul față de care se măsoară orice îmbunătățire și varianta de rezervă. Toți parametrii ei sunt în `[strategy.baseline]` din `config/defaults.toml`. Nu se mai modifică: orice schimbare de comportament se face în `adaptive`, ca reperul să rămână același.
 
 | Decizie | Ce face | Ce nu face încă |
 |---|---|---|
@@ -69,16 +69,45 @@ Trei constatări fixează cadrul:
 | Preț | La fiecare tick, prețul care maximizează profitul tick-ului pentru stocul care va fi pe raft; raft gol înseamnă preț peste cel de rezervă | Nu investește în rating; nu reacționează la prețurile rivalilor |
 | Aprovizionare | Ține livrările la nivelul vânzărilor așteptate, recomandă cu două tick-uri înainte de expirare, împarte comanda pe furnizori în cota proporțională, anulează ce stă în coadă sau depășește clar cererea | Nu anulează cu un tick înainte de expirare; nu planifică reînnoirea la același furnizor plin; nu estimează parametrii ascunși |
 
-Rezultate măsurate până acum (E7, E8): fără acțiuni respinse, fără termene ratate, risipă sub 0,2%, profit de 90–140 de mii pe echipă în 50 de tick-uri împotriva propriilor copii și scoruri de 344–448 de mii împotriva boților de referință. Nu există încă nicio măsurătoare împotriva unor adversari competenți.
+Rezultate măsurate: fără acțiuni respinse și fără termene ratate pe serverul local (E7, E8); în simulator, împotriva celor 22 de adversari, câștigă mai ales prin alegerea magazinelor la licitație (E11). Slăbiciunile găsite: vinde zero sau comandă dublu când parametrii ascunși diferă de cei crezuți (E12), rămâne fără magazin în o cincime din jocurile cu penurie și adversari care joacă la fel (E13), nu poate licita când marfa e scumpă față de buget (E13).
 
-## 6. Abordări de evaluat în Faza 4
+## 6. Strategia folosită: `adaptive`
 
-| Componentă | Candidat principal | De ce | Alternativă de comparat |
-|---|---|---|---|
-| Preț și aprovizionare pe tick | Optimizare directă pe modelul exact al tick-ului | Vânzările sunt deterministe; căutarea pe o grilă de prețuri întregi e ieftină. | Reguli fixe (baseline). |
-| Traiectoria prețului pe orizont | Căutare pe orizont cu modelul de rating și cu ipoteze despre rivali | Ratingul este o stare care se acumulează. | Preț miop (baseline). |
-| Licitație | Evaluare a magazinului prin model + valoare de opțiune asupra rundelor rămase | Avem mai multe șanse la un bun cu cerere de două unități. | Fracție fixă din buget (baseline). |
-| Modelarea adversarilor | Estimatori simpli, actualizați la fiecare tick, din date publice | Datele sunt puține și structura e cunoscută. | Fără modelare (baseline). |
-| Reglarea parametrilor strategiei | Căutare aleatoare sau evolutivă în simulator | Simulatorul e exact și rapid. | Valori alese manual. |
+`strategy/adaptive.py` moștenește strategia de bază și îi schimbă comportamentul doar prin adăugirile de mai jos. Fiecare are un comutator în `[strategy.adaptive]`; cu toate oprite, botul joacă identic cu cel de bază (există un test pentru asta). Cifrele complete, pe familii de scenarii, sunt în [BENCHMARKS.md](BENCHMARKS.md).
+
+| Adăugire | Ce face | De ce | Comutator | Dovadă |
+|---|---|---|---|---|
+| Învățarea cererii | Prețurile de început sunt prudente și diferite între magazine; din vânzările proprii se măsoară cererea per client și prețul de rezervare, care înlocuiesc valorile crezute | Parametrii nu sunt expuși de API și pot diferi de cei impliciți; cu valori greșite botul de bază vinde zero | `learn_demand` | E12: 94–99% din profitul unui bot care știe adevărul; costă 0,2% când valorile implicite sunt corecte |
+| Niciodată fără magazin | Plafonul pentru primul magazin urcă odată cu penuria; oferta urcă doar când ofertele noastre pierd; tot bugetul (minus o rezervă de ultimă instanță) când rămân mai puține magazine decât echipe fără magazin | DNQ într-o rundă ne pune sub toate echipele clasificate | `first_store_cover`, `loss_escalation`, `max_reserve_share`, `last_resort_reserve_share` | E13: 21% → 0% DNQ în scenariul cel mai greu; 0 din 240 de jocuri |
+| Rularea contractelor | Înlocuiește fiecare contract cu două tick-uri înainte de sfârșit și îl anulează cu un tick înainte, după ce înlocuitorul livrează | Rambursarea pentru două tick-uri valorează mai mult decât ultima livrare | `roll_contracts`, `min_roll_duration` | +15% profit pe aceeași hartă la 50 de tick-uri; câștigul scade cu lungimea jocului |
+| Lungimea contractului după numerar | Contracte mai scurte pentru toată cantitatea, când banii nu ajung pentru cele lungi | Rafturi pline din primele tick-uri | `cash_aware_duration` | efect mic și nesemnificativ statistic în turnee; păstrat pentru că ajută când numerarul e puțin (după o licitație scumpă) |
+| Preț pentru rating | Alege prețul care maximizează profitul tick-ului plus valoarea estimată a schimbării de rating până la sfârșitul jocului; prețul rivalilor se deduce din mișcarea propriului rating | Un preț sub media zonei crește ratingul, deci cota de clienți pentru tot restul jocului | `rating_weight`, `rival_price_memory`, `min_margin`, `assumed_ticks` | +6% avere netă în medie, +10% la 600 de tick-uri; rezultatul e aproape același pentru ponderi între 0,25 și 1 |
+| Mai multe runde deschise deodată | Oferta decisivă merge la cel mai bun magazin al lotului; un vecin cu ofertant vizibil contează drept concurent; o ofertă timpurie pentru al doilea magazin | În `ZONE_PARALLEL` încape o singură ofertă în ultima clipă | `parallel_select` | familiile `organizers-parallel` și `scarce-parallel` |
+
+### Cum decide, pe scurt
+
+**Licitație.** Pentru fiecare magazin scos la licitație calculează *atractivitatea*: populația zonelor lui împărțită la numărul de magazine care vor avea proprietar acolo (cele deja vândute, plus cele încă nelicitate, ponderate cu șansa de a fi cumpărate). Licitează doar pe magazinele apropiate de cel mai bun încă disponibil (`min_quality`) și doar în ultima fereastră de polling a rundei, când oferta nu mai poate fi contracarată. Excepția este primul magazin în condiții de penurie (tabelul de mai sus).
+
+**Preț.** Vânzările tick-ului următor sunt determinate de ratingurile deja publicate, de prețul nostru și de stoc, deci prețul se alege printr-o căutare exactă pe prețuri întregi. Cu raft plin: prețul care maximizează profitul plus valoarea ratingului. Cu marfă puțină: prețul la care cererea egalează stocul. Cu raft gol: un preț peste cel de rezervare, la care nimeni nu vrea să cumpere, deci nu există cerere neservită și ratingul nu este penalizat.
+
+**Aprovizionare.** Livrările se țin la nivelul vânzărilor planificate, cu un mic tampon doar cât raftul e sub țintă. Comenzile se împart pe furnizorii care au loc acum; contractele se rulează; surplusul și contractele blocate în coadă se anulează.
+
+### Ce citește despre rivali
+
+- **Prețul lor efectiv**, pentru fiecare magazin al nostru care are concurenți: prețul care explică cel mai bine cum s-a mișcat ratingul nostru la ultimul tick (termenul de preț din formula ratingului depinde de media ponderată a zonei). Estimarea se netezește în timp.
+- **Concurența la licitație**: fiecare ofertă decisivă pierdută este dovada că și alții licitează în ultima clipă; contează doar când magazinele sunt puține.
+- **Cererea totală la furnizori**: calculată din date publice (cine deține ce, cu ce rating), ca să nu ne înghesuim la furnizorul pe care îl va umple toată piața.
+
+Nu modelează individual fiecare echipă și nu prezice ofertele lor.
+
+## 7. Ce rămâne de evaluat
+
+| Idee | De ce ar conta | De ce nu e făcută |
+|---|---|---|
+| Plafon de licitație în credite (valoarea magazinului × lungimea jocului) | Soldul necheltuit valorează puțin la final, iar magazinele mai bune mult | Lungimea jocului nu este cunoscută în timpul licitației; calibrarea cotelor și a pragului de calitate dă deja cea mai mare parte din câștig |
+| Memorie între runde (lungimea jocului, parametrii măsurați) | Runda 1 ne spune ce nu spune API-ul | Organizatorii pot schimba setările între runde; trebuie făcută ca punct de plecare verificat, nu ca certitudine |
+| Măsurarea penalizării de anulare și a parametrilor de rating | Rularea contractelor și valoarea ratingului depind de ele | Efect mic în intervalul ±40% testat |
+| Reacție la războaie de preț | Dacă mai multe echipe coboară prețul pentru rating, marjele scad pentru toți | În familiile `mirror` și `selfplay` nu am măsurat pierderi față de strategia de bază |
+| Sfârșitul jocului cu lungime doar estimată | Ultimele contracte pot depăși finalul (pierdere de 20% din ce rămâne) | Câteva mii de credite la un scor de sute de mii |
 
 Nu propunem învățare prin întărire sau rețele neuronale: regulile sunt cunoscute exact, timpul e scurt, iar un model analitic verificabil e mai ușor de apărat și la pitch.

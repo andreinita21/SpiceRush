@@ -27,18 +27,24 @@ from spicebot.logging_setup import configure_logging
 
 
 def _parse_set(pairs: Sequence[str]) -> dict[str, dict[str, Any]]:
-    """Turn ``section.key=value`` arguments into configuration overrides (values parsed as JSON)."""
+    """Turn ``section.key=value`` arguments into configuration overrides (values parsed as JSON).
+    Deeper names address nested tables: ``strategy.adaptive.roll_contracts=false``."""
     out: dict[str, dict[str, Any]] = {}
     for pair in pairs:
         name, sep, raw = pair.partition("=")
-        section, dot, key = name.partition(".")
-        if not sep or not dot or not section or not key:
+        section, *path = name.split(".")
+        if not sep or not section or not path or not all(path):
             raise ConfigError(f"--set expects section.key=value, got {pair!r}")
         try:
             value = json.loads(raw)
         except ValueError:
             value = raw
-        out.setdefault(section, {})[key] = value
+        target = out.setdefault(section, {})
+        for part in path[:-1]:
+            target = target.setdefault(part, {})
+            if not isinstance(target, dict):
+                raise ConfigError(f"--set {pair!r}: {part!r} is a value, not a table")
+        target[path[-1]] = value
     return out
 
 

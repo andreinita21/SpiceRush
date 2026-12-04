@@ -298,6 +298,16 @@ def read_dotenv(path: Path) -> dict[str, str]:
     return out
 
 
+def _scalar(text: str) -> Any:
+    """``true``, ``0.5``, ``12`` or ``"quoted"`` as their value; anything else as the text itself."""
+    import json
+
+    try:
+        return json.loads(text)
+    except ValueError:
+        return text.strip()
+
+
 def _read_toml(path: Path) -> dict[str, Any]:
     try:
         with path.open("rb") as fh:
@@ -447,6 +457,19 @@ def load_settings(
     env_keys: dict[str, set[str]] = {}
 
     def set_from_env(section: str, key: str, value: str, var: str) -> None:
+        if section in _FREE_SECTIONS:
+            # Free-form sections may be nested: SPICEBOT_STRATEGY__ADAPTIVE__ROLL_CONTRACTS=false.
+            # Their values have no declared type, so they are read like TOML/JSON scalars.
+            path = key.split("__")
+            if not all(path):
+                raise ConfigError(f"{var}: empty name between '__'")
+            target = merged.setdefault(section, {})
+            for part in path[:-1]:
+                if not isinstance(target.setdefault(part, {}), dict):
+                    raise ConfigError(f"{var}: {section}.{part} is a value, not a table")
+                target = target[part]
+            target[path[-1]] = _scalar(value)
+            return
         if section not in _SECTIONS:
             raise ConfigError(f"{var}: unknown configuration section {section!r}")
         merged.setdefault(section, {})[key] = value
@@ -468,7 +491,10 @@ def load_settings(
     for section, values in (overrides or {}).items():
         if section not in _SECTIONS and section not in _FREE_SECTIONS:
             raise ConfigError(f"override: unknown configuration section {section!r}")
-        merged.setdefault(section, {}).update(values)
+        if section in _FREE_SECTIONS:
+            _deep_update(merged.setdefault(section, {}), values)  # change one key, keep the rest
+        else:
+            merged.setdefault(section, {}).update(values)
         env_keys.get(section, set()).difference_update(values)
 
     built = {

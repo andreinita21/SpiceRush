@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -184,3 +185,62 @@ def test_strategy_section_is_free_form_and_merges_deeply(tmp_path: Path) -> None
     assert s.strategy["baseline"]["share_first"] == 0.5  # overridden by the profile
     assert s.strategy["baseline"]["min_duration"] == shipped["baseline"]["min_duration"]  # the rest is kept
     assert s.strategy["custom"] == {"anything": "goes"}
+
+
+# ---------------------------------------------------------------- strategy switches at run time
+
+
+def test_one_strategy_switch_can_be_changed_without_touching_the_rest() -> None:
+    from spicebot.cli import _parse_set
+
+    overrides = _parse_set(
+        ["strategy.adaptive.roll_contracts=false", "strategy.name=baseline", "http.max_connections=4"]
+    )
+    assert overrides == {
+        "strategy": {"adaptive": {"roll_contracts": False}, "name": "baseline"},
+        "http": {"max_connections": 4},
+    }
+    base = make_settings(profile="simulation")
+    changed = make_settings(overrides, profile="simulation")
+    assert changed.strategy["name"] == "baseline" and changed.http.max_connections == 4
+    assert changed.strategy["adaptive"]["roll_contracts"] is False
+    untouched = {k: v for k, v in changed.strategy["adaptive"].items() if k != "roll_contracts"}
+    assert untouched == {k: v for k, v in base.strategy["adaptive"].items() if k != "roll_contracts"}
+    assert changed.strategy["baseline"] == base.strategy["baseline"]
+
+
+def test_strategy_switches_can_come_from_the_environment() -> None:
+    env = {
+        "SPICEBOT_STRATEGY__NAME": "baseline",
+        "SPICEBOT_STRATEGY__ADAPTIVE__RATING_WEIGHT": "0.25",
+        "SPICEBOT_STRATEGY__ADAPTIVE__LEARN_DEMAND": "false",
+    }
+    s = make_settings(profile="simulation", env=env)
+    assert s.strategy["name"] == "baseline"
+    assert s.strategy["adaptive"]["rating_weight"] == 0.25 and s.strategy["adaptive"]["learn_demand"] is False
+    assert s.strategy["adaptive"]["roll_contracts"] is True, "other keys keep their file values"
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"strategy": {"adaptive.roll_contracts": False}},  # a dotted name is not a nested table
+        {"strategy": {"adaptve": {"roll_contracts": False}}},  # misspelt strategy
+        {"strategy": {"adaptive": {"roll_contract": False}}},  # misspelt switch
+        {"strategy": {"adaptive": {"rating_weight": "high"}}},  # wrong type
+    ],
+)
+def test_a_strategy_setting_that_would_be_ignored_is_an_error(bad: dict[str, Any]) -> None:
+    from spicebot.strategy.registry import make_agent
+
+    settings = make_settings(bad, profile="simulation")
+    with pytest.raises(ConfigError):
+        make_agent(settings)
+
+
+def test_malformed_set_arguments_are_rejected() -> None:
+    from spicebot.cli import _parse_set
+
+    for bad in ("strategy=1", "strategy.=1", ".name=1", "strategy.name", "strategy..x=1"):
+        with pytest.raises(ConfigError):
+            _parse_set([bad])

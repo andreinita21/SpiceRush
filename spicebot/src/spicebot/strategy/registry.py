@@ -19,6 +19,12 @@ STRATEGIES = ("baseline", "adaptive")
 
 def make_agent_from(strategy: Mapping[str, Any]) -> Agent:
     """Build the agent described by a ``[strategy]`` table (``name`` plus that strategy's own table)."""
+    unknown = sorted(set(strategy) - {"name", *STRATEGIES})
+    if unknown:
+        # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+        raise ConfigError(
+            f"[strategy] unknown key(s): {', '.join(unknown)} (expected name or a table of {', '.join(STRATEGIES)})"
+        )
     name = strategy.get("name")
     if name == "baseline":
         return BaselineAgent(BaselineConfig.from_strategy(strategy))

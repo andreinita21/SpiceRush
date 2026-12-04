@@ -1,22 +1,22 @@
 # Lista de verificare pentru ziua concursului
 
-**Statut: preliminară.** Acoperă ce există în cod acum. Se completează după simulator, calibrare și testele de stres. Nimic de aici nu a fost exersat pe serverul de producție.
+Tot ce e bifabil aici a fost exersat pe serverul **local** al organizatorilor. Nimic nu a fost rulat pe serverul de producție; primele minute de acolo sunt și primul test real.
 
 ## Cu o zi înainte
 
 - [ ] `git pull` pe branch-ul `spicebot`; `./scripts/setup.sh` rulează fără erori pe laptopul de concurs.
 - [ ] `make test` trece. Cu serverul local pornit, trece și `make test-integration`.
-- [ ] Un meci local complet cu `experiments/local_match.py` se termină cu „termene ratate: 0” și „acțiuni respinse: 0”.
-- [ ] `git fetch upstream` nu aduce modificări ale serverului. Dacă aduce: reluat testul „golden” și testele de integrare pe serverul nou.
-- [ ] Laptopul rămâne alimentat și nu intră în repaus (setări de energie).
+- [ ] Un meci local complet cu `experiments/local_match.py` se termină cu `deadlines_missed: 0`, `actions_rejected: 0`, `strategy_fallbacks: 0`.
+- [ ] `git fetch upstream` nu aduce modificări ale serverului. Dacă aduce: reluat testul „golden” (`tests/unit/test_rules_golden.py`) și testele de integrare pe serverul nou.
+- [ ] Laptopul rămâne alimentat și nu intră în repaus (setări de energie). Rețea prin cablu dacă se poate.
 
 ## Dimineața, după ce primim URL-ul și cheia
 
-- [ ] În `.env`: `SPICEBOT_PROFILE=production`, `SPICEBOT_URL=<url>`, `SPICEBOT_API_KEY=<cheie>`. Cheia nu se scrie în niciun alt fișier.
-- [ ] Valorile anunțate de organizatori merg în `[overrides]` (de exemplu `SPICEBOT_OVERRIDES__PLAYING_TICKS=…`). Doar ce a fost confirmat explicit.
-- [ ] `make check-config` afișează configurarea așteptată, cu cheia mascată.
+- [ ] În `.env`: `SPICEBOT_PROFILE=production`, `SPICEBOT_URL=<url>`, `SPICEBOT_API_KEY=<cheie>`. Cheia nu se scrie în niciun alt fișier și nu se trimite pe chat.
+- [ ] Valorile **anunțate explicit** de organizatori merg în `[overrides]`, de exemplu `SPICEBOT_OVERRIDES__PLAYING_TICKS=…`. Ce nu a fost anunțat rămâne nesetat: botul descoperă sau învață singur (limita de durată a contractelor, intervalul de tick, cererea).
+- [ ] `make check-config` afișează configurarea așteptată, cu cheia mascată și `strategy.name = adaptive`.
 - [ ] `make smoke` raportează `"ok": true`. De notat din raport: faza, numărul de magazine și de echipe, `stores_per_team_slot`, `zone_membership_available`, latența p95 și incertitudinea ceasului.
-- [ ] Dacă `stores_per_team_slot` este sub 1: nu ajung magazine pentru toți, deci regula „nu rămâne fără magazin” contează în această rundă.
+- [ ] Dacă `stores_per_team_slot` este sub 1: nu ajung magazine pentru toți. Botul tratează singur situația (plătește mai mult pentru primul magazin); de știut doar că runda va fi scumpă.
 
 ## Înaintea fiecărei runde
 
@@ -27,18 +27,55 @@
 ## În timpul rundei
 
 - Nu se intervine. Botul se resincronizează singur după o deconectare.
-- De urmărit în log: `store_won` (cel puțin unul), `playing_started`, `game_length_inferred`; apoi lipsa mesajelor `order_rejected`, `order_uncertain`, `tick_watchdog`, `stream_disconnected`.
-- Dacă procesul moare: se repornește cu aceeași comandă (`uv run spicebot run`). Starea se reface din server; contractele și stocul vin în instantaneul de pe stream. Exersat pe serverul local, în licitație și în joc (E10).
-- Dacă repornirea este refuzată cu „another bot is already running”: procesul vechi încă trăiește. Se oprește acela (`pkill -f "spicebot run"`), apoi se repornește. `--no-instance-lock` doar dacă e sigur că nu mai rulează nimic.
-- `deciding_without_stream` în log înseamnă că stream-ul tace și botul ajustează doar prețurile din ce citește prin polling; comenzile se reiau singure când revine stream-ul.
+- De urmărit în log, în ordine: `store_won` (cel puțin unul), `playing_started`, `game_length_inferred`.
+- Semnale de problemă și ce înseamnă:
+
+| În log | Înseamnă | De făcut |
+|---|---|---|
+| `no_store_owned` | am rămas fără magazin (DNQ în această rundă) | nimic în rundă; de analizat jurnalul licitației după |
+| `stream_contested` | altcineva folosește cheia noastră | oprit celălalt client |
+| `tick_watchdog`, `deciding_without_stream` | stream-ul tace; botul ajustează doar prețurile din ce citește prin polling | verificată rețeaua; comenzile se reiau singure când revine stream-ul |
+| `order_uncertain` | o comandă a plecat și răspunsul s-a pierdut; **nu** a fost retrimisă | nimic; următorul eveniment `contracts` arată dacă există |
+| `strategy_failed_using_fallback` | strategia `adaptive` a aruncat o excepție; apelul a fost preluat de strategia de bază | dacă se repetă la fiecare tick, vezi „Comutatoare” mai jos, după rundă |
+| `order_rejected` repetat | serverul refuză contractele (reguli diferite de cele știute?) | de citit mesajul de eroare; după rundă |
+
+- Dacă procesul moare: se repornește cu aceeași comandă (`uv run spicebot run`). Starea se reface din server, în orice fază. Exersat pe serverul local, în licitație și în joc (E10).
+- Dacă repornirea este refuzată cu „another bot is already running”: procesul vechi încă trăiește. Se oprește acela, apoi se repornește:
+
+```bash
+pkill -f "spicebot run"
+```
+
+  `--no-instance-lock` doar dacă e sigur că nu mai rulează nimic.
 
 ## După rundă
 
 - [ ] De salvat scorul și rezultatul din `game_finished` și fișierele din `var/`.
-- [ ] De verificat contoarele de la `bot_stopped`: `deadlines_missed`, `actions_rejected`, `uncertain_writes`, `agent_errors`.
-- [ ] Orice schimbare de cod între runde trece prin `make test` înainte de repornire.
-- [ ] Botul lăsat pornit așteaptă singur lobby-ul următor (`lifecycle.forever = true`). După o schimbare de cod trebuie repornit.
+- [ ] De verificat contoarele de la `bot_stopped`: `deadlines_missed`, `actions_rejected`, `uncertain_writes`, `agent_errors`, `strategy_fallbacks`. Toate ar trebui să fie 0 sau aproape.
+- [ ] De notat tick-ul final și limita de durată din `game_length_inferred`: raportul lor spune dacă fracția de durată este cea implicită (0,1). Dacă lungimea rundei a fost aflată și organizatorii confirmă că rămâne aceeași, se poate seta `SPICEBOT_OVERRIDES__PLAYING_TICKS`.
+- [ ] Orice schimbare de cod sau de configurare între runde trece prin `make test` și `make check-config` înainte de repornire.
+- [ ] Botul lăsat pornit așteaptă singur lobby-ul următor (`lifecycle.forever = true`). După o schimbare de cod sau de configurare trebuie repornit.
 
-## Ce lipsește încă din această listă
+## Comutatoare, fără editat fișiere
 
-Comportamentul la latență mare și la erori de rețea, parametri de strategie calibrați, procedura pentru cazul în care serverul de producție diferă de cel din repository.
+O variabilă de mediu în `.env` sau un `--set` la pornire. O cheie scrisă greșit oprește botul la pornire cu un mesaj de eroare, nu este ignorată.
+
+| Vreau să… | Setare |
+|---|---|
+| joc cu strategia de bază | `SPICEBOT_STRATEGY__NAME=baseline` |
+| opresc rularea contractelor (de exemplu dacă penalizarea de anulare e mult peste 20%) | `SPICEBOT_STRATEGY__ADAPTIVE__ROLL_CONTRACTS=false` |
+| opresc prețul orientat spre rating | `SPICEBOT_STRATEGY__ADAPTIVE__RATING_WEIGHT=0` |
+| opresc învățarea cererii | `SPICEBOT_STRATEGY__ADAPTIVE__LEARN_DEMAND=false` |
+| văd mai mult în log | `SPICEBOT_RUNTIME__LOG_LEVEL=DEBUG` |
+
+Efectul oricărei schimbări se poate măsura înainte, în simulator, pe aceleași jocuri:
+
+```bash
+uv run spicebot benchmark --family organizers --games 30 --variant "proba:roll_contracts=false"
+```
+
+## Ce nu acoperă această listă
+
+- Serverul de producție nu a fost atins. Latența reală, eventualele proxy-uri și limitele de trafic de acolo sunt necunoscute (O13); botul le măsoară și se adaptează, dar asta nu a fost văzut decât local, inclusiv printr-un proxy care adaugă latență și taie conexiuni (E17).
+- Dacă regulile serverului de producție diferă de cele din repository (O6), testul „golden” nu ne mai protejează. Primul semn ar fi `order_rejected` sau vânzări diferite de cele prezise; învățarea cererii acoperă doar parametrii de cerere.
+- Parametrii de licitație au fost calibrați împotriva adversarilor din simulator, scriși de noi.

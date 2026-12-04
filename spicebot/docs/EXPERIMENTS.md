@@ -206,6 +206,7 @@ Limitări comune: latențele sunt locale (sub 20 ms) și nu spun nimic despre pr
 
 - **Configurație:** ca în E8 (serverul local, harta Default, botul nostru și 3 boți de referință, 50 de tick-uri × 500 ms, runde de 2 s), cu `--set 'strategy.name="adaptive"'`.
 - **Rezultate** (`experiments/results/E14_adaptive_local_match_run1.json`, `..._run2.json`): locul 1 în ambele, 474.903 și 282.925; câte 2 magazine; 249 și 196 de acțiuni trimise, **0 respinse, 0 termene ratate, 0 erori de strategie**; decizie maximă 0,82 și 1,75 ms.
+- **Licitație `ZONE_PARALLEL`** (`--auction-strategy ZONE_PARALLEL`, tick-uri de 1 s, runde de 6 s; `experiments/results/E14_adaptive_local_match_zone_parallel.json`): locul 1 cu 321.330 și 2 magazine. Primul a fost luat cu oferta din ultima clipă a unui lot, al doilea cu o ofertă timpurie în lotul următor, pe care boții de referință nu au depășit-o; 206 acțiuni trimise, 0 respinse, 0 termene ratate. Este prima rulare pe serverul real a căii cu mai multe runde deschise deodată.
 - **Ce arată și ce nu:** că strategia nouă funcționează prin tot lanțul real (HTTP, SSE, starea locală). Nu arată că e mai bună decât cea de bază: scorurile nu sunt comparabile între rulări (alte magazine la licitație); comparația se face în simulator, pe aceleași jocuri.
 
 ## E15 — Testul de integrare a picat cu strategia nouă: termene ratate
@@ -216,6 +217,24 @@ Limitări comune: latențele sunt locale (sub 20 ms) și nu spun nimic despre pr
 - **Verificare:** testele de integrare trec din nou (0 respinse, 0 termene ratate, 0 scrieri incerte).
 - **De reținut:** cu tick-uri de 2 s, cum este implicit pe server, aceeași strategie trimite sub 5 scrieri pe secundă.
 
+## E17 — Rețea cu latență și conexiuni tăiate, între bot și serverul local
+
+- **Ipoteză:** cu latență mare și variabilă și cu conexiuni care cad, botul rămâne funcțional: câștigă magazine, nu retrimite plăți, nu rămâne blocat.
+- **Configurație:** `experiments/chaos_proxy.py`, un proxy TCP prin care trece **doar** botul nostru (boții de referință se conectează direct): întârzie fiecare bucată de date și taie brusc o parte din conexiuni. Harta Default, 3 boți de referință, 50 de tick-uri × 2 s (intervalul implicit al serverului), runde de licitație de 4 s. Comandă: `uv run python experiments/local_match.py --rivals 3 --ticks 50 --tick-ms 2000 --round-s 4 --playbot-contract-dur 5 --chaos <latență>,<variație>,<rată> --playbot <cale>`.
+- **Rezultate** (`experiments/results/E17_chaos_match_150ms_run1.json`, `E17_chaos_match_400ms_run1.json`):
+
+| Rețea (dus-întors) | Loc, scor, magazine | Oferte | Acțiuni trimise / respinse | Termene ratate | Scrieri incerte | Erori de transport | p95 `POST /contracts` |
+|---|---|---|---|---|---|---|---|
+| 150 ± 100 ms, 3% conexiuni tăiate | 1, 529.370, 2 | 3 acceptate, una depășită după ce a ajuns prea devreme | 202 / 0 | 0 | 0 | 1 | 244 ms |
+| 400 ± 250 ms, 10% conexiuni tăiate | 1, 513.553, 2 | 3 acceptate, una pierdută (fără răspuns) | 275 / 0 | 3 | 1 | 31 | 649 ms |
+
+- **Observații:**
+  - Oferta „din ultima clipă” nu mai este garantat invizibilă când latența variază cu sute de milisecunde: botul o trimite mai devreme ca să nu rateze termenul, iar uneori ajunge cu mai mult de un interval de polling înainte de închidere și un rival apucă să răspundă. În ambele meciuri a pierdut astfel câte o rundă și a câștigat runde următoare.
+  - Comanda cu răspuns pierdut nu a fost retrimisă (`order_uncertain`); soldul a fost recitit de la server.
+  - În al doilea meci faza de joc a fost observată abia la tick-ul 1, deci primele contracte au plecat cu un tick mai târziu decât ar fi putut.
+  - Întrerupătorul de circuit nu s-a deschis; stream-ul a fost refăcut după fiecare tăiere.
+- **Limitări:** un singur meci per configurație; adversari slabi; latența adăugată este simetrică și uniformă, nu are rafale; proxy-ul nu simulează pierderi de pachete la nivel TCP, ci doar conexiuni închise.
+
 ## Neexecutat încă
 
-Latență și erori de rețea injectate între bot și server, limitele de trafic sub încărcare, ratinguri la limite, jocuri de sute sau mii de tick-uri pe serverul real, repornire chiar înaintea termenului unei runde de licitație.
+Limitele de trafic sub încărcare, ratinguri la limite, jocuri de sute sau mii de tick-uri pe serverul real, repornire chiar înaintea termenului unei runde de licitație, licitație `ZONE_PARALLEL` pe serverul real împotriva unor adversari care licitează serios, orice rulare pe serverul de producție.

@@ -1,0 +1,83 @@
+{
+ "game_id": 28,
+ "us": "Team Crimson Badgers 11d5920d",
+ "elapsed_s": 99.0,
+ "standings": [
+  {
+   "rank": 1,
+   "teamName": "Team Crimson Badgers 11d5920d",
+   "finalScore": 321330,
+   "balance": 299109,
+   "totalRevenue": 452884,
+   "inventoryValue": 5094,
+   "contractRefundValue": 17127,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Jade Falcons a4d939c7",
+   "finalScore": 98819,
+   "balance": 98819,
+   "totalRevenue": 13770,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Silver Otters 2475931c",
+   "finalScore": 98819,
+   "balance": 98819,
+   "totalRevenue": 13770,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  },
+  {
+   "rank": 4,
+   "teamName": "Team Mighty Cobras 683c3d9e",
+   "finalScore": 98749,
+   "balance": 98749,
+   "totalRevenue": 14850,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  }
+ ],
+ "restarts": [],
+ "chaos": null,
+ "bot_summary": {
+  "games": [
+   {
+    "game": "it-ea8fc9",
+    "tick": 50,
+    "rank": 1,
+    "teams": 4,
+    "score": 321330,
+    "classification": null,
+    "top": [
+     [
+      "Team Crimson Badgers 11d5920d",
+      321330,
+      null
+     ],
+     [
+      "Team Jade Falcons a4d939c7",
+      98819,
+      null
+     ],
+     [
+      "Team Silver Otters 2475931c",
+      98819,
+      null
+     ],
+     [
+      "Team Mighty Cobras 683c3d9e",
+      98749,
+      null
+     ]
+    ]
+   }
+  ]
+ }
+}

@@ -8,11 +8,12 @@ Tot ce produce echipa stă în acest director. Restul repository-ului (`README.m
 |---|---|
 | 1. Cercetare și înțelegere | Încheiată: reguli extrase din manual, slide-uri și cod, validate pe serverul local. |
 | 2. Mediu și arhitectură | Încheiată: mediu reproductibil, configurare stratificată, client REST și flux SSE robuste, verificare înainte de rundă. |
-| 3. Simulator și adversari | Parțial: motorul de reguli este în pachet și reproduce exact un joc înregistrat de pe server. Lipsesc licitația simulată, generatorul de hărți și cei 20 de adversari. |
-| 4. Strategie | Parțial: există strategia de bază și botul complet pentru serverul real. Strategia principală nu este aleasă. |
-| 5–6. Optimizare, producție | Neîncepute, în afara unei liste de verificare preliminare. |
+| 3. Simulator și adversari | Încheiată: licitație, hărți, jocuri complete, 22 de adversari, turnee pereche în paralel ([SIMULATION.md](docs/SIMULATION.md)). |
+| 4. Strategie | Strategia `adaptive` este cea implicită; cea de bază rămâne reper și rezervă ([STRATEGY.md](docs/STRATEGY.md)). |
+| 5. Optimizare și validare | În curs: adăugirile au fost măsurate una câte una; parametrii de licitație sunt calibrați pe adversarii din simulator ([BENCHMARKS.md](docs/BENCHMARKS.md)). |
+| 6. Producție | Parțial: repornire, instanță unică, rețea degradată și rezervă de strategie sunt testate pe serverul local; nimic nu a fost exersat pe serverul de concurs ([PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md)). |
 
-**Botul joacă un meci complet, nesupravegheat**, cu strategia de bază: pe serverul local a terminat cu 344–448 de mii față de circa 100 de mii la boții de referință (E8). Nu a fost măsurat încă împotriva unor adversari competenți, iar parametrii strategiei nu sunt calibrați.
+**Botul joacă un meci complet, nesupravegheat**, de la lobby la scorul final, și își revine singur după o repornire în orice fază (E10, E14). Rezultatele din simulator sunt comparații între variante ale strategiei noastre pe aceleași jocuri, împotriva unor adversari scriși tot de noi; nu sunt o predicție pentru concurs.
 
 ## Pornire rapidă
 
@@ -44,11 +45,34 @@ uv run spicebot run
 
 `make smoke` este o verificare doar-citire a serverului configurat: cheie acceptată, faza curentă, dimensiunea hărții, latență, decalaj de ceas, flux de evenimente. Nu o rula cât timp botul e conectat cu aceeași cheie (sau folosește `uv run spicebot smoke --no-stream`): un al doilea stream îl închide pe primul.
 
+Pe aceeași mașină nu pot porni două instanțe cu aceeași cheie: a doua iese cu codul 3 (E10).
+
+## Simulator
+
+Fără rețea și fără cheie:
+
+```bash
+uv run spicebot simulate --ticks 300
+```
+
+```bash
+uv run spicebot benchmark --family organizers --games 30
+```
+
+Compararea unei variante pe aceleași jocuri (aici: fără prețul orientat spre rating):
+
+```bash
+uv run spicebot benchmark --family organizers --games 30 --variant "fara_rating:rating_weight=0"
+```
+
+Familiile de scenarii sunt în `config/scenarios.toml`; detalii în [SIMULATION.md](docs/SIMULATION.md).
+
 ## Configurare
 
 | Ce | Unde |
 |---|---|
-| Toate valorile implicite | `config/defaults.toml` |
+| Toate valorile implicite, inclusiv parametrii strategiilor | `config/defaults.toml` |
+| Familiile de scenarii pentru simulator | `config/scenarios.toml` |
 | Diferențe pe mediu (`development`, `simulation`, `demo`, `production`) | `config/profiles/<profil>.toml` |
 | URL, cheie, profil | `.env` (ignorat de git) sau variabile `SPICEBOT_*` |
 | Orice altă setare, punctual | `SPICEBOT_<SECȚIUNE>__<CHEIE>=valoare` sau `--set secțiune.cheie=valoare` |
@@ -66,12 +90,12 @@ Trecerea de la serverul local la cel de concurs înseamnă doar `SPICEBOT_PROFIL
 | [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md) | Fapte confirmate, deducții, ipoteze de validat, contradicții între surse. |
 | [docs/QUESTIONS.md](docs/QUESTIONS.md) | Întrebări pentru organizatori și pentru echipă, pe priorități. |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Componente, configurare, politica de reîncercări, ce e implementat și ce e planificat. |
-| [docs/STRATEGY.md](docs/STRATEGY.md) | Oportunități și riscuri strategice identificate (preliminar). |
-| [docs/FINANCIAL_STRATEGY.md](docs/FINANCIAL_STRATEGY.md) | Fluxul de numerar, costul real al aprovizionării, capital de lucru. |
+| [docs/STRATEGY.md](docs/STRATEGY.md) | Analiza strategică, strategia de bază și strategia folosită, cu dovada fiecărei adăugiri. |
+| [docs/FINANCIAL_STRATEGY.md](docs/FINANCIAL_STRATEGY.md) | Fluxul de numerar, costul real al aprovizionării, regulile de alocare a bugetului. |
+| [docs/SIMULATION.md](docs/SIMULATION.md) | Simulatorul: ce e fidel, ce e simplificat, familii de scenarii, turnee, adversari. |
+| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Rezultatele turneelor, pe familii de scenarii, cu comenzile care le reproduc. |
 | [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) | Jurnalul experimentelor rulate, cu limitările lor. |
-| [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md) | Pașii pentru ziua concursului (preliminar). |
-
-Urmează, în fazele următoare: `SIMULATION.md`, `BENCHMARKS.md`.
+| [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md) | Pașii pentru ziua concursului. |
 
 ## Serverul local al organizatorilor
 

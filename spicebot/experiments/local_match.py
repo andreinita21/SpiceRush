@@ -45,6 +45,11 @@ def main() -> int:
     ap.add_argument("--kill-after", type=float, action="append", default=[],
                     help="seconds after the auction starts at which our bot is killed (SIGKILL) and restarted")
     ap.add_argument("--down-s", type=float, default=2.0, help="how long our bot stays down after each kill")
+    ap.add_argument("--chaos", default=None, metavar="DELAY_MS,JITTER_MS,DROP_RATE",
+                    help="route OUR bot through experiments/chaos_proxy.py with these settings (rivals connect directly)")
+    ap.add_argument("--chaos-port", type=int, default=18080)
+    ap.add_argument("--auction-strategy", default=None, choices=("SEQUENTIAL", "ZONE_PARALLEL"),
+                    help="auction mode of the game (default: the server's, SEQUENTIAL)")
     args = ap.parse_args()
     if not server_available():
         print(f"no game server at {URL}", file=sys.stderr)
@@ -58,11 +63,21 @@ def main() -> int:
     org.stop_running_games()
     teams = org.create_teams(1 + args.rivals)
     us, rivals = teams[0], teams[1:]
+    extra = {"auctionStrategy": args.auction_strategy} if args.auction_strategy else {}
     game_id = org.new_game([t.id for t in teams], map_id=None, playing_ticks=args.ticks, tick_interval_ms=args.tick_ms,
-                           auction_round_s=args.round_s)
+                           auction_round_s=args.round_s, **extra)
     print(f"game {game_id}: us={us.name!r} rivals={[t.name for t in rivals]}")
 
-    env = {**os.environ, "SPICEBOT_PROFILE": "development", "SPICEBOT_URL": URL, "SPICEBOT_API_KEY": us.api_key,
+    our_url, proxy = URL, None
+    if args.chaos:
+        delay, jitter, drop = (args.chaos.split(",") + ["0", "0"])[:3]
+        target = URL.split("://", 1)[1]
+        proxy = subprocess.Popen([sys.executable, str(HERE / "chaos_proxy.py"), "--listen", str(args.chaos_port),
+                                  "--target", target, "--delay-ms", delay, "--jitter-ms", jitter, "--drop-rate", drop],
+                                 stderr=(out / "chaos_proxy.log").open("w"))
+        our_url = f"http://127.0.0.1:{args.chaos_port}"
+        time.sleep(0.5)
+    env = {**os.environ, "SPICEBOT_PROFILE": "development", "SPICEBOT_URL": our_url, "SPICEBOT_API_KEY": us.api_key,
            "SPICEBOT_RUNTIME__VAR_DIR": str(out)}
     cmd = ["uv", "run", "spicebot", "run", "--once", "--set", 'runtime.log_format="json"', "--set", 'runtime.log_level="INFO"']
     for item in args.set:
@@ -110,13 +125,15 @@ def main() -> int:
                     os.killpg(p.pid, signal.SIGTERM)
                 else:
                     p.terminate()
+        if proxy is not None:
+            proxy.terminate()
         bot_log.close()
     results = org.results(game_id)
     org.close()
     standings = [{k: s[k] for k in ("rank", "teamName", "finalScore", "balance", "totalRevenue", "inventoryValue",
                                     "contractRefundValue", "ownedStores")} for s in results.get("standings", [])]
     report = {"game_id": game_id, "us": us.name, "elapsed_s": round(time.time() - started, 1), "standings": standings,
-              "restarts": restarts, "bot_summary": summary}
+              "restarts": restarts, "chaos": args.chaos, "bot_summary": summary}
     (out / "report.json").write_text(json.dumps(report, indent=1))
     print(json.dumps(report, indent=1))
     ours = next((s for s in standings if s["teamName"] == us.name), None)

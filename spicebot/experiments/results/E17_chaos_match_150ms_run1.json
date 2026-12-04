@@ -1,0 +1,83 @@
+{
+ "game_id": 26,
+ "us": "Team Silver Dolphins ba1b5a89",
+ "elapsed_s": 200.3,
+ "standings": [
+  {
+   "rank": 1,
+   "teamName": "Team Silver Dolphins ba1b5a89",
+   "finalScore": 529370,
+   "balance": 491514,
+   "totalRevenue": 893172,
+   "inventoryValue": 4590,
+   "contractRefundValue": 33266,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Ruby Eagles e53e0663",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Indigo Jaguars 0bfba4ad",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 4,
+   "teamName": "Team Indigo Wolves ebb5927f",
+   "finalScore": 98307,
+   "balance": 97387,
+   "totalRevenue": 12690,
+   "inventoryValue": 0,
+   "contractRefundValue": 920,
+   "ownedStores": 1
+  }
+ ],
+ "restarts": [],
+ "chaos": "150,100,0.03",
+ "bot_summary": {
+  "games": [
+   {
+    "game": "it-6e246f",
+    "tick": 50,
+    "rank": 1,
+    "teams": 4,
+    "score": 529370,
+    "classification": null,
+    "top": [
+     [
+      "Team Silver Dolphins ba1b5a89",
+      529370,
+      null
+     ],
+     [
+      "Team Ruby Eagles e53e0663",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Indigo Jaguars 0bfba4ad",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Indigo Wolves ebb5927f",
+      98307,
+      null
+     ]
+    ]
+   }
+  ]
+ }
+}

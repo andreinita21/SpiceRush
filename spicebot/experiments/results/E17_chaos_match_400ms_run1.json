@@ -1,0 +1,83 @@
+{
+ "game_id": 27,
+ "us": "Team Wild Pandas 1fd33588",
+ "elapsed_s": 200.8,
+ "standings": [
+  {
+   "rank": 1,
+   "teamName": "Team Wild Pandas 1fd33588",
+   "finalScore": 513553,
+   "balance": 469790,
+   "totalRevenue": 893978,
+   "inventoryValue": 5562,
+   "contractRefundValue": 38201,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Coral Owls a3abe8cf",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 3,
+   "teamName": "Team Mighty Herons dcf16d0d",
+   "finalScore": 98749,
+   "balance": 98749,
+   "totalRevenue": 14850,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  },
+  {
+   "rank": 4,
+   "teamName": "Team Bold Dolphins c385c03b",
+   "finalScore": 98151,
+   "balance": 98151,
+   "totalRevenue": 14850,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  }
+ ],
+ "restarts": [],
+ "chaos": "400,250,0.10",
+ "bot_summary": {
+  "games": [
+   {
+    "game": "it-8b9ee0",
+    "tick": 50,
+    "rank": 1,
+    "teams": 4,
+    "score": 513553,
+    "classification": null,
+    "top": [
+     [
+      "Team Wild Pandas 1fd33588",
+      513553,
+      null
+     ],
+     [
+      "Team Coral Owls a3abe8cf",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Mighty Herons dcf16d0d",
+      98749,
+      null
+     ],
+     [
+      "Team Bold Dolphins c385c03b",
+      98151,
+      null
+     ]
+    ]
+   }
+  ]
+ }
+}
