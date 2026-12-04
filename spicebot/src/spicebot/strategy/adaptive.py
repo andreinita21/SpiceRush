@@ -65,6 +65,7 @@ class AdaptiveConfig(BaselineConfig):
     contract_budget: int = setting(ge=1)
     roll_budget_share: float = setting(gt=0, le=1)
     cash_aware_duration: bool = setting()
+    margin_aware_duration: bool = setting()
     rating_weight: float = setting(ge=0)
     assumed_ticks: int = setting(ge=1)
     rival_price_memory: float = setting(ge=0, le=1)
@@ -78,11 +79,18 @@ class AdaptiveConfig(BaselineConfig):
     max_reserve_share: float = setting(ge=0, le=1)
     last_resort_reserve_share: float = setting(ge=0, le=1)
     first_store_cover: float = setting(ge=1)
+    first_store_protection: bool = setting()
+    cap_at_rival_cash: bool = setting()
+    first_store_confidence: float = setting(ge=0, le=1)
+    bootstrap_reserve_share: float = setting(ge=0, le=1)
+    first_store_all_in: bool = setting()
+    parallel_safety_bids: bool = setting()
     loss_escalation: float = setting(ge=0, le=1)
     snipe_markup: float = setting(ge=0)
     snipe_memory: int = setting(ge=1)
     snipe_quality_band: float = setting(ge=0, le=1)
     value_bid_share: float = setting(ge=0)
+    rating_within_stock: bool = setting()
     rival_reading_tolerance: float = setting(ge=0, le=1)
     rival_reading_units: float = setting(ge=0)
     learn_demand: bool = setting()
@@ -179,37 +187,50 @@ class AdaptiveAgent(BaselineAgent):
                 if r.store_id is not None and r.store_id not in self._visible:
                     self._visible[r.store_id] = (r.high_bid, self._quality(obs, r))
         amount = self._choose_bid(obs, rnd, final=final)
-        if amount is not None and final and rnd.store_id is not None:
-            self._awaited.add(rnd.store_id)
+        if amount is not None and rnd.store_id is not None and (final or len(obs.open_rounds) <= 1):
+            self._awaited.add(rnd.store_id)  # a decisive bid: losing it is evidence of what rivals pay
         return amount
 
     def _choose_bid(self, obs: Observation, rnd: RoundInfo, *, final: bool) -> int | None:
         assert obs.auction is not None
         ceiling, push = self._first_store_pressure(obs)
         if not self.cfg.parallel_select or len(obs.open_rounds) <= 1:
-            return self._sealed_bid(obs, rnd, ceiling, push) if final else None
+            amount, at_the_top = self._first_store_bid(obs, rnd, ceiling, push)
+            # A bid at the top of what anyone can pay has nothing to hide, and among equal bids the
+            # earliest wins: it goes out as soon as the round opens.
+            return amount if final or at_the_top else None
         leading = [r for r in obs.open_rounds if r.leader == obs.me]
-        wanted = obs.auction.max_stores_per_team - len(obs.my_store_ids) - len(leading)
+        at_risk = self.cfg.parallel_safety_bids and self._first_store_at_risk(obs)
+        slots = obs.auction.max_stores_per_team - len(obs.my_store_ids)
+        # Leading a round is not owning the store: while a DNQ is possible, further rounds stay in play.
+        wanted = slots if at_risk else slots - len(leading)
         if wanted <= 0:
             return None
         offers = []
         for r in obs.open_rounds:
-            amount = self._sealed_bid(obs, r, ceiling, push)
+            amount, at_the_top = self._first_store_bid(obs, r, ceiling, push)
             if amount is not None:
                 quality = self._quality(obs, r)
                 # When we must win, the store most likely to be won comes first; otherwise the best.
                 key = (r.high_bid, -quality) if push >= 1.0 else (-quality, r.high_bid)
-                offers.append((key, r.round_id, amount))
+                offers.append((key, r.round_id, amount, at_the_top))
         offers.sort()
         if not offers:
             return None
         if final:
             # One bid fits before the deadline: it goes to the first choice.
             return offers[0][2] if offers[0][1] == rnd.round_id else None
-        if push >= 1.0 and not leading:
+        if (at_risk or push >= 1.0) and not leading:
+            if offers[0][3]:
+                return offers[0][2] if offers[0][1] == rnd.round_id else None
             # Nothing is reserved while several rounds are open and a bid we cannot pay at closing
-            # falls to the next bidder, so a full bid on a second round is a free safety net.
-            return offers[-1][2] if len(offers) > 1 and offers[-1][1] == rnd.round_id else None
+            # falls to the next bidder, so a bid on a second round is a free safety net: if the
+            # decisive bid on the first choice is beaten, this one may still stand. It is kept
+            # small: its job is to catch a store nobody else bids for, not to buy a second one dear.
+            if len(offers) <= 1 or offers[-1][1] != rnd.round_id:
+                return None
+            small = rnd.high_bid + max(1, round(self.cfg.raise_fraction * offers[-1][2]))
+            return max(obs.auction.min_bid, min(offers[-1][2], small))
         # Earlier, rivals can still answer. Use that time for a second store, keeping the
         # unanswerable last-moment bid for the best one.
         if wanted > 1 and not leading and len(offers) > 1 and offers[1][1] == rnd.round_id:
@@ -233,24 +254,78 @@ class AdaptiveAgent(BaselineAgent):
             if store is None or store.owner != obs.me:
                 self._lost_bids += 1
 
+    @staticmethod
+    def _storeless(obs: Observation) -> int:
+        """Teams that have no store yet; we count."""
+        owners = {s.owner for s in obs.stores.values() if s.owner is not None}
+        return max(1, obs.team_count - len(owners))
+
+    def _cover(self, obs: Observation) -> float:
+        """Stores not awarded yet (open now or still to come) per team that has none."""
+        return (len(obs.stores) - obs.rounds_closed) / self._storeless(obs)
+
+    def _left_out(self, obs: Observation) -> int:
+        """Teams certain to end without a store: those that have none, less the stores not awarded yet."""
+        return max(0, self._storeless(obs) - (len(obs.stores) - obs.rounds_closed))
+
+    def _chances(self, obs: Observation) -> int:
+        """Rounds in which a decisive bid of ours can still win, counted with caution: rounds open
+        together give one such bid between them, and as many rounds as there are teams certain to
+        be left out will go to rivals who outbid everybody."""
+        supply = len(obs.stores) - obs.rounds_closed
+        return max(1, supply - max(0, len(obs.open_rounds) - 1) - self._left_out(obs))
+
+    def _spend_limit(self, obs: Observation) -> int:
+        """All we mean to spend on a first store that must be won: our cash but the last-resort
+        reserve, which is what sales can grow back from (E13)."""
+        reserve = self._reserve(obs, 1)
+        return obs.balance - min(reserve, math.floor(self.cfg.last_resort_reserve_share * obs.balance))
+
+    def _last_rounds(self, obs: Observation) -> bool:
+        """Whether a team without a store must stop being patient.
+
+        Always in the last few rounds of the auction. Earlier only if both hold: the rounds still
+        to come beyond the teams certain to be left out are that few, and every store sold lately
+        went for more than all we mean to spend. Rivals who pay more than we do take a store each
+        and are gone, and if prices then fall, patience is the cheaper way to a store (E25);
+        where they do not fall, waiting for the last rounds leaves too few chances."""
+        if not self.cfg.first_store_protection:
+            return False
+        to_come = len(obs.stores) - obs.rounds_closed - len(obs.open_rounds)
+        if to_come < self.cfg.safety_rounds:
+            return True
+        if to_come - self._left_out(obs) >= self.cfg.safety_rounds:
+            return False
+        recent = [b for b in obs.closing_bids[-self.cfg.snipe_memory :] if b > 0]
+        return bool(recent) and min(recent) >= self._spend_limit(obs)
+
+    def _first_store_at_risk(self, obs: Observation) -> bool:
+        """We have no store and nothing guarantees that one will be left for us."""
+        if obs.auction is None or obs.my_store_ids:
+            return False
+        to_come = len(obs.stores) - obs.rounds_closed - len(obs.open_rounds)
+        scarce = to_come - self._rival_open_slots(obs) < 1
+        return to_come < self.cfg.safety_rounds or scarce or self._cover(obs) < 1.0
+
     def _first_store_pressure(self, obs: Observation) -> tuple[float, float]:
         """(ceiling, push), both from 0 to 1, for a team that has no store yet.
 
         ``ceiling`` raises what we are prepared to pay from the usual share of our cash (0) to all
-        of it (1). ``push`` says how much of the gap between the visible bid and that ceiling we
-        actually bid (0 = a small step over the visible bid).
+        of it (1). ``push`` says whether we stop bidding a small step over the visible bid (0) and
+        bid what the evidence says a store costs (1).
 
         Losing a decisive bid is the evidence that rivals bid in the last moments too, and it
         matters only when stores are short: with plenty of rounds left it is just a lost lottery.
         When fewer stores are left than teams without one, somebody will end with none: we take
         the next store at whatever it costs, and after one lost bid we stop trying to be cheap.
         """
-        if obs.my_store_ids or self.cfg.first_store_cover <= 1.0:
+        if obs.my_store_ids:
             return 0.0, 0.0
-        supply = len(obs.stores) - obs.rounds_closed  # rounds open now and still to come
-        owners = {s.owner for s in obs.stores.values() if s.owner is not None}
-        storeless = max(1, obs.team_count - len(owners))  # includes us
-        cover = supply / storeless
+        if self._last_rounds(obs):
+            return 1.0, 1.0  # no time left to be cheap
+        if self.cfg.first_store_cover <= 1.0:
+            return 0.0, 0.0
+        cover = self._cover(obs)
         if cover < 1.0:
             return 1.0, 1.0 if self._lost_bids else 0.0
         span = self.cfg.first_store_cover - 1.0
@@ -260,11 +335,21 @@ class AdaptiveAgent(BaselineAgent):
 
     def _sealed_bid(self, obs: Observation, rnd: RoundInfo, ceiling: float, push: float) -> int | None:
         """The bid to place when rivals can no longer react."""
+        return self._first_store_bid(obs, rnd, ceiling, push)[0]
+
+    def _first_store_bid(
+        self, obs: Observation, rnd: RoundInfo, ceiling: float, push: float
+    ) -> tuple[int | None, bool]:
+        """(amount, at the top): the bid for this round, and whether it is one of those that go
+        beyond every reserve because rivals have been paying more than all we meant to spend."""
         if ceiling <= 0.0 and push <= 0.0:
-            return super().auction_bid(obs, rnd, final=True)
+            usual = super().auction_bid(obs, rnd, final=True)
+            if usual is not None:
+                usual = self._within_rival_cash(obs, usual)
+            return (usual if usual is not None and usual > rnd.high_bid else None), False
         rules = obs.auction
         if rules is None or rnd.leader == obs.me:
-            return None
+            return None, False
         quality = self._quality(obs, rnd)
         need = max(ceiling, push)
         # Working capital matters less the closer we are to ending without a store, but a store
@@ -280,12 +365,88 @@ class AdaptiveAgent(BaselineAgent):
         limit = min(math.floor(spendable * share), rules.max_bid, obs.balance)
         step = max(1, round(limit * self.cfg.raise_fraction))
         floor = self._sealed_target(obs, rnd, step)
-        amount = floor + push * max(0, limit - floor)
-        if push > 0:
-            seen = math.ceil(self.cfg.urgent_markup * max(obs.closing_bids, default=0))
-            amount = max(amount, min(seen, limit))
-        amount = int(min(limit, max(rules.min_bid, amount)))
-        return amount if amount >= rules.min_bid and amount > rnd.high_bid else None
+        at_the_top = False
+        if self._last_rounds(obs):
+            # What stores have just sold for is what the next one costs: bid above that, not blindly
+            # everything. At the very end prices jump as the store-less run out of chances, so there
+            # the margin is larger.
+            needed = self._price_to_win(obs)
+            to_come = len(obs.stores) - obs.rounds_closed - len(obs.open_rounds)
+            closing = to_come < self.cfg.safety_rounds
+            above = math.ceil(self.cfg.urgent_markup * needed) if closing else needed + step
+            amount = max(rnd.high_bid + step, above)
+            # Stores sell for more than all we meant to spend. The reserves go in the very last
+            # rounds: as many of them as there are teams certain to be left out, because that is
+            # how many rivals may still outbid everybody.
+            rounds_left = len(obs.stores) - obs.rounds_closed - max(0, len(obs.open_rounds) - 1)
+            if needed >= limit and rounds_left <= max(1, self._left_out(obs)):
+                limit = amount = min(self._top_bid(obs, needed), rules.max_bid)
+                at_the_top = True
+        else:
+            amount = floor + push * max(0, limit - floor)
+            if push > 0:
+                seen = math.ceil(self.cfg.urgent_markup * max(obs.closing_bids, default=0))
+                amount = max(amount, min(seen, limit))
+        amount = self._within_rival_cash(obs, int(min(limit, max(rules.min_bid, amount))))
+        if amount < rules.min_bid or amount <= rnd.high_bid:
+            return None, False
+        return amount, at_the_top
+
+    def _within_rival_cash(self, obs: Observation, amount: int) -> int:
+        """Never bid more than one credit above what the richest rival that may still take a store
+        can pay: nobody can answer that, whatever stores sold for while rivals still had money."""
+        most = self._rivals_can_pay(obs)
+        if most is None or obs.auction is None:
+            return amount
+        return min(amount, max(most + 1, obs.auction.min_bid))
+
+    def _rivals_can_pay(self, obs: Observation) -> int | None:
+        """The most any rival with room for a store can bid: its cash, as the standings publish it.
+
+        ``None`` (nothing is assumed) unless the standings list every team and show our own cash
+        as we know it: a list that is stale, partial or without balances must not lower a bid."""
+        rules = obs.auction
+        if not self.cfg.cap_at_rival_cash or rules is None:
+            return None
+        if len(obs.standings) <= 1 or len(obs.standings) < obs.team_count:
+            return None
+        if not any(s.team == obs.me and s.balance == obs.balance for s in obs.standings):
+            return None
+        owned: dict[str, int] = {}
+        for store in obs.stores.values():
+            if store.owner is not None:
+                owned[store.owner] = owned.get(store.owner, 0) + 1
+        return max(
+            (
+                s.balance
+                for s in obs.standings
+                if s.team != obs.me and owned.get(s.team, 0) < rules.max_stores_per_team
+            ),
+            default=0,
+        )
+
+    def _price_to_win(self, obs: Observation) -> int:
+        """The price that, judged by what the last stores sold for, leaves the chance of ending
+        with no store at ``1 - first_store_confidence`` over the rounds still to come.
+
+        With many rounds left a middling price is enough, because it only has to win once; on the
+        last round it is the highest price seen. Recent prices only: they rise as stores run out."""
+        recent = sorted(b for b in obs.closing_bids[-self.cfg.snipe_memory :] if b > 0)
+        if not recent:
+            return 0
+        each = 1.0 - (1.0 - self.cfg.first_store_confidence) ** (1.0 / self._chances(obs))
+        return recent[min(len(recent) - 1, max(0, math.ceil(each * len(recent)) - 1))]
+
+    def _top_bid(self, obs: Observation, paid: int) -> int:
+        """What we bid for a first store when the last ones sold for more than every reserve
+        allowed us: all our cash but a seed to start trading from, and all of it when even that
+        has been beaten. A store with nothing left to trade with scores next to nothing in this
+        round, but a round without a store puts the team below every team that has one in all
+        three rounds, whatever the scores."""
+        seed = math.floor(self.cfg.bootstrap_reserve_share * obs.balance)
+        if self.cfg.first_store_all_in and paid >= obs.balance - seed:
+            return obs.balance
+        return obs.balance - seed
 
     def _sealed_target(self, obs: Observation, rnd: RoundInfo, step: int) -> int:
         """A step over the visible bid is enough only if nobody else bids in the last moments.
@@ -509,8 +670,24 @@ class AdaptiveAgent(BaselineAgent):
         if duration is None or not self.cfg.cash_aware_duration or units_per_tick <= 0 or not obs.suppliers:
             return duration
         price = min(s.price for s in obs.suppliers.values()) + self.cfg.queue_premium
-        affordable = budget // (units_per_tick * price)
-        return min(duration, max(self.cfg.min_duration, affordable))
+        if not self.cfg.margin_aware_duration or duration <= self.cfg.min_duration:
+            affordable = budget // (units_per_tick * price)
+            return min(duration, max(self.cfg.min_duration, affordable))
+        # A shorter contract buys more units with the same cash but each unit costs more, since a
+        # contract pays for one tick that delivers nothing. Take the length at which the units we
+        # can afford, times what is left of the highest price customers accept after paying for
+        # them, is largest. Where that price is far above cost, as with the documented settings,
+        # this is the longest contract that still pays for all the units; where it is not, short
+        # contracts would cost more than anybody pays (E24).
+        reservation = reservation_price(obs.params.demand_elasticity_k, obs.wholesale_mean)
+
+        def forgone(length: int) -> tuple[float, int]:
+            units = min(units_per_tick, budget // (price * length))
+            return -units * (reservation - price * self._overhead(obs, length)), -length
+
+        best = _coarse_to_fine(range(self.cfg.min_duration, duration + 1), forgone)
+        # Nothing looks profitable: keep learning with the cheapest goods rather than stop trading.
+        return best if forgone(best)[0] < 0 else duration
 
     # ------------------------------------------------------------------ pricing
 
@@ -788,6 +965,8 @@ class AdaptiveAgent(BaselineAgent):
             return -worth(price, profit), -float(price)  # ties go to the higher price, as before
 
         floor = max(1, math.ceil(unit_cost * (1.0 + self.cfg.min_margin)))
+        if stock is not None and self.cfg.rating_within_stock:
+            floor = max(floor, self._clearing_price(obs, pools, stock, floor, plan[0]))
         if floor >= plan[0]:
             return plan
         price = _coarse_to_fine(range(floor, plan[0]), loss)
@@ -795,6 +974,22 @@ class AdaptiveAgent(BaselineAgent):
         if units > 0 and worth(price, profit) > worth(plan[0], plan[2]) + _EPS:
             return price, units, profit
         return plan
+
+    @staticmethod
+    def _clearing_price(obs: Observation, pools: Sequence[int], stock: int, low: int, high: int) -> int:
+        """The lowest price in ``low..high`` at which customers want no more than is on the shelf.
+
+        A price below it sells the same goods for less and leaves customers unserved, which
+        lowers the rating it was meant to raise; how much depends on settings the server does
+        not publish (E24: with a stricter fulfilment target than believed, a bot short of cash
+        priced at cost, emptied its shelf every tick and ended the game with nothing)."""
+        while low < high:
+            middle = (low + high) // 2
+            if total_willing(pools, middle, obs.params, obs.wholesale_mean) <= stock:
+                high = middle
+            else:
+                low = middle + 1
+        return low
 
     def _learn_rival_prices(self, obs: Observation, memos: Mapping[int, _Memo]) -> None:
         """Update, per store, the price its rivals seem to charge: the one that best explains how

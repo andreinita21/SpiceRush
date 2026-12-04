@@ -27,7 +27,7 @@ from spicebot.sim.adapter import SharedView, apply, mask_membership, observe
 from spicebot.strategy.adaptive import AdaptiveAgent, AdaptiveConfig
 from spicebot.strategy.baseline import BaselineAgent, BaselineConfig
 from spicebot.strategy.fallback import FallbackAgent
-from spicebot.strategy.forecast import zone_pools
+from spicebot.strategy.forecast import total_willing, zone_pools
 from spicebot.strategy.registry import make_agent, make_agent_from
 
 P = GameParams(1.5, 3.0, 0.8, 0.02, 0.05, 0.05, 3.0, 0.5, 5.0, 20, 0.1)
@@ -48,6 +48,11 @@ OFF: dict[str, Any] = {
     "quality_slack_full": 1.0,
     "snipe_markup": 0.0,
     "value_bid_share": 0.0,
+    "rating_within_stock": False,
+    "first_store_protection": False,
+    "parallel_safety_bids": False,
+    "margin_aware_duration": False,
+    "cap_at_rival_cash": False,
 }
 
 
@@ -338,6 +343,30 @@ def test_weight_and_horizon_both_move_the_price() -> None:
     assert price(1.0, 600) < price(0.25, 600) <= price(0.0, 600)
 
 
+def test_a_price_lowered_for_rating_stays_at_or_above_the_one_that_empties_the_shelf() -> None:
+    """Found in the held-out evaluation (E24): short of cash, the bot priced near cost for rating,
+    sold out every tick, was punished for the customers it turned away and ended with nothing."""
+    for ticks in (600, 5000):
+        obs = observe(world(ticks=ticks), "A", auction=RULES)
+        for store_id in (1, 2):
+            pools = zone_pools(obs, store_id) or []
+
+            def willing(price: int, pools: list[int] = pools, obs: Observation = obs) -> int:
+                return total_willing(pools, price, obs.params, obs.wholesale_mean)
+
+            clearing = AdaptiveAgent._clearing_price(obs, pools, 80, 1, 200)
+            assert willing(clearing) <= 80 < willing(clearing - 1), "the lowest price that does not sell out"
+            for stock in (20, 40, 80, 120, 200, 400):
+                guarded_agent = only(rating_weight=1.0, rating_within_stock=True)
+                plain = BaselineAgent._price_plan(guarded_agent, obs, store_id, pools, stock, 21.0)
+                guarded = guarded_agent._price_plan(obs, store_id, pools, stock, 21.0)
+                eager = only(rating_weight=1.0)._price_plan(obs, store_id, pools, stock, 21.0)
+                assert plain is not None and guarded is not None and eager is not None
+                assert eager[0] <= guarded[0] <= plain[0], "the guard only ever raises a discounted price"
+                # Never asks for more than the shelf holds, unless the plain profit price already does.
+                assert willing(guarded[0]) <= max(stock, willing(plain[0]))
+
+
 @pytest.mark.parametrize("rival_price", [30, 38, 46])
 def test_rivals_price_is_read_from_how_our_rating_moves(rival_price: int) -> None:
     w = world(ticks=200)
@@ -346,6 +375,26 @@ def test_rivals_price_is_read_from_how_our_rating_moves(rival_price: int) -> Non
     play(w, {"A": agent}, 15)
     assert agent._rival_price[1] == pytest.approx(rival_price, abs=2.0)
     assert 4 not in agent._rival_price, "a store without competitors has nothing to read"
+
+
+def test_contract_length_weighs_what_a_unit_costs_against_how_many_units_cash_can_buy() -> None:
+    obs = observe(world(ticks=300), "A", auction=RULES)  # contracts of up to 30 ticks
+    by_cash = only(cash_aware_duration=True)
+    by_margin = only(cash_aware_duration=True, margin_aware_duration=True)
+    # Customers pay up to three times the wholesale price: nothing changes.
+    for units, budget in ((100, 100_000), (300, 30_000), (500, 20_000)):
+        assert by_margin._duration(obs, units, budget) == by_cash._duration(obs, units, budget)
+    # They pay at most 37% above it (E24): a three-tick contract, which delivers twice, costs more
+    # per unit than anybody pays, however many units it buys.
+    thin = dataclasses.replace(obs, params=dataclasses.replace(P, demand_elasticity_k=1.37))
+    reservation = 1.37 * thin.wholesale_mean
+    price = min(s.price for s in thin.suppliers.values()) + by_cash.cfg.queue_premium
+    short, chosen = by_cash._duration(thin, 300, 20_000), by_margin._duration(thin, 300, 20_000)
+    assert short == 3 and price * by_cash._overhead(thin, short) > reservation
+    assert chosen is not None and chosen > short and price * by_margin._overhead(thin, chosen) < reservation
+    # If nothing pays, the cheapest goods (the longest contract) keep the shelf and the learning going.
+    hopeless = dataclasses.replace(obs, params=dataclasses.replace(P, demand_elasticity_k=0.5))
+    assert by_margin._duration(hopeless, 300, 20_000) == 30
 
 
 # ---------------------------------------------------------------- auction
@@ -382,6 +431,206 @@ def test_fewer_stores_than_teams_without_one_and_a_lost_bid_mean_bidding_everyth
     everything = agent.auction_bid(after, round_for(w, 2, high_bid=5, leader="A"), final=True)
     assert everything == ceiling, "after a lost bid: all but the last-resort reserve"
     assert agent._lost_bids == 1 and agent._first_store_pressure(after) == (1.0, 1.0)
+
+
+def eight_teams(stores: int = 6) -> World:
+    """Eight teams and fewer stores than that, every store alone in a zone of a thousand customers
+    (large enough for the working-capital reserve to matter)."""
+    return World(
+        P,
+        playing_ticks=60,
+        zones=[Zone(i, f"Z{i}", 1000, (i,)) for i in range(1, stores + 1)],
+        stores=[Store(i, f"S{i}", 1000, None, P.initial_rating) for i in range(1, stores + 1)],
+        suppliers=[Supplier(1, "only", 20, 50_000)],
+        balances=dict.fromkeys("ABCDEFGH", 100_000),
+    )
+
+
+def test_early_in_a_crowded_auction_the_usual_limits_stand() -> None:
+    """Six stores for eight teams: two will be left out. But rivals who pay more take a store each
+    and are gone, and four rounds are still to come beyond those two teams."""
+    w = eight_teams()
+    obs = auction_observation(w, "C", rules=RULES, closing_bids=())
+    protected, plain = only(first_store_protection=True), only()
+    assert protected._left_out(obs) == 2 and not protected._last_rounds(obs)
+    assert protected._first_store_pressure(obs) == (0.0, 0.0)
+    rnd = round_for(w, 1, high_bid=20_000, leader="B")
+    assert protected.auction_bid(obs, rnd, final=True) == plain.auction_bid(obs, rnd, final=True) is not None
+
+
+def late(agent: AdaptiveAgent, price: int, *, closed: int = 2) -> tuple[World, Observation]:
+    """Eight teams, six stores, ``closed`` of them sold to rivals at ``price``. Two teams will be
+    left out, so few rounds are still to come beyond them."""
+    w = eight_teams()
+    for store_id, owner in zip(range(1, closed + 1), "ABDEFG", strict=False):
+        w.stores[store_id].owner = owner
+    obs = auction_observation(
+        w,
+        "C",
+        rules=RULES,
+        rounds_closed=closed,
+        auctioned=tuple(range(1, closed + 1)),
+        closing_bids=(price,) * closed,
+    )
+    return w, obs
+
+
+def test_while_stores_sell_for_what_we_can_pay_patience_lasts_until_the_last_rounds() -> None:
+    agent, plain = only(first_store_protection=True), only()
+    w, obs = late(agent, 30_000)  # four rounds to come, two teams to be left out, prices we can pay
+    assert not agent._last_rounds(obs), "rivals who pay more are served and gone; prices may fall"
+    rnd = round_for(w, 3, high_bid=5, leader="A")
+    assert agent.auction_bid(obs, rnd, final=True) == plain.auction_bid(obs, rnd, final=True)
+    # In the last rounds of the auction the bid follows what stores sell for, with a margin.
+    closing = only(first_store_protection=True)
+    w2, end = late(closing, 30_000, closed=4)
+    assert closing._last_rounds(end) and closing._first_store_pressure(end) == (1.0, 1.0)
+    bid = closing.auction_bid(end, round_for(w2, 5, high_bid=5, leader="A"), final=True)
+    assert bid == int(closing.cfg.urgent_markup * 30_000), "above the going price, not all we have"
+    assert closing.auction_bid(end, round_for(w2, 5, high_bid=5, leader="A"), final=False) is None
+
+
+def test_when_rivals_pay_more_than_every_reserve_allows_the_reserves_go_and_the_bid_goes_out_early() -> None:
+    agent = only(first_store_protection=True)
+    w, obs = late(agent, 95_000)  # stores go for 95% of the budget; four are left for six teams
+    kept = min(agent._reserve(obs, 1), int(agent.cfg.last_resort_reserve_share * obs.balance))
+    seed = int(agent.cfg.bootstrap_reserve_share * obs.balance)
+    assert 0 < seed < kept and agent._left_out(obs) == 2
+    assert agent._spend_limit(obs) == obs.balance - kept and agent._last_rounds(obs), "no price we can pay"
+    # More rounds are left than teams to be left out: all we meant to spend, at the final call. A
+    # round may still close below it, once the rivals who pay that much have been served.
+    assert agent.auction_bid(obs, round_for(w, 3), final=False) is None
+    assert agent.auction_bid(obs, round_for(w, 3), final=True) == obs.balance - kept
+    # Two rounds left and two teams to be left out: the reserves go, as the round opens.
+    last = only(first_store_protection=True)
+    w2, end = late(last, 95_000, closed=4)
+    assert last._left_out(end) == 2
+    assert last.auction_bid(end, round_for(w2, 5), final=False) == end.balance - seed
+    assert last.auction_bid(end, round_for(w2, 5), final=True) == end.balance - seed
+    # Even that has been beaten: everything. A store with no cash still beats a round without one.
+    all_in = only(first_store_protection=True)
+    w3, beaten = late(all_in, 99_000, closed=4)
+    assert all_in.auction_bid(beaten, round_for(w3, 5), final=False) == beaten.balance
+    held = only(first_store_protection=True, first_store_all_in=False)
+    assert held.auction_bid(beaten, round_for(w3, 5), final=False) == beaten.balance - seed
+    # With a store in hand none of this applies.
+    w2.stores[5].owner = "C"
+    owner = auction_observation(
+        w2, "C", rules=RULES, rounds_closed=5, auctioned=(1, 2, 3, 4, 5), closing_bids=(95_000,) * 5
+    )
+    assert last._first_store_pressure(owner) == (0.0, 0.0)
+
+
+def test_at_the_very_end_the_bid_carries_a_margin_and_on_the_last_round_the_reserves_go() -> None:
+    w = unsold()  # four stores, three teams
+    # Two rounds left (stores 3 and 4 found no buyer): a margin above what the last store sold for.
+    cheap = auction_observation(
+        w, "C", rules=RULES, rounds_closed=2, auctioned=(3, 4), closing_bids=(0, 20_000)
+    )
+    calm = only(first_store_protection=True)
+    assert calm._last_rounds(cheap) and not only()._last_rounds(cheap)
+    bid = calm.auction_bid(cheap, round_for(w, 1, high_bid=500, leader="B"), final=True)
+    assert bid == int(calm.cfg.urgent_markup * 20_000)
+    # One round left for two teams, and the last store went for 95% of the budget.
+    w.stores[1].owner = "B"
+    dear = auction_observation(
+        w, "C", rules=RULES, rounds_closed=3, auctioned=(1, 3, 4), closing_bids=(0, 0, 95_000)
+    )
+    agent = only(first_store_protection=True)
+    seed = int(agent.cfg.bootstrap_reserve_share * dear.balance)
+    assert agent._left_out(dear) == 1
+    assert agent.auction_bid(dear, round_for(w, 2), final=False) == dear.balance - seed
+
+
+def test_with_rounds_open_together_and_no_store_yet_a_second_round_gets_a_small_bid_as_a_safety_net() -> None:
+    w = unsold()
+    one_each = dataclasses.replace(RULES, max_stores_per_team=1)
+    east, north = round_for(w, 4, round_id=1), round_for(w, 1, round_id=2)
+    # The last two stores of the auction, both open now: whoever loses here ends without a store.
+    obs = auction_observation(
+        w, "C", rules=one_each, rounds_closed=2, auctioned=(2, 3), open_rounds=(east, north)
+    )
+    careful, single = only(parallel_select=True, parallel_safety_bids=True), only(parallel_select=True)
+    assert careful._first_store_at_risk(obs)
+    early = {r.store_id: careful.auction_bid(obs, r, final=False) for r in (east, north)}
+    assert early[4] is not None and early[1] is None, "the second choice, early; the best keeps the last word"
+    decisive = careful.auction_bid(obs, north, final=True)
+    assert decisive is not None and early[4] < decisive / 10, "small: it is there to catch an unwanted store"
+    assert all(single.auction_bid(obs, r, final=False) is None for r in (east, north)), "one slot, one bid"
+    # Leading the safety round is not owning a store: the decisive bid still goes to the best one.
+    leading = (round_for(w, 4, round_id=1, high_bid=early[4], leader="C"), north)
+    held = auction_observation(w, "C", rules=one_each, rounds_closed=2, auctioned=(2, 3), open_rounds=leading)
+    assert careful.auction_bid(held, north, final=True) is not None
+    assert single.auction_bid(held, north, final=True) is None
+
+
+def test_the_price_to_win_follows_recent_sales_more_closely_as_the_rounds_run_out() -> None:
+    agent = only(first_store_protection=True)
+    w = small_economy(stores=12)
+    sales = (10_000, 20_000, 30_000, 40_000, 50_000)
+
+    def price(rounds_left: int) -> int:
+        closed = 12 - rounds_left
+        obs = auction_observation(
+            w,
+            "C",
+            rules=RULES,
+            rounds_closed=closed,
+            auctioned=tuple(range(1, closed + 1)),
+            closing_bids=sales,
+        )
+        return agent._price_to_win(obs)
+
+    assert price(1) == 50_000, "the last chance: the highest price seen"
+    assert price(12) < price(3) < price(1), "many chances left: a middling price is enough"
+    assert [price(n) for n in range(1, 8)] == sorted((price(n) for n in range(1, 8)), reverse=True)
+    quiet = auction_observation(
+        w, "C", rules=RULES, rounds_closed=3, auctioned=(1, 2, 3), closing_bids=(0, 0, 0)
+    )
+    assert agent._price_to_win(quiet) == 0, "rounds that closed without a bid say nothing"
+
+
+def test_no_bid_goes_above_what_the_richest_rival_with_room_for_a_store_can_pay() -> None:
+    """Found in E25: the last team without a store paid 88% of its budget for the last store,
+    while no rival had half of that left."""
+    w = unsold()  # three teams, four stores, two each
+    w.stores[3].owner, w.stores[4].owner = "A", "B"
+    w.balance["A"], w.balance["B"] = 30_000, 12_000  # what they have left after paying
+    obs = auction_observation(
+        w, "C", rules=RULES, rounds_closed=2, auctioned=(3, 4), closing_bids=(70_000, 88_000)
+    )
+    capped = only(first_store_protection=True, cap_at_rival_cash=True)
+    free = only(first_store_protection=True)
+    rnd = round_for(w, 1, high_bid=500, leader="B")
+    assert capped._rivals_can_pay(obs) == 30_000 and free._rivals_can_pay(obs) is None
+    dear = free.auction_bid(obs, rnd, final=True)
+    assert dear is not None and dear > 80_000, "what stores sold for while rivals still had money"
+    assert capped.auction_bid(obs, rnd, final=True) == 30_001, "nobody can answer that"
+    # A rival with no room for another store cannot bid at all.
+    one_each = dataclasses.replace(RULES, max_stores_per_team=1)
+    alone = auction_observation(
+        w, "C", rules=one_each, rounds_closed=2, auctioned=(3, 4), closing_bids=(88_000,)
+    )
+    assert capped._rivals_can_pay(alone) == 0
+    assert capped.auction_bid(alone, round_for(w, 1), final=True) == one_each.min_bid
+
+
+def test_standings_that_are_partial_stale_or_without_our_cash_never_lower_a_bid() -> None:
+    w = unsold()
+    w.stores[3].owner, w.balance["A"] = "A", 30_000
+    obs = auction_observation(w, "C", rules=RULES, rounds_closed=1, auctioned=(3,))
+    agent = only(cap_at_rival_cash=True)
+    assert agent._rivals_can_pay(obs) == 100_000  # B still has everything
+    without_us = dataclasses.replace(obs, standings=tuple(s for s in obs.standings if s.team != "C"))
+    partial = dataclasses.replace(obs, standings=obs.standings[:1])
+    stale = dataclasses.replace(obs, balance=obs.balance - 5_000)  # the list shows cash we no longer have
+    empty = dataclasses.replace(obs, standings=())
+    zeros = dataclasses.replace(
+        obs, standings=tuple(dataclasses.replace(s, balance=0) for s in obs.standings)
+    )
+    for unreliable in (without_us, partial, stale, empty, zeros):
+        assert agent._rivals_can_pay(unreliable) is None
+        assert agent._within_rival_cash(unreliable, 40_000) == 40_000
 
 
 def test_lost_bids_only_count_when_stores_are_short_and_a_won_bid_never_counts() -> None:

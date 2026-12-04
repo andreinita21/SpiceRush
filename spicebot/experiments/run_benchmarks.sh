@@ -4,7 +4,9 @@
 # commit, seed, summary) and Markdown (the tables). The numbers depend on the code of the strategy
 # and of the opponents: each JSON file records the commit it was produced from.
 #
-# The held-out evaluation (B3) is a separate script on purpose: experiments/run_evaluation.sh.
+# The held-out evaluation (B3) is a separate script on purpose, experiments/run_evaluation.sh, and
+# so is what the strategy does after the repairs that evaluation led to (B5):
+# experiments/run_confirmation.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=experiments/results
@@ -28,6 +30,10 @@ uv run spicebot benchmark --games 24 \
     --variant "no_snipe_price:snipe_markup=0" \
     --variant "less_picky:min_quality=0.6,quality_slack_full=1.0" \
     --variant "no_value_ceiling:value_bid_share=0" \
+    --variant "no_stock_guard:rating_within_stock=false" \
+    --variant "no_first_store_protection:first_store_protection=false,parallel_safety_bids=false" \
+    --variant "no_margin_length:margin_aware_duration=false" \
+    --variant "no_cash_cap:cap_at_rival_cash=false" \
     --no-games --out "$OUT/B2_leave_one_out.json"
 
 # E22: does anything depend on the price level or on the size of the market? Scenarios with

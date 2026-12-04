@@ -11,6 +11,7 @@ from spicebot.api.models import (
     AuctionEvent,
     ContractsEvent,
     GameStateSnapshot,
+    LeaderboardEntry,
     MapData,
     MarketEvent,
     StoreDetail,
@@ -185,6 +186,19 @@ def test_lobby_tick_snapshot_also_triggers_the_reset(sse_events: dict[str, Any])
     st.apply_tick(TickEvent.from_json(dict(sse_events["tick"], phase="FINISHED", tick=40)))
     st.apply_tick(TickEvent.from_json({"tick": 0, "phase": "LOBBY", "leaderboard": []}))
     assert st.generation == 1 and st.stores == {} and st.phase == "LOBBY"
+
+
+def test_standings_read_during_the_auction_reach_the_observation() -> None:
+    """No tick carries the standings before PLAYING; the bot reads them before each decisive bid,
+    because they say how much cash every rival has left."""
+    st = fresh()
+    st.apply_leaderboard(())  # an empty answer changes nothing
+    assert st.standings == () and st.team_count == 0
+    board = [LeaderboardEntry.from_json(e) for e in fixture_json("leaderboard.json")]
+    st.apply_leaderboard(board)
+    assert [s.team for s in st.standings] == [e.team_name for e in board]
+    assert [s.balance for s in st.standings] == [e.balance for e in board]
+    assert st.team_count == len(board)
 
 
 def test_observation_needs_identity() -> None:

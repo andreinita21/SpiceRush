@@ -1,0 +1,205 @@
+{
+ "game_id": 40,
+ "us": "Team Bold Lions 38d5727a",
+ "elapsed_s": 42.6,
+ "standings": [
+  {
+   "rank": 1,
+   "teamName": "Team Bold Lions 38d5727a",
+   "finalScore": 342493,
+   "balance": 315574,
+   "totalRevenue": 493661,
+   "inventoryValue": 5418,
+   "contractRefundValue": 21501,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Azure Geckos 6074d8a8",
+   "finalScore": 99999,
+   "balance": 99999,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Violet Dragons ea44debc",
+   "finalScore": 99999,
+   "balance": 99999,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Amber Falcons 3b240fef",
+   "finalScore": 99999,
+   "balance": 99999,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  }
+ ],
+ "restarts": [],
+ "chaos": null,
+ "bot_summary": {
+  "games": [
+   {
+    "game": "it-d38d5f",
+    "tick": 50,
+    "rank": 1,
+    "teams": 4,
+    "score": 342493,
+    "classification": null,
+    "top": [
+     [
+      "Team Bold Lions 38d5727a",
+      342493,
+      null
+     ],
+     [
+      "Team Azure Geckos 6074d8a8",
+      99999,
+      null
+     ],
+     [
+      "Team Violet Dragons ea44debc",
+      99999,
+      null
+     ],
+     [
+      "Team Amber Falcons 3b240fef",
+      99999,
+      null
+     ]
+    ]
+   }
+  ],
+  "counters": {
+   "decisions": 72,
+   "decision_ms_max": 2.46,
+   "actions_sent": 223,
+   "actions_rejected": 0,
+   "actions_skipped": 0,
+   "deadlines_missed": 0,
+   "uncertain_writes": 0,
+   "agent_errors": 0,
+   "strategy_fallbacks": 0,
+   "bids_accepted": 2,
+   "bids_refused": 0,
+   "resyncs": 1,
+   "games_finished": 1
+  },
+  "api": {
+   "latency": {
+    "DELETE /contracts/{id}": {
+     "count": 81,
+     "p50_ms": 6.8,
+     "p95_ms": 8.6,
+     "p99_ms": 11.3,
+     "max_ms": 11.3
+    },
+    "GET /game/map": {
+     "count": 1,
+     "p50_ms": 0.9,
+     "p95_ms": 0.9,
+     "p99_ms": 0.9,
+     "max_ms": 0.9
+    },
+    "GET /game/state": {
+     "count": 29,
+     "p50_ms": 6.0,
+     "p95_ms": 10.8,
+     "p99_ms": 11.0,
+     "max_ms": 11.0
+    },
+    "GET /leaderboard": {
+     "count": 38,
+     "p50_ms": 9.8,
+     "p95_ms": 13.3,
+     "p99_ms": 14.6,
+     "max_ms": 14.6
+    },
+    "GET /stores/{id}": {
+     "count": 24,
+     "p50_ms": 10.3,
+     "p95_ms": 13.0,
+     "p99_ms": 13.5,
+     "max_ms": 13.5
+    },
+    "GET /suppliers": {
+     "count": 52,
+     "p50_ms": 3.5,
+     "p95_ms": 4.0,
+     "p99_ms": 4.2,
+     "max_ms": 4.2
+    },
+    "GET /teams/me": {
+     "count": 20,
+     "p50_ms": 2.0,
+     "p95_ms": 8.1,
+     "p99_ms": 37.7,
+     "max_ms": 37.7
+    },
+    "POST /auction/bid": {
+     "count": 2,
+     "p50_ms": 14.1,
+     "p95_ms": 14.1,
+     "p99_ms": 14.1,
+     "max_ms": 14.1
+    },
+    "POST /contracts": {
+     "count": 90,
+     "p50_ms": 6.3,
+     "p95_ms": 9.2,
+     "p99_ms": 10.8,
+     "max_ms": 10.8
+    },
+    "PUT /stores/{id}/pricing": {
+     "count": 53,
+     "p50_ms": 6.2,
+     "p95_ms": 9.9,
+     "p99_ms": 10.7,
+     "max_ms": 10.7
+    }
+   },
+   "counts": {
+    "deduplicated": 80,
+    "http_200": 389,
+    "http_400": 1
+   },
+   "requests_budget": {
+    "rate": 40.0,
+    "nominal_rate": 40.0,
+    "tokens": 79.19,
+    "blocked_for_s": 0.0,
+    "throttled_count": 0
+   },
+   "mutations_budget": {
+    "rate": 30.0,
+    "nominal_rate": 30.0,
+    "tokens": 40.0,
+    "blocked_for_s": 0.0,
+    "throttled_count": 0
+   },
+   "breaker": {
+    "state": "closed",
+    "opened_count": 0
+   },
+   "clock_offset_ms": {
+    "offset": 135.6,
+    "low": -106.3,
+    "high": 377.5,
+    "samples": 512
+   }
+  },
+  "process": {
+   "cpu_s": 1.1,
+   "max_rss_mb": 48.2
+  }
+ }
+}

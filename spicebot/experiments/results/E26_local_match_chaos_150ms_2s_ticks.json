@@ -1,0 +1,208 @@
+{
+ "game_id": 42,
+ "us": "Team Lunar Pandas 9e415f37",
+ "elapsed_s": 200.3,
+ "standings": [
+  {
+   "rank": 1,
+   "teamName": "Team Lunar Pandas 9e415f37",
+   "finalScore": 671756,
+   "balance": 616103,
+   "totalRevenue": 1248559,
+   "inventoryValue": 4554,
+   "contractRefundValue": 51099,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Bold Eagles 3442de83",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Jade Eagles e481cb13",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 4,
+   "teamName": "Team Bright Hawks 2172265e",
+   "finalScore": 98061,
+   "balance": 97141,
+   "totalRevenue": 12690,
+   "inventoryValue": 0,
+   "contractRefundValue": 920,
+   "ownedStores": 1
+  }
+ ],
+ "restarts": [],
+ "chaos": "150,100,0.03",
+ "bot_summary": {
+  "games": [
+   {
+    "game": "it-cd9e2a",
+    "tick": 50,
+    "rank": 1,
+    "teams": 4,
+    "score": 671756,
+    "classification": null,
+    "top": [
+     [
+      "Team Lunar Pandas 9e415f37",
+      671756,
+      null
+     ],
+     [
+      "Team Bold Eagles 3442de83",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Jade Eagles e481cb13",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Bright Hawks 2172265e",
+      98061,
+      null
+     ]
+    ]
+   }
+  ],
+  "counters": {
+   "decisions": 71,
+   "decision_ms_max": 3.32,
+   "actions_sent": 237,
+   "actions_rejected": 0,
+   "actions_skipped": 0,
+   "deadlines_missed": 0,
+   "uncertain_writes": 0,
+   "agent_errors": 0,
+   "strategy_fallbacks": 0,
+   "bids_accepted": 3,
+   "bids_refused": 0,
+   "resyncs": 1,
+   "games_finished": 1
+  },
+  "api": {
+   "latency": {
+    "DELETE /contracts/{id}": {
+     "count": 91,
+     "p50_ms": 168.2,
+     "p95_ms": 238.2,
+     "p99_ms": 255.1,
+     "max_ms": 255.1
+    },
+    "GET /game/map": {
+     "count": 1,
+     "p50_ms": 218.9,
+     "p95_ms": 218.9,
+     "p99_ms": 218.9,
+     "max_ms": 218.9
+    },
+    "GET /game/state": {
+     "count": 96,
+     "p50_ms": 193.2,
+     "p95_ms": 241.5,
+     "p99_ms": 256.4,
+     "max_ms": 256.4
+    },
+    "GET /leaderboard": {
+     "count": 53,
+     "p50_ms": 185.7,
+     "p95_ms": 242.4,
+     "p99_ms": 251.3,
+     "max_ms": 251.3
+    },
+    "GET /stores/{id}": {
+     "count": 24,
+     "p50_ms": 319.2,
+     "p95_ms": 581.9,
+     "p99_ms": 588.1,
+     "max_ms": 588.1
+    },
+    "GET /suppliers": {
+     "count": 52,
+     "p50_ms": 176.9,
+     "p95_ms": 240.4,
+     "p99_ms": 251.3,
+     "max_ms": 251.3
+    },
+    "GET /teams/me": {
+     "count": 52,
+     "p50_ms": 181.3,
+     "p95_ms": 229.1,
+     "p99_ms": 255.6,
+     "max_ms": 255.6
+    },
+    "POST /auction/bid": {
+     "count": 3,
+     "p50_ms": 171.1,
+     "p95_ms": 203.7,
+     "p99_ms": 203.7,
+     "max_ms": 203.7
+    },
+    "POST /contracts": {
+     "count": 102,
+     "p50_ms": 171.9,
+     "p95_ms": 245.5,
+     "p99_ms": 252.2,
+     "max_ms": 311.1
+    },
+    "PUT /stores/{id}/pricing": {
+     "count": 46,
+     "p50_ms": 175.4,
+     "p95_ms": 240.3,
+     "p99_ms": 260.5,
+     "max_ms": 260.5
+    }
+   },
+   "counts": {
+    "deduplicated": 4,
+    "http_200": 518,
+    "http_400": 1,
+    "http_409": 1,
+    "retries": 2,
+    "transport_error": 2
+   },
+   "requests_budget": {
+    "rate": 40.0,
+    "nominal_rate": 40.0,
+    "tokens": 80.0,
+    "blocked_for_s": 0.0,
+    "throttled_count": 0
+   },
+   "mutations_budget": {
+    "rate": 30.0,
+    "nominal_rate": 30.0,
+    "tokens": 40.0,
+    "blocked_for_s": 0.0,
+    "throttled_count": 0
+   },
+   "breaker": {
+    "state": "closed",
+    "opened_count": 0
+   },
+   "clock_offset_ms": {
+    "offset": -7.9,
+    "low": -59.8,
+    "high": 44.1,
+    "samples": 512
+   }
+  },
+  "process": {
+   "cpu_s": 2.52,
+   "max_rss_mb": 48.3
+  }
+ }
+}

@@ -9,6 +9,7 @@ moment from the pieces that arrive separately (REST snapshots and stream events)
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from spicebot.api import contract as c
@@ -16,6 +17,7 @@ from spicebot.api.models import (
     AuctionEvent,
     ContractsEvent,
     GameStateSnapshot,
+    LeaderboardEntry,
     MapData,
     MarketEvent,
     Sku,
@@ -269,6 +271,16 @@ class GameState:
         self.reset_game()
         self.generation += 1
         return True
+
+    def apply_leaderboard(self, entries: Sequence[LeaderboardEntry]) -> None:
+        """Standings read outside the tick stream: during the auction no tick carries them, and
+        they say how much cash each rival has left."""
+        if not entries:
+            return
+        self.standings = tuple(
+            Standing(e.team_name, e.score, e.balance, e.total_revenue, e.classification) for e in entries
+        )
+        self.note_team_count(len(entries))
 
     def apply_tick(self, ev: TickEvent) -> None:
         self._maybe_new_game(ev.phase)

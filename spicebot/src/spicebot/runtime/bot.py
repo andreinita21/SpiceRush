@@ -586,13 +586,7 @@ class LiveBot:
             await self.clock.sleep(prewarm_at - self.clock.monotonic())
             if round_id not in self.state.open_rounds:
                 return
-            # Keeps connections warm and refreshes owners and our balance just before deciding.
-            with contextlib.suppress(ApiError, SchemaError):
-                snap, me = await asyncio.gather(
-                    self.api.get_state(deadline=send_at), self.api.get_me(deadline=send_at)
-                )
-                self.state.apply_state(snap)
-                self.state.balance = me.balance
+            await asyncio.gather(self._refresh_before_bid(send_at), self._refresh_standings(send_at))
             timing = self._bid_timing(round_id) or timing  # latency may have been measured meanwhile
             send_at, deadline = timing
             await self.clock.sleep(send_at - self.clock.monotonic())
@@ -602,6 +596,21 @@ class LiveBot:
         except Exception:
             self.counters.agent_errors += 1
             log.exception("round_task_failed")
+
+    async def _refresh_before_bid(self, deadline: float) -> None:
+        """Keeps connections warm and refreshes owners and our balance just before deciding."""
+        with contextlib.suppress(ApiError, SchemaError):
+            snap, me = await asyncio.gather(
+                self.api.get_state(deadline=deadline), self.api.get_me(deadline=deadline)
+            )
+            self.state.apply_state(snap)
+            self.state.balance = me.balance
+
+    async def _refresh_standings(self, deadline: float) -> None:
+        """What cash every rival has left: no tick carries the standings during the auction. Apart
+        from the reads above, so that a failure here costs them nothing."""
+        with contextlib.suppress(ApiError, SchemaError):
+            self.state.apply_leaderboard(await self.api.get_leaderboard(deadline=deadline))
 
     async def _bid(self, round_id: int, *, final: bool, deadline: float | None) -> None:
         st = self.state

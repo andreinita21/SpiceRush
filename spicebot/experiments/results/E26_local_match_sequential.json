@@ -1,0 +1,204 @@
+{
+ "game_id": 39,
+ "us": "Team Wild Geckos 5d3870e6",
+ "elapsed_s": 77.1,
+ "standings": [
+  {
+   "rank": 1,
+   "teamName": "Team Wild Geckos 5d3870e6",
+   "finalScore": 701996,
+   "balance": 648227,
+   "totalRevenue": 1284105,
+   "inventoryValue": 4932,
+   "contractRefundValue": 48837,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Solar Tigers 48019aad",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Arctic Dragons 76811e2e",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 4,
+   "teamName": "Team Cosmic Lions 4d15dc9f",
+   "finalScore": 99999,
+   "balance": 99999,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  }
+ ],
+ "restarts": [],
+ "chaos": null,
+ "bot_summary": {
+  "games": [
+   {
+    "game": "it-4098fa",
+    "tick": 50,
+    "rank": 1,
+    "teams": 4,
+    "score": 701996,
+    "classification": null,
+    "top": [
+     [
+      "Team Wild Geckos 5d3870e6",
+      701996,
+      null
+     ],
+     [
+      "Team Solar Tigers 48019aad",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Arctic Dragons 76811e2e",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Cosmic Lions 4d15dc9f",
+      99999,
+      null
+     ]
+    ]
+   }
+  ],
+  "counters": {
+   "decisions": 73,
+   "decision_ms_max": 0.96,
+   "actions_sent": 228,
+   "actions_rejected": 0,
+   "actions_skipped": 0,
+   "deadlines_missed": 0,
+   "uncertain_writes": 0,
+   "agent_errors": 0,
+   "strategy_fallbacks": 0,
+   "bids_accepted": 2,
+   "bids_refused": 0,
+   "resyncs": 1,
+   "games_finished": 1
+  },
+  "api": {
+   "latency": {
+    "DELETE /contracts/{id}": {
+     "count": 97,
+     "p50_ms": 6.7,
+     "p95_ms": 9.2,
+     "p99_ms": 12.9,
+     "max_ms": 12.9
+    },
+    "GET /game/map": {
+     "count": 1,
+     "p50_ms": 0.8,
+     "p95_ms": 0.8,
+     "p99_ms": 0.8,
+     "max_ms": 0.8
+    },
+    "GET /game/state": {
+     "count": 77,
+     "p50_ms": 6.2,
+     "p95_ms": 10.2,
+     "p99_ms": 12.1,
+     "max_ms": 12.1
+    },
+    "GET /leaderboard": {
+     "count": 54,
+     "p50_ms": 10.3,
+     "p95_ms": 14.1,
+     "p99_ms": 15.4,
+     "max_ms": 15.4
+    },
+    "GET /stores/{id}": {
+     "count": 24,
+     "p50_ms": 10.7,
+     "p95_ms": 13.5,
+     "p99_ms": 14.0,
+     "max_ms": 14.0
+    },
+    "GET /suppliers": {
+     "count": 52,
+     "p50_ms": 3.2,
+     "p95_ms": 3.9,
+     "p99_ms": 4.0,
+     "max_ms": 4.0
+    },
+    "GET /teams/me": {
+     "count": 52,
+     "p50_ms": 2.3,
+     "p95_ms": 8.2,
+     "p99_ms": 38.7,
+     "max_ms": 38.7
+    },
+    "POST /auction/bid": {
+     "count": 2,
+     "p50_ms": 11.9,
+     "p95_ms": 13.1,
+     "p99_ms": 13.1,
+     "max_ms": 13.1
+    },
+    "POST /contracts": {
+     "count": 107,
+     "p50_ms": 5.9,
+     "p95_ms": 9.7,
+     "p99_ms": 11.6,
+     "max_ms": 13.1
+    },
+    "PUT /stores/{id}/pricing": {
+     "count": 25,
+     "p50_ms": 4.7,
+     "p95_ms": 8.5,
+     "p99_ms": 11.4,
+     "max_ms": 11.4
+    }
+   },
+   "counts": {
+    "http_200": 490,
+    "http_400": 1
+   },
+   "requests_budget": {
+    "rate": 40.0,
+    "nominal_rate": 40.0,
+    "tokens": 79.19,
+    "blocked_for_s": 0.0,
+    "throttled_count": 0
+   },
+   "mutations_budget": {
+    "rate": 30.0,
+    "nominal_rate": 30.0,
+    "tokens": 40.0,
+    "blocked_for_s": 0.0,
+    "throttled_count": 0
+   },
+   "breaker": {
+    "state": "closed",
+    "opened_count": 0
+   },
+   "clock_offset_ms": {
+    "offset": -101.6,
+    "low": -341.5,
+    "high": 138.3,
+    "samples": 512
+   }
+  },
+  "process": {
+   "cpu_s": 1.28,
+   "max_rss_mb": 48.1
+  }
+ }
+}

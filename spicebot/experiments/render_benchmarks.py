@@ -73,6 +73,10 @@ VARIANTS = [
     ("no_reserve_cap", "fără plafonul rezervei de lucru", "scarce-mirror"),
     ("first_store_escalation", "cu escaladarea pentru primul magazin (oprită implicit)", "scarce-mirror"),
     ("no_value_ceiling", "fără plafonul de valoare la licitație", "organizers"),
+    ("no_stock_guard", "fără garda de stoc la prețul pentru rating", "misbelief"),
+    ("no_first_store_protection", "fără protecția primului magazin în piețe aglomerate", "scarce-mirror"),
+    ("no_margin_length", "fără lungimea contractului după marjă", "misbelief"),
+    ("no_cash_cap", "fără limita după soldul rivalilor", "scarce-mirror"),
 ]
 
 #: Held-out evaluation runs: (file stem, what is new, scenario families, opponents).
@@ -81,6 +85,27 @@ EVALUATION = [
     ("B3_new_scenarios", "scenariile", "de evaluare", "de dezvoltare"),
     ("B3_new_opponents", "adversarii", "de dezvoltare", "doar cei de evaluare"),
     ("B3_new_scenarios_and_opponents", "scenariile și adversarii", "de evaluare", "doar cei de evaluare"),
+]
+
+#: After the repairs (E25): (file stem, scenario families, opponents, the B3 run on other games
+#: of the same kind, and the same B3 games played again by the repaired strategy).
+CONFIRMATION = [
+    ("B5_known_scenarios_known_opponents", "de dezvoltare", "de dezvoltare", "B3_new_games"),
+    ("B5_evaluation_scenarios_known_opponents", "de evaluare", "de dezvoltare", "B3_new_scenarios"),
+    ("B5_known_scenarios_evaluation_opponents", "de dezvoltare", "de evaluare", "B3_new_opponents"),
+    (
+        "B5_evaluation_scenarios_evaluation_opponents",
+        "de evaluare",
+        "de evaluare",
+        "B3_new_scenarios_and_opponents",
+    ),
+]
+REPAIRS = [
+    ("frozen", "toate oprite (strategia evaluată în B3)"),
+    ("no_first_store_protection", "fără protecția primului magazin"),
+    ("no_stock_guard", "fără garda de stoc la prețul pentru rating"),
+    ("no_margin_length", "fără lungimea contractului după marjă"),
+    ("no_cash_cap", "fără limita după soldul rivalilor"),
 ]
 
 #: Scale experiment (E22): (file stem, family, variant key, what the variant changes).
@@ -459,6 +484,10 @@ def b2(doc: dict[str, Any]) -> str:
         "învățarea cererii contează în `misbelief`, estimarea vecinilor nevăzuți în `blind`, selecția la runde paralele în "
         "`organizers-parallel`. De aceea numărul de jocuri „mai bune / mai rele” este mic la ele.",
         "- Calibrarea parametrilor de licitație și încercările respinse sunt în [EXPERIMENTS.md](EXPERIMENTS.md), E19 și E20.",
+        "- Ultimele cinci adăugiri (plafonul de valoare, garda de stoc, protecția primului magazin, lungimea după marjă, "
+        "limita după soldul rivalilor) "
+        "aproape nu se ating pe aceste familii: au fost făcute pentru condiții pe care familiile de dezvoltare nu le conțin. "
+        "Efectul lor este măsurat în B4 și B5.",
     ]
     return "\n".join(out)
 
@@ -478,9 +507,11 @@ def b3(docs: dict[str, dict[str, Any]], reference: dict[str, Any]) -> str:
         f"Strategia și configurația ei au fost înghețate (commit `{(first['git'].get('commit') or '?')[:7]}`) înainte de "
         f"aceste rulări, care s-au făcut o singură dată, cu seed {first['seed']} (dezvoltarea a folosit seed-uri de o cifră). "
         "Familiile de evaluare sunt în [`config/holdout.toml`](../config/holdout.toml); adversarii de evaluare, în "
-        "`sim/opponents/holdout.py`, au fost scriși separat, fără acces la strategia noastră, și nu au jucat împotriva ei "
-        "înainte de aceste rulări. Unde joacă doar adversarii de evaluare, fiecare tip apare de mai multe ori în același "
-        "joc. Rândul B1 este reperul de dezvoltare."
+        "`sim/opponents/holdout.py`, au fost scriși separat, fără acces la strategia noastră. Înaintea acestor rulări au "
+        "jucat în același câmp cu ea o singură dată: un turneu de 30 de jocuri prin care autorul lor le-a verificat "
+        "legalitatea; din el, la dezvoltarea strategiei s-au văzut doar rândurile adversarilor noi, iar strategia nu s-a "
+        "mai schimbat după aceea. Unde joacă doar adversarii de evaluare, fiecare tip apare de mai multe ori în același "
+        "joc. Rândul de reper este benchmarkul de dezvoltare al aceleiași strategii înghețate."
     )
     out.append("")
     out.append(
@@ -534,7 +565,7 @@ def b3(docs: dict[str, dict[str, Any]], reference: dict[str, Any]) -> str:
             )
         return result
 
-    body = rows("nimic (B1)", "de dezvoltare", "de dezvoltare", reference)
+    body = rows("nimic (reperul de dezvoltare)", "de dezvoltare", "de dezvoltare", reference)
     for stem, label, families, opponents in EVALUATION:
         if stem in docs:
             body += rows(label, families, opponents, docs[stem])
@@ -566,6 +597,12 @@ def b3(docs: dict[str, dict[str, Any]], reference: dict[str, Any]) -> str:
         )
         out += ["", f"Cele mai slabe trei familii ale strategiei folosite: {weakest}."]
 
+    out += [
+        "",
+        "**Ce a urmat.** Rezultatele de mai sus au arătat patru defecte, descrise în "
+        "[EXPERIMENTS.md](EXPERIMENTS.md), E24. Strategia a fost schimbată din cauza lor (E25), deci B3 este "
+        "evaluarea strategiei de la commit-ul de mai sus, nu a celei folosite acum; pentru aceea vezi B5.",
+    ]
     for stem, label, _, _ in EVALUATION:
         if stem not in docs or "opponents" not in stem:
             continue
@@ -606,6 +643,186 @@ def b3(docs: dict[str, dict[str, Any]], reference: dict[str, Any]) -> str:
                     "errors",
                 ],
                 body,
+            )
+        )
+    return "\n".join(out)
+
+
+def games(rate: float, total: int) -> str:
+    return f"{round(rate * total)} din {total}"
+
+
+def b5(docs: dict[str, dict[str, Any]], evaluation: dict[str, dict[str, Any]], results: Path) -> str:
+    first = next(iter(docs.values()))
+    out = ["## B5 — După reparații, pe jocuri noi", ""]
+    out.append(
+        "Evaluarea B3 a scos la iveală patru defecte ([EXPERIMENTS.md](EXPERIMENTS.md), E24), reparate în E25. "
+        "Reparațiile au fost construite pe jocurile din B3, deci acelea nu mai pot spune dacă reparațiile țin. Aici "
+        f"strategia reparată joacă jocuri pe care nu le-a văzut nimeni (seed {first['seed']}), în aceleași patru combinații. "
+        "**Scenariile și adversarii sunt însă cei din B3, deci nu mai sunt nevăzuți:** B5 verifică doar că reparațiile "
+        "nu sunt potrivite pe un seed, nu că generalizează la alți adversari. `frozen` este strategia așa cum a fost "
+        "evaluată în B3 (toate reparațiile oprite), pe aceleași jocuri."
+    )
+    out.append("")
+    header = [
+        "scenarii",
+        "adversari",
+        "contender",
+        "games",
+        "win",
+        "top 3",
+        "top 5",
+        "finalist",
+        "DNQ",
+        "rank mean / median",
+        "net worth / budget",
+        "worst / median / best",
+        "series won",
+        "series in top 7",
+        "series with a DNQ",
+    ]
+    body = []
+    for stem, families, opponents, _ in CONFIRMATION:
+        if stem not in docs:
+            continue
+        for name in ("current", "frozen", "baseline"):
+            m = docs[stem]["summary"]["contenders"][name]["by_family"]["all"]
+            x = m["series"]
+            body.append(
+                [
+                    families,
+                    opponents,
+                    name,
+                    str(m["games"]),
+                    pct(m["win_rate"]),
+                    pct(m["top3_rate"]),
+                    pct(m["top5_rate"]),
+                    pct(m["finalist_rate"]),
+                    games(m["dnq_rate"], m["games"]),
+                    f"{ro(m['rank']['mean'], 1)} / {m['rank']['median']:.0f}",
+                    f"{ro(m['multiple']['mean'])} ± {ro(m['multiple']['ci95'])}",
+                    spread(m["multiple"]),
+                    pct(x["win_rate"]),
+                    pct(x["finalist_rate"]),
+                    pct(x["with_dnq_rate"]),
+                ]
+            )
+    out.append(table(header, body))
+    out += ["", "Rulările:", ""]
+    for stem, *_ in CONFIRMATION:
+        if stem in docs:
+            out.append(f"- `experiments/results/{stem}.json`: {run_line(docs[stem])}.")
+
+    out += ["", "### Fiecare reparație, oprită pe rând", ""]
+    out.append(
+        "Aceleași jocuri; diferențele sunt ale variantei față de strategia folosită, deci o valoare negativă înseamnă "
+        "că reparația ajută."
+    )
+    out.append("")
+    body = []
+    for stem, families, opponents, _ in CONFIRMATION:
+        if stem not in docs:
+            continue
+        s = docs[stem]["summary"]
+        cur = s["contenders"]["current"]["by_family"]["all"]
+        for key, label in REPAIRS:
+            p = s["paired"].get(f"{key} vs current")
+            if p is None:
+                continue
+            v = s["contenders"][key]["by_family"]["all"]
+            d = p["multiple_delta"]
+            body.append(
+                [
+                    families,
+                    opponents,
+                    label,
+                    f"{signed(d['mean'])} ± {ro(d['ci95'])}",
+                    f"{p['better']} / {p['worse']} / {p['equal']}",
+                    f"{signed(p['rank_delta']['mean'])} ± {ro(p['rank_delta']['ci95'])}",
+                    f"{games(v['dnq_rate'], v['games'])} / {games(cur['dnq_rate'], cur['games'])}",
+                    f"{ro(v['multiple']['min'])} / {ro(cur['multiple']['min'])}",
+                ]
+            )
+    out.append(
+        table(
+            [
+                "scenarii",
+                "adversari",
+                "variantă",
+                "avere netă",
+                "jocuri mai bune / mai rele / egale",
+                "rang",
+                "DNQ: varianta / strategia folosită",
+                "cel mai slab joc: varianta / strategia folosită",
+            ],
+            body,
+        )
+    )
+
+    for stem, families, opponents, _ in CONFIRMATION:
+        if stem not in docs or opponents != "de evaluare":
+            continue
+        doc = docs[stem]
+        cur = doc["summary"]["contenders"]["current"]["by_family"]
+        old = doc["summary"]["contenders"]["frozen"]["by_family"]
+        out += ["", f"### Pe familii: scenarii {families}, adversari {opponents}", ""]
+        out.append(table(FAMILY_HEADER, family_rows("current", cur) + family_rows("frozen", old)))
+        names = [f["name"] for f in doc["families"]]
+        ranked = sorted(names, key=lambda f: -cur[f]["rank"]["mean"])
+        weakest = ", ".join(
+            f"`{f}` (rang mediu {ro(cur[f]['rank']['mean'], 1)}, primii 7 în {pct(cur[f]['finalist_rate'])}, "
+            f"DNQ {games(cur[f]['dnq_rate'], cur[f]['games'])})"
+            for f in ranked[:3]
+        )
+        out += ["", f"Cele mai slabe trei familii ale strategiei folosite: {weakest}."]
+
+    replays = []
+    for _, families, opponents, before_stem in CONFIRMATION:
+        before = evaluation.get(before_stem)
+        after = load(results, before_stem.replace("B3_", "B3_after_repairs_"))
+        if before is None or after is None:
+            continue
+        for label, doc in (("înghețată (B3)", before), ("reparată", after)):
+            m = doc["summary"]["contenders"]["current"]["by_family"]["all"]
+            x = m["series"]
+            replays.append(
+                [
+                    families,
+                    opponents,
+                    label,
+                    pct(m["win_rate"]),
+                    pct(m["top3_rate"]),
+                    pct(m["finalist_rate"]),
+                    games(m["dnq_rate"], m["games"]),
+                    f"{ro(m['rank']['mean'], 1)} / {m['rank']['median']:.0f}",
+                    ro(m["multiple"]["min"]),
+                    pct(x["finalist_rate"]),
+                    pct(x["with_dnq_rate"]),
+                ]
+            )
+    if replays:
+        out += ["", "### Jocurile din B3, jucate din nou de strategia reparată", ""]
+        out.append(
+            "Date de dezvoltare, nu evaluare: reparațiile au fost construite uitându-ne la aceste jocuri. Arată doar "
+            "că defectele găsite acolo nu mai apar acolo."
+        )
+        out.append("")
+        out.append(
+            table(
+                [
+                    "scenarii",
+                    "adversari",
+                    "strategia",
+                    "win",
+                    "top 3",
+                    "finalist",
+                    "DNQ",
+                    "rank mean / median",
+                    "worst",
+                    "series in top 7",
+                    "series with a DNQ",
+                ],
+                replays,
             )
         )
     return "\n".join(out)
@@ -715,7 +932,12 @@ def main() -> int:
     sections = [HEADER.rstrip(), b1(first), b2(second)]
     evaluation = {stem: doc for stem, *_ in EVALUATION if (doc := load(results, stem)) is not None}
     if evaluation:
-        sections.append(b3(evaluation, first))
+        # The reference row of B3 is the development benchmark of the strategy that was evaluated,
+        # not of the one in use now.
+        sections.append(b3(evaluation, load(results, "B3_reference_development") or first))
+    confirmation = {stem: doc for stem, *_ in CONFIRMATION if (doc := load(results, stem)) is not None}
+    if confirmation:
+        sections.append(b5(confirmation, evaluation, results))
     ceiling = load(results, "E22_value_ceiling")
     if ceiling is not None:
         parameters = {stem: doc for stem, *_ in SCALE_PARAMETERS if (doc := load(results, stem)) is not None}

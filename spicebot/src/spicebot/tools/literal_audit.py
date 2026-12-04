@@ -66,6 +66,7 @@ REVIEWED: dict[tuple[str, str, float], str] = {
     ("strategy/forecast.py", "best_price", 2.0): "vertex of the profit parabola: midpoint of two prices",
     ("strategy/forecast.py", "peak_profit_per_customer", 4.0): "height of the profit parabola at its vertex",
     ("strategy/adaptive.py", "AdaptiveAgent._probe", 2): "alternates between the two probing prices",
+    ("strategy/adaptive.py", "AdaptiveAgent._clearing_price", 2): "bisection: the midpoint of a range",
     ("util/clocksync.py", "OffsetEstimate.uncertainty_ms", 2.0): "half-width of an interval",
     ("util/clocksync.py", "ClockSync.estimate", 2.0): "midpoint of an interval",
     ("util/resilience.py", "backoff_delay", 2.0): "exponential backoff doubles the delay each attempt",

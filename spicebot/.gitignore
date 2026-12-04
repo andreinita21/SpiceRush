@@ -17,3 +17,6 @@ build/
 # Runtime output
 var/
 *.jsonl
+
+# macOS Finder metadata
+.DS_Store
