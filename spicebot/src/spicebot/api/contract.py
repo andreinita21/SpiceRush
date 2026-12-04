@@ -78,6 +78,9 @@ MIN_RETAIL_PRICE = 1
 MAX_RETAIL_PRICE = 1_000_000
 MAX_OFFERED_PRICE = 1_000_000
 MIN_CONTRACT_DURATION = 1
+#: Upper validation bound of ``playingTicks`` (dto/GameInitRequest). No contract can be longer,
+#: so a request above it is always refused by the duration check, before any money moves.
+MAX_PLAYING_TICKS = 100_000
 
 # Machine-readable rejection codes (GameRuleException and filters).
 CODE_WRONG_PHASE = "WRONG_PHASE"

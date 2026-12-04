@@ -1,0 +1,81 @@
+{
+ "game_id": 8,
+ "us": "Team Wild Owls 631163b8",
+ "elapsed_s": 78.6,
+ "standings": [
+  {
+   "rank": 1,
+   "teamName": "Team Wild Owls 631163b8",
+   "finalScore": 344234,
+   "balance": 331398,
+   "totalRevenue": 539465,
+   "inventoryValue": 5130,
+   "contractRefundValue": 7706,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Cosmic Jaguars 4f8a370e",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 3,
+   "teamName": "Team Solar Dragons ea8630c6",
+   "finalScore": 98749,
+   "balance": 98749,
+   "totalRevenue": 14850,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  },
+  {
+   "rank": 4,
+   "teamName": "Team Crimson Falcons d4524cdc",
+   "finalScore": 98659,
+   "balance": 97739,
+   "totalRevenue": 12690,
+   "inventoryValue": 0,
+   "contractRefundValue": 920,
+   "ownedStores": 1
+  }
+ ],
+ "bot_summary": {
+  "games": [
+   {
+    "game": "it-4352af",
+    "tick": 50,
+    "rank": 1,
+    "teams": 4,
+    "score": 344234,
+    "classification": null,
+    "top": [
+     [
+      "Team Wild Owls 631163b8",
+      344234,
+      null
+     ],
+     [
+      "Team Cosmic Jaguars 4f8a370e",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Solar Dragons ea8630c6",
+      98749,
+      null
+     ],
+     [
+      "Team Crimson Falcons d4524cdc",
+      98659,
+      null
+     ]
+    ]
+   }
+  ]
+ }
+}

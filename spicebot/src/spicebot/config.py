@@ -121,6 +121,30 @@ class RuntimeSettings:
 
 
 @dataclass(frozen=True, slots=True)
+class AuctionTimingSettings:
+    snipe_margin_ms: float = _f(ge=0)
+    assumed_rtt_ms: float = _f(gt=0)
+    calibration_samples: int = _f(ge=0, le=200)
+    calibration_spacing_ms: float = _f(gt=0)
+    prewarm_ms: float = _f(ge=0)
+
+
+@dataclass(frozen=True, slots=True)
+class PlayingTimingSettings:
+    decision_fraction: float = _f(gt=0, le=1)
+    assumed_tick_ms: float = _f(gt=0)
+    event_grace_ms: float = _f(ge=0)
+    watchdog_ticks: float = _f(gt=1)
+
+
+@dataclass(frozen=True, slots=True)
+class LifecycleSettings:
+    identify_interval_s: float = _f(gt=0)
+    state_poll_s: float = _f(gt=0)
+    forever: bool = _f()
+
+
+@dataclass(frozen=True, slots=True)
 class GameParamValues:
     """Game parameters the API does not expose. Every field is optional.
 
@@ -158,6 +182,9 @@ _SECTIONS: dict[str, type] = {
     "breaker": BreakerSettings,
     "stream": StreamSettings,
     "runtime": RuntimeSettings,
+    "auction": AuctionTimingSettings,
+    "playing": PlayingTimingSettings,
+    "lifecycle": LifecycleSettings,
     "overrides": GameParamValues,
     "priors": GameParamValues,
 }
@@ -176,6 +203,9 @@ class Settings:
     breaker: BreakerSettings
     stream: StreamSettings
     runtime: RuntimeSettings
+    auction: AuctionTimingSettings
+    playing: PlayingTimingSettings
+    lifecycle: LifecycleSettings
     overrides: GameParamValues
     priors: GameParamValues
     strategy: Mapping[str, Any]
@@ -455,3 +485,25 @@ def load_settings(
         strategy=MappingProxyType(dict(merged.get("strategy", {}))),
         **built,
     )
+
+
+# --------------------------------------------------------------------------- reuse by other modules
+
+
+def setting(
+    *,
+    gt: float | None = None,
+    ge: float | None = None,
+    le: float | None = None,
+    choices: tuple[str, ...] | None = None,
+) -> Any:
+    """Declare a validated field on a settings dataclass defined outside this module."""
+    return _f(gt=gt, ge=ge, le=le, choices=choices)
+
+
+def parse_section(name: str, cls: type, raw: Mapping[str, Any]) -> Any:
+    """Build a settings dataclass from a mapping with the same checks as the core sections:
+    unknown keys, missing keys, wrong types and out-of-range values are all errors."""
+    if not isinstance(raw, Mapping):
+        raise ConfigError(f"[{name}] must be a table")
+    return _build_section(name, cls, raw, set())

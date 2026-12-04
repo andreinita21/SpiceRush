@@ -1,6 +1,6 @@
 # Arhitectură
 
-Stadiu: Faza 2 încheiată. Tabelul din secțiunea 2 arată ce există și ce este doar proiectat. Tot ce e marcat „planificat” nu are încă niciun rând de cod.
+Stadiu: Faza 2 încheiată, strategia de bază și botul pentru serverul real implementate. Tabelul din secțiunea 2 arată ce există și ce este doar proiectat. Tot ce e marcat „planificat” nu are încă niciun rând de cod.
 
 ## 1. Principii
 
@@ -39,12 +39,17 @@ Stadiu: Faza 2 încheiată. Tabelul din secțiunea 2 arată ce există și ce es
 | `util/clocksync.py` | Estimarea decalajului dintre ceasul local și cel al serverului | Implementat, testat (și property-based) |
 | `util/timeutil.py` | Sursă de timp injectabilă (ceas real și ceas fals pentru teste) | Implementat |
 | `runtime/health.py`, `cli.py` | Verificare înainte de rundă (`smoke`), validarea configurării (`check-config`) | Implementat, rulat pe serverul local |
-| `rules/` | Motorul de reguli: tick, cerere, rating, contracte, scor | Planificat (Faza 3); există portarea de referință validată în `experiments/phase1/engine_ref.py` |
-| `sim/` | Simulator complet (licitație cu timp virtual + tick-uri), generator de hărți, 20 de adversari, rulare în lot | Planificat (Faza 3) |
-| `state/` | Oglinda stării jocului, descoperirea mediului, estimatori de parametri, modelarea adversarilor | Planificat (Fazele 3–4) |
-| `strategy/` | Licitație, preț, aprovizionare, finanțe, risc; baseline și strategie principală | Planificat (Faza 4) |
-| `exec/` | Executor de acțiuni: validare, ordine, termene, reconcilierea scrierilor incerte | Planificat (Faza 4) |
-| `runtime/bot.py` | Bucla principală pe faze, resincronizare, oprire controlată | Planificat (Faza 4) |
+| `rules/formulas.py`, `rules/engine.py` | Regulile jocului: cerere, alocare, rating, contracte, rambursări, scor, tick-ul complet | Implementat; test „golden” pe un joc înregistrat de pe server |
+| `core/model.py` | Portul comun: `Observation`, acțiuni, protocolul `Agent` | Implementat |
+| `strategy/forecast.py` | Prognoza exactă a cererii și prețul optim pe un tick | Implementat, testat față de motor |
+| `strategy/baseline.py` | Strategia de bază (licitație, preț, aprovizionare), configurată integral din `[strategy.baseline]` | Implementat, testat (inclusiv legalitate pe hărți aleatoare) |
+| `runtime/state.py` | Oglinda stării, reconstruită din răspunsuri și evenimente; credințe despre parametri | Implementat, testat |
+| `runtime/bot.py` | Bucla principală pe faze, momentul ofertei, executor, resincronizare, oprire controlată | Implementat; test de integrare pe serverul real |
+| `sim/adapter.py` | Observația construită din motorul de reguli, aplicarea acțiunilor | Implementat |
+| `tools/local_organizer.py` | Rolul organizatorului pe serverul local (echipe, hărți, jocuri); nefolosit de bot | Implementat |
+| `sim/` (restul) | Licitație cu timp virtual, generator de hărți, 20 de adversari, rulare în lot, metrici | Planificat |
+| Estimatori de parametri, modelarea adversarilor | Corectarea credințelor din observații; citirea rivalilor | Planificat |
+| Strategia principală | Evaluarea magazinelor, preț pe orizont, aprovizionare optimizată | Planificat |
 
 ## 3. Configurare
 
@@ -87,28 +92,29 @@ Răspunsurile 4xx nu se reîncearcă niciodată. La `UncertainOutcome`, apelantu
 
 Un singur fir cu `asyncio`. Fluxul SSE este o sarcină care alimentează bucla principală; apelurile REST pornesc în paralel, în limita pool-ului de conexiuni. Logica de decizie este sincronă și pură (fără I/O), deci nu are nevoie de lock-uri și poate fi rulată identic în simulator.
 
-## 6. Portul comun pentru serverul real și simulator (planificat, Faza 3)
+## 6. Portul comun pentru serverul real și simulator
 
 ```
-Agent.on_game_start(info)            informații descoperite în LOBBY
-Agent.auction_plan(view)       ->    pentru fiecare rundă deschisă: prețul maxim acceptat și stilul (devreme / în ultima fereastră)
-Agent.playing_actions(obs)     ->    listă de acțiuni: preț, contract nou, anulare
-Agent.on_game_end(final)
+Agent.auction_bid(obs, rundă, final)  ->  suma de oferit acum, sau nimic
+Agent.actions(obs)                    ->  listă de acțiuni: preț, contract nou, anulare
 ```
 
-- `obs` conține exact ce poate afla un jucător: date publice (clasament, ratinguri, proprietari, furnizori) și date proprii (sold, stoc, contracte, prețuri). Adversarii simulați primesc aceleași restricții.
-- Momentul exact al ofertei nu este decis de strategie. Strategia spune cât și în ce stil; mediul real îl transformă în cereri temporizate, iar simulatorul în comportament pe un ceas virtual cu pasul intervalului de polling.
+- `obs` conține exact ce poate afla un jucător: date publice (clasament, ratinguri, proprietari, furnizori, prețurile la care s-au închis rundele) și date proprii (sold, stoc, contracte, prețuri). Câmpurile necunoscute sunt `None`, nu valori presupuse.
+- Momentul ofertei nu este decis de strategie. `auction_bid` este apelat cu `final=False` la deschiderea rundei și la fiecare schimbare, și o singură dată cu `final=True` în ultimele momente. Botul real calculează acel moment din decalajul de ceas și din latența măsurată; simulatorul îl va reprezenta pe un ceas virtual.
+- Agenții sunt puri: fără rețea, fără ceas. Același obiect rulează în `runtime/bot.py` și, prin `sim/adapter.py`, în motorul de reguli.
+
+Ordinea de execuție a acțiunilor unui tick: anulări (eliberează bani), prețuri (contează chiar la tick-ul următor), apoi contracte, unul câte unul. Dacă lista contractelor vii e veche (evenimente pierdute), comenzile noi sunt reținute, ca să nu dubleze aprovizionarea. Dacă strategia aruncă o excepție, tick-ul rămâne fără acțiuni: prețurile persistă și contractele continuă să livreze.
 
 ## 7. Testare
 
 | Nivel | Ce acoperă acum | Cum se rulează |
 |---|---|---|
-| Unitar | configurare, jurnalizare, limitare, backoff, întrerupător, ceas, parsare, client, flux | `make test` (124 de teste, fără rețea) |
-| Property-based | invarianți ai găleții cu jetoane, limitele backoff-ului, intervalul de ceas conține decalajul real | incluse în `make test` |
-| Integrare | joc complet pe serverul organizatorilor: lobby, licitație, contracte, anulare, final | `make test-integration` (necesită serverul local) |
-| Regresie pe date reale | parsarea răspunsurilor capturate de la server (`tests/fixtures/`) | incluse în `make test` |
+| Unitar | configurare, jurnalizare, limitare, backoff, întrerupător, ceas, parsare, client, flux, reguli, strategie, oglinda stării | `make test` (177 de teste, fără rețea) |
+| Property-based | găleata cu jetoane, backoff, intervalul de ceas, alocarea stocului, rambursări, conservarea banilor și a capacității, legalitatea acțiunilor strategiei pe hărți aleatoare | incluse în `make test` |
+| Integrare | clientul pe un joc complet (lobby, licitație, contracte, anulare, final) și botul întreg jucând nesupravegheat | `make test-integration` (2 teste, necesită serverul local) |
+| Regresie pe date reale | parsarea răspunsurilor capturate de la server; reluarea unui joc de 40 de tick-uri înregistrat de pe server prin motorul nostru | incluse în `make test` |
 
-Testele de integrare joacă și rolul organizatorului prin `tests/integration/harness.py` (creează echipe, hărți și jocuri). Botul nu folosește niciodată endpoint-uri de administrare.
+Testele de integrare joacă și rolul organizatorului prin `spicebot/tools/local_organizer.py` (creează echipe, hărți și jocuri). Botul nu folosește niciodată endpoint-uri de administrare.
 
 ## 8. Structura directoarelor
 
@@ -118,7 +124,7 @@ spicebot/
   docs/              documentația echipei
   experiments/       scripturi și rezultate ale experimentelor
   scripts/           setup.sh
-  src/spicebot/      codul botului (api/, util/, runtime/, config.py, logging_setup.py, cli.py)
+  src/spicebot/      api/, core/, rules/, strategy/, runtime/, sim/, tools/, util/, config.py, logging_setup.py, cli.py
   tests/             unit/, integration/, fixtures/
   Makefile, pyproject.toml, uv.lock, .env.example
 ```

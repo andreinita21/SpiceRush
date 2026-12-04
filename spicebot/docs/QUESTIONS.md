@@ -38,6 +38,9 @@ Ordonate după impactul asupra strategiei și arhitecturii. Coloana „Până pr
 
 ## B. Pentru tine
 
+Stadiu la 4 decembrie: ai confirmat continuarea în Python, cu ordinea de priorități propusă și commit-uri pe branch-ul `spicebot` (U1, U5, U6). U2, U3, U4 și U7 rămân deschise.
+
+
 | # | Întrebare | De ce contează | Recomandarea mea |
 |---|---|---|---|
 | U1 | În ce limbaj vrei botul și simulatorul? | Echipa îl va modifica între runde, sub presiune de timp. | Python 3.12+ cu dependențe minime: logica de decizie e aritmetică simplă, iar traficul necesar e sub 20 de cereri pe secundă. Portarea Python a tick-ului este deja validată față de server. |

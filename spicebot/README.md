@@ -8,10 +8,11 @@ Tot ce produce echipa stă în acest director. Restul repository-ului (`README.m
 |---|---|
 | 1. Cercetare și înțelegere | Încheiată: reguli extrase din manual, slide-uri și cod, validate pe serverul local. |
 | 2. Mediu și arhitectură | Încheiată: mediu reproductibil, configurare stratificată, client REST și flux SSE robuste, verificare înainte de rundă. |
-| 3. Simulator și adversari | Neîncepută. Există doar portarea de referință a tick-ului, folosită la validare. |
-| 4–6. Strategie, optimizare, producție | Neîncepute. |
+| 3. Simulator și adversari | Parțial: motorul de reguli este în pachet și reproduce exact un joc înregistrat de pe server. Lipsesc licitația simulată, generatorul de hărți și cei 20 de adversari. |
+| 4. Strategie | Parțial: există strategia de bază și botul complet pentru serverul real. Strategia principală nu este aleasă. |
+| 5–6. Optimizare, producție | Neîncepute, în afara unei liste de verificare preliminare. |
 
-**Botul nu joacă încă.** Există infrastructura de comunicare și verificare; nu există logică de licitație, preț sau aprovizionare. [STRATEGY.md](docs/STRATEGY.md) conține doar oportunități de validat.
+**Botul joacă un meci complet, nesupravegheat**, cu strategia de bază: pe serverul local a terminat cu 344–448 de mii față de circa 100 de mii la boții de referință (E8). Nu a fost măsurat încă împotriva unor adversari competenți, iar parametrii strategiei nu sunt calibrați.
 
 ## Pornire rapidă
 
@@ -33,6 +34,12 @@ make test
 
 ```bash
 make smoke
+```
+
+Pornirea botului (se oprește curat cu Ctrl+C; implicit așteaptă și jocul următor):
+
+```bash
+uv run spicebot run
 ```
 
 `make smoke` este o verificare doar-citire a serverului configurat: cheie acceptată, faza curentă, dimensiunea hărții, latență, decalaj de ceas, flux de evenimente. Nu o rula cât timp botul e conectat cu aceeași cheie (sau folosește `uv run spicebot smoke --no-stream`): un al doilea stream îl închide pe primul.
@@ -62,8 +69,9 @@ Trecerea de la serverul local la cel de concurs înseamnă doar `SPICEBOT_PROFIL
 | [docs/STRATEGY.md](docs/STRATEGY.md) | Oportunități și riscuri strategice identificate (preliminar). |
 | [docs/FINANCIAL_STRATEGY.md](docs/FINANCIAL_STRATEGY.md) | Fluxul de numerar, costul real al aprovizionării, capital de lucru. |
 | [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) | Jurnalul experimentelor rulate, cu limitările lor. |
+| [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md) | Pașii pentru ziua concursului (preliminar). |
 
-Urmează, în fazele următoare: `SIMULATION.md`, `BENCHMARKS.md`, `PRODUCTION_CHECKLIST.md`.
+Urmează, în fazele următoare: `SIMULATION.md`, `BENCHMARKS.md`.
 
 ## Serverul local al organizatorilor
 
@@ -80,6 +88,14 @@ Cu serverul pornit, testul cap-coadă joacă un meci scurt complet prin clientul
 ```bash
 make test-integration
 ```
+
+## Meci local împotriva boților de referință
+
+```bash
+uv run python experiments/local_match.py --rivals 3 --ticks 50 --tick-ms 500 --round-s 2 --playbot-contract-dur 5 --playbot <cale către playbot>
+```
+
+Botul nostru rulează prin punctul lui real de intrare, ca proces separat; rezultatul și jurnalele ajung în `var/local_match/`.
 
 ## Experimentele din Faza 1
 

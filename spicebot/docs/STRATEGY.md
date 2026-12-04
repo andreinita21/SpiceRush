@@ -1,6 +1,6 @@
 # Strategie — observații din Faza 1
 
-**Statut:** acesta nu este încă strategia botului. Sunt oportunitățile și riscurile identificate din reguli, cu ce le susține și ce mai trebuie validat. Strategia principală se alege în Faza 4, după comparații în simulator față de un baseline.
+**Statut:** strategia principală nu este aleasă. Există o strategie de bază (secțiunea 5). Sunt oportunitățile și riscurile identificate din reguli, cu ce le susține și ce mai trebuie validat. Strategia principală se alege în Faza 4, după comparații în simulator față de un baseline.
 
 Cifrele folosesc parametrii impliciți și harta Default: preț de rezervă ≈ 65,6; cost efectiv de aprovizionare ≈ 20,4 pe unitate. Sursa lor este studiul numeric E5 ([EXPERIMENTS.md](EXPERIMENTS.md)), care folosește formulele validate în E2. Cu alți parametri cifrele se schimbă, dar relațiile rămân.
 
@@ -59,7 +59,19 @@ Trei constatări fixează cadrul:
 | K9 | Optimizare excesivă pe adversarii simulați | Medie | Randomizarea parametrilor și a adversarilor; scenarii de evaluare separate. |
 | K10 | Timp insuficient până duminică | Mare | Ordine de priorități: robustețe, apoi licitație și aprovizionare, apoi optimizare. |
 
-## 5. Abordări de evaluat în Faza 4
+## 5. Strategia de bază (implementată)
+
+`strategy/baseline.py` este reperul față de care se măsoară orice îmbunătățire și varianta de rezervă. Toți parametrii ei sunt în `[strategy.baseline]` din `config/defaults.toml`; valorile de acolo sunt puncte de plecare necalibrate.
+
+| Decizie | Ce face | Ce nu face încă |
+|---|---|---|
+| Licitație | Licitează doar în ultima fereastră a rundei; plafon ca fracție din banii disponibili după rezerva de lucru; ocolește magazinele mult sub cel mai bun rămas; ridică plafonul când riscă să rămână fără magazin | Nu estimează valoarea în credite a unui magazin; nu folosește durata jocului; fără hartă cu geometrie, cumpără primele magazine acceptabile care apar |
+| Preț | La fiecare tick, prețul care maximizează profitul tick-ului pentru stocul care va fi pe raft; raft gol înseamnă preț peste cel de rezervă | Nu investește în rating; nu reacționează la prețurile rivalilor |
+| Aprovizionare | Ține livrările la nivelul vânzărilor așteptate, recomandă cu două tick-uri înainte de expirare, împarte comanda pe furnizori în cota proporțională, anulează ce stă în coadă sau depășește clar cererea | Nu anulează cu un tick înainte de expirare; nu planifică reînnoirea la același furnizor plin; nu estimează parametrii ascunși |
+
+Rezultate măsurate până acum (E7, E8): fără acțiuni respinse, fără termene ratate, risipă sub 0,2%, profit de 90–140 de mii pe echipă în 50 de tick-uri împotriva propriilor copii și scoruri de 344–448 de mii împotriva boților de referință. Nu există încă nicio măsurătoare împotriva unor adversari competenți.
+
+## 6. Abordări de evaluat în Faza 4
 
 | Componentă | Candidat principal | De ce | Alternativă de comparat |
 |---|---|---|---|

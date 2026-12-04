@@ -2,6 +2,7 @@
 
     spicebot check-config [--profile P]      validate and print the effective configuration
     spicebot smoke [--profile P] [...]       read-only pre-flight check against the server
+    spicebot run [--profile P] [--once]      connect and play (Ctrl+C stops cleanly)
 
 Exit codes: 0 success, 1 a check failed, 2 configuration error.
 """
@@ -60,6 +61,46 @@ def _cmd_smoke(args: argparse.Namespace) -> int:
     return 0 if report["ok"] else 1
 
 
+def _cmd_run(args: argparse.Namespace) -> int:
+    import signal
+    import time
+
+    from spicebot.logging_setup import Journal
+    from spicebot.runtime.bot import LiveBot
+    from spicebot.strategy.registry import make_agent
+
+    overrides = _parse_set(args.set or [])
+    if args.once:
+        overrides.setdefault("lifecycle", {})["forever"] = False
+    settings = load_settings(
+        args.profile, config_dir=args.config_dir, overrides=overrides, require_server=True
+    )
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    redactor = configure_logging(
+        settings.runtime.log_level,
+        settings.runtime.log_format,
+        secrets=settings.secrets(),
+        log_file=settings.var_dir / "logs" / f"bot-{stamp}.log",
+    )
+    journal = (
+        Journal(settings.var_dir / "journal" / f"{stamp}.jsonl", redactor)
+        if settings.runtime.journal
+        else None
+    )
+    agent = make_agent(settings)  # fails here, before connecting, if the strategy section is invalid
+    bot = LiveBot(settings, agent, journal=journal)
+
+    async def main() -> int:
+        loop = asyncio.get_running_loop()
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            loop.add_signal_handler(sig, bot.stop)
+        counters = await bot.run()
+        print(json.dumps({"games": counters.results}, ensure_ascii=False, default=str))
+        return 0
+
+    return asyncio.run(main())
+
+
 def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument(
@@ -90,6 +131,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="skip the event-stream check (required while the bot is connected with the same key)",
     )
     p.set_defaults(func=_cmd_smoke)
+
+    p = sub.add_parser("run", parents=[common], help="connect to the server and play")
+    p.add_argument(
+        "--once",
+        action="store_true",
+        help="exit after one finished game instead of waiting for the next lobby",
+    )
+    p.set_defaults(func=_cmd_run)
     return parser
 
 

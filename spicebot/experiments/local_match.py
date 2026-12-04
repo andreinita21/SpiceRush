@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Play one full match on the organizers' LOCAL server: our bot against reference bots.
+
+Our bot runs through its real entry point (`spicebot run --once`) as a separate process, exactly
+as it would on competition day; the organizer role (teams, game, auction start) is played with
+the local admin API. Reference bots are the organizers' unmodified Go playbot.
+
+    uv run python experiments/local_match.py --rivals 3 --ticks 50 --tick-ms 500 --round-s 2
+
+Requires the game server on SPICEBOT_TEST_URL (default http://127.0.0.1:8080) and a playbot
+binary (build: cd ../playbot && go build -o <path> ./cmd/bot; pass it with --playbot).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from spicebot.tools.local_organizer import URL, Organizer, server_available
+
+HERE = Path(__file__).resolve().parent
+PROJECT = HERE.parent
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--rivals", type=int, default=3)
+    ap.add_argument("--ticks", type=int, default=50)
+    ap.add_argument("--tick-ms", type=int, default=500)
+    ap.add_argument("--round-s", type=int, default=2)
+    ap.add_argument("--playbot", default=str(HERE / "phase1" / "results" / "playbot_bin"))
+    ap.add_argument("--playbot-contract-dur", type=int, default=None,
+                    help="contract duration for the reference bots (their default of 20 is rejected in short games)")
+    ap.add_argument("--out", default=str(PROJECT / "var" / "local_match"))
+    ap.add_argument("--set", action="append", default=[], help="extra --set overrides for our bot")
+    args = ap.parse_args()
+    if not server_available():
+        print(f"no game server at {URL}", file=sys.stderr)
+        return 2
+    if args.rivals and not Path(args.playbot).exists():
+        print(f"playbot binary not found at {args.playbot}", file=sys.stderr)
+        return 2
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    org = Organizer()
+    org.stop_running_games()
+    teams = org.create_teams(1 + args.rivals)
+    us, rivals = teams[0], teams[1:]
+    game_id = org.new_game([t.id for t in teams], map_id=None, playing_ticks=args.ticks, tick_interval_ms=args.tick_ms,
+                           auction_round_s=args.round_s)
+    print(f"game {game_id}: us={us.name!r} rivals={[t.name for t in rivals]}")
+
+    env = {**os.environ, "SPICEBOT_PROFILE": "development", "SPICEBOT_URL": URL, "SPICEBOT_API_KEY": us.api_key,
+           "SPICEBOT_RUNTIME__VAR_DIR": str(out)}
+    cmd = ["uv", "run", "spicebot", "run", "--once", "--set", 'runtime.log_format="json"', "--set", 'runtime.log_level="INFO"']
+    for item in args.set:
+        cmd += ["--set", item]
+    bot_log = (out / "our_bot.stderr.log").open("w")
+    procs = [("us", subprocess.Popen(cmd, cwd=PROJECT, env=env, stdout=subprocess.PIPE, stderr=bot_log, text=True))]
+    for i, t in enumerate(rivals):
+        extra = ["--contract-dur", str(args.playbot_contract_dur)] if args.playbot_contract_dur else []
+        log = (out / f"playbot_{i}.log").open("w")
+        procs.append((t.name, subprocess.Popen([args.playbot, "--server", URL, "--api-key", t.api_key, *extra], stdout=log, stderr=log)))
+    time.sleep(3.0)  # let everyone identify and open their stream, as in a real lobby
+    org.start_auction(game_id)
+    started = time.time()
+    budget = 24 * (args.round_s + 0.3) * 4 + args.ticks * args.tick_ms / 1000 + 60
+    summary = None
+    try:
+        stdout, _ = procs[0][1].communicate(timeout=budget)
+        for line in reversed(stdout.strip().splitlines()):
+            if line.startswith("{"):
+                summary = json.loads(line)
+                break
+    except subprocess.TimeoutExpired:
+        print("our bot did not finish in time", file=sys.stderr)
+    finally:
+        for _, p in procs:
+            if p.poll() is None:
+                p.terminate()
+        bot_log.close()
+    results = org.results(game_id)
+    org.close()
+    standings = [{k: s[k] for k in ("rank", "teamName", "finalScore", "balance", "totalRevenue", "inventoryValue",
+                                    "contractRefundValue", "ownedStores")} for s in results.get("standings", [])]
+    report = {"game_id": game_id, "us": us.name, "elapsed_s": round(time.time() - started, 1), "standings": standings,
+              "bot_summary": summary}
+    (out / "report.json").write_text(json.dumps(report, indent=1))
+    print(json.dumps(report, indent=1))
+    ours = next((s for s in standings if s["teamName"] == us.name), None)
+    return 0 if ours and ours["ownedStores"] > 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

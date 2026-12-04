@@ -60,6 +60,25 @@ log_format = "json"        # json | text
 var_dir = "var"            # journals, logs and experiment output (git-ignored)
 journal = true             # append every event, action and response to a JSONL journal
 
+[auction]
+# Timing of the decisive bid. The amount is the strategy's business; *when* to send it is ours.
+snipe_margin_ms = 60         # safety added on top of the measured request latency
+assumed_rtt_ms = 150         # round-trip time assumed until it has been measured
+calibration_samples = 30     # light requests used to align our clock with the server's
+calibration_spacing_ms = 35
+prewarm_ms = 400             # refresh the connection this long before the decisive bid
+
+[playing]
+decision_fraction = 0.6      # all actions of a tick must be sent within this fraction of the tick interval
+assumed_tick_ms = 1000       # tick interval assumed until two ticks have been observed
+event_grace_ms = 250         # wait this long for the market/contracts events of a tick before deciding anyway
+watchdog_ticks = 4.0         # resynchronise if no tick arrives for this many tick intervals
+
+[lifecycle]
+identify_interval_s = 10.0   # in LOBBY, repeat GET /teams/me this often so a reset cannot leave us unidentified
+state_poll_s = 2.0           # poll /game/state this often outside PLAYING to notice phase changes
+forever = true               # after a game finishes, wait for the next lobby instead of exiting
+
 # Values announced by the organizers. Leave unset to discover or estimate them at runtime.
 # Uncomment only what has actually been confirmed for the competition.
 [overrides]
@@ -92,3 +111,35 @@ min_rating = 0.5
 max_rating = 5.0
 contract_cancel_penalty_percent = 20
 max_contract_duration_fraction = 0.1
+
+# ---------------------------------------------------------------------------------------------
+# Strategy. Decision logic reads every number from here; nothing is tuned inside the code.
+# These starting values are placeholders for the baseline and are meant to be calibrated in the
+# simulator (see docs/EXPERIMENTS.md), not treated as recommendations.
+[strategy]
+name = "baseline"
+
+[strategy.baseline]
+# --- auction ---
+reserve_ticks = 4.0          # working capital kept back: ticks of expected supply cost per store we may own
+share_first = 0.35           # share of spendable cash we will pay for a first store when stores are plentiful
+share_next = 0.25            # same, for every further store
+must_win_share = 1.0         # ceiling, as a share of spendable cash, when missing this store risks ending with none (DNQ)
+urgent_markup = 1.5          # when urgent, bid this multiple of the highest price any round has closed at so far
+safety_rounds = 3            # with no store and fewer than this many rounds still to come, bid to win
+raise_fraction = 0.02        # final bid = current high bid + this fraction of our limit (at least 1 credit)
+min_quality = 0.6            # while not urgent, skip stores below this fraction of the best store's appeal
+# --- pricing ---
+closed_price_factor = 2.0    # "closed shop" price as a multiple of the reservation price (no demand, no stock-out penalty)
+# --- supply ---
+supply_margin = 0.05         # order this fraction above expected sales so a small buffer builds up
+reorder_tolerance = 0.08     # top up only when incoming supply is short by more than this fraction of demand
+oversupply_tolerance = 0.30  # cancel supply when it exceeds demand by more than this fraction and the shelf is filling
+buffer_ticks = 1.0           # shelf stock, in ticks of expected sales, above which extra supply is considered excess
+max_cash_share = 0.7         # share of cash that one tick's new contracts may commit
+min_duration = 3             # shortest contract we sign (duration 1 never delivers; 2 pays double per unit)
+queue_patience_ticks = 2     # cancel a contract still waiting in a supplier queue after this many ticks
+min_order_qty = 3            # ignore shortfalls smaller than this many units per tick
+fair_share_factor = 1.0      # hold at most this multiple of our demand-proportional share of each supplier
+queue_premium = 1            # credits added to the listed price at suppliers that rivals are likely to fill
+contention_factor = 1.5      # a supplier counts as contested while cheaper capacity is below this multiple of market demand

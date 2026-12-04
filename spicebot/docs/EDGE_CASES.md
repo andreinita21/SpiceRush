@@ -1,6 +1,6 @@
 # Situații-limită și modul de gestionare
 
-Coloana „Statut” folosește etichetele din [GAME_RULES.md](GAME_RULES.md). Coloana „Gestionare” descrie comportamentul pe care îl vom implementa în Fazele 2–4; nimic din ea nu este implementat încă.
+Coloana „Statut” folosește etichetele din [GAME_RULES.md](GAME_RULES.md). Coloana „Gestionare” descrie comportamentul dorit. Rândurile care încep cu „Implementat” sunt deja în cod și acoperite de teste; celelalte sunt planificate.
 
 ## Licitație
 
@@ -16,6 +16,8 @@ Coloana „Statut” folosește etichetele din [GAME_RULES.md](GAME_RULES.md). C
 | A8 | Magazin fără nicio ofertă | Rămâne fără proprietar și nu primește clienți | [DOC] [EXP] | Intră în evaluare: mai puține magazine cu proprietar într-o zonă înseamnă mai mulți clienți pentru cele rămase. |
 | A9 | Eveniment `auction` cu `restricted: true` | În codul actual câmpul este mereu `false`; botul de referință are o ramură care îl tratează | [COD] | Tratăm valoarea necunoscută conservator: înregistrăm în log, continuăm să licităm normal și semnalăm. Întrebare deschisă pentru organizatori. |
 | A10 | Harta nu are geometrie (`/game/map → data: null`) | Apartenența la zone apare doar pe măsură ce se deschid rundele | [EXP] | Evaluare cu informație incompletă: estimăm concurența din numărul de magazine și zone, actualizăm la fiecare rundă. |
+| A11 | Soldul este 0 până la pornirea licitației | Serverul atribuie soldul inițial abia la `start-auction`; `GET /teams/me` din LOBBY întoarce 0 | [EXP] E1, E9 | Implementat: soldul se recitește la primul eveniment de licitație și înaintea fiecărei oferte decisive. |
+| A12 | Ultima șansă la un magazin, fără semne de concurență | — | [EXP] E9 | Implementat: plafonul urcă la tot bugetul disponibil, dar suma oferită urmează prețurile de închidere văzute până atunci. |
 
 ## Începutul fazei PLAYING
 
@@ -25,6 +27,8 @@ Coloana „Statut” folosește etichetele din [GAME_RULES.md](GAME_RULES.md). C
 | P2 | Fereastra dintre începutul PLAYING și tick-ul 1 este scurtă și variabilă | Contractele semnate în ea se activează la tick-ul 1 și livrează la tick-ul 2; cele semnate mai târziu pierd un tick | [COD] [EXP] | Contractele inițiale sunt pregătite din timpul licitației și trimise imediat ce faza devine PLAYING. |
 | P3 | Preț nesetat când sosește prima livrare | Marfa se vinde la preț 0 | [DOC] [COD] | Prețul există întotdeauna înaintea oricărei livrări; verificare la fiecare tick. |
 | P4 | Mulți boți semnează simultan la furnizorul cel mai ieftin | Prioritate după `offeredPrice`, apoi după ordinea sosirii; restul rămân QUEUED | [EXP] | Împărțim comanda în contracte mici, pe mai mulți furnizori, cu prime de preț calculate față de alternativa următoare. |
+| P5 | Joc atât de scurt încât limita de durată a contractelor este 1 | Niciun contract nu poate livra (expiră în coadă) | [COD], test unitar | Implementat: botul nu comandă nimic; păstrează banii. |
+| P6 | Toți comandă simultan la furnizorul cel mai ieftin | Contractele care nu încap rămân QUEUED; anularea lor costă 20% | [EXP] E7 | Implementat: cotă proporțională pe furnizor și primă mică de preț; anulare după un număr configurabil de tick-uri în coadă. |
 
 ## Contracte și stoc
 

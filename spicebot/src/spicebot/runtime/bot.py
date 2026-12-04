@@ -1,0 +1,805 @@
+"""The live bot: connects an :class:`Agent` to the real game server.
+
+Responsibilities kept here, away from the decision logic:
+  * lifecycle across LOBBY -> AUCTION -> PLAYING -> FINISHED, and on to the next game;
+  * discovery of the world and resynchronisation after every (re)connection;
+  * *when* things are sent: the decisive bid shortly before a round's deadline, tick actions
+    before the next tick;
+  * carrying out actions safely: order, deduplication, deadlines, no blind resend of payments;
+  * degraded behaviour when information is stale or the agent fails.
+
+The agent only decides *what* to do (see :mod:`spicebot.core.model`).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import logging
+import re
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from typing import Any
+
+from spicebot.api import contract as c
+from spicebot.api.client import ApiClient
+from spicebot.api.errors import (
+    ApiError,
+    AuthError,
+    Conflict,
+    DeadlineExceeded,
+    RateLimited,
+    Rejected,
+    SchemaError,
+    UncertainOutcome,
+)
+from spicebot.api.models import AuctionEvent, ContractsEvent, MarketEvent, TickEvent, ZoneStatsEvent
+from spicebot.api.sse import EventStream, SignalKind, StreamEvent, StreamSignal
+from spicebot.config import Settings
+from spicebot.core.model import Action, Agent, CancelContract, SetPrice, SubmitContract
+from spicebot.logging_setup import Journal, event
+from spicebot.runtime.state import GameState
+from spicebot.util.timeutil import SYSTEM_CLOCK, Clock
+
+log = logging.getLogger("spicebot.bot")
+
+_DURATION_LIMIT_RE = re.compile(r"limit of (\d+) ticks")
+
+
+@dataclass(slots=True)
+class Counters:
+    """Operational metrics for one process lifetime (reported at the end and in the journal)."""
+
+    decisions: int = 0
+    decision_ms_max: float = 0.0
+    actions_sent: int = 0
+    actions_rejected: int = 0
+    actions_skipped: int = 0
+    deadlines_missed: int = 0
+    uncertain_writes: int = 0
+    agent_errors: int = 0
+    bids_accepted: int = 0
+    bids_refused: int = 0
+    resyncs: int = 0
+    games_finished: int = 0
+    results: list[dict[str, Any]] = field(default_factory=list)
+
+
+class LiveBot:
+    def __init__(
+        self,
+        settings: Settings,
+        agent: Agent,
+        *,
+        api: ApiClient | None = None,
+        stream: EventStream | None = None,
+        clock: Clock = SYSTEM_CLOCK,
+        journal: Journal | None = None,
+    ) -> None:
+        self.settings = settings
+        self.agent = agent
+        self.clock = clock
+        self.journal = journal or Journal(None)
+        self.api = api or ApiClient(
+            settings, clock=clock, observer=lambda rec: self.journal.write("write", **rec)
+        )
+        self.stream = stream or EventStream(settings, clock=clock)
+        self.state = GameState(settings.overrides, settings.priors)
+        self.counters = Counters()
+        self._queue: asyncio.Queue[StreamEvent | StreamSignal | BaseException] = asyncio.Queue()
+        self._stop = False
+        self._round_tasks: dict[int, asyncio.Task[None]] = {}
+        self._round_first_seen_ms: dict[int, float] = {}
+        self._background: set[asyncio.Task[Any]] = set()
+        self._generation = 0
+        self._discovered_generation = -1
+        self._playing_started = False
+        self._pending_tick: int | None = None
+        self._pending_since = 0.0
+        self._decided_tick = -1
+        self._contracts_tick = -1
+        self._last_tick_at: float | None = None
+        self._tick_interval_s: float | None = (
+            settings.overrides.tick_interval_ms / 1000.0 if settings.overrides.tick_interval_ms else None
+        )
+        self._next_identify = 0.0
+        self._next_poll = 0.0
+        self._suppliers_task: asyncio.Task[None] | None = None
+        self._calibrated = False
+
+    # ------------------------------------------------------------------ entry point
+
+    def stop(self) -> None:
+        """Ask the main loop to finish after the current step (controlled shutdown)."""
+        self._stop = True
+
+    async def run(self) -> Counters:
+        pump: asyncio.Task[None] | None = None
+        try:
+            me = await self.api.get_me()  # also identifies the team; a bad key fails here, once
+            self.state.me, self.state.balance = me.team_name, me.balance
+            event(log, logging.INFO, "identified", team=me.team_name, balance=me.balance)
+            await self._discover(full=True)
+            pump = asyncio.ensure_future(self._pump())
+            while not self._stop:
+                await self._step()
+        finally:
+            if pump is not None:
+                pump.cancel()
+            for task in [*self._round_tasks.values(), *self._background]:
+                task.cancel()
+            await self.stream.aclose()
+            event(log, logging.INFO, "bot_stopped", counters=self._counter_summary(), api=self.api.stats())
+            self.journal.write("stopped", counters=self._counter_summary(), api=self.api.stats())
+            await self.api.aclose()
+            self.journal.close()
+        return self.counters
+
+    async def _pump(self) -> None:
+        try:
+            async for item in self.stream:
+                await self._queue.put(item)
+        except asyncio.CancelledError:
+            raise
+        except BaseException as exc:  # rejected credentials, or a bug in the reader: surface it
+            await self._queue.put(exc)
+
+    async def _step(self) -> None:
+        try:
+            item = await asyncio.wait_for(self._queue.get(), timeout=self._timer_delay())
+        except TimeoutError:
+            item = None
+        if isinstance(item, BaseException):
+            raise item
+        if isinstance(item, StreamSignal):
+            await self._on_signal(item)
+        elif isinstance(item, StreamEvent):
+            await self._on_event(item)
+        await self._housekeeping()
+
+    def _timer_delay(self) -> float:
+        if self._pending_tick is not None:
+            return max(0.005, self.settings.playing.event_grace_ms / 1000.0 / 4)
+        return 0.25
+
+    # ------------------------------------------------------------------ discovery and resync
+
+    async def _discover(self, *, full: bool) -> None:
+        """Read the world from the server. ``full`` also fetches the map and per-store details."""
+        st = self.state
+        try:
+            st.apply_state(await self.api.get_state())
+            if st.auction is not None:
+                self.api.set_bid_cooldown_ms(st.auction.bid_cooldown_ms)
+            st.apply_suppliers(await self.api.get_suppliers())
+            if full or self._discovered_generation != st.generation:
+                st.apply_map(await self.api.get_map())
+                missing = [s.id for s in st.stores.values() if s.capacity is None]
+                details = await asyncio.gather(
+                    *(self.api.get_store(i) for i in missing), return_exceptions=True
+                )
+                for d in details:
+                    if not isinstance(d, BaseException):
+                        st.apply_store_detail(d)
+                self._discovered_generation = st.generation
+                rules = st.auction
+                slots = st.team_count * rules.max_stores_per_team if rules and st.team_count else None
+                event(
+                    log,
+                    logging.INFO,
+                    "world_discovered",
+                    phase=st.phase,
+                    stores=len(st.stores),
+                    zones=len(st.zones),
+                    suppliers=len(st.suppliers),
+                    teams=st.team_count,
+                    store_slots=slots,
+                    membership_known=sum(1 for s in st.stores.values() if s.zone_ids is not None),
+                    capacities_known=sum(1 for s in st.stores.values() if s.capacity is not None),
+                    game=st.game_name,
+                    map_id=st.map_id,
+                )
+                self.journal.write(
+                    "discovered",
+                    phase=st.phase,
+                    stores=len(st.stores),
+                    zones=len(st.zones),
+                    teams=st.team_count,
+                )
+        except (ApiError, SchemaError) as exc:
+            if isinstance(exc, AuthError):
+                raise
+            event(log, logging.WARNING, "discovery_failed", error=str(exc))
+
+    async def _on_signal(self, signal: StreamSignal) -> None:
+        self.journal.write("stream", kind=signal.kind.value, reason=signal.reason)
+        if signal.kind is SignalKind.CONNECTED:
+            # Events may have been missed while disconnected: rebuild from the server, then let the
+            # snapshot that follows on the stream fill in market, contracts and open rounds.
+            self.counters.resyncs += 1
+            await self._refresh_identity()
+            await self._discover(full=False)
+
+    async def _refresh_identity(self) -> None:
+        try:
+            me = await self.api.get_me()
+        except AuthError:
+            raise
+        except ApiError as exc:
+            event(log, logging.WARNING, "identify_failed", error=str(exc))
+            return
+        self.state.me = me.team_name
+        if self.state.phase != c.PHASE_LOBBY:
+            self.state.balance = me.balance
+
+    # ------------------------------------------------------------------ stream events
+
+    async def _on_event(self, ev: StreamEvent) -> None:
+        st = self.state
+        try:
+            if ev.name == c.EVENT_TICK:
+                await self._on_tick(TickEvent.from_json(ev.data), ev)
+            elif ev.name == c.EVENT_ZONE_STATS:
+                st.apply_zone_stats(ZoneStatsEvent.from_json(ev.data))
+            elif ev.name == c.EVENT_MARKET:
+                st.apply_market(MarketEvent.from_json(ev.data))
+            elif ev.name == c.EVENT_CONTRACTS:
+                st.apply_contracts(ContractsEvent.from_json(ev.data))
+                self._contracts_tick = st.tick
+                if self._pending_tick is not None:
+                    await self._decide()
+            elif ev.name == c.EVENT_AUCTION:
+                await self._on_auction(AuctionEvent.from_json(ev.data), ev)
+            elif ev.name != c.EVENT_HEARTBEAT:
+                event(log, logging.DEBUG, "unknown_event", name=ev.name)
+        except SchemaError as exc:
+            # A malformed event must not take the bot down; the next snapshot or event repairs state.
+            event(log, logging.WARNING, "bad_event", name=ev.name, error=str(exc))
+
+    async def _on_tick(self, tick: TickEvent, ev: StreamEvent) -> None:
+        st = self.state
+        previous_phase, previous_tick = st.phase, st.tick
+        st.apply_tick(tick)
+        if st.generation != self._generation:
+            await self._new_game()
+        if st.phase == c.PHASE_PLAYING and st.tick > previous_tick:
+            if (
+                self._last_tick_at is not None
+                and st.tick == previous_tick + 1
+                and not self.settings.overrides.tick_interval_ms
+            ):
+                gap = ev.recv_monotonic - self._last_tick_at
+                self._tick_interval_s = (
+                    gap if self._tick_interval_s is None else 0.7 * self._tick_interval_s + 0.3 * gap
+                )
+            self._last_tick_at = ev.recv_monotonic
+            self.journal.write(
+                "tick",
+                tick=st.tick,
+                balance=st.balance,
+                standings=[(s.team, s.score) for s in st.standings[:5]],
+            )
+            if not self._playing_started:
+                await self._begin_playing()  # we learned about PLAYING from the stream, not from polling
+            self._pending_tick, self._pending_since = st.tick, ev.recv_monotonic
+            self._refresh_suppliers()
+        elif st.phase == c.PHASE_FINISHED and previous_phase != c.PHASE_FINISHED:
+            self._finish_game()
+
+    async def _new_game(self) -> None:
+        self._generation = self.state.generation
+        for task in self._round_tasks.values():
+            task.cancel()
+        self._round_tasks.clear()
+        self._round_first_seen_ms.clear()
+        self._playing_started = False
+        self._pending_tick = None
+        self._decided_tick = self._contracts_tick = -1
+        self._last_tick_at = None
+        self._calibrated = False
+        self._next_identify = 0.0
+        await self._discover(full=True)
+
+    def _finish_game(self) -> None:
+        st = self.state
+        self._pending_tick = None
+        self.counters.games_finished += 1
+        mine = next((s for s in st.standings if s.team == st.me), None)
+        rank = next((i + 1 for i, s in enumerate(st.standings) if s.team == st.me), None)
+        result = {
+            "game": st.game_name,
+            "tick": st.tick,
+            "rank": rank,
+            "teams": len(st.standings),
+            "score": mine.score if mine else None,
+            "classification": mine.classification if mine else None,
+            "top": [(s.team, s.score, s.classification) for s in st.standings[:5]],
+        }
+        self.counters.results.append(result)
+        event(log, logging.INFO, "game_finished", **result)
+        self.journal.write("game_finished", **result, counters=self._counter_summary())
+        if not self.settings.lifecycle.forever:
+            self._stop = True
+
+    # ------------------------------------------------------------------ periodic work
+
+    async def _housekeeping(self) -> None:
+        st = self.state
+        now = self.clock.monotonic()
+        if (
+            self._pending_tick is not None
+            and now - self._pending_since >= self.settings.playing.event_grace_ms / 1000.0
+        ):
+            await self._decide()  # market/contracts did not arrive in time: decide with what we have
+        if st.phase == c.PHASE_LOBBY and now >= self._next_identify:
+            self._next_identify = now + self.settings.lifecycle.identify_interval_s
+            await self._refresh_identity()
+            if not self._calibrated:
+                self._calibrated = True
+                self._spawn(self._calibrate_clock())
+        if st.phase != c.PHASE_PLAYING and now >= self._next_poll:
+            self._next_poll = now + self.settings.lifecycle.state_poll_s
+            await self._poll_state()
+        if st.phase == c.PHASE_PLAYING and self._last_tick_at is not None:
+            interval = self._tick_interval_s or self.settings.playing.assumed_tick_ms / 1000.0
+            if (
+                now - self._last_tick_at > self.settings.playing.watchdog_ticks * interval
+                and now >= self._next_poll
+            ):
+                self._next_poll = now + max(interval, self.settings.lifecycle.state_poll_s)
+                event(log, logging.WARNING, "tick_watchdog", silent_s=round(now - self._last_tick_at, 2))
+                self.counters.resyncs += 1
+                await self._poll_state()
+
+    async def _poll_state(self) -> None:
+        st = self.state
+        before = st.phase
+        try:
+            st.apply_state(await self.api.get_state())
+        except (ApiError, SchemaError) as exc:
+            if isinstance(exc, AuthError):
+                raise
+            event(log, logging.DEBUG, "state_poll_failed", error=str(exc))
+            return
+        if st.generation != self._generation:
+            await self._new_game()
+        if st.phase == c.PHASE_PLAYING and not self._playing_started:
+            await self._begin_playing()
+        elif st.phase == c.PHASE_FINISHED and before != c.PHASE_FINISHED:
+            self._finish_game()
+
+    async def _calibrate_clock(self) -> None:
+        """A short burst of light requests so Date headers pin down the server clock offset."""
+        cfg = self.settings.auction
+        for _ in range(cfg.calibration_samples):
+            try:
+                await self.api.get_leaderboard()
+            except (ApiError, SchemaError):
+                break
+            await self.clock.sleep(cfg.calibration_spacing_ms / 1000.0)
+        est = self.api.clock_sync.estimate()
+        if est is not None:
+            event(
+                log,
+                logging.INFO,
+                "clock_calibrated",
+                offset_ms=round(est.offset_ms, 1),
+                uncertainty_ms=round(est.uncertainty_ms, 1),
+                samples=est.samples,
+            )
+
+    def _refresh_suppliers(self) -> None:
+        async def go() -> None:
+            try:
+                self.state.apply_suppliers(await self.api.get_suppliers())
+            except (ApiError, SchemaError) as exc:
+                event(log, logging.DEBUG, "suppliers_refresh_failed", error=str(exc))
+
+        if self._suppliers_task is None or self._suppliers_task.done():
+            self._suppliers_task = self._spawn(go())
+
+    def _spawn(self, coro: Any) -> asyncio.Task[Any]:
+        task = asyncio.ensure_future(coro)
+        self._background.add(task)
+        task.add_done_callback(self._background.discard)
+        return task
+
+    # ------------------------------------------------------------------ auction
+
+    async def _on_auction(self, ev: AuctionEvent, raw: StreamEvent) -> None:
+        st = self.state
+        if st.phase == c.PHASE_LOBBY:
+            st.phase = c.PHASE_AUCTION
+            # Starting balances are assigned when the auction starts; in the lobby ours was 0.
+            await self._refresh_identity()
+        rnd = st.apply_auction(ev)
+        self.journal.write(
+            "auction",
+            round_id=ev.round_id,
+            store=ev.store_name,
+            status=ev.status,
+            high=ev.current_high_bid,
+            leader=ev.current_leader,
+            outcome=ev.win_outcome,
+        )
+        if rnd is None:
+            task = self._round_tasks.pop(ev.round_id, None)
+            if task is not None:
+                task.cancel()
+            if ev.status == c.ROUND_CLOSED:
+                self._spawn(self._after_round_closed(ev))
+            return
+        if ev.round_id not in self._round_first_seen_ms:
+            self._round_first_seen_ms[ev.round_id] = raw.recv_wall_ms
+            if st.auction is not None:
+                # The first frame of a round is sent right after it opens: a tight clock sample.
+                self.api.clock_sync.observe_server_stamp(
+                    ev.ends_at_epoch_ms - st.auction.round_duration_s * 1000.0, raw.recv_wall_ms
+                )
+        if ev.round_id not in self._round_tasks:
+            self._round_tasks[ev.round_id] = asyncio.ensure_future(self._play_round(ev.round_id))
+        else:
+            self._spawn(self._bid(ev.round_id, final=False, deadline=None))
+
+    def _bid_timing(self, round_id: int) -> tuple[float, float] | None:
+        """Monotonic (send_at, deadline) for the decisive bid, erring on the early side."""
+        st = self.state
+        rnd = st.open_rounds.get(round_id)
+        if rnd is None or st.auction is None:
+            return None
+        cfg = self.settings.auction
+        now_m, now_w = self.clock.monotonic(), self.clock.wall_ms()
+        local_deadline_ms = self.api.clock_sync.latest_safe_local_ms(rnd.ends_at_ms)
+        first_seen = self._round_first_seen_ms.get(round_id)
+        if first_seen is not None:
+            # Independent bound from our own clock: the round cannot end later than this locally.
+            by_arrival = first_seen + st.auction.round_duration_s * 1000.0
+            local_deadline_ms = (
+                by_arrival if local_deadline_ms is None else min(local_deadline_ms, by_arrival)
+            )
+        if local_deadline_ms is None:
+            return None
+        lat = self.api.latency("POST /auction/bid")
+        p95 = lat.percentile(95) if lat is not None and lat.count >= 3 else None
+        if p95 is None:
+            other = self.api.latency("GET /game/state")
+            p95 = other.percentile(95) if other is not None and other.count >= 3 else None
+        rtt = max(p95 or 0.0, cfg.assumed_rtt_ms if p95 is None else 0.0)
+        send_ms = local_deadline_ms - rtt - cfg.snipe_margin_ms
+        return now_m + (send_ms - now_w) / 1000.0, now_m + (local_deadline_ms - now_w) / 1000.0
+
+    async def _play_round(self, round_id: int) -> None:
+        try:
+            await self._bid(round_id, final=False, deadline=None)
+            timing = self._bid_timing(round_id)
+            if timing is None:
+                event(log, logging.WARNING, "bid_timing_unknown", round_id=round_id)
+                await self._bid(round_id, final=True, deadline=None)
+                return
+            send_at, _ = timing
+            prewarm_at = send_at - self.settings.auction.prewarm_ms / 1000.0
+            await self.clock.sleep(prewarm_at - self.clock.monotonic())
+            if round_id not in self.state.open_rounds:
+                return
+            # Keeps connections warm and refreshes owners and our balance just before deciding.
+            with contextlib.suppress(ApiError, SchemaError):
+                snap, me = await asyncio.gather(
+                    self.api.get_state(deadline=send_at), self.api.get_me(deadline=send_at)
+                )
+                self.state.apply_state(snap)
+                self.state.balance = me.balance
+            timing = self._bid_timing(round_id) or timing  # latency may have been measured meanwhile
+            send_at, deadline = timing
+            await self.clock.sleep(send_at - self.clock.monotonic())
+            await self._bid(round_id, final=True, deadline=deadline)
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            self.counters.agent_errors += 1
+            log.exception("round_task_failed")
+
+    async def _bid(self, round_id: int, *, final: bool, deadline: float | None) -> None:
+        st = self.state
+        rnd = st.open_rounds.get(round_id)
+        if rnd is None or st.me is None:
+            return
+        try:
+            amount = self.agent.auction_bid(st.observation(), rnd, final=final)
+        except Exception:
+            self.counters.agent_errors += 1
+            log.exception("agent_auction_bid_failed")
+            return
+        if amount is None:
+            return
+        wait = self.api.bid_cooldown_remaining_s()
+        if wait > 0:
+            if deadline is not None and self.clock.monotonic() + wait >= deadline:
+                self.counters.bids_refused += 1
+                event(
+                    log, logging.INFO, "bid_skipped_cooldown", round_id=round_id, wait_ms=round(wait * 1000)
+                )
+                return
+            await self.clock.sleep(wait)
+        info = {
+            "round_id": round_id,
+            "store": rnd.store_name,
+            "amount": amount,
+            "final": final,
+            "high_bid": rnd.high_bid,
+        }
+        try:
+            res = await self.api.place_bid(round_id, amount, deadline=deadline)
+        except (Rejected, Conflict, RateLimited, DeadlineExceeded) as exc:
+            self.counters.bids_refused += 1
+            event(log, logging.INFO, "bid_refused", **info, code=exc.code, error=exc.message)
+            self.journal.write("bid", **info, accepted=False, code=exc.code)
+        except ApiError as exc:
+            self.counters.bids_refused += 1
+            event(log, logging.WARNING, "bid_failed", **info, error=str(exc))
+            self.journal.write("bid", **info, accepted=None, error=str(exc))
+        else:
+            self.counters.bids_accepted += 1
+            event(log, logging.INFO, "bid_accepted", **info, ms=round(res.elapsed_ms, 1))
+            self.journal.write("bid", **info, accepted=True, ms=round(res.elapsed_ms, 1))
+
+    async def _after_round_closed(self, ev: AuctionEvent) -> None:
+        """Confirm who really owns the store (the event's leader is not always the winner), then
+        let the agent act on stores we now own (prices are legal during the auction)."""
+        st = self.state
+        try:
+            st.apply_state(await self.api.get_state())
+            await self._refresh_identity()
+        except (ApiError, SchemaError) as exc:
+            event(log, logging.DEBUG, "post_round_refresh_failed", error=str(exc))
+        sid = st.store_id(ev.store_name)
+        owner = st.stores[sid].owner if sid is not None and sid in st.stores else None
+        if owner is not None and owner == st.me:
+            event(
+                log,
+                logging.INFO,
+                "store_won",
+                store=ev.store_name,
+                price=ev.current_high_bid,
+                outcome=ev.win_outcome,
+                balance=st.balance,
+            )
+        if st.phase == c.PHASE_PLAYING and not self._playing_started:
+            await self._begin_playing()
+            return
+        if st.me is not None and st.my_store_ids():
+            await self._act(deadline=None)
+        if st.auction_complete:
+            await self._await_playing()
+
+    async def _await_playing(self) -> None:
+        """All rounds are closed: PLAYING starts at the server's next auction poll. Catch it quickly,
+        because contracts signed before the first tick deliver one tick earlier."""
+        poll_ms = self.state.auction.poll_interval_ms if self.state.auction else 250
+        give_up = self.clock.monotonic() + 4.0 * poll_ms / 1000.0 + 2.0
+        while not self._playing_started and self.clock.monotonic() < give_up and not self._stop:
+            await self._poll_state()
+            if self._playing_started:
+                return
+            await self.clock.sleep(0.02)
+
+    # ------------------------------------------------------------------ playing
+
+    async def _begin_playing(self) -> None:
+        if self._playing_started:
+            return
+        self._playing_started = True
+        st = self.state
+        st.phase = c.PHASE_PLAYING
+        event(
+            log,
+            logging.INFO,
+            "playing_started",
+            tick=st.tick,
+            stores=[st.stores[i].name for i in st.my_store_ids()],
+            balance=st.balance,
+        )
+        if not st.my_store_ids():
+            event(log, logging.ERROR, "no_store_owned", note="nothing to trade this game (DNQ)")
+            return
+        await self._probe_duration_limit()
+        with contextlib.suppress(ApiError, SchemaError):
+            st.apply_suppliers(await self.api.get_suppliers())
+        if st.tick == 0:
+            await self._act(deadline=None)  # tick 0: sign first contracts before the first tick fires
+
+    async def _probe_duration_limit(self) -> None:
+        """Ask for an impossibly long contract; the refusal names the real limit and costs nothing.
+
+        The duration check runs before any payment (ContractService.submitContract), and no game
+        can be longer than ``MAX_PLAYING_TICKS``, so this request can never be accepted.
+        """
+        st = self.state
+        stores = st.my_store_ids()
+        if st.max_contract_duration is not None and st.playing_ticks_exact:
+            return
+        if not stores or not st.suppliers:
+            return
+        cheapest = min(st.suppliers.values(), key=lambda s: (s.price, s.id))
+        try:
+            await self.api.submit_contract(
+                supplier_id=cheapest.id,
+                store_id=stores[0],
+                quantity_per_tick=1,
+                offered_price=cheapest.price,
+                duration_ticks=c.MAX_PLAYING_TICKS + 1,
+            )
+        except Rejected as exc:
+            match = _DURATION_LIMIT_RE.search(exc.message)
+            if match:
+                st.note_duration_limit(int(match.group(1)))
+            else:
+                event(log, logging.WARNING, "duration_probe_unexpected", error=exc.message)
+        except ApiError as exc:
+            event(log, logging.WARNING, "duration_probe_failed", error=str(exc))
+        else:
+            event(log, logging.ERROR, "duration_probe_accepted", note="server accepted an over-long contract")
+
+    async def _decide(self) -> None:
+        st = self.state
+        tick = self._pending_tick
+        self._pending_tick = None
+        if tick is None or tick <= self._decided_tick or st.phase != c.PHASE_PLAYING:
+            return
+        self._decided_tick = tick
+        if self._suppliers_task is not None and not self._suppliers_task.done():
+            with contextlib.suppress(TimeoutError):  # decide with the previous supplier snapshot
+                await asyncio.wait_for(asyncio.shield(self._suppliers_task), timeout=0.15)
+        interval = self._tick_interval_s or self.settings.playing.assumed_tick_ms / 1000.0
+        deadline = self._pending_since + interval * self.settings.playing.decision_fraction
+        await self._act(deadline=deadline)
+
+    async def _act(self, *, deadline: float | None) -> None:
+        st = self.state
+        if st.me is None:
+            return
+        started = self.clock.monotonic()
+        try:
+            actions = list(self.agent.actions(st.observation()))
+        except Exception:
+            # The fallback for a failing strategy is to change nothing this tick: prices persist
+            # and live contracts keep delivering, which is safe.
+            self.counters.agent_errors += 1
+            log.exception("agent_actions_failed")
+            return
+        took_ms = (self.clock.monotonic() - started) * 1000.0
+        self.counters.decisions += 1
+        self.counters.decision_ms_max = max(self.counters.decision_ms_max, took_ms)
+        if st.phase == c.PHASE_PLAYING and self._contracts_tick < st.tick - 1 and st.tick > 0:
+            # Our view of live contracts is stale (missed events): ordering now could double supply.
+            kept = [a for a in actions if not isinstance(a, SubmitContract)]
+            self.counters.actions_skipped += len(actions) - len(kept)
+            if len(kept) != len(actions):
+                event(
+                    log,
+                    logging.WARNING,
+                    "orders_withheld_stale_contracts",
+                    tick=st.tick,
+                    contracts_tick=self._contracts_tick,
+                )
+            actions = kept
+        if actions:
+            await self._execute(actions, deadline)
+        event(
+            log, logging.DEBUG, "decided", tick=st.tick, actions=len(actions), decision_ms=round(took_ms, 2)
+        )
+
+    async def _execute(self, actions: Sequence[Action], deadline: float | None) -> None:
+        """Cancellations first (they free cash), then prices (they affect the very next tick),
+        then new contracts one by one (each depends on the cash left by the previous one)."""
+        cancels = [a for a in actions if isinstance(a, CancelContract)]
+        prices = [a for a in actions if isinstance(a, SetPrice)]
+        orders = [a for a in actions if isinstance(a, SubmitContract)]
+        if cancels:
+            await asyncio.gather(*(self._do_cancel(a, deadline) for a in cancels))
+        if prices:
+            await asyncio.gather(*(self._do_price(a, deadline) for a in prices))
+        for order in orders:
+            await self._do_order(order, deadline)
+
+    def _record(self, kind: str, action: Action, outcome: str, **extra: Any) -> None:
+        self.journal.write(
+            "action", action=kind, tick=self.state.tick, outcome=outcome, detail=repr(action), **extra
+        )
+
+    async def _do_price(self, a: SetPrice, deadline: float | None) -> None:
+        st = self.state
+        if st.prices.get(a.store_id) == a.price:
+            return  # already in force: prices persist until overwritten
+        if st.sku is None:
+            self.counters.actions_skipped += 1
+            return
+        try:
+            await self.api.set_price(a.store_id, st.sku, a.price, deadline=deadline)
+        except DeadlineExceeded:
+            self.counters.deadlines_missed += 1
+            self._record("price", a, "deadline")
+        except ApiError as exc:
+            self.counters.actions_rejected += 1
+            event(log, logging.WARNING, "price_failed", store_id=a.store_id, price=a.price, error=str(exc))
+            self._record("price", a, "failed", error=str(exc))
+        else:
+            self.counters.actions_sent += 1
+            st.note_price_set(a.store_id, a.price)
+            self._record("price", a, "ok")
+
+    async def _do_cancel(self, a: CancelContract, deadline: float | None) -> None:
+        try:
+            await self.api.cancel_contract(a.contract_id, deadline=deadline)
+        except DeadlineExceeded:
+            self.counters.deadlines_missed += 1
+            self._record("cancel", a, "deadline")
+        except Conflict as exc:
+            self._record("cancel", a, "already_terminal", error=exc.message)  # expired or cancelled meanwhile
+        except ApiError as exc:
+            self.counters.actions_rejected += 1
+            event(log, logging.WARNING, "cancel_failed", contract_id=a.contract_id, error=str(exc))
+            self._record("cancel", a, "failed", error=str(exc))
+        else:
+            self.counters.actions_sent += 1
+            self.state.contracts.pop(a.contract_id, None)
+            self._record("cancel", a, "ok")
+
+    async def _do_order(self, a: SubmitContract, deadline: float | None) -> None:
+        st = self.state
+        if a.cost > st.balance:
+            self.counters.actions_skipped += 1
+            self._record("order", a, "skipped_unaffordable", balance=st.balance)
+            return
+        try:
+            await self.api.submit_contract(
+                supplier_id=a.supplier_id,
+                store_id=a.store_id,
+                quantity_per_tick=a.qty,
+                offered_price=a.price,
+                duration_ticks=a.duration,
+                deadline=deadline,
+            )
+        except DeadlineExceeded:
+            self.counters.deadlines_missed += 1
+            self._record("order", a, "deadline")
+        except UncertainOutcome as exc:
+            # Never resend a payment blindly. Ask the server for the balance; the next contracts
+            # event shows whether the contract exists.
+            self.counters.uncertain_writes += 1
+            event(log, logging.WARNING, "order_uncertain", error=str(exc), cost=a.cost)
+            self._record("order", a, "uncertain", error=str(exc))
+            await self._refresh_identity()
+        except Rejected as exc:
+            self.counters.actions_rejected += 1
+            match = _DURATION_LIMIT_RE.search(exc.message)
+            if match:
+                st.note_duration_limit(int(match.group(1)))
+            event(log, logging.WARNING, "order_rejected", error=exc.message, order=repr(a))
+            self._record("order", a, "rejected", error=exc.message)
+        except ApiError as exc:
+            self.counters.actions_rejected += 1
+            event(log, logging.WARNING, "order_failed", error=str(exc), order=repr(a))
+            self._record("order", a, "failed", error=str(exc))
+        else:
+            self.counters.actions_sent += 1
+            st.note_spent(a.cost)
+            self._record("order", a, "ok")
+
+    # ------------------------------------------------------------------ reporting
+
+    def _counter_summary(self) -> dict[str, Any]:
+        k = self.counters
+        return {
+            "decisions": k.decisions,
+            "decision_ms_max": round(k.decision_ms_max, 2),
+            "actions_sent": k.actions_sent,
+            "actions_rejected": k.actions_rejected,
+            "actions_skipped": k.actions_skipped,
+            "deadlines_missed": k.deadlines_missed,
+            "uncertain_writes": k.uncertain_writes,
+            "agent_errors": k.agent_errors,
+            "bids_accepted": k.bids_accepted,
+            "bids_refused": k.bids_refused,
+            "resyncs": k.resyncs,
+            "games_finished": k.games_finished,
+        }

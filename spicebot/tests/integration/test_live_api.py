@@ -12,13 +12,13 @@ from typing import Any
 import pytest
 
 from conftest import make_settings
-from integration.harness import URL, Organizer, server_available
 from spicebot.api import contract as c
 from spicebot.api.client import ApiClient
 from spicebot.api.errors import Conflict, RateLimited, Rejected
 from spicebot.api.models import AuctionEvent, ContractsEvent, MarketEvent, TickEvent
 from spicebot.api.sse import EventStream, SignalKind, StreamEvent, StreamSignal
 from spicebot.runtime.health import smoke_check
+from spicebot.tools.local_organizer import URL, Organizer, server_available
 
 pytestmark = [
     pytest.mark.integration,

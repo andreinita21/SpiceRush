@@ -172,13 +172,15 @@ def test_dotenv_parsing(tmp_path: Path) -> None:
     assert read_dotenv(tmp_path / "missing") == {}
 
 
-def test_strategy_section_is_free_form(tmp_path: Path) -> None:
+def test_strategy_section_is_free_form_and_merges_deeply(tmp_path: Path) -> None:
     cfg = write_config(
-        tmp_path,
-        SHIPPED + "\n[strategy]\nname = 'baseline'\n[strategy.auction]\nshade = 0.2\n",
-        "[strategy.auction]\nshade = 0.3\n",
+        tmp_path, SHIPPED, "[strategy.baseline]\nshare_first = 0.5\n[strategy.custom]\nanything = 'goes'\n"
     )
     s = load_settings(
         "development", config_dir=cfg, env={"SPICEBOT_URL": TEST_URL, "SPICEBOT_API_KEY": TEST_KEY}
     )
-    assert s.strategy == {"name": "baseline", "auction": {"shade": 0.3}}
+    shipped = make_settings().strategy
+    assert s.strategy["name"] == shipped["name"]
+    assert s.strategy["baseline"]["share_first"] == 0.5  # overridden by the profile
+    assert s.strategy["baseline"]["min_duration"] == shipped["baseline"]["min_duration"]  # the rest is kept
+    assert s.strategy["custom"] == {"anything": "goes"}

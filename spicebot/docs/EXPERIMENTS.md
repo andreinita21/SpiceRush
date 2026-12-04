@@ -76,6 +76,51 @@ Limitări comune: latențele sunt locale (sub 20 ms) și nu spun nimic despre pr
 - **Constatare nouă:** după `FINISHED`, `/game/state` întoarce `gameName: null` și setările de licitație implicite ale serverului, nu pe cele ale jocului încheiat. Setările trebuie citite în LOBBY sau în timpul jocului.
 - **Limitări:** un singur joc, latență locală, o singură echipă activă.
 
+## E7 — Strategia de bază împotriva propriilor copii, în motorul intern
+
+- **Ipoteză:** strategia de bază face doar acțiuni legale, nu rămâne fără stoc și nu risipește marfă; gărzile împotriva aglomerării la furnizorii ieftini aduc profit măsurabil.
+- **Configurație:** harta Default (din urma înregistrată de pe server), fiecare echipă primește două magazine la întâmplare (licitația nu e simulată încă), parametri impliciți, sold 100.000. Comandă: `uv run python experiments/mirror_baseline.py --ticks T --teams N --seed S`.
+- **Rezultate** (profit = scor final − 100.000; fișier: `experiments/results/E7_mirror_baseline.txt`):
+
+| Tick-uri | Echipe | Seed | Profit mediu | Profit min – max | Acțiuni respinse | Unități risipite | Magazin-tick-uri sub ținta de onorare |
+|---|---|---|---|---|---|---|---|
+| 50 | 8 | 1 | 138.039 | 88.668 – 229.148 | 0 | 7 | 0 |
+| 50 | 8 | 2 | 138.178 | 80.392 – 232.270 | 0 | 0 | 0 |
+| 50 | 8 | 3 | 130.131 | 84.573 – 197.320 | 0 | 0 | 0 |
+| 50 | 12 | 4 | 92.380 | 69.873 – 146.162 | 0 | 0 | 0 |
+| 50 | 4 | 5 | 207.172 | 127.472 – 357.527 | 0 | 358 | 0 |
+| 300 | 8 | 1 | 1.094.714 | 669.307 – 1.858.742 | 0 | 713 | 0 |
+| 1.800 | 8 | 1 | 6.721.466 | 4.473.242 – 10.827.025 | 0 | 4.616 | 47 |
+
+- **Comparație A/B pe aceleași seed-uri** (50 de tick-uri, 8 echipe), cu gărzile de aglomerare oprite (`fair_share_factor=1000`, `queue_premium=0`): profit mediu 95.284 (seed 1) și 93.039 (seed 2), față de 138.039 și 138.178 cu ele pornite; 9 și 12 magazin-tick-uri sub ținta de onorare față de 0.
+- **Concluzii:**
+  1. Când toți comandă simultan la furnizorul cel mai ieftin, contractele care nu încap rămân în coadă cu banii blocați, iar vânzările încep cu câteva tick-uri mai târziu. Limitarea la cota proporțională din fiecare furnizor și o primă de 1 credit păstrează toate comenzile active din primul tick.
+  2. Diferența mare dintre cel mai bun și cel mai slab rezultat vine doar din magazinele primite: alegerea magazinelor la licitație cântărește cât toată strategia de preț.
+  3. Risipa rămâne sub 0,2% din unitățile vândute.
+- **Limitări:** adversarii sunt copii ale aceleiași strategii; licitația lipsește; un singur seed la 300 și 1.800 de tick-uri. Nu spune nimic despre adversari diferiți.
+
+## E8 — Botul complet pe serverul real, împotriva boților de referință
+
+- **Ipoteză:** botul joacă singur un meci complet, de la lobby la scorul final, fără erori operaționale.
+- **Configurație:** serverul local, harta Default, 4 echipe create pe loc: botul nostru pornit prin `spicebot run --once` ca proces separat și 3 boți de referință (`playbot`, cu `--contract-dur 5` ca să poată contracta într-un joc de 50 de tick-uri); 50 de tick-uri × 500 ms, runde de 2 s. Comandă: `uv run python experiments/local_match.py --rivals 3 --ticks 50 --tick-ms 500 --round-s 2 --playbot-contract-dur 5 --playbot <cale>`.
+- **Rezultate** (fișiere: `experiments/results/E8_local_match_50ticks_run1.json`, `..._run2.json`):
+
+| Rulare | Scorul nostru | Magazine | Scoruri boți de referință | Oferte acceptate | Acțiuni trimise / respinse | Termene ratate | Decizie maximă |
+|---|---|---|---|---|---|---|---|
+| 1 | 344.234 | 2 (598 și 351 credite) | 100.000 (fără magazin), 98.749, 98.659 | 2 din 2 | 79 / 0 | 0 | 0,44 ms |
+| 2 | 448.000 | 2 (598 și 352 credite) | 100.000, 100.000 (fără magazin), 98.585 | 2 din 2 | 57 / 0 | 0 | 0,42 ms |
+
+- **Observații din jurnal:** ceasul a fost aliniat la ±12–28 ms din 30 de cereri; ambele oferte au fost trimise în ultima fereastră și acceptate în 12–14 ms; limita de durată (5) a fost citită din refuzul serverului, de unde „cel puțin 50 de tick-uri”; primele contracte au fost semnate înainte de primul tick și au livrat la tick-ul 2.
+- **Limitări:** latență locală; adversari foarte slabi (unii rămân fără magazin din cauza propriului lor defect de licitație); două rulări. Diferența dintre rulări vine din ce magazine au apărut primele la licitație.
+
+## E9 — Defect găsit de testul de integrare: licitație cu tot bugetul
+
+- **Context:** `tests/integration/test_live_bot.py` (hartă de 3 magazine, 2 echipe, 30 de tick-uri) a eșuat la prima rulare: botul a terminat pe locul 2 din 2, cu 26.218.
+- **Cauză** (din jurnalul rulării): două probleme independente. (1) În prima rundă soldul era încă 0 în oglinda locală, pentru că serverul atribuie soldul abia la pornirea licitației, deci botul nu a licitat. (2) În runda următoare regula „nu rămâne fără magazin” a oferit tot bugetul disponibil, 96.000, deși nimeni altcineva nu licita.
+- **Corecții:** soldul se recitește la primul eveniment de licitație și imediat înaintea fiecărei oferte decisive; oferta „urgentă” urcă doar până peste prețurile la care s-au închis rundele anterioare (`urgent_markup`), iar tot bugetul rămâne doar plafon.
+- **Verificare:** testul trece (2 magazine, locul 1, scor peste soldul inițial); testul unitar `test_last_chance_bid_follows_the_competition_seen_not_the_budget` fixează comportamentul.
+- **Ce rămâne:** dacă un rival licitează prima dată foarte mult chiar în ultima rundă, oferta bazată pe istoric poate pierde. Riscul se reduce cumpărând devreme; cuantificarea lui cere simulatorul de licitație.
+
 ## Neexecutat încă
 
-Jocuri cu 21 de participanți, hărți generate pentru alte dimensiuni, latență și erori de rețea injectate, repornirea botului în timpul jocului, limitele de trafic sub încărcare, ratinguri la limite, jocuri de sute sau mii de tick-uri pe serverul real.
+Licitația în simulator, adversari cu strategii diferite, jocuri cu 21 de participanți, hărți generate pentru alte dimensiuni, latență și erori de rețea injectate, repornirea botului în timpul jocului, limitele de trafic sub încărcare, ratinguri la limite, jocuri de sute sau mii de tick-uri pe serverul real.

@@ -1,0 +1,416 @@
+"""Baseline strategy: simple, robust and fully driven by configuration.
+
+It is the yardstick every later improvement is measured against, and the fallback if a smarter
+strategy cannot decide in time. What it does:
+
+* **Auction** - bids only in the final moments of a round (rivals cannot react), never more than
+  a share of spendable cash, and pays whatever it takes when not winning would mean ending the
+  auction with no store at all (a DNQ outranks every other loss).
+* **Pricing** - each tick, the price that maximises that tick's profit given the stock that will
+  be on the shelf; with an empty shelf, a price above the reservation price so that no demand
+  goes unserved and the rating is not punished.
+* **Supply** - keeps incoming deliveries close to expected sales, re-orders two ticks ahead of
+  expiry, cancels supply that queues for too long or clearly exceeds demand.
+
+Deliberately missing (to be added and measured in later phases): pricing for future rating,
+reading rivals, cancel-before-expiry savings, queue-priority premiums.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from typing import Any
+
+from spicebot.api.contract import MAX_RETAIL_PRICE, PHASE_AUCTION, PHASE_PLAYING
+from spicebot.config import parse_section, setting
+from spicebot.core.model import (
+    Action,
+    CancelContract,
+    ContractInfo,
+    Observation,
+    RoundInfo,
+    SetPrice,
+    SubmitContract,
+)
+from spicebot.strategy.forecast import best_price, closed_price, zone_pools
+
+
+@dataclass(frozen=True, slots=True)
+class BaselineConfig:
+    reserve_ticks: float = setting(ge=0)
+    share_first: float = setting(gt=0, le=1)
+    share_next: float = setting(gt=0, le=1)
+    must_win_share: float = setting(gt=0, le=1)
+    urgent_markup: float = setting(ge=1)
+    safety_rounds: int = setting(ge=0)
+    raise_fraction: float = setting(ge=0, le=1)
+    min_quality: float = setting(ge=0, le=1)
+    closed_price_factor: float = setting(gt=1)
+    supply_margin: float = setting(ge=0, le=1)
+    reorder_tolerance: float = setting(ge=0, le=1)
+    oversupply_tolerance: float = setting(ge=0)
+    buffer_ticks: float = setting(ge=0)
+    max_cash_share: float = setting(gt=0, le=1)
+    min_duration: int = setting(ge=2)
+    queue_patience_ticks: int = setting(ge=1)
+    min_order_qty: int = setting(ge=1)
+    fair_share_factor: float = setting(gt=0)
+    queue_premium: int = setting(ge=0)
+    contention_factor: float = setting(ge=0)
+
+    @classmethod
+    def from_strategy(cls, strategy: Mapping[str, Any]) -> BaselineConfig:
+        return parse_section("strategy.baseline", cls, strategy.get("baseline", {}))
+
+
+class BaselineAgent:
+    name = "baseline"
+
+    def __init__(self, cfg: BaselineConfig) -> None:
+        self.cfg = cfg
+        self._queued_since: dict[int, int] = {}
+
+    # ------------------------------------------------------------------ auction
+
+    def auction_bid(self, obs: Observation, rnd: RoundInfo, *, final: bool) -> int | None:
+        rules = obs.auction
+        if rules is None or not final or rnd.leader == obs.me:
+            return None
+        owned = len(obs.my_store_ids)
+        if owned >= rules.max_stores_per_team:
+            return None
+
+        still_to_come = len(obs.stores) - obs.rounds_closed - len(obs.open_rounds)
+        rival_slots = self._rival_open_slots(obs)
+        urgent = owned == 0 and still_to_come < self.cfg.safety_rounds
+        plentiful = still_to_come - rival_slots >= 1  # stores will be left over even if every rival fills up
+
+        spendable = obs.balance - self._reserve(obs, owned + 1)
+        if spendable < rules.min_bid and owned == 0:
+            spendable = obs.balance  # a store with thin working capital still beats no store
+
+        if owned == 0:
+            share = self.cfg.share_first
+            if urgent:
+                share = self.cfg.must_win_share
+            elif not plentiful:
+                pressure = 1.0 - still_to_come / max(1, rival_slots)
+                share += (self.cfg.must_win_share - share) * max(0.0, min(1.0, pressure))
+        else:
+            share = self.cfg.share_next
+
+        quality = self._quality(obs, rnd)
+        if not urgent:
+            if quality < self.cfg.min_quality and (plentiful or owned > 0):
+                return None
+            share *= quality
+        limit = min(math.floor(spendable * share), rules.max_bid, obs.balance)
+
+        step = max(1, round(limit * self.cfg.raise_fraction))
+        target = rnd.high_bid + step
+        if urgent:
+            # We must not leave empty-handed, but the budget is a ceiling, not the bid: aim above
+            # what winning has cost so far in this auction, which is the evidence we have of what
+            # rivals are prepared to pay in the final moments of a round.
+            target = max(target, math.ceil(self.cfg.urgent_markup * max(obs.closing_bids, default=0)))
+        amount = min(limit, max(rules.min_bid, target))
+        if amount < rules.min_bid or amount <= rnd.high_bid:
+            return None
+        return amount
+
+    def _rival_open_slots(self, obs: Observation) -> int:
+        if obs.auction is None:
+            return 0
+        owned_by_rivals = sum(1 for s in obs.stores.values() if s.owner not in (None, obs.me))
+        return max(0, (obs.team_count - 1) * obs.auction.max_stores_per_team - owned_by_rivals)
+
+    def _myopic_demand_fraction(self, obs: Observation) -> float:
+        """Share of the demand pool that buys at the one-tick profit-maximising price when the unit
+        cost is about the mean supplier price: (k - 1) / (2k), from the linear demand curve."""
+        k = obs.params.demand_elasticity_k
+        return max(0.0, (k - 1.0) / (2.0 * k)) if k > 0 else 0.0
+
+    def _reserve(self, obs: Observation, stores: int) -> int:
+        """Working capital to keep after the auction: a few ticks of supply for ``stores`` stores."""
+        if obs.auction is None or not obs.stores:
+            return 0
+        ownable = min(len(obs.stores), max(1, obs.team_count) * obs.auction.max_stores_per_team)
+        population = sum(z.population for z in obs.zones.values())
+        units = (
+            population / max(1, ownable) * obs.params.demand_per_customer * self._myopic_demand_fraction(obs)
+        )
+        return math.ceil(self.cfg.reserve_ticks * units * obs.wholesale_mean * stores)
+
+    def _appeal(self, obs: Observation, zone_names: Sequence[str], store_id: int | None) -> float:
+        """Customers the store can expect: zone population over the owners expected in each zone."""
+        by_name = {z.name: z for z in obs.zones.values()}
+        remaining = max(1, len(obs.stores) - len(obs.auctioned_store_ids) - 1)
+        fill = min(
+            1.0, self._rival_open_slots(obs) / remaining
+        )  # chance that a store still to come finds an owner
+        total = 0.0
+        for name in zone_names:
+            zone = by_name.get(name)
+            if zone is None:
+                continue
+            rivals = 0.0
+            for sid in zone.store_ids:
+                if sid == store_id or sid not in obs.stores:
+                    continue
+                other = obs.stores[sid]
+                if other.owner is not None:
+                    rivals += 1.0
+                elif sid not in obs.auctioned_store_ids:
+                    rivals += fill
+            total += zone.population / (1.0 + rivals)
+        return total
+
+    def _quality(self, obs: Observation, rnd: RoundInfo) -> float:
+        """This store's appeal relative to the best store that is still obtainable (1.0 = best)."""
+        mine = self._appeal(obs, rnd.zone_names, rnd.store_id)
+        zone_name = {z.id: z.name for z in obs.zones.values()}
+        best = mine
+        for store in obs.stores.values():
+            if store.owner is not None or store.zone_ids is None or store.id in obs.auctioned_store_ids:
+                continue
+            best = max(
+                best, self._appeal(obs, [zone_name[z] for z in store.zone_ids if z in zone_name], store.id)
+            )
+        return mine / best if best > 0 else 1.0
+
+    # ------------------------------------------------------------------ pricing and supply
+
+    def actions(self, obs: Observation) -> Sequence[Action]:
+        closed = closed_price(obs.params, obs.wholesale_mean, self.cfg.closed_price_factor, MAX_RETAIL_PRICE)
+        if obs.phase == PHASE_AUCTION:
+            # Shelves are empty until the second tick: make sure no store opens the game unpriced.
+            return [
+                SetPrice(sid, closed)
+                for sid in obs.my_store_ids
+                if sid in obs.own and obs.own[sid].price is None
+            ]
+        if obs.phase != PHASE_PLAYING:
+            return []
+
+        cancels: list[Action] = []
+        prices: list[Action] = []
+        orders: list[Action] = []
+        budget = math.floor(obs.balance * self.cfg.max_cash_share)
+        claimed: dict[int, int] = {}  # supplier -> capacity our queued and new orders will take
+        cancelled_ids: set[int] = set()
+        live_ids = {c.id for c in obs.contracts}
+        self._queued_since = {cid: t for cid, t in self._queued_since.items() if cid in live_ids}
+
+        for c in obs.contracts:
+            if c.active:
+                self._queued_since.pop(c.id, None)
+                continue
+            since = self._queued_since.setdefault(c.id, obs.tick)
+            waited_too_long = obs.tick - since >= self.cfg.queue_patience_ticks
+            about_to_expire = c.end_tick - obs.tick <= 1  # at end_tick a queued contract is lost entirely
+            cannot_deliver = c.end_tick - (obs.tick + 1) < 1
+            if waited_too_long or about_to_expire or cannot_deliver:
+                cancels.append(CancelContract(c.id))
+                cancelled_ids.add(c.id)
+            else:
+                claimed[c.supplier_id] = claimed.get(c.supplier_id, 0) + c.qty
+
+        market = self._market_demand(obs)
+        plans: list[tuple[int, int, int]] = []  # (store id, shortfall, demand) for stores that need supply
+        our_demand = 0
+        for store_id in obs.my_store_ids:
+            own = obs.own.get(store_id)
+            if own is None:
+                continue
+            contracts = [c for c in obs.contracts if c.store_id == store_id and c.id not in cancelled_ids]
+            pools = zone_pools(obs, store_id)
+            if pools is None:
+                # Membership unknown: we cannot size demand. Never leave an empty shelf priced to sell.
+                if own.stock <= 0 and own.price != closed:
+                    prices.append(SetPrice(store_id, closed))
+                continue
+
+            unit_cost = self._unit_cost(obs, contracts)
+            free_plan = best_price(
+                pools,
+                stock=None,
+                unit_cost=unit_cost,
+                params=obs.params,
+                wholesale_mean=obs.wholesale_mean,
+                max_price=MAX_RETAIL_PRICE,
+            )
+            demand = free_plan[1] if free_plan else 0
+            our_demand += demand
+
+            arriving = sum(c.qty for c in contracts if c.active and c.end_tick >= obs.tick + 1)
+            stock_next = min(own.capacity, own.stock + arriving)
+            plan = (
+                best_price(
+                    pools,
+                    stock=stock_next,
+                    unit_cost=unit_cost,
+                    params=obs.params,
+                    wholesale_mean=obs.wholesale_mean,
+                    max_price=MAX_RETAIL_PRICE,
+                )
+                if stock_next > 0
+                else None
+            )
+            price = plan[0] if plan else closed
+            if own.price != price:
+                prices.append(SetPrice(store_id, price))
+
+            pipeline = sum(c.qty for c in contracts if c.end_tick >= obs.tick + 2)
+            buffer_target = self.cfg.buffer_ticks * demand
+            stock_after = stock_next - (plan[1] if plan else 0)
+            overflow = stock_after + pipeline - own.capacity  # units per tick that would not fit on the shelf
+            excess = pipeline - demand
+            too_much = excess > self.cfg.oversupply_tolerance * max(1, demand) and own.stock >= buffer_target
+            if overflow > 0 or too_much:
+                # Trim the smallest commitments first, never below what we expect to sell.
+                floor = demand * (1.0 - self.cfg.reorder_tolerance)
+                for c in sorted(contracts, key=lambda c: (c.active, c.qty, c.id)):
+                    if c.end_tick < obs.tick + 2 or pipeline - c.qty < floor:
+                        continue
+                    wasteful = overflow >= c.qty / 2  # at least half of what it delivers would be thrown away
+                    if not (wasteful or too_much):
+                        continue
+                    cancels.append(CancelContract(c.id))
+                    cancelled_ids.add(c.id)
+                    pipeline -= c.qty
+                    overflow -= c.qty
+                    excess -= c.qty
+                    too_much = excess > self.cfg.oversupply_tolerance * max(1, demand)
+                continue
+
+            # Build a small buffer only while the shelf is below its target; then just match sales.
+            margin = self.cfg.supply_margin if own.stock < buffer_target else 0.0
+            wanted = min(own.capacity, math.ceil(demand * (1.0 + margin)))
+            shortfall = wanted - pipeline
+            if demand > 0 and shortfall >= max(self.cfg.min_order_qty, self.cfg.reorder_tolerance * demand):
+                plans.append((store_id, shortfall, demand))
+
+        duration = self._duration(obs) if plans else None
+        if duration is not None:
+            share = min(1.0, our_demand / market) if market > 0 else 1.0
+            held: dict[int, int] = {}  # supplier -> units per tick we already hold or have asked for
+            for c in obs.contracts:
+                if c.id not in cancelled_ids:
+                    held[c.supplier_id] = held.get(c.supplier_id, 0) + c.qty
+            for store_id, shortfall, _ in plans:
+                new, spent = self._order(
+                    obs, store_id, shortfall, duration, budget, claimed, held, share, market
+                )
+                orders.extend(new)
+                budget -= spent
+
+        return [*cancels, *prices, *orders]
+
+    def _unit_cost(self, obs: Observation, contracts: Sequence[ContractInfo]) -> float:
+        """What a delivered unit costs us: the price we pay, spread over the ticks that deliver."""
+        qty = sum(c.qty for c in contracts)
+        if qty > 0:
+            base = sum(c.price * c.qty for c in contracts) / qty
+        elif obs.suppliers:
+            base = float(min(s.price for s in obs.suppliers.values()))
+        else:
+            return 0.0
+        duration = obs.max_contract_duration or self.cfg.min_duration
+        return base * duration / max(1, duration - 1)  # a contract of D ticks delivers D - 1 times
+
+    def _duration(self, obs: Observation) -> int | None:
+        """Contract length to request now, or ``None`` if ordering no longer makes sense."""
+        longest = obs.max_contract_duration or self.cfg.min_duration
+        duration = longest
+        if obs.playing_ticks is not None:
+            to_end = (
+                obs.playing_ticks + 1 - obs.tick
+            )  # a contract ending one tick after the game wastes least
+            if obs.playing_ticks_exact:
+                if obs.tick + 2 > obs.playing_ticks:
+                    return None  # nothing ordered now could arrive before the game ends
+                duration = min(duration, to_end)
+            else:
+                # Game length is only a lower bound: keep supplying, but with short commitments near it.
+                duration = min(duration, max(self.cfg.min_duration, to_end))
+        duration = min(duration, longest)
+        return duration if duration >= 2 else None
+
+    def _market_demand(self, obs: Observation) -> int:
+        """Units per tick that all owned stores together would sell at their one-tick best price.
+
+        Computed from public data only; used to judge which suppliers rivals will crowd into."""
+        if not obs.suppliers:
+            return 0
+        cheapest = float(min(s.price for s in obs.suppliers.values()))
+        duration = obs.max_contract_duration or self.cfg.min_duration
+        unit_cost = cheapest * duration / max(1, duration - 1)
+        total = 0
+        for store in obs.stores.values():
+            if store.owner is None:
+                continue
+            pools = zone_pools(obs, store.id)
+            if not pools:
+                continue
+            plan = best_price(
+                pools,
+                stock=None,
+                unit_cost=unit_cost,
+                params=obs.params,
+                wholesale_mean=obs.wholesale_mean,
+                max_price=MAX_RETAIL_PRICE,
+            )
+            if plan:
+                total += min(plan[1], store.capacity or plan[1])
+        return total
+
+    def _order(
+        self,
+        obs: Observation,
+        store_id: int,
+        qty: int,
+        duration: int,
+        budget: int,
+        claimed: dict[int, int],
+        held: dict[int, int],
+        share: float,
+        market: int,
+    ) -> tuple[list[Action], int]:
+        """Split ``qty`` units per tick over the cheapest suppliers that have room right now.
+
+        Two guards against the rush on cheap suppliers, where a contract that does not fit waits
+        in the queue with its money locked: we never hold more than our demand-proportional share
+        of a supplier, and at suppliers the market is likely to fill we offer a small premium,
+        which puts us ahead of every list-price request in that queue.
+        """
+        orders: list[Action] = []
+        spent = 0
+        left = qty
+        ladder = sorted(obs.suppliers.values(), key=lambda s: (s.price, s.id))
+        cheaper_capacity = 0
+        for i, sup in enumerate(ladder):
+            contested = cheaper_capacity < market * self.cfg.contention_factor
+            cheaper_capacity += sup.capacity
+            if left < self.cfg.min_order_qty:
+                break
+            room = sup.free - claimed.get(sup.id, 0)
+            fair = math.floor(sup.capacity * share * self.cfg.fair_share_factor) - held.get(sup.id, 0)
+            chunk = min(left, room, fair)
+            offer = sup.price
+            if contested and self.cfg.queue_premium > 0:
+                dearer = [s.price for s in ladder[i + 1 :] if s.price > sup.price]
+                ceiling = min(dearer) if dearer else sup.price + self.cfg.queue_premium
+                offer = max(sup.price, min(sup.price + self.cfg.queue_premium, ceiling))
+            affordable = (budget - spent) // (offer * duration) if offer > 0 else chunk
+            chunk = min(chunk, affordable)
+            if chunk < self.cfg.min_order_qty:
+                continue
+            order = SubmitContract(sup.id, store_id, chunk, offer, duration)
+            orders.append(order)
+            spent += order.cost
+            claimed[sup.id] = claimed.get(sup.id, 0) + chunk
+            held[sup.id] = held.get(sup.id, 0) + chunk
+            left -= chunk
+        return orders, spent

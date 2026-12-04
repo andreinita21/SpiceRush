@@ -1,12 +1,11 @@
-"""Test-only helpers that play the organizer's role on a LOCAL game server.
+"""Play the organizer's role on a LOCAL game server: create teams, maps and games.
 
-The bot itself never uses admin endpoints. These helpers exist so integration tests (and later
-the local benchmark runner) can create maps, teams and games on a server started with the
-organizers' ``local`` profile.
+For integration tests, local benchmark matches and experiments only. The bot itself never calls
+an admin endpoint and never imports this module.
 
 Defaults below are the public local-development values from the organizers' README; they only
 work on a server started with ``-Dspring-boot.run.profiles=local``. Override through the
-environment to point the tests elsewhere:
+environment to point elsewhere:
 
     SPICEBOT_TEST_URL            default http://127.0.0.1:8080
     SPICEBOT_TEST_ADMIN_SECRET   default: the README's local admin secret

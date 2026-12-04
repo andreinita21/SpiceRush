@@ -1,0 +1,82 @@
+game 14: us='Team Azure Tigers e3f94943' rivals=['Team Emerald Tigers cab2711b', 'Team Indigo Tigers 728ab553', 'Team Arctic Lions 26304da9']
+{
+ "game_id": 14,
+ "us": "Team Azure Tigers e3f94943",
+ "elapsed_s": 77.6,
+ "standings": [
+  {
+   "rank": 1,
+   "teamName": "Team Azure Tigers e3f94943",
+   "finalScore": 448000,
+   "balance": 430106,
+   "totalRevenue": 768280,
+   "inventoryValue": 6894,
+   "contractRefundValue": 11000,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Emerald Tigers cab2711b",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Indigo Tigers 728ab553",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 4,
+   "teamName": "Team Arctic Lions 26304da9",
+   "finalScore": 98585,
+   "balance": 96929,
+   "totalRevenue": 11880,
+   "inventoryValue": 0,
+   "contractRefundValue": 1656,
+   "ownedStores": 1
+  }
+ ],
+ "bot_summary": {
+  "games": [
+   {
+    "game": "it-5907f1",
+    "tick": 50,
+    "rank": 1,
+    "teams": 4,
+    "score": 448000,
+    "classification": null,
+    "top": [
+     [
+      "Team Azure Tigers e3f94943",
+      448000,
+      null
+     ],
+     [
+      "Team Emerald Tigers cab2711b",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Indigo Tigers 728ab553",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Arctic Lions 26304da9",
+      98585,
+      null
+     ]
+    ]
+   }
+  ]
+ }
+}
