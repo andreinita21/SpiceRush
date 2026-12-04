@@ -83,7 +83,7 @@ Răspunsurile 4xx nu se reîncearcă niciodată. La `UncertainOutcome`, apelantu
 
 ### Protecții
 
-- **Limitare proprie:** două bugete (cereri, scrieri), mult sub cele ale serverului. La un 429 bugetul vizat se oprește pe durata indicată, rata se înjumătățește și revine treptat.
+- **Limitare proprie:** două bugete (40 de cereri și 30 de scrieri pe secundă, față de 1.000 și 100 documentate de server). La un 429 bugetul vizat se oprește pe durata indicată, rata se înjumătățește și revine treptat. Bugetul de scrieri a fost 10 pe secundă până când rularea contractelor, cu tick-uri de 500 ms, l-a depășit (E15).
 - **Întrerupător de circuit:** după un număr de eșecuri de infrastructură consecutive, apelurile eșuează imediat pentru câteva secunde, apoi se permite o singură cerere de probă. Respingerile de joc (4xx) nu contează ca eșecuri.
 - **Termene:** fiecare apel poate primi un termen. Timeout-urile se scurtează la timpul rămas; un apel care nu mai are timp nu este trimis; o reîncercare care ar depăși termenul nu se face.
 - **Deduplicare:** citirile identice simultane împart o singură cerere.

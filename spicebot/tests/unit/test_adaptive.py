@@ -430,7 +430,7 @@ def test_a_neighbour_with_a_visible_bidder_counts_as_a_competitor() -> None:
 
 
 def test_rounds_won_by_rivals_in_the_last_moments_set_the_price_to_beat() -> None:
-    agent = only(snipe_markup=1.2, snipe_memory=2)
+    agent = only(snipe_markup=1.2, snipe_memory=2, snipe_quality_band=0.15)
     w = World(  # enough stores still to come that no bid is a last-chance bid
         P,
         playing_ticks=60,
@@ -452,13 +452,19 @@ def test_rounds_won_by_rivals_in_the_last_moments_set_the_price_to_beat() -> Non
     second = agent.auction_bid(
         after({1: 5_000}, {1: "B"}), round_for(w, 2, high_bid=700, leader="B"), final=True
     )
-    assert agent._sniped == [5_000] and second == 6_000, "aim 20% above what such a win cost"
+    assert [price for _, price in agent._sniped] == [5_000]
+    assert second == 6_000, "aim 20% above what such a win cost"
     # Store 2 closed at the 700 that everybody could see: not a last-moment win, nothing learned.
     third = agent.auction_bid(after({1: 5_000, 2: 700}, {2: "B"}), round_for(w, 3), final=True)
-    assert agent._sniped == [5_000] and third == 6_000
+    assert [price for _, price in agent._sniped] == [5_000] and third == 6_000
     # We win store 3 with our own last-moment bid: that is not a rival's price.
     agent.auction_bid(after({1: 5_000, 2: 700, 3: 6_000}, {3: "C"}), round_for(w, 4), final=True)
-    assert agent._sniped == [5_000]
+    assert [price for _, price in agent._sniped] == [5_000]
+    # What a much better or much worse store went for says little about this one.
+    agent._sniped = [(0.2, 40_000)]
+    assert (
+        agent._sealed_target(after({1: 5_000, 2: 700, 3: 6_000}, {}), round_for(w, 5, high_bid=40), 10) == 50
+    )
     assert only()._sealed_target(after({}, {}), round_for(w, 4, high_bid=40), 10) == 50, "switched off"
     # A new auction starts from nothing.
     for store in w.stores.values():

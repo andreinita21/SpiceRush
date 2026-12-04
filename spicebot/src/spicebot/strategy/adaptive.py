@@ -78,6 +78,7 @@ class AdaptiveConfig(BaselineConfig):
     loss_escalation: float = setting(ge=0, le=1)
     snipe_markup: float = setting(ge=0)
     snipe_memory: int = setting(ge=1)
+    snipe_quality_band: float = setting(ge=0, le=1)
     learn_demand: bool = setting()
     demand_min_spread: float = setting(gt=0)
     initial_markup: float = setting(gt=0, le=1)
@@ -144,8 +145,10 @@ class AdaptiveAgent(BaselineAgent):
         self._awaited: set[int] = set()  # stores with a decisive bid of ours whose round is not closed yet
         self._lost_bids = 0
         self._rounds_seen = 0
-        self._visible: dict[int, int] = {}  # store id -> highest bid we could see at the final call
-        self._sniped: list[int] = []  # closing prices of rounds a rival won above what was visible
+        #: store id -> (highest bid visible at the final call, how good we thought the store was)
+        self._visible: dict[int, tuple[int, float]] = {}
+        #: (quality, closing price) of rounds a rival won above what was visible at the final call
+        self._sniped: list[tuple[float, int]] = []
 
     # ------------------------------------------------------------------ auction
 
@@ -153,10 +156,10 @@ class AdaptiveAgent(BaselineAgent):
         if obs.auction is None:
             return None
         self._count_lost_bids(obs)
-        if final:
+        if final and self.cfg.snipe_markup > 0:
             for r in (*obs.open_rounds, rnd):
-                if r.store_id is not None:
-                    self._visible[r.store_id] = r.high_bid
+                if r.store_id is not None and r.store_id not in self._visible:
+                    self._visible[r.store_id] = (r.high_bid, self._quality(obs, r))
         amount = self._choose_bid(obs, rnd, final=final)
         if amount is not None and final and rnd.store_id is not None:
             self._awaited.add(rnd.store_id)
@@ -202,10 +205,10 @@ class AdaptiveAgent(BaselineAgent):
         # A round that closed above the bid visible at the final call was won in the last moments,
         # where nobody can answer: that price is what such a win costs in this auction.
         for store_id in [s for s in self._visible if s in obs.closing_prices]:
-            visible = self._visible.pop(store_id)
+            visible, quality = self._visible.pop(store_id)
             store = obs.stores.get(store_id)
             if obs.closing_prices[store_id] > visible and (store is None or store.owner != obs.me):
-                self._sniped.append(obs.closing_prices[store_id])
+                self._sniped.append((quality, obs.closing_prices[store_id]))
         for store_id in [s for s in self._awaited if s in obs.auctioned_store_ids]:
             self._awaited.discard(store_id)
             store = obs.stores.get(store_id)
@@ -268,11 +271,20 @@ class AdaptiveAgent(BaselineAgent):
 
     def _sealed_target(self, obs: Observation, rnd: RoundInfo, step: int) -> int:
         """A step over the visible bid is enough only if nobody else bids in the last moments.
-        Where rivals have been winning rounds that way, aim above what it has cost them."""
+        Where rivals have been winning stores about as good as this one that way, aim above what
+        it has cost them. Good stores are fought over and ordinary ones are not, so only rounds
+        for stores of similar quality count."""
         target = super()._sealed_target(obs, rnd, step)
-        recent = self._sniped[-self.cfg.snipe_memory :] if self.cfg.snipe_markup > 0 else []
-        if recent:
-            target = max(target, math.ceil(self.cfg.snipe_markup * max(recent)))
+        if self.cfg.snipe_markup <= 0 or not self._sniped:
+            return target
+        quality = self._quality(obs, rnd)
+        similar = [
+            price
+            for seen_quality, price in self._sniped[-self.cfg.snipe_memory :]
+            if abs(seen_quality - quality) <= self.cfg.snipe_quality_band
+        ]
+        if similar:
+            target = max(target, math.ceil(self.cfg.snipe_markup * max(similar)))
         return target
 
     def _min_quality(self, obs: Observation, owned: int) -> float:

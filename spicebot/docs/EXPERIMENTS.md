@@ -217,6 +217,34 @@ Limitări comune: latențele sunt locale (sub 20 ms) și nu spun nimic despre pr
 - **Verificare:** testele de integrare trec din nou (0 respinse, 0 termene ratate, 0 scrieri incerte).
 - **De reținut:** cu tick-uri de 2 s, cum este implicit pe server, aceeași strategie trimite sub 5 scrieri pe secundă.
 
+## E16 — Cât aduce fiecare adăugire de operare; ponderea ratingului în preț
+
+- **Metodă:** turnee pereche; fiecare variantă joacă exact aceleași jocuri ca referința. Adversarii erau în versiuni intermediare la momentul acestor rulări (14, apoi 22 de tipuri); tabelul final, cu adversarii definitivi, este în [BENCHMARKS.md](BENCHMARKS.md).
+- **Adăugirile, pornite una câte una peste strategia de bază** (familia `organizers`, 24 de jocuri, 14 tipuri de adversari):
+
+| Variantă | Avere netă / buget | Diferență față de bază (medie ± interval 95%) | Jocuri mai bune / mai rele |
+|---|---|---|---|
+| strategia de bază | 21,48 | — | — |
+| toate comutatoarele oprite | 21,48 | −0,001 ± 0,003 | (sub o miime; apoi făcută identică) |
+| doar rularea contractelor | 21,79 | +0,304 ± 0,214 | 20 / 4 |
+| doar lungimea după numerar | 21,62 | +0,140 ± 0,361 | 11 / 13 |
+| doar preț pentru rating (pondere 0,5) | 22,87 | +1,391 ± 0,680 | 19 / 5 |
+| toate trei | 23,71 | +2,225 ± 0,853 | 24 / 0 |
+
+  Pe lungimi de joc, rularea contractelor aduce +12,6% la 50 de tick-uri (3,09 → 3,48) și +1,8% la 300; prețul pentru rating aduce +8,4% la 600 de tick-uri și nimic la 50.
+- **Ponderea ratingului** (5 familii, 120 de jocuri pereche, 22 de tipuri de adversari):
+
+| `rating_weight` | Avere netă / buget | Față de 0,5 | Serii câștigate |
+|---|---|---|---|
+| 0 | 15,27 | −0,904 ± 0,415 | 30% |
+| 0,25 | 16,06 | −0,110 ± 0,114 | 40% |
+| 0,5 | 16,17 | — | 48% |
+| 1,0 | 16,11 | −0,060 ± 0,198 | 45% |
+| 2,0 | 15,91 | −0,268 ± 0,361 | 45% |
+
+- **Concluzii:** prețul orientat spre rating contează (+6%, aproape tot în jocurile lungi), iar rezultatul este plat între 0,25 și 1, deci 0,5 nu este o valoare fragilă. Lungimea contractelor după numerar nu are efect măsurabil în medie; rămâne pornită pentru cazul în care licitația lasă puțin numerar.
+- **Limitări:** adversarii s-au schimbat între rulări, deci cifrele absolute din tabele diferite nu se compară între ele; doar diferențele pereche din același tabel.
+
 ## E17 — Rețea cu latență și conexiuni tăiate, între bot și serverul local
 
 - **Ipoteză:** cu latență mare și variabilă și cu conexiuni care cad, botul rămâne funcțional: câștigă magazine, nu retrimite plăți, nu rămâne blocat.
