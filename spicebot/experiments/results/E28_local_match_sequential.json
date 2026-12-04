@@ -1,0 +1,205 @@
+{
+ "game_id": 8,
+ "us": "Team Cosmic Foxes e0ff69f8",
+ "elapsed_s": 78.1,
+ "standings": [
+  {
+   "rank": 1,
+   "teamName": "Team Cosmic Foxes e0ff69f8",
+   "finalScore": 758480,
+   "balance": 696463,
+   "totalRevenue": 1460054,
+   "inventoryValue": 3204,
+   "contractRefundValue": 58813,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Arctic Badgers 51e0c41f",
+   "finalScore": 99397,
+   "balance": 99029,
+   "totalRevenue": 10530,
+   "inventoryValue": 0,
+   "contractRefundValue": 368,
+   "ownedStores": 1
+  },
+  {
+   "rank": 3,
+   "teamName": "Team Amber Hawks 8b1f591c",
+   "finalScore": 98749,
+   "balance": 98749,
+   "totalRevenue": 14850,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  },
+  {
+   "rank": 4,
+   "teamName": "Team Wild Pandas fe86b86f",
+   "finalScore": 98659,
+   "balance": 97739,
+   "totalRevenue": 12690,
+   "inventoryValue": 0,
+   "contractRefundValue": 920,
+   "ownedStores": 1
+  }
+ ],
+ "restarts": [],
+ "chaos": null,
+ "bot_summary": {
+  "games": [
+   {
+    "game": "it-801592",
+    "tick": 50,
+    "rank": 1,
+    "teams": 4,
+    "score": 758480,
+    "classification": null,
+    "top": [
+     [
+      "Team Cosmic Foxes e0ff69f8",
+      758480,
+      null
+     ],
+     [
+      "Team Arctic Badgers 51e0c41f",
+      99397,
+      null
+     ],
+     [
+      "Team Amber Hawks 8b1f591c",
+      98749,
+      null
+     ],
+     [
+      "Team Wild Pandas fe86b86f",
+      98659,
+      null
+     ]
+    ]
+   }
+  ],
+  "counters": {
+   "decisions": 68,
+   "decision_ms_max": 1.49,
+   "actions_sent": 270,
+   "actions_rejected": 0,
+   "actions_skipped": 0,
+   "deadlines_missed": 0,
+   "uncertain_writes": 0,
+   "agent_errors": 0,
+   "strategy_fallbacks": 0,
+   "bids_accepted": 2,
+   "bids_refused": 0,
+   "resyncs": 1,
+   "games_finished": 1
+  },
+  "api": {
+   "latency": {
+    "DELETE /contracts/{id}": {
+     "count": 111,
+     "p50_ms": 7.1,
+     "p95_ms": 11.6,
+     "p99_ms": 12.9,
+     "max_ms": 13.5
+    },
+    "GET /game/map": {
+     "count": 1,
+     "p50_ms": 0.9,
+     "p95_ms": 0.9,
+     "p99_ms": 0.9,
+     "max_ms": 0.9
+    },
+    "GET /game/state": {
+     "count": 74,
+     "p50_ms": 8.5,
+     "p95_ms": 11.8,
+     "p99_ms": 12.7,
+     "max_ms": 12.7
+    },
+    "GET /leaderboard": {
+     "count": 54,
+     "p50_ms": 8.7,
+     "p95_ms": 15.3,
+     "p99_ms": 15.7,
+     "max_ms": 15.7
+    },
+    "GET /stores/{id}": {
+     "count": 24,
+     "p50_ms": 11.5,
+     "p95_ms": 14.5,
+     "p99_ms": 14.6,
+     "max_ms": 14.6
+    },
+    "GET /suppliers": {
+     "count": 52,
+     "p50_ms": 3.0,
+     "p95_ms": 3.6,
+     "p99_ms": 3.9,
+     "max_ms": 3.9
+    },
+    "GET /teams/me": {
+     "count": 52,
+     "p50_ms": 3.0,
+     "p95_ms": 8.4,
+     "p99_ms": 41.4,
+     "max_ms": 41.4
+    },
+    "POST /auction/bid": {
+     "count": 2,
+     "p50_ms": 9.2,
+     "p95_ms": 13.3,
+     "p99_ms": 13.3,
+     "max_ms": 13.3
+    },
+    "POST /contracts": {
+     "count": 123,
+     "p50_ms": 5.9,
+     "p95_ms": 11.1,
+     "p99_ms": 12.2,
+     "max_ms": 12.6
+    },
+    "PUT /stores/{id}/pricing": {
+     "count": 37,
+     "p50_ms": 5.0,
+     "p95_ms": 12.6,
+     "p99_ms": 12.8,
+     "max_ms": 12.8
+    }
+   },
+   "counts": {
+    "deduplicated": 4,
+    "http_200": 529,
+    "http_400": 1
+   },
+   "requests_budget": {
+    "rate": 40.0,
+    "nominal_rate": 40.0,
+    "tokens": 79.35,
+    "blocked_for_s": 0.0,
+    "throttled_count": 0
+   },
+   "mutations_budget": {
+    "rate": 30.0,
+    "nominal_rate": 30.0,
+    "tokens": 40.0,
+    "blocked_for_s": 0.0,
+    "throttled_count": 0
+   },
+   "breaker": {
+    "state": "closed",
+    "opened_count": 0
+   },
+   "clock_offset_ms": {
+    "offset": -1.6,
+    "low": -4.1,
+    "high": 1.0,
+    "samples": 512
+   }
+  },
+  "process": {
+   "cpu_s": 1.35,
+   "max_rss_mb": 48.3
+  }
+ }
+}

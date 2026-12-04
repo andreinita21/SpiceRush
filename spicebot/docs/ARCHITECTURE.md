@@ -47,7 +47,7 @@ Stadiu: Faza 2 încheiată, strategia de bază și botul pentru serverul real im
 | `strategy/adaptive.py` | Strategia folosită: cea de bază plus adăugiri comutabile din `[strategy.adaptive]` (învățarea cererii, protecția primului magazin, rularea contractelor, preț pentru rating cu gardă de stoc, licitație cu mai multe runde deschise, plafon de valoare și limită după soldul rivalilor la licitație, lungimea contractelor după numerar și marjă) | Implementat, testat, măsurat în turnee, jucat pe serverul local |
 | `strategy/estimator.py` | Învață din vânzările proprii cererea per client și prețul de rezervare | Implementat, testat |
 | `strategy/fallback.py` | Dacă strategia aleasă aruncă o excepție, apelul respectiv primește răspunsul strategiei de bază | Implementat, testat |
-| `runtime/state.py` | Oglinda stării, reconstruită din răspunsuri și evenimente; credințe despre parametri | Implementat, testat |
+| `runtime/state.py` | Oglinda stării, reconstruită din răspunsuri și evenimente; credințe despre parametri. Ce magazine servește fiecare zonă vine din `GET /game/state` (`zones[].storeIds`, E28); pe un server care nu publică listele, din geometria hărții, din evenimentele de licitație și din statisticile pe zone | Implementat, testat |
 | `runtime/bot.py` | Bucla principală pe faze, momentul ofertei, executor, resincronizare, oprire controlată, decizii fără stream | Implementat; teste unitare pe un server simulat, test de integrare și meciuri pe serverul real (inclusiv repornire și rețea degradată) |
 | `runtime/instance_lock.py` | Un singur bot per server și cheie pe aceeași mașină | Implementat, testat |
 | `sim/adapter.py` | Observația construită din motorul de reguli, aplicarea acțiunilor | Implementat |
@@ -127,10 +127,10 @@ Degradare controlată:
 
 | Nivel | Ce acoperă acum | Cum se rulează |
 |---|---|---|
-| Unitar | configurare, jurnalizare, limitare, backoff, întrerupător, ceas, parsare, client, flux, reguli, ambele strategii, estimatorul, oglinda stării, ciclul de viață al botului pe un server simulat, simulatorul, turneele, adversarii (de dezvoltare și de evaluare), auditul numerelor din cod | `make test` (1.186 de teste la 4 decembrie, fără rețea, circa 45 s) |
+| Unitar | configurare, jurnalizare, limitare, backoff, întrerupător, ceas, parsare, client, flux, reguli, ambele strategii, estimatorul, oglinda stării, ciclul de viață al botului pe un server simulat, simulatorul, turneele, adversarii (de dezvoltare și de evaluare), auditul numerelor din cod | `make test` (1.193 de teste la 4 decembrie, fără rețea, circa 45 s) |
 | Property-based | găleata cu jetoane, backoff, intervalul de ceas, alocarea stocului, rambursări, conservarea banilor și a capacității, legalitatea acțiunilor ambelor strategii pe hărți aleatoare (și cu credințe greșite), căutarea prețului în fereastră față de căutarea exhaustivă | incluse în `make test` |
 | Integrare | clientul pe un joc complet (lobby, licitație, contracte, anulare, final) și botul întreg jucând nesupravegheat | `make test-integration` (2 teste, necesită serverul local) |
-| Regresie pe date reale | parsarea răspunsurilor capturate de la server; reluarea unui joc de 40 de tick-uri înregistrat de pe server prin motorul nostru | incluse în `make test` |
+| Regresie pe date reale | parsarea răspunsurilor capturate de la server, inclusiv una de după modificarea organizatorilor din 4 decembrie; reluarea unui joc de 40 de tick-uri înregistrat de pe server prin motorul nostru | incluse în `make test` |
 | Experimente pe serverul local | meci complet, repornire în licitație și în joc, rețea cu latență și conexiuni tăiate | `experiments/local_match.py` (E8, E10, E14, E17) |
 | Turnee în simulator | comparații pereche între strategii și variante, pe familii de scenarii | `make benchmark`, `spicebot benchmark ...` ([SIMULATION.md](SIMULATION.md)) |
 

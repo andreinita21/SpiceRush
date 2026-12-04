@@ -1,0 +1,209 @@
+{
+ "game_id": 2,
+ "us": "Team Crimson Wolves b03acb69",
+ "elapsed_s": 78.1,
+ "standings": [
+  {
+   "rank": 1,
+   "teamName": "Team Crimson Wolves b03acb69",
+   "finalScore": 272591,
+   "balance": 256796,
+   "totalRevenue": 546435,
+   "inventoryValue": 0,
+   "contractRefundValue": 15795,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Swift Owls 51275c79",
+   "finalScore": 98819,
+   "balance": 98819,
+   "totalRevenue": 13770,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  },
+  {
+   "rank": 3,
+   "teamName": "Team Swift Jaguars 6c198c1b",
+   "finalScore": 98749,
+   "balance": 98749,
+   "totalRevenue": 14850,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  },
+  {
+   "rank": 3,
+   "teamName": "Team Arctic Owls 8f3fdc7b",
+   "finalScore": 98749,
+   "balance": 98749,
+   "totalRevenue": 14850,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  }
+ ],
+ "restarts": [],
+ "chaos": null,
+ "bot_summary": {
+  "games": [
+   {
+    "game": "it-3c4fdf",
+    "tick": 50,
+    "rank": 1,
+    "teams": 4,
+    "score": 272591,
+    "classification": null,
+    "top": [
+     [
+      "Team Crimson Wolves b03acb69",
+      272591,
+      null
+     ],
+     [
+      "Team Swift Owls 51275c79",
+      98819,
+      null
+     ],
+     [
+      "Team Swift Jaguars 6c198c1b",
+      98749,
+      null
+     ],
+     [
+      "Team Arctic Owls 8f3fdc7b",
+      98749,
+      null
+     ]
+    ]
+   }
+  ],
+  "counters": {
+   "decisions": 55,
+   "decision_ms_max": 1.04,
+   "actions_sent": 54,
+   "actions_rejected": 35,
+   "actions_skipped": 0,
+   "deadlines_missed": 157,
+   "uncertain_writes": 0,
+   "agent_errors": 0,
+   "strategy_fallbacks": 0,
+   "bids_accepted": 2,
+   "bids_refused": 0,
+   "resyncs": 1,
+   "games_finished": 1
+  },
+  "api": {
+   "latency": {
+    "DELETE /contracts/{id}": {
+     "count": 1,
+     "p50_ms": 5.6,
+     "p95_ms": 5.6,
+     "p99_ms": 5.6,
+     "max_ms": 5.6
+    },
+    "GET /game/map": {
+     "count": 2,
+     "p50_ms": 0.8,
+     "p95_ms": 7.4,
+     "p99_ms": 7.4,
+     "max_ms": 7.4
+    },
+    "GET /game/state": {
+     "count": 69,
+     "p50_ms": 6.5,
+     "p95_ms": 11.6,
+     "p99_ms": 12.1,
+     "max_ms": 12.1
+    },
+    "GET /leaderboard": {
+     "count": 52,
+     "p50_ms": 11.6,
+     "p95_ms": 14.6,
+     "p99_ms": 16.1,
+     "max_ms": 16.1
+    },
+    "GET /stores/{id}": {
+     "count": 56,
+     "p50_ms": 8.9,
+     "p95_ms": 18.5,
+     "p99_ms": 18.8,
+     "max_ms": 18.8
+    },
+    "GET /suppliers": {
+     "count": 53,
+     "p50_ms": 3.3,
+     "p95_ms": 4.5,
+     "p99_ms": 8.8,
+     "max_ms": 8.8
+    },
+    "GET /teams/me": {
+     "count": 48,
+     "p50_ms": 4.3,
+     "p95_ms": 7.9,
+     "p99_ms": 38.7,
+     "max_ms": 38.7
+    },
+    "POST /auction/bid": {
+     "count": 2,
+     "p50_ms": 12.1,
+     "p95_ms": 13.6,
+     "p99_ms": 13.6,
+     "max_ms": 13.6
+    },
+    "POST /contracts": {
+     "count": 62,
+     "p50_ms": 7.3,
+     "p95_ms": 14.0,
+     "p99_ms": 17.2,
+     "max_ms": 17.2
+    },
+    "PUT /stores/{id}/pricing": {
+     "count": 27,
+     "p50_ms": 6.2,
+     "p95_ms": 13.1,
+     "p99_ms": 13.9,
+     "max_ms": 13.9
+    }
+   },
+   "counts": {
+    "deadline_exceeded": 157,
+    "deduplicated": 6,
+    "http_200": 328,
+    "http_400": 1,
+    "http_429": 43,
+    "retries": 8,
+    "throttled_locally": 550
+   },
+   "requests_budget": {
+    "rate": 40.0,
+    "nominal_rate": 40.0,
+    "tokens": 79.18,
+    "blocked_for_s": 0.0,
+    "throttled_count": 8
+   },
+   "mutations_budget": {
+    "rate": 3.265,
+    "nominal_rate": 30.0,
+    "tokens": 1.37,
+    "blocked_for_s": 0.735,
+    "throttled_count": 35
+   },
+   "breaker": {
+    "state": "closed",
+    "opened_count": 0
+   },
+   "clock_offset_ms": {
+    "offset": -32.4,
+    "low": -67.2,
+    "high": 2.4,
+    "samples": 512
+   }
+  },
+  "process": {
+   "cpu_s": 1.32,
+   "max_rss_mb": 48.1
+  }
+ }
+}

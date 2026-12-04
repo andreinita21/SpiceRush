@@ -76,7 +76,8 @@ Ce se vede:
 - **Fără magazin (DNQ):** strategia folosită 0 din 360 de jocuri, copiile ei 0 din 1.500; strategia de bază 1 din 360, copiile ei 9 din 1.500.
 - **Împotriva unor adversari diferiți de noi** (`organizers`, `organizers-parallel`, `announced`, `misbelief`): locul 1 în 63–73% din jocuri, primii 3 în 90–97%, primii 7 în 100%.
 - **Parametri ascunși diferiți de cei crezuți** (`misbelief`): strategia de bază este în primii 3 în 27% din jocuri, cu cel mai slab joc la 0,11 din buget; cea folosită în 93%, cu cel mai slab joc la 1,45.
-- **Harta fără geometrie** (`blind`): primii 3 în 70% din jocuri, față de 13%; portofoliu 1,40 față de 0,87.
+- **Zonele magazinelor ascunse până la licitația fiecăruia** (`blind`): primii 3 în 70% din jocuri, față de 13%; portofoliu 1,40 față de 0,87.
+- **Ce valorează harta cunoscută de la început.** `organizers` și `blind` diferă doar prin asta. Strategia folosită, cu harta cunoscută: locul 1 în 73% din jocuri, primii 3 în 90%, rang mediu 1,6, portofoliu 1,93, 36% din buget plătit pe magazine; cu zonele ascunse: 30%, 70%, 3,4, 1,40, 44%. De la modificarea organizatorilor din 4 decembrie, serverul publică magazinele fiecărei zone, deci prima situație este cea de pe harta Default ([EXPERIMENTS.md](EXPERIMENTS.md), E28). Cele două familii nu joacă aceleași jocuri, deci comparația nu este pe perechi.
 - **Când alții joacă la fel ca noi** (rang mediu: `selfplay` 8,1, `mirror` 9,9, `scarce-mirror` 6,4, `blind-mirror` 5,6): botul ajunge spre mijlocul clasamentului, cum e de așteptat; o strategie nu își poate bate propriile copii. Aici contează DNQ și cel mai slab joc.
 - **Penurie de magazine** (`scarce`, `scarce-parallel`, `scarce-mirror`): 45–55% din buget se duc pe magazine, de regulă pe unul singur (1,00–1,13 magazine în medie).
 - **Cel mai slab joc al strategiei folosite:** 0,47 din buget, în familia `randomized`. În `randomized` apar și jocuri de 10 tick-uri, în care limita de durată a contractelor este 1 și nimeni nu poate vinde nimic: acolo rezultatul este bugetul minus ce s-a plătit pe magazine.
@@ -170,8 +171,8 @@ Boți cu excepții: niciunul. Boți cu acțiuni respinse de reguli: `reference_n
 
 - Acțiuni respinse de reguli: 0; excepții ale strategiei: 0; oferte refuzate la licitație (de regulă ajunse după o ofertă mai mare din aceeași clipă): 1.955.
 - Timpul unei decizii, pe 77.785 de decizii: medie 2,86 ms, p50 2,40, p95 6,32, p99 9,83, maxim 87,9 ms, măsurat cu 12 procese în paralel pe aceeași mașină. Fereastra de decizie pe serverul real este de 1.200 ms la tick-uri de 2 s.
-- Resurse pentru întregul turneu: 2625 s de procesor în total, cel mult 53 MB de memorie per proces. Botul real, într-un meci întreg pe serverul local: vezi E23 în [EXPERIMENTS.md](EXPERIMENTS.md).
-- Latența cererilor, termenele ratate și reconectările nu există în simulator. Ele sunt măsurate în meciurile de pe serverul local ([EXPERIMENTS.md](EXPERIMENTS.md)): E8 și E14 (rețea locală: 0 termene ratate, 0 acțiuni respinse), E15 (tick-uri de 500 ms), E17 (latență de 150–400 ms și conexiuni tăiate: 0–3 termene ratate, o scriere incertă, neretrimisă).
+- Resurse pentru întregul turneu: 2625 s de procesor în total, cel mult 53 MB de memorie per proces. Botul real, într-un meci întreg pe serverul local: circa 1,3 s de procesor și 48 MB (E23, E26, E28 în [EXPERIMENTS.md](EXPERIMENTS.md)).
+- Latența cererilor, termenele ratate și reconectările nu există în simulator. Ele sunt măsurate în meciurile de pe serverul local ([EXPERIMENTS.md](EXPERIMENTS.md)): E8, E14 și E28 (rețea locală: 0 termene ratate, 0 acțiuni respinse), E15 (tick-uri de 500 ms), E17 și E26 (latență de 150–400 ms și conexiuni tăiate: 0–3 termene ratate la tick-uri de 2 s, o scriere incertă, neretrimisă; la tick-uri de 500 ms aceeași rețea depășește fereastra de decizie), E27 (limite de trafic de 50–100 de ori sub cele documentate: botul rămâne funcțional, dar trimite 20–60% din acțiuni).
 
 ## B2 — Fiecare adăugire, oprită pe rând
 

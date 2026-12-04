@@ -262,10 +262,23 @@ def b1(doc: dict[str, Any]) -> str:
         )
     if "blind" in cur:
         out.append(
-            f"- **Harta fără geometrie** (`blind`): primii 3 în {pct(cur['blind']['top3_rate'])} din jocuri, față de "
-            f"{pct(base['blind']['top3_rate'])}; portofoliu {ro(cur['blind']['portfolio_mean'])} față de "
-            f"{ro(base['blind']['portfolio_mean'])}."
+            f"- **Zonele magazinelor ascunse până la licitația fiecăruia** (`blind`): primii 3 în "
+            f"{pct(cur['blind']['top3_rate'])} din jocuri, față de {pct(base['blind']['top3_rate'])}; portofoliu "
+            f"{ro(cur['blind']['portfolio_mean'])} față de {ro(base['blind']['portfolio_mean'])}."
         )
+        if "organizers" in cur:
+            seen, hidden = cur["organizers"], cur["blind"]
+            out.append(
+                "- **Ce valorează harta cunoscută de la început.** `organizers` și `blind` diferă doar prin asta. "
+                f"Strategia folosită, cu harta cunoscută: locul 1 în {pct(seen['win_rate'])} din jocuri, primii 3 în "
+                f"{pct(seen['top3_rate'])}, rang mediu {ro(seen['rank']['mean'], 1)}, portofoliu "
+                f"{ro(seen['portfolio_mean'])}, {pct(seen['paid_share_mean'])} din buget plătit pe magazine; cu zonele "
+                f"ascunse: {pct(hidden['win_rate'])}, {pct(hidden['top3_rate'])}, {ro(hidden['rank']['mean'], 1)}, "
+                f"{ro(hidden['portfolio_mean'])}, {pct(hidden['paid_share_mean'])}. De la modificarea organizatorilor din "
+                "4 decembrie, serverul publică magazinele fiecărei zone, deci prima situație este cea de pe harta "
+                "Default ([EXPERIMENTS.md](EXPERIMENTS.md), E28). Cele două familii nu joacă aceleași jocuri, deci "
+                "comparația nu este pe perechi."
+            )
     mirror_ranks = ", ".join(f"`{f}` {ro(cur[f]['rank']['mean'], 1)}" for f in mirrors)
     out.append(
         f"- **Când alții joacă la fel ca noi** (rang mediu: {mirror_ranks}): botul ajunge spre mijlocul clasamentului, "
@@ -423,12 +436,14 @@ def b1(doc: dict[str, Any]) -> str:
         out.append(
             f"- Resurse pentru întregul turneu: {ro(usage['cpu_s'], 0)} s de procesor în total, cel mult "
             f"{ro(usage['max_rss_mb'], 0)} MB de memorie per proces. Botul real, într-un meci întreg pe serverul local: "
-            "vezi E23 în [EXPERIMENTS.md](EXPERIMENTS.md)."
+            "circa 1,3 s de procesor și 48 MB (E23, E26, E28 în [EXPERIMENTS.md](EXPERIMENTS.md))."
         )
     out.append(
         "- Latența cererilor, termenele ratate și reconectările nu există în simulator. Ele sunt măsurate în meciurile de pe "
-        "serverul local ([EXPERIMENTS.md](EXPERIMENTS.md)): E8 și E14 (rețea locală: 0 termene ratate, 0 acțiuni respinse), "
-        "E15 (tick-uri de 500 ms), E17 (latență de 150–400 ms și conexiuni tăiate: 0–3 termene ratate, o scriere incertă, neretrimisă)."
+        "serverul local ([EXPERIMENTS.md](EXPERIMENTS.md)): E8, E14 și E28 (rețea locală: 0 termene ratate, 0 acțiuni respinse), "
+        "E15 (tick-uri de 500 ms), E17 și E26 (latență de 150–400 ms și conexiuni tăiate: 0–3 termene ratate la tick-uri de 2 s, "
+        "o scriere incertă, neretrimisă; la tick-uri de 500 ms aceeași rețea depășește fereastra de decizie), "
+        "E27 (limite de trafic de 50–100 de ori sub cele documentate: botul rămâne funcțional, dar trimite 20–60% din acțiuni)."
     )
     return "\n".join(out)
 

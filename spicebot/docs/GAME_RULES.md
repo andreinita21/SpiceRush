@@ -196,7 +196,7 @@ ratingNou             = clamp(rating + ajustareOnorare + ajustarePreț, 0,5, 5,0
 | Setările de licitație (sold inițial, durată rundă, polling, cooldown, plafon, limite ofertă) | `GET /game/state → auctionSettings` | [EXP] E1 |
 | Zone și populații, magazine (id, nume, rating, proprietar) | `GET /game/state` | [EXP] E1 |
 | Capacitatea raftului | `GET /stores/{id}`, evenimentele `auction` și `market` | [EXP] E1/E2 |
-| Apartenența magazin → zone | `GET /game/map → data.stores[].zones` **doar dacă harta are geometrie** (Default-ul local întoarce `data: null`); altfel din `zoneNames` al evenimentului `auction` și din `zone-stats` în PLAYING | [EXP] E1, E3 |
+| Apartenența magazin → zone | `GET /game/state → zones[].storeIds`, pe orice hartă, de la modificarea organizatorilor din 4 decembrie (commit `82f6e7e`). Pe un server mai vechi: `GET /game/map → data.stores[].zones` **doar dacă harta are geometrie** (Default-ul local întoarce `data: null`); altfel din `zoneNames` al evenimentului `auction` și din `zone-stats` în PLAYING | [COD] `api/GameController.java:122`, [EXP] E1, E3, E28 |
 | Furnizori: preț de listă, capacitate, capacitate folosită | `GET /suppliers` | [EXP] E1/E2 |
 | Lista echipelor din joc și cine e conectat | `GET /game/state → lobbyTeams` (LOBBY), clasamentul din `tick` | [EXP] E2 |
 | Pentru fiecare echipă: scor, sold, venit total — la fiecare tick | evenimentul `tick`, `GET /leaderboard` | [EXP] E2 |

@@ -1,0 +1,205 @@
+{
+ "game_id": 9,
+ "us": "Team Emerald Owls 8c4813ec",
+ "elapsed_s": 42.6,
+ "standings": [
+  {
+   "rank": 1,
+   "teamName": "Team Emerald Owls 8c4813ec",
+   "finalScore": 470778,
+   "balance": 433527,
+   "totalRevenue": 828643,
+   "inventoryValue": 4698,
+   "contractRefundValue": 32553,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Bright Falcons 40f09471",
+   "finalScore": 98971,
+   "balance": 98419,
+   "totalRevenue": 11070,
+   "inventoryValue": 0,
+   "contractRefundValue": 552,
+   "ownedStores": 1
+  },
+  {
+   "rank": 3,
+   "teamName": "Team Bold Jaguars 8dc105b2",
+   "finalScore": 98815,
+   "balance": 98079,
+   "totalRevenue": 11880,
+   "inventoryValue": 0,
+   "contractRefundValue": 736,
+   "ownedStores": 1
+  },
+  {
+   "rank": 4,
+   "teamName": "Team Wild Dolphins 10b49ec0",
+   "finalScore": 98152,
+   "balance": 98152,
+   "totalRevenue": 14850,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  }
+ ],
+ "restarts": [],
+ "chaos": null,
+ "bot_summary": {
+  "games": [
+   {
+    "game": "it-3cdec3",
+    "tick": 50,
+    "rank": 1,
+    "teams": 4,
+    "score": 470778,
+    "classification": null,
+    "top": [
+     [
+      "Team Emerald Owls 8c4813ec",
+      470778,
+      null
+     ],
+     [
+      "Team Bright Falcons 40f09471",
+      98971,
+      null
+     ],
+     [
+      "Team Bold Jaguars 8dc105b2",
+      98815,
+      null
+     ],
+     [
+      "Team Wild Dolphins 10b49ec0",
+      98152,
+      null
+     ]
+    ]
+   }
+  ],
+  "counters": {
+   "decisions": 58,
+   "decision_ms_max": 2.1,
+   "actions_sent": 300,
+   "actions_rejected": 0,
+   "actions_skipped": 0,
+   "deadlines_missed": 0,
+   "uncertain_writes": 0,
+   "agent_errors": 0,
+   "strategy_fallbacks": 0,
+   "bids_accepted": 3,
+   "bids_refused": 0,
+   "resyncs": 1,
+   "games_finished": 1
+  },
+  "api": {
+   "latency": {
+    "DELETE /contracts/{id}": {
+     "count": 130,
+     "p50_ms": 7.0,
+     "p95_ms": 11.9,
+     "p99_ms": 13.1,
+     "max_ms": 13.6
+    },
+    "GET /game/map": {
+     "count": 1,
+     "p50_ms": 1.0,
+     "p95_ms": 1.0,
+     "p99_ms": 1.0,
+     "max_ms": 1.0
+    },
+    "GET /game/state": {
+     "count": 29,
+     "p50_ms": 6.5,
+     "p95_ms": 10.8,
+     "p99_ms": 12.6,
+     "max_ms": 12.6
+    },
+    "GET /leaderboard": {
+     "count": 38,
+     "p50_ms": 10.2,
+     "p95_ms": 13.2,
+     "p99_ms": 14.3,
+     "max_ms": 14.3
+    },
+    "GET /stores/{id}": {
+     "count": 24,
+     "p50_ms": 10.4,
+     "p95_ms": 12.9,
+     "p99_ms": 13.0,
+     "max_ms": 13.0
+    },
+    "GET /suppliers": {
+     "count": 52,
+     "p50_ms": 2.9,
+     "p95_ms": 3.9,
+     "p99_ms": 5.6,
+     "max_ms": 5.6
+    },
+    "GET /teams/me": {
+     "count": 20,
+     "p50_ms": 2.1,
+     "p95_ms": 7.2,
+     "p99_ms": 37.8,
+     "max_ms": 37.8
+    },
+    "POST /auction/bid": {
+     "count": 3,
+     "p50_ms": 13.7,
+     "p95_ms": 14.4,
+     "p99_ms": 14.4,
+     "max_ms": 14.4
+    },
+    "POST /contracts": {
+     "count": 144,
+     "p50_ms": 6.6,
+     "p95_ms": 11.0,
+     "p99_ms": 12.7,
+     "max_ms": 12.8
+    },
+    "PUT /stores/{id}/pricing": {
+     "count": 27,
+     "p50_ms": 5.1,
+     "p95_ms": 9.4,
+     "p99_ms": 11.2,
+     "max_ms": 11.2
+    }
+   },
+   "counts": {
+    "deduplicated": 80,
+    "http_200": 467,
+    "http_400": 1
+   },
+   "requests_budget": {
+    "rate": 40.0,
+    "nominal_rate": 40.0,
+    "tokens": 79.2,
+    "blocked_for_s": 0.0,
+    "throttled_count": 0
+   },
+   "mutations_budget": {
+    "rate": 30.0,
+    "nominal_rate": 30.0,
+    "tokens": 40.0,
+    "blocked_for_s": 0.0,
+    "throttled_count": 0
+   },
+   "breaker": {
+    "state": "closed",
+    "opened_count": 0
+   },
+   "clock_offset_ms": {
+    "offset": -159.8,
+    "low": -404.5,
+    "high": 84.8,
+    "samples": 512
+   }
+  },
+  "process": {
+   "cpu_s": 1.14,
+   "max_rss_mb": 48.2
+  }
+ }
+}

@@ -480,6 +480,64 @@ Limitări comune: latențele sunt locale (sub 20 ms) și nu spun nimic despre pr
 - **O confuzie de evitat:** prima rulare cu rețea degradată a fost făcută din greșeală cu tick-uri de 500 ms și părea o regresie față de E17 (care a folosit 2 s). Reluată cu aceeași comandă ca E17, a dat rezultatul din rândul al treilea.
 - **Ce nu arată:** nimic despre adversari care licitează serios pe serverul real (boții de referință nu o fac) și nimic despre serverul de concurs.
 
+## E27 — Limite de trafic mult sub cele documentate
+
+- **De ce:** limitele de trafic ale serverului de concurs sunt cunoscute doar din `application.yml` (1.000 de cereri și 100 de scrieri pe secundă per echipă), iar comentariul de acolo spune că sunt valori de pornire. Întrebarea: ce face botul dacă sunt mult mai mici.
+- **Ce s-a rulat:** un al doilea server local pe portul 8081, pornit cu 10 cereri și 2 scrieri pe secundă (de 100 și de 50 de ori sub valorile documentate; rafala este dublul ratei). Limitele se dau prin variabile de mediu, deci fișierele organizatorilor rămân neatinse. Două meciuri de 50 de tick-uri, harta Default, 3 boți de referință, codul de la commit-ul `18becbe`, serverul în versiunea de după modificarea organizatorilor din 4 decembrie:
+
+```bash
+SECURITY_REQUESTS_PER_SECOND=10 SECURITY_MUTATIONS_PER_SECOND=2 SERVER_PORT=8081 MANAGEMENT_SERVER_PORT=8081 mvn -f ../game-server/pom.xml spring-boot:run -Dspring-boot.run.profiles=local
+```
+
+```bash
+SPICEBOT_TEST_URL=http://127.0.0.1:8081 uv run python experiments/local_match.py --rivals 3 --ticks 50 --tick-ms 2000 --round-s 2 --playbot-contract-dur 5 --playbot <cale către playbot>
+```
+
+| Rulare | Loc și scor | Acțiuni trimise / respinse după reîncercări / abandonate la termen | Comenzi reușite | Prețuri reușite | Anulări reușite | Răspunsuri `429` | Scrieri incerte | Întrerupător deschis | Erori de strategie | Oferte acceptate |
+|---|---|---|---|---|---|---|---|---|---|---|
+| tick de 2 s | 1, 551.774 | 198 / 47 / 75 | 120 din 165 | 39 din 61 | 39 din 94 | 120 | 0 | 0 | 0 | 2 din 2 |
+| tick de 500 ms | 1, 272.591 | 54 / 35 / 157 | 44 din 131 | 10 din 92 | 0 din 23 | 43 | 0 | 0 | 0 | 2 din 2 |
+| reper: limite normale, tick de 500 ms (E28) | 1, 758.480 | 270 / 0 / 0 | 122 din 122 | 37 din 37 | 111 din 111 | 0 | 0 | 0 | 0 | 2 din 2 |
+
+  Fișiere: `experiments/results/E27_tight_limits_2s_ticks.json`, `E27_tight_limits_500ms_ticks.json`.
+- **Ce arată:**
+  - Botul nu se blochează și nu intră într-o buclă de reîncercări. La fiecare `429` oprește bugetul vizat pe durata cerută de server și își reduce rata proprie (de la 30 la circa 4 scrieri pe secundă). Nicio plată nu a fost retrimisă fără confirmare, întrerupătorul de circuit nu s-a deschis, iar ofertele decisive de la licitație au ajuns amândouă.
+  - Ce trece este cât permite bugetul serverului: circa 60% din acțiuni la tick-uri de 2 s (4 scrieri permise pe tick), circa 20% la 500 ms. Scorul scade pe măsură. Meciurile nu au aceleași magazine, deci comparația de scor cu reperul este orientativă.
+- **Limită găsită și lăsată așa:** când bugetul de scrieri nu ajunge, botul nu alege ce trimite după valoare. Acțiunile unei decizii pleacă împreună, iar cele care nu mai încap în tick sunt abandonate; la 500 ms au trecut 10 actualizări de preț din 92. O ordine de prioritate (întâi comenzile, apoi prețurile, anulările la urmă) ar fi firească, dar nu am măsurat-o, iar limite de 50 de ori sub cele documentate sunt puțin probabile.
+- **Ce nu arată:** limitele reale de concurs; comportamentul cu 20 de echipe conectate deodată; limita de autentificări per IP, comună tuturor echipelor din aceeași rețea.
+- **Pe drum:** `experiments/local_match.py` îi transmitea botului și variabila `SPICEBOT_TEST_URL`, pe care configurarea botului o refuza ca necunoscută, deci scriptul nu putea fi îndreptat spre alt server. Reparat în script; în plus, configurarea acceptă acum cele două variabile ale uneltelor locale (`SPICEBOT_TEST_URL`, `SPICEBOT_TEST_ADMIN_SECRET`), ca un terminal pregătit pentru un meci de probă să nu oprească botul la pornire.
+
+## E28 — Modificarea organizatorilor din 4 decembrie: magazinele fiecărei zone în `GET /game/state`
+
+- **Ce au schimbat organizatorii** (`git fetch upstream`: commit-urile `82f6e7e` și `1144c9b`; 3 fișiere, 7 linii adăugate, 4 șterse): `GET /game/state` întoarce acum, pentru fiecare zonă, `storeIds`, lista magazinelor care o servesc, cu id-urile din `stores[].id`. README-ul și manualul lor documentează câmpul. Nicio regulă, formulă, limită, temporizare sau alt endpoint nu s-a schimbat.
+- **Ce însemna pentru bot:** pe o hartă fără geometrie, cum e harta Default, botul afla zonele unui magazin abia când îi venea rândul la licitație (E18). Cu noul câmp, toată harta se știe din lobby. Fără adaptare nu se strica nimic, pentru că parserul ignoră câmpurile necunoscute (verificat), dar botul ar fi licitat cu informație parțială, în timp ce rivalii pot vedea tot.
+- **Ce am schimbat** (commit `18becbe`): 47 de linii în 4 fișiere sursă din 50 (citirea câmpului, oglinda stării, raportul `smoke`, plus cele două variabile ale uneltelor locale din E27), 7 teste noi și un răspuns real înregistrat de pe serverul reconstruit. Strategia, simulatorul, adversarii și configurarea strategiei sunt neschimbate: strategia știa deja să lucreze și cu harta cunoscută, și cu una dezvăluită rundă cu rundă.
+- **Reguli de prudență:** listele se folosesc doar dacă fiecare zonă o are pe a ei și fiecare magazin listat apare în același răspuns. Un magazin pe care nu-l listează nicio zonă rămâne „necunoscut”, nu „fără clienți”. Pe un server care nu publică listele, botul învață ca înainte.
+- **Verificat pe serverul local reconstruit din codul nou al organizatorilor:**
+  - Răspunsul real, harta Default: 8 zone, 24 de magazine, 29 de apartenențe; toate magazinele sunt listate, 5 dintre ele în câte două zone. Păstrat ca `tests/fixtures/game_state_zone_stores.json`.
+  - Testele de integrare: 2 din 2, acum și cu verificarea că botul cunoaște toată harta înaintea primei runde, pe o hartă încărcată fără geometrie.
+  - Două meciuri de 50 de tick-uri (harta Default, 3 boți de referință, tick de 500 ms):
+
+| Rulare | Loc și scor | Zone cunoscute la descoperire, în lobby | Magazine cumpărate | Acțiuni trimise / respinse | Termene ratate | Scrieri incerte | Erori de strategie | Procesor, memorie |
+|---|---|---|---|---|---|---|---|---|
+| `SEQUENTIAL` | 1, 758.480 | 24 din 24 de magazine | Malachite Salt Shop (597 de credite), Badlands Spice Vault (717) | 270 / 0 | 0 | 0 | 0 | 1,35 s, 48 MB |
+| `ZONE_PARALLEL` | 1, 470.778 | 24 din 24 | Addax Dry Goods (718), Creosote Dry Goods (862) | 300 / 0 | 0 | 0 | 0 | 1,14 s, 48 MB |
+
+    Toate cele patru magazine cumpărate servesc câte două zone; pe hartă sunt cinci asemenea magazine din 24. Fișiere: `experiments/results/E28_local_match_sequential.json`, `E28_local_match_zone_parallel.json`.
+- **Simulatorul dă aceleași rezultate:** B1 reluat pe codul adaptat (commit `18becbe`), comparat cu cel publicat (commit `f05b1dc`): 4.608 valori din rezumat comparate, 0 diferențe, 720 de jocuri. Fișier: `experiments/results/E28_B1_replay_after_upstream_change.json`. Benchmark-urile nu trebuie deci rulate din nou.
+- **Efectul așteptat:** simulatorul avea deja ambele situații, în familii care diferă doar prin asta (B1, strategia folosită, adversarii de dezvoltare; nu sunt aceleași jocuri, deci comparația nu este pe perechi):
+
+| Zonele magazinelor | Locul 1 | Primii 3 | Primii 7 | Rang mediu | Portofoliu | Plătit pe magazine |
+|---|---|---|---|---|---|---|
+| cunoscute de la început (`organizers`; serverul actual) | 73% | 90% | 100% | 1,6 | 1,93 | 36% din buget |
+| aflate rundă cu rundă (`blind`; harta Default până la modificare) | 30% | 70% | 87% | 3,4 | 1,40 | 44% din buget |
+
+- **Ce nu arată:**
+  - Câștigul din tabel este față de adversarii noștri de dezvoltare, care în simulator primesc aceeași informație. Rivalii reali o primesc și ei; cât de bine o folosesc nu știm.
+  - Nu știm ce versiune va rula serverul de concurs. Botul merge cu ambele; `make smoke` spune care este (`zone_stores_published`).
+  - Boții de referință din meciurile locale nu licitează serios, deci alegerea magazinelor nu a fost pusă la încercare acolo.
+- **De reținut:** organizatorii au schimbat serverul între kickoff și concurs. Înaintea fiecărei runde: `git fetch upstream` și citite diferențele ([PRODUCTION_CHECKLIST.md](PRODUCTION_CHECKLIST.md)).
+
 ## Neexecutat încă
 
-Limitele de trafic sub încărcare, ratinguri la limite, jocuri de sute sau mii de tick-uri pe serverul real, repornire chiar înaintea termenului unei runde de licitație, licitație pe serverul real împotriva unor adversari care licitează serios (deci nici protecția primului magazin, nici limita după soldul rivalilor nu au fost văzute lucrând acolo), orice rulare pe serverul de producție.
+Limitele de trafic cu 20 de echipe conectate deodată (E27 le-a încercat doar cu 4), ratinguri la limite, jocuri de sute sau mii de tick-uri pe serverul real, repornire chiar înaintea termenului unei runde de licitație, licitație pe serverul real împotriva unor adversari care licitează serios (deci nici protecția primului magazin, nici limita după soldul rivalilor nu au fost văzute lucrând acolo), orice rulare pe serverul de producție.

@@ -25,7 +25,7 @@ Pe scenariile și adversarii cu care a fost construită strategia (B1: 720 de jo
 | Toate familiile: locul 1 / primii 3 / primii 7 | 36% / 61% / 82% | 12% / 36% / 62% |
 | Scenariul implicit al organizatorilor: locul 1 / primii 3 / primii 7 | 73% / 90% / 100% | 23% / 63% / 90% |
 | Parametri ascunși diferiți de cei impliciți: primii 3 | 93% | 27% |
-| Hartă fără geometrie (ca harta Default): primii 3 | 70% | 13% |
+| Zonele magazinelor ascunse până la licitația fiecăruia (server care nu le publică): primii 3 | 70% | 13% |
 | Toate familiile: serii de trei runde câștigate / în primii 7 | 44% / 84% | 12% / 65% |
 | Acțiuni respinse de reguli, erori ale strategiei | 0, 0 | 0, 0 |
 
@@ -44,6 +44,7 @@ Ce spun cifrele:
 
 - Contra adversarilor de evaluare avantajul scade mult: botul este în primii 7 în circa jumătate din jocuri, față de 79–95% contra celor de dezvoltare. Prima evaluare (B3) a găsit patru defecte; reparațiile au eliminat aproape toate rundele fără magazin, dar nu au ridicat media.
 - Protecția împotriva rundelor fără magazin are un preț: în piețe cu mai puține magazine decât echipe, contra unor rivali care plătesc aproape tot, botul dă 90–97% din buget pe magazin ([EXPERIMENTS.md](docs/EXPERIMENTS.md), E25).
+- De la modificarea organizatorilor din 4 decembrie, serverul spune de la început ce magazine servește fiecare zonă. Rândul „Scenariul implicit al organizatorilor” descrie deci și harta Default; rândul cu zonele ascunse descrie doar un server care nu publică această informație.
 - Sunt comparații între variante ale strategiei noastre pe aceleași jocuri, împotriva unor adversari scriși tot de noi; nu sunt o predicție pentru concurs. Când jumătate sau toate echipele joacă la fel ca noi, botul ajunge la mijlocul clasamentului, cum e de așteptat.
 
 ## Pornire rapidă
@@ -176,3 +177,5 @@ git merge upstream/main
 ```
 
 Push-ul către `upstream` este dezactivat local; `origin` este repository-ul privat al echipei, iar munca echipei stă pe branch-ul `spicebot`.
+
+Ultima sincronizare: 4 decembrie, până la commit-ul `1144c9b` al organizatorilor. Aceștia au adăugat în `GET /game/state` lista magazinelor fiecărei zone; botul o citește din primul răspuns și vede astfel toată harta înainte de licitație, inclusiv pe harta Default, care nu are geometrie ([EXPERIMENTS.md](docs/EXPERIMENTS.md), E28).

@@ -7,7 +7,7 @@ Tot ce e bifabil aici a fost exersat pe serverul **local** al organizatorilor. N
 - [ ] `git pull` pe branch-ul `spicebot`; `./scripts/setup.sh` rulează fără erori pe laptopul de concurs.
 - [ ] `make test` trece. Cu serverul local pornit, trece și `make test-integration`.
 - [ ] Un meci local complet cu `experiments/local_match.py` se termină cu `deadlines_missed: 0`, `actions_rejected: 0`, `strategy_fallbacks: 0`.
-- [ ] `git fetch upstream` nu aduce modificări ale serverului. Dacă aduce: reluat testul „golden” (`tests/unit/test_rules_golden.py`) și testele de integrare pe serverul nou.
+- [ ] `git fetch upstream`, apoi `git log --oneline spicebot..upstream/main` nu arată commit-uri noi ale organizatorilor. Dacă arată (s-a întâmplat pe 4 decembrie, E28): citite diferențele, `git merge upstream/main`, serverul local repornit, apoi reluate testul „golden” (`tests/unit/test_rules_golden.py`) și testele de integrare pe serverul nou.
 - [ ] Laptopul rămâne alimentat și nu intră în repaus (setări de energie). Rețea prin cablu dacă se poate.
 
 ## Dimineața, după ce primim URL-ul și cheia
@@ -15,7 +15,8 @@ Tot ce e bifabil aici a fost exersat pe serverul **local** al organizatorilor. N
 - [ ] În `.env`: `SPICEBOT_PROFILE=production`, `SPICEBOT_URL=<url>`, `SPICEBOT_API_KEY=<cheie>`. Cheia nu se scrie în niciun alt fișier și nu se trimite pe chat.
 - [ ] Valorile **anunțate explicit** de organizatori merg în `[overrides]`, de exemplu `SPICEBOT_OVERRIDES__PLAYING_TICKS=…`. Ce nu a fost anunțat rămâne nesetat: botul descoperă sau învață singur (limita de durată a contractelor, intervalul de tick, cererea).
 - [ ] `make check-config` afișează configurarea așteptată, cu cheia mascată și `strategy.name = adaptive`.
-- [ ] `make smoke` raportează `"ok": true`. De notat din raport: faza, numărul de magazine și de echipe, `stores_per_team_slot`, `zone_membership_available`, latența p95 și incertitudinea ceasului.
+- [ ] `make smoke` raportează `"ok": true`. De notat din raport: faza, numărul de magazine și de echipe, `stores_per_team_slot`, `zone_stores_published`, latența p95 și incertitudinea ceasului.
+- [ ] `zone_stores_published` este `true`: serverul listează magazinele fiecărei zone și botul vede toată harta înainte de licitație. Dacă este `false`, serverul rulează o versiune mai veche: botul merge și așa, dar află zonele unui magazin abia când îi vine rândul la licitație (E18, E28).
 - [ ] Dacă `stores_per_team_slot` este sub 1: nu ajung magazine pentru toate locurile. Botul tratează singur situația (nu mai e pretențios și plătește mai mult pentru primul magazin). Dacă numărul de magazine este chiar sub numărul de echipe și vrem siguranță maximă cu prețul profitului, escaladarea suplimentară se pornește cu `SPICEBOT_STRATEGY__ADAPTIVE__FIRST_STORE_COVER=2.0` (E13, E20).
 
 ## Înaintea fiecărei runde

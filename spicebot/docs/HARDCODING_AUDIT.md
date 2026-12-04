@@ -102,7 +102,7 @@ Brieful cere să nu folosim valori implicite inventate pentru parametri critici.
 | Lungimea jocului | `assumed_ticks` pentru planificare; pentru contracte, limita inferioară dedusă din limita de durată |
 | Cererea per client și elasticitatea | Valorile documentate, ca punct de plecare; înlocuite de cele măsurate din vânzările proprii |
 | Parametrii de rating, penalizarea de anulare, fracția de durată | Valorile documentate din `[priors]`. **Nu sunt măsurate la rulare** (în intervalul ±40% efectul a fost mic; peste, vezi comutatoarele din [PRODUCTION_CHECKLIST.md](PRODUCTION_CHECKLIST.md)) |
-| Geometria hărții | Estimează vecinii nevăzuți din ce s-a aflat până atunci (E18) |
+| Ce magazine servește fiecare zonă (lista din `GET /game/state` sau geometria hărții) | Estimează vecinii nevăzuți din ce s-a aflat până atunci (E18); cu lista publicată de server, o folosește din primul răspuns (E28) |
 | Soldurile rivalilor în timpul licitației (din clasament) | Dacă lista lipsește, e incompletă sau nu arată corect soldul nostru, nu se folosește: ofertele rămân cele calculate fără ea |
 | Numărul de echipe | Vine doar din API: lista de echipe din lobby și clasamentul. După o repornire în mijlocul jocului se recitește clasamentul (E10) |
 

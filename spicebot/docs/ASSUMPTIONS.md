@@ -27,7 +27,7 @@ Separare strictă între fapte și presupuneri. Regulile confirmate sunt detalia
 | X6 | Mesajul de eroare la durată prea mare dezvăluie limita (4 la 40 de tick-uri). | E2 |
 | X7 | Toate codurile de eroare la ofertare din [API_ANALYSIS.md](API_ANALYSIS.md); încercările respinse și cele malformate consumă cooldown-ul. | E2 |
 | X8 | `ZONE_PARALLEL`: închidere descrescătoare după ofertă; `FALLBACK` când liderul nu mai poate plăti; `currentLeader` nu indică neapărat proprietarul. | E3 |
-| X9 | `/game/map` întoarce `data: null` pe Default-ul local și apartenența completă la zone pe o hartă încărcată cu geometrie. | E1, E3 |
+| X9 | `/game/map` întoarce `data: null` pe Default-ul local și apartenența completă la zone pe o hartă încărcată cu geometrie. De la commit-ul `82f6e7e` al organizatorilor (4 decembrie), apartenența completă vine și în `GET /game/state` (`zones[].storeIds`), pe orice hartă. | E1, E3, E28 |
 | X10 | Un al doilea stream cu aceeași cheie îl închide pe primul; a 13-a deschidere într-un minut este refuzată. | E3 |
 | X11 | DNQ pentru echipa identificată fără magazin și pentru cea cu ofertă acceptată fără magazin; DNS pentru cea absentă. | E2 |
 | X12 | Botul de referință nemodificat, în jocul local de 50 de tick-uri: licitează 1 credit, ia un singur magazin, toate contractele îi sunt respinse (durată 20 > limita 5), venit 0, scor 99.999. | E4 |
@@ -52,7 +52,7 @@ Separare strictă între fapte și presupuneri. Regulile confirmate sunt detalia
 
 | # | Ipoteză | Impact dacă e falsă | Cum o validăm |
 |---|---|---|---|
-| I1 | Serverul de producție rulează exact codul din repository (commit `b5efca4`). | Mare: orice regulă se poate schimba. | Întrebare către organizatori; test de fum la conectare (forme de payload, coduri de eroare). |
+| I1 | Serverul de producție rulează exact codul din repository (commit `b5efca4` la kickoff; pe 4 decembrie organizatorii au publicat o modificare, până la `1144c9b`, deci codul se mai poate schimba). | Mare: orice regulă se poate schimba. | Întrebare către organizatori; test de fum la conectare (forme de payload, coduri de eroare). |
 | I2 | Parametrii economici de concurs sunt cei impliciți (cerere 1,5; k = 3; scări de rating; penalizare 20%; fracție 0,1). | Mare: prețul optim și costul contractelor se schimbă. | Estimare online din propriile vânzări și ratinguri; valori furnizate de organizatori prin configurare. |
 | I3 | Harta de concurs e generată cu același generator, scalată la numărul de echipe (3 magazine per echipă), deci sunt mai multe magazine decât locuri (plafon 2). | Critic: cu puține magazine apare riscul de DNQ și prețuri mari la licitație. | La conectare numărăm magazinele, echipele și plafonul; strategia se alege din raportul lor. |
 | I4 | Durata rundei este de ordinul sutelor sau miilor de tick-uri. | Mare: decide între preț miop și investiție în rating. | Limita de durată a contractelor, în primul moment din PLAYING; valoare de la organizatori. |
@@ -74,7 +74,7 @@ Separare strictă între fapte și presupuneri. Regulile confirmate sunt detalia
 |---|---|---|
 | I2 (parametrii economici impliciți) | Nu mai depindem de ea pentru cerere: botul învață cererea per client și prețul de rezervare din vânzările proprii (E12). Parametrii de rating și penalizarea rămân crezuți. | Prețuri de început prudente, apoi curba măsurată. |
 | I3 (mai multe magazine decât locuri) | Nu mai depindem de ea contra adversarilor de dezvoltare: 0 DNQ în 1.680 de jocuri-bot din familiile cu penurie (E13, E20). Contra unor licitatori mai agresivi protecția de atunci ceda (E24); cea de acum este descrisă la I15. | Pragul de calitate și plafonul urmăresc raportul dintre magazinele care mai urmează și locurile libere. |
-| I6 (geometria hărții în `/game/map`) | **Infirmată pe harta Default**: serverul local întoarce `data: null`. Simulatorul a fost corectat să modeleze și acest caz (E18). | Estimează vecinii încă nevăzuți; cu geometrie o folosește direct. |
+| I6 (geometria hărții în `/game/map`) | **Infirmată pe harta Default** (serverul local întoarce `data: null`), apoi **depășită pe 4 decembrie**: organizatorii publică acum magazinele fiecărei zone în `GET /game/state`, cu sau fără geometrie (E28). | Citește apartenența completă din primul răspuns. Pe un server care nu o publică, estimează vecinii încă nevăzuți (E18). |
 | I7 (licitație `SEQUENTIAL`) | Nu mai depindem de ea: calea cu mai multe runde deschise deodată este implementată, măsurată în simulator și rulată o dată pe serverul local (E14). | Detectează modul după numărul de runde deschise. |
 | I9 (latența permite oferte în ultima fereastră) | Testată doar local și printr-un proxy cu latență: cu 150–400 ms și variație mare, o parte din oferte ajung prea devreme sau deloc (E17). | Trimite după latența măsurată; rundele pierdute se recuperează în rundele următoare. |
 | I11 (adversari slabi, câțiva puternici) | Neschimbată; nu poate fi testată înainte de concurs. Simulatorul acoperă și cazul în care jumătate sau toate echipele joacă la fel ca noi. | — |
