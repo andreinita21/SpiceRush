@@ -24,6 +24,7 @@ from spicebot.api.models import (
     StoreDetail,
     TickEvent,
     ZoneStatsEvent,
+    ZoneSummary,
 )
 from spicebot.api.models import SupplierInfo as ApiSupplier
 from spicebot.config import GameParamValues
@@ -201,6 +202,7 @@ class GameState:
             store.name, store.rating, store.owner = s.name, s.rating, s.owner
             if s.prices is not None and self.me is not None and s.owner == self.me:
                 self._apply_own_prices(s.id, s.prices)
+        self._apply_zone_stores(snap.zones)
         if snap.lobby_teams is not None:
             self.team_count = max(self.team_count, len(snap.lobby_teams))
         return new_game
@@ -416,6 +418,29 @@ class GameState:
         self.stores[store_id].zone_ids = set(zone_ids)
         for zid in zone_ids:
             self.zones[zid].store_ids.add(store_id)
+
+    def _apply_zone_stores(self, zones: Sequence[ZoneSummary]) -> None:
+        """Complete zone membership straight from ``GET /game/state``, where the server lists every
+        zone's stores. That makes the whole map known before the first auction round, with or
+        without map geometry.
+
+        Used only when every zone carries its list and every listed store is one the same response
+        describes; otherwise nothing is concluded and membership is learned as before. A store that
+        no zone lists stays unknown rather than being taken for a store without customers."""
+        if not zones or any(z.store_ids is None for z in zones):
+            return
+        listed = {z.id: z.store_ids or () for z in zones}
+        if any(sid not in self.stores for ids in listed.values() for sid in ids):
+            return
+        members: dict[int, set[int]] = {}
+        for zone_id, ids in listed.items():
+            zone = self.zones[zone_id]
+            zone.store_ids = set(ids)
+            zone.complete = True
+            for sid in ids:
+                members.setdefault(sid, set()).add(zone_id)
+        for sid, zone_ids in members.items():
+            self.stores[sid].zone_ids = zone_ids
 
     # ------------------------------------------------------------------ observation
 

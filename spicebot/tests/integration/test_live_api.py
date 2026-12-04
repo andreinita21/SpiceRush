@@ -89,7 +89,8 @@ async def scenario() -> AsyncIterator[str]:
             and report["game"]["lobby_teams"] == 2
         )
         assert report["game"]["stores_per_team_slot"] == 0.75  # 3 stores for 2 teams x 2 slots
-        assert report["map"]["zone_membership_available"] is False
+        assert report["map"]["zone_membership_available"] is False  # no geometry on this map
+        assert report["game"]["zone_stores_published"] is True  # but the state lists every zone's stores
         me = await api.get_me()
         assert me.team_name == us.name and me.balance == 0  # balances are assigned when the auction starts
         _, first = await inbox.wait(lambda it: isinstance(it, StreamSignal))

@@ -33,7 +33,10 @@ LIVE_PROFILES = ("development", "demo", "production")
 # API contract (game-server config/InputSanitizer.java): keys are 1-64 chars of [A-Za-z0-9_-].
 _API_KEY_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
 _SHORTCUTS = {"URL": ("server", "base_url"), "API_KEY": ("server", "api_key")}
-_RESERVED = {"PROFILE", "CONFIG_DIR", *_SHORTCUTS}
+#: Read by the local-server tooling (tools/local_organizer.py), never by the bot. They are accepted
+#: here so that a shell prepared for a local test match does not keep the bot from starting.
+_TOOLING = {"TEST_URL", "TEST_ADMIN_SECRET"}
+_RESERVED = {"PROFILE", "CONFIG_DIR", *_SHORTCUTS, *_TOOLING}
 
 
 class ConfigError(Exception):

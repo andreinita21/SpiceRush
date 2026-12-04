@@ -164,12 +164,23 @@ class ZoneSummary:
     id: int
     name: str
     population: int
+    #: Ids of the stores serving the zone, as in ``stores[].id`` of the same response. ``None`` on a
+    #: server that does not publish them (the organizers added the field on 2026-12-04) or if it
+    #: is not a list of integers; membership is then learned as before, from the map geometry,
+    #: the auction events and the zone statistics.
+    store_ids: tuple[int, ...] | None = None
 
     @classmethod
     def from_json(cls, data: Any) -> ZoneSummary:
         w = "game/state.zones[]"
         d = _obj(data, w)
-        return cls(_int(d, "id", w), _str(d, "name", w), _int(d, "population", w))
+        store_ids = None
+        raw = d.get("storeIds")
+        if isinstance(raw, list):
+            ids = [_as_int(x) for x in raw]
+            if all(i is not None for i in ids):
+                store_ids = tuple(i for i in ids if i is not None)
+        return cls(_int(d, "id", w), _str(d, "name", w), _int(d, "population", w), store_ids)
 
 
 @dataclass(frozen=True, slots=True)

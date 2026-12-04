@@ -117,6 +117,17 @@ def test_unknown_names_are_errors_not_silent_defaults(tmp_path: Path) -> None:
         make_settings(env={"SPICEBOT_TYPO": "1"})
 
 
+def test_the_local_tooling_variables_do_not_stop_the_bot() -> None:
+    """SPICEBOT_TEST_* tell the test tooling where the local server is. A shell that still has them
+    set must neither keep the bot from starting nor change which server it talks to."""
+    s = make_settings(
+        env={"SPICEBOT_TEST_URL": "http://127.0.0.1:1", "SPICEBOT_TEST_ADMIN_SECRET": "not-for-the-bot"}
+    )
+    assert s.server.base_url == TEST_URL
+    with pytest.raises(ConfigError, match="unrecognised variable"):
+        make_settings(env={"SPICEBOT_TEST_SOMETHING_ELSE": "1"})
+
+
 def test_missing_required_setting_is_reported(tmp_path: Path) -> None:
     broken = SHIPPED.replace("read_timeout_s = 5.0", "")
     with pytest.raises(ConfigError, match=r"http\.read_timeout_s: required setting is missing"):

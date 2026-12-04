@@ -108,6 +108,93 @@ def test_playing_events_update_cash_stock_contracts_and_membership(sse_events: d
     assert st.observation().contracts == ()  # the event is the whole truth, not a patch
 
 
+def listed_state(membership: dict[int, list[int]] | None = None, **changes: Any) -> GameStateSnapshot:
+    """The recorded state as a server that lists every zone's stores answers (``zones[].storeIds``,
+    added by the organizers on 2026-12-04). Unless given, stores are dealt to the zones in turn and
+    the first store also serves the last zone."""
+    raw = fixture_json("game_state.json")
+    raw.update({"phase": "LOBBY", "gameName": "g1", "tick": 0, **changes})
+    store_ids = [s["id"] for s in raw["stores"]]
+    zone_ids = [z["id"] for z in raw["zones"]]
+    if membership is None:
+        membership = {z: store_ids[i :: len(zone_ids)] for i, z in enumerate(zone_ids)}
+        membership[zone_ids[-1]] = [*membership[zone_ids[-1]], store_ids[0]]
+    for store in raw["stores"]:
+        store["owner"] = None
+    for zone in raw["zones"]:
+        if zone["id"] in membership:
+            zone["storeIds"] = membership[zone["id"]]
+    return GameStateSnapshot.from_json(raw)
+
+
+def test_zone_store_lists_make_the_whole_map_known_from_the_first_snapshot() -> None:
+    st = fresh()
+    st.apply_state(listed_state())
+    obs = st.observation()
+    assert len(obs.stores) == 24 and all(s.zone_ids for s in obs.stores.values())
+    assert all(z.complete and z.store_ids for z in obs.zones.values())
+    first, last_zone = min(obs.stores), max(obs.zones)
+    assert obs.stores[first].zone_ids == (min(obs.zones), last_zone)  # a store may serve several zones
+    assert first in obs.zones[last_zone].store_ids
+    # Every store is in the lists of exactly the zones it says it serves.
+    for store in obs.stores.values():
+        assert {z.id for z in obs.zones.values() if store.id in z.store_ids} == set(store.zone_ids or ())
+    # What the auction then announces about a store agrees with it and changes nothing.
+    before = st.observation().stores
+    st.apply_state(listed_state(phase="AUCTION"))
+    assert st.observation().stores == before
+
+
+def test_zone_store_lists_are_used_only_when_complete_and_consistent() -> None:
+    # One zone without its list: a store could also serve that zone, so nothing is concluded.
+    complete = listed_state()
+    some = {z.id: list(z.store_ids or ()) for z in complete.zones[1:]}
+    st = fresh()
+    st.apply_state(listed_state(some))
+    obs = st.observation()
+    assert all(s.zone_ids is None for s in obs.stores.values())
+    assert not any(z.complete for z in obs.zones.values())
+    # A list naming a store the same response does not describe is not one to rely on.
+    wrong = {z.id: list(z.store_ids or ()) for z in complete.zones}
+    wrong[complete.zones[0].id].append(10_000)
+    st = fresh()
+    st.apply_state(listed_state(wrong))
+    assert all(s.zone_ids is None for s in st.observation().stores.values())
+
+
+def test_a_store_that_no_zone_lists_stays_unknown() -> None:
+    complete = listed_state()
+    orphan = complete.zones[1].store_ids[0]  # type: ignore[index]
+    without = {z.id: [i for i in (z.store_ids or ()) if i != orphan] for z in complete.zones}
+    st = fresh()
+    st.apply_state(listed_state(without))
+    obs = st.observation()
+    assert obs.stores[orphan].zone_ids is None  # not "a store without customers"
+    assert all(s.zone_ids for sid, s in obs.stores.items() if sid != orphan)
+    assert all(z.complete for z in obs.zones.values())
+
+
+def test_recorded_state_with_zone_store_lists_agrees_with_what_the_auction_says(
+    sse_events: dict[str, Any],
+) -> None:
+    """The whole Default map is known from one recorded lobby state, and it says about a store what
+    the auction event recorded earlier from the same map says."""
+    st = fresh()
+    st.apply_state(GameStateSnapshot.from_json(fixture_json("game_state_zone_stores.json")))
+    obs = st.observation()
+    assert len(obs.stores) == 24 and all(s.zone_ids for s in obs.stores.values())
+    assert all(z.complete for z in obs.zones.values())
+    assert sum(len(s.zone_ids or ()) == 2 for s in obs.stores.values()) == 5
+    known = dict(obs.stores)
+    rnd = st.apply_auction(AuctionEvent.from_json(sse_events["auction_open"]))
+    assert rnd is not None
+    assert (
+        st.observation().stores[rnd.store_id].zone_ids
+        == known[rnd.store_id].zone_ids
+        == (st.zone_id("Sandsong Ridge"),)
+    )
+
+
 def test_geometry_gives_membership_before_the_auction(sse_events: dict[str, Any]) -> None:
     st = fresh()
     raw = fixture_json("game_state.json")

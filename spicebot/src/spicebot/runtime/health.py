@@ -73,6 +73,10 @@ async def smoke_check(
                 "stores": len(state.stores),
                 "stores_owned": owned,
                 "zones": len(state.zones),
+                # Whether the state lists every zone's stores: the whole map is then known before
+                # the auction, even without map geometry.
+                "zone_stores_published": bool(state.zones)
+                and all(z.store_ids is not None for z in state.zones),
                 "population": sum(z.population for z in state.zones),
                 "lobby_teams": None if state.lobby_teams is None else len(state.lobby_teams),
                 "lobby_connected": None

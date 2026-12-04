@@ -40,6 +40,34 @@ def test_game_state() -> None:
     assert {st.owner for st in s.stores} >= {None}
 
 
+def test_game_state_zones_may_list_their_stores() -> None:
+    raw = fixture_json("game_state.json")
+    # The recording predates the field (the organizers added it on 2026-12-04): nothing is assumed.
+    assert all(z.store_ids is None for z in GameStateSnapshot.from_json(raw).zones)
+    ids = [s["id"] for s in raw["stores"]]
+    raw["zones"][0]["storeIds"] = ids[:3]
+    raw["zones"][1]["storeIds"] = []
+    raw["zones"][2]["storeIds"] = [ids[0], "7"]
+    raw["zones"][3]["storeIds"] = "1,2"
+    zones = GameStateSnapshot.from_json(raw).zones
+    assert zones[0].store_ids == tuple(ids[:3])
+    assert zones[1].store_ids == ()  # a zone without stores is information too
+    assert zones[2].store_ids is None and zones[3].store_ids is None  # not a list of integers: as if absent
+
+
+def test_game_state_recorded_with_zone_store_lists() -> None:
+    """A lobby state recorded from the organizers' server after their change of 2026-12-04, on the
+    Default map (which has no geometry)."""
+    s = GameStateSnapshot.from_json(fixture_json("game_state_zone_stores.json"))
+    assert s.phase == "LOBBY" and len(s.stores) == 24 and len(s.zones) == 8
+    listed = [i for z in s.zones for i in z.store_ids or ()]
+    assert all(z.store_ids for z in s.zones)
+    assert set(listed) == {st.id for st in s.stores}  # every store is listed, and nothing else
+    assert (
+        len(listed) == 29 and sum(listed.count(i) > 1 for i in set(listed)) == 5
+    )  # five stores serve two zones
+
+
 def test_game_state_in_lobby_and_without_auction_settings() -> None:
     raw = fixture_json("game_state.json")
     raw["phase"] = "LOBBY"
