@@ -20,7 +20,7 @@
 
 ## Înaintea fiecărei runde
 
-- [ ] Un singur proces folosește cheia echipei. Nicio consolă de jucător deschisă cu aceeași cheie: un al doilea stream îl închide pe al botului.
+- [ ] Un singur proces folosește cheia echipei, pe o singură mașină. Nicio consolă de jucător deschisă cu aceeași cheie și niciun `make smoke` cât timp botul rulează: un al doilea stream îl închide pe al botului (E10). Pe aceeași mașină, a doua pornire este refuzată (cod de ieșire 3); de pe altă mașină apare în log `stream_contested`.
 - [ ] `uv run spicebot run` pornit **în LOBBY**, înainte de licitație. În log trebuie să apară `identified`, `world_discovered`, `stream_connected`, `clock_calibrated`.
 - [ ] Jurnalul și logul rundei se scriu în `var/` (`var/journal/`, `var/logs/`).
 
@@ -28,7 +28,9 @@
 
 - Nu se intervine. Botul se resincronizează singur după o deconectare.
 - De urmărit în log: `store_won` (cel puțin unul), `playing_started`, `game_length_inferred`; apoi lipsa mesajelor `order_rejected`, `order_uncertain`, `tick_watchdog`, `stream_disconnected`.
-- Dacă procesul moare: se repornește cu aceeași comandă. Starea se reface din server; contractele și stocul vin în instantaneul de pe stream.
+- Dacă procesul moare: se repornește cu aceeași comandă (`uv run spicebot run`). Starea se reface din server; contractele și stocul vin în instantaneul de pe stream. Exersat pe serverul local, în licitație și în joc (E10).
+- Dacă repornirea este refuzată cu „another bot is already running”: procesul vechi încă trăiește. Se oprește acela (`pkill -f "spicebot run"`), apoi se repornește. `--no-instance-lock` doar dacă e sigur că nu mai rulează nimic.
+- `deciding_without_stream` în log înseamnă că stream-ul tace și botul ajustează doar prețurile din ce citește prin polling; comenzile se reiau singure când revine stream-ul.
 
 ## După rundă
 
@@ -39,4 +41,4 @@
 
 ## Ce lipsește încă din această listă
 
-Testarea repornirii în mijlocul unui joc, comportamentul la latență mare și la erori de rețea, parametri de strategie calibrați, procedura pentru cazul în care serverul de producție diferă de cel din repository.
+Comportamentul la latență mare și la erori de rețea, parametri de strategie calibrați, procedura pentru cazul în care serverul de producție diferă de cel din repository.

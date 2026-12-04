@@ -3,8 +3,14 @@
     spicebot check-config [--profile P]      validate and print the effective configuration
     spicebot smoke [--profile P] [...]       read-only pre-flight check against the server
     spicebot run [--profile P] [--once]      connect and play (Ctrl+C stops cleanly)
+    spicebot simulate [--family F] [...]     play one game in the local simulator
+    spicebot benchmark [--family F] [...]    simulated tournament against the opponent bots
 
-Exit codes: 0 success, 1 a check failed, 2 configuration error.
+``simulate`` and ``benchmark`` never open a network connection; they use the ``simulation``
+profile unless ``--profile`` says otherwise.
+
+Exit codes: 0 success, 1 a check or a simulated game failed, 2 configuration error,
+3 another bot is already running with the same server and key.
 """
 
 from __future__ import annotations
@@ -13,7 +19,7 @@ import argparse
 import asyncio
 import json
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from spicebot.config import PROFILES, ConfigError, Settings, load_settings
@@ -67,6 +73,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
     from spicebot.logging_setup import Journal
     from spicebot.runtime.bot import LiveBot
+    from spicebot.runtime.instance_lock import AlreadyRunning, InstanceLock
     from spicebot.strategy.registry import make_agent
 
     overrides = _parse_set(args.set or [])
@@ -88,6 +95,17 @@ def _cmd_run(args: argparse.Namespace) -> int:
         else None
     )
     agent = make_agent(settings)  # fails here, before connecting, if the strategy section is invalid
+    lock = InstanceLock(settings.server.base_url, settings.server.api_key or "")
+    if not args.no_instance_lock:
+        try:
+            lock.acquire()
+        except AlreadyRunning as exc:
+            print(
+                f"{exc}. Two bots on one key steal each other's event stream; stop the other one first "
+                "(or pass --no-instance-lock if you are sure it is gone).",
+                file=sys.stderr,
+            )
+            return 3
     bot = LiveBot(settings, agent, journal=journal)
 
     async def main() -> int:
@@ -98,7 +116,232 @@ def _cmd_run(args: argparse.Namespace) -> int:
         print(json.dumps({"games": counters.results}, ensure_ascii=False, default=str))
         return 0
 
-    return asyncio.run(main())
+    try:
+        return asyncio.run(main())
+    finally:
+        lock.release()
+
+
+# --------------------------------------------------------------------------- simulator
+
+
+def _sim_settings(args: argparse.Namespace) -> Settings:
+    return load_settings(
+        args.profile or "simulation",
+        config_dir=args.config_dir,
+        overrides=_parse_set(args.set or []),
+        require_server=False,
+    )
+
+
+def _pick_families(settings: Settings, names: Sequence[str] | None) -> list[Any]:
+    from spicebot.sim.scenarios import load_families
+
+    families = load_families(settings.config_dir)
+    if not names:
+        return list(families.values())
+    unknown = [n for n in names if n not in families]
+    if unknown:
+        raise ConfigError(f"unknown scenario family {', '.join(unknown)} (available: {', '.join(families)})")
+    return [families[n] for n in names]
+
+
+def _parse_variant(text: str, strategy: Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
+    """``NAME:key=value,key=value`` -> (NAME, a copy of the strategy table with those keys changed)."""
+    name, sep, body = text.partition(":")
+    if not sep or not name or not body:
+        raise ConfigError(f"--variant expects NAME:key=value[,key=value...], got {text!r}")
+    active = strategy.get("name")
+    table = dict(strategy.get(active, {}))
+    for pair in body.split(","):
+        key, eq, raw = pair.partition("=")
+        if not eq or not key:
+            raise ConfigError(f"--variant {name}: expected key=value, got {pair!r}")
+        try:
+            table[key.strip()] = json.loads(raw)
+        except ValueError:
+            table[key.strip()] = raw
+    return name, {**strategy, active: table}
+
+
+def _git_state(project_dir: Any) -> dict[str, Any]:
+    """Commit the results were produced from, if the project is a git checkout."""
+    import subprocess
+
+    def git(*argv: str) -> str | None:
+        try:
+            done = subprocess.run(
+                ["git", *argv], cwd=project_dir, capture_output=True, text=True, timeout=10, check=False
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return done.stdout.strip() if done.returncode == 0 else None
+
+    commit = git("rev-parse", "HEAD")
+    status = git("status", "--porcelain")
+    return {"commit": commit, "uncommitted_changes": bool(status) if status is not None else None}
+
+
+def _cmd_simulate(args: argparse.Namespace) -> int:
+    import dataclasses
+
+    from spicebot.runtime.state import beliefs_from
+    from spicebot.sim.opponents import all_opponents
+    from spicebot.sim.tournament import GameTask, plan_games, play
+    from spicebot.strategy.registry import make_agent_from
+
+    settings = _sim_settings(args)
+    sim = settings.simulation
+    (family,) = _pick_families(settings, [args.family] if args.family else None)[:1]
+    if args.ticks:
+        family = dataclasses.replace(family, playing_ticks=(args.ticks,))
+    if args.teams:
+        family = dataclasses.replace(family, teams=(args.teams, args.teams))
+    make_agent_from(settings.strategy)  # configuration errors surface before the game starts
+    seed = sim.seed if args.seed is None else args.seed
+    (plan,) = plan_games(
+        [family], games=1, series_len=1, seed=seed, sim=sim, opponents=sorted(all_opponents())
+    )
+    strategy = json.loads(json.dumps(settings.strategy, default=dict))
+    record = play(GameTask(plan, "ours", strategy, sim, beliefs_from(settings.overrides, settings.priors)))
+    if record.error:
+        print(record.error, file=sys.stderr)
+        return 1
+    if args.json:
+        data = dataclasses.asdict(record)
+        data.pop("hero_decision_ms")
+        print(json.dumps(data, indent=2, ensure_ascii=False))
+        return 0
+    print(
+        f"family {record.family}, seed {seed}: {record.teams} teams, {record.stores_total} stores "
+        f"({record.stores_owned} owned), {record.playing_ticks} ticks, {record.auction_strategy} auction, "
+        f"game length {'announced' if record.reveal_game_length else 'hidden'}, "
+        f"starting budget {record.starting_balance}, simulated in {record.wall_s:.1f} s"
+    )
+    header = (
+        "rank",
+        "team",
+        "agent",
+        "net worth",
+        "stores",
+        "paid",
+        "revenue",
+        "sold",
+        "wasted",
+        "rejected",
+        "errors",
+        "ms/decision",
+    )
+    rows = [
+        (
+            str(t.rank) if t.classified else f"{t.rank} DNQ",
+            t.team,
+            t.agent,
+            str(t.score),
+            str(t.stores),
+            str(t.paid),
+            str(t.revenue),
+            str(t.units_sold),
+            str(t.units_wasted),
+            str(t.rejected_actions),
+            str(t.agent_errors),
+            f"{t.decision_ms_total / t.decisions:.2f}" if t.decisions else "-",
+        )
+        for t in record.rows
+    ]
+    widths = [max(len(header[i]), *(len(r[i]) for r in rows)) for i in range(len(header))]
+    for line in (header, *rows):
+        print(
+            "  ".join(
+                cell.ljust(w) if i in (1, 2) else cell.rjust(w)
+                for i, (cell, w) in enumerate(zip(line, widths, strict=True))
+            )
+        )
+    return 0
+
+
+def _cmd_benchmark(args: argparse.Namespace) -> int:
+    import dataclasses
+    import platform
+    import time
+    from pathlib import Path
+
+    from spicebot.runtime.state import beliefs_from
+    from spicebot.sim.opponents import all_opponents
+    from spicebot.sim.tournament import records_as_json, render, resolve_workers, run_tournament, summarize
+    from spicebot.strategy.registry import make_agent_from
+
+    settings = _sim_settings(args)
+    sim = settings.simulation
+    families = _pick_families(settings, args.family)
+    contenders: dict[str, Mapping[str, Any]] = {"current": settings.strategy}
+    for text in args.variant or []:
+        name, strategy = _parse_variant(text, settings.strategy)
+        if name in contenders:
+            raise ConfigError(f"--variant {name}: name used twice")
+        contenders[name] = strategy
+    for name, strategy in contenders.items():
+        try:
+            make_agent_from(strategy)
+        except ConfigError as exc:
+            raise ConfigError(f"contender {name}: {exc}") from exc
+    games = args.games or sim.games_per_family
+    seed = sim.seed if args.seed is None else args.seed
+    opponents = sorted(all_opponents())
+    beliefs = beliefs_from(settings.overrides, settings.priors)
+    total = games * len(families) * len(contenders)
+    workers = resolve_workers(sim.workers if args.workers is None else args.workers, total)
+    print(
+        f"{total} games: {len(families)} families x {games} games x {len(contenders)} contenders, "
+        f"{len(opponents)} opponent kinds, seed {seed}, {workers} workers",
+        file=sys.stderr,
+    )
+    started = time.monotonic()
+    step = max(1, total // 20)
+
+    def progress(done: int, count: int) -> None:
+        if done % step == 0 or done == count:
+            print(f"  {done}/{count} games, {time.monotonic() - started:.0f} s", file=sys.stderr)
+
+    records = run_tournament(
+        contenders=contenders,
+        families=families,
+        games=games,
+        seed=seed,
+        sim=sim,
+        beliefs=beliefs,
+        series_len=sim.rounds_per_series,
+        opponents=opponents,
+        workers=workers,
+        progress=progress,
+    )
+    summary = summarize(records, series_len=sim.rounds_per_series, finalists=sim.finalists)
+    text = render(summary)
+    print(text)
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        document = {
+            "created": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+            "command": "spicebot benchmark",
+            "seed": seed,
+            "games_per_family": games,
+            "families": [dataclasses.asdict(f) for f in families],
+            "contenders": {k: json.loads(json.dumps(v, default=dict)) for k, v in contenders.items()},
+            "opponents": opponents,
+            "simulation": dataclasses.asdict(sim),
+            "beliefs": dataclasses.asdict(beliefs),
+            "git": _git_state(settings.project_dir),
+            "python": platform.python_version(),
+            "wall_s": round(time.monotonic() - started, 1),
+            "workers": workers,
+            "summary": summary,
+            "games": records_as_json(records),
+        }
+        out.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        out.with_suffix(".md").write_text(text + "\n", encoding="utf-8")
+        print(f"written: {out} and {out.with_suffix('.md')}", file=sys.stderr)
+    return 1 if summary["games_failed"] else 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -138,7 +381,38 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="exit after one finished game instead of waiting for the next lobby",
     )
+    p.add_argument(
+        "--no-instance-lock",
+        action="store_true",
+        help="start even if another bot seems to be running with the same server and key",
+    )
     p.set_defaults(func=_cmd_run)
+
+    p = sub.add_parser("simulate", parents=[common], help="play one game in the local simulator")
+    p.add_argument("--family", help="scenario family from config/scenarios.toml (default: the first one)")
+    p.add_argument("--seed", type=int, help="game seed (default: simulation.seed)")
+    p.add_argument("--ticks", type=int, help="game length, instead of drawing one from the family")
+    p.add_argument("--teams", type=int, help="number of teams, instead of the family's")
+    p.add_argument("--json", action="store_true", help="print the full result as JSON")
+    p.set_defaults(func=_cmd_simulate)
+
+    p = sub.add_parser("benchmark", parents=[common], help="simulated tournament against the opponent bots")
+    p.add_argument(
+        "--family", action="append", help="scenario family to play; repeatable (default: all of them)"
+    )
+    p.add_argument("--games", type=int, help="games per family (default: simulation.games_per_family)")
+    p.add_argument("--seed", type=int, help="master seed (default: simulation.seed)")
+    p.add_argument("--workers", type=int, help="worker processes; 0 = one per CPU core")
+    p.add_argument(
+        "--variant",
+        action="append",
+        metavar="NAME:KEY=VALUE[,KEY=VALUE...]",
+        help="also play a variant of the configured strategy on the same games; repeatable",
+    )
+    p.add_argument(
+        "--out", help="write the full results to this JSON file (and the tables next to it as .md)"
+    )
+    p.set_defaults(func=_cmd_benchmark)
     return parser
 
 

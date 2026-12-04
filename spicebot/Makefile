@@ -1,5 +1,5 @@
 # Common tasks. Everything runs inside the uv-managed virtual environment (.venv).
-.PHONY: help setup test test-integration lint format check-config smoke server
+.PHONY: help setup test test-integration lint format check-config smoke server simulate benchmark
 
 help:
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -25,6 +25,12 @@ check-config: ## validate and print the effective configuration (secrets masked)
 
 smoke: ## read-only pre-flight check against the configured server
 	uv run spicebot smoke
+
+simulate: ## play one game in the local simulator and print the result sheet
+	uv run spicebot simulate
+
+benchmark: ## simulated tournament over every scenario family in config/scenarios.toml
+	uv run spicebot benchmark
 
 server: ## start the organizers' game server locally (needs JDK >= 25 and Maven)
 	mvn -f ../game-server/pom.xml spring-boot:run -Dspring-boot.run.profiles=local

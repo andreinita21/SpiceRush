@@ -1,0 +1,267 @@
+"""The live bot against a scripted server: phase transitions however they are learned, a start
+in mid-game, a silent or contested stream. Whole games on the real server: tests/integration."""
+
+from __future__ import annotations
+
+import json
+import logging
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+import httpx
+import pytest
+
+from conftest import fixture_json, make_settings, run
+from spicebot.api.client import ApiClient
+from spicebot.api.sse import SignalKind, StreamEvent, StreamSignal
+from spicebot.core.model import Action, CancelContract, Observation, RoundInfo, SetPrice, SubmitContract
+from spicebot.runtime.bot import LiveBot
+from spicebot.runtime.instance_lock import AlreadyRunning, InstanceLock
+from spicebot.util.timeutil import FakeClock
+
+ME = "Team Alpha"
+OWN = (5, 9)
+LIMIT = 6
+
+
+class FakeServer:
+    """Just enough of the game API, with state the test changes between calls."""
+
+    def __init__(self, phase: str, tick: int = 0) -> None:
+        base = fixture_json("game_state.json")
+        self.phase, self.tick = phase, tick
+        self.stores = {s["id"]: {**s, "owner": None, "rating": 3.0, "pricing": None} for s in base["stores"]}
+        for sid in OWN:
+            self.stores[sid]["owner"] = ME
+        self.zones, self.auction = base["zones"], base["auctionSettings"]
+        self.stock = dict.fromkeys(OWN, 120)
+        self.requests: list[tuple[str, str, Any]] = []
+
+    def sent(self, method: str, prefix: str) -> list[Any]:
+        return [body for m, path, body in self.requests if m == method and path.startswith(prefix)]
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        path, method = request.url.path, request.method
+        body = json.loads(request.content) if request.content else None
+        self.requests.append((method, path, body))
+        if path == "/teams/me":
+            return httpx.Response(200, json={"teamName": ME, "displayName": ME, "balance": 90_000})
+        if path == "/game/state":
+            state = {
+                "phase": self.phase,
+                "gameName": "game-1",
+                "mapId": 1,
+                "auctionSettings": self.auction,
+                "tick": self.tick,
+                "stores": list(self.stores.values()),
+                "zones": self.zones,
+            }
+            return httpx.Response(200, json=state)
+        if path == "/suppliers":
+            return httpx.Response(200, json=fixture_json("suppliers.json"))
+        if path == "/leaderboard":
+            return httpx.Response(200, json=fixture_json("leaderboard.json"))
+        if path == "/game/map":
+            return httpx.Response(200, json={"mapId": 1, "data": None})
+        if path.startswith("/stores/") and method == "GET":
+            sid = int(path.rsplit("/", 1)[1])
+            sku = {"qualityTier": "STANDARD", "productCategory": "PRODUCE"}
+            detail = {
+                **self.stores[sid],
+                "shelfCapacity": 400,
+                "inventory": [{"quantity": self.stock[sid], **sku}] if self.stock.get(sid) else [],
+                "pricing": None,
+            }
+            return httpx.Response(200, json=detail)
+        if path == "/contracts" and method == "POST":
+            if body["durationTicks"] > LIMIT:
+                message = f"Contract duration must not exceed the limit of {LIMIT} ticks"
+                return httpx.Response(400, json={"error": message})
+            return httpx.Response(200)
+        return httpx.Response(200)  # price changes and cancellations
+
+
+class Scripted:
+    name = "scripted"
+
+    def __init__(self, actions: Sequence[Action] = ()) -> None:
+        self.script = list(actions)
+        self.calls: list[Observation] = []
+
+    def auction_bid(self, obs: Observation, rnd: RoundInfo, *, final: bool) -> int | None:
+        return None
+
+    def actions(self, obs: Observation) -> Sequence[Action]:
+        self.calls.append(obs)
+        return list(self.script)
+
+
+class NoStream:
+    async def aclose(self) -> None:
+        return None
+
+
+def make_bot(server: FakeServer, agent: Scripted, clock: FakeClock) -> LiveBot:
+    settings = make_settings({"lifecycle": {"forever": False}, "runtime": {"journal": False}})
+    api = ApiClient(settings, transport=httpx.MockTransport(server), clock=clock)
+    bot = LiveBot(settings, agent, api=api, stream=NoStream(), clock=clock)  # type: ignore[arg-type]
+    bot.state.me = ME
+    return bot
+
+
+def connected(clock: FakeClock, n: int = 1) -> StreamSignal:
+    return StreamSignal(SignalKind.CONNECTED, "", n, clock.monotonic())
+
+
+def dropped(clock: FakeClock, n: int = 1) -> StreamSignal:
+    return StreamSignal(SignalKind.DISCONNECTED, "closed by server", n, clock.monotonic())
+
+
+def stream_event(clock: FakeClock, name: str, data: Any) -> StreamEvent:
+    return StreamEvent(name, data, clock.monotonic(), clock.wall_ms(), 1)
+
+
+def tick_event(clock: FakeClock, tick: int, phase: str = "PLAYING") -> StreamEvent:
+    board = [{"teamName": ME, "score": 100_000, "balance": 90_000, "totalRevenue": 0}]
+    return stream_event(clock, "tick", {"tick": tick, "phase": phase, "leaderboard": board})
+
+
+def test_playing_and_the_end_are_noticed_even_when_learned_by_a_resync() -> None:
+    """E10: a bot restarted during the auction saw PLAYING only through a reconnect resync and
+    then waited forever for a tick event."""
+    server, agent, clock = FakeServer("AUCTION"), Scripted(), FakeClock()
+    bot = make_bot(server, agent, clock)
+
+    async def scenario() -> None:
+        await bot._discover(full=True)  # started while the auction is running
+        assert not bot._playing_started and bot.state.team_count == 4
+        server.phase = "PLAYING"
+        await bot._on_signal(connected(clock))
+        assert bot._playing_started
+        assert bot.state.max_contract_duration == LIMIT and bot.state.playing_ticks == 60
+        assert len(agent.calls) == 1, "tick 0: first contracts are signed before the first tick"
+        server.phase, server.tick = "FINISHED", 60
+        await bot._on_signal(connected(clock, 2))
+        await bot._poll_state()
+        await bot._on_event(tick_event(clock, 60, "FINISHED"))
+
+    run(scenario())
+    assert bot.counters.games_finished == 1 and bot._stop, "the end is recorded exactly once"
+    probes = [b for b in server.sent("POST", "/contracts") if b["durationTicks"] > LIMIT]
+    assert len(probes) == 1
+
+
+def test_a_finished_game_found_at_startup_is_not_ours_to_report() -> None:
+    server, clock = FakeServer("FINISHED", 50), FakeClock()
+    bot = make_bot(server, Scripted(), clock)
+    run(bot._discover(full=True))
+    run(bot._poll_state())
+    assert bot.counters.games_finished == 0 and not bot._stop
+
+
+def test_started_in_mid_game_it_sends_only_prices_until_it_has_seen_its_contracts() -> None:
+    plan = [SetPrice(5, 44), SubmitContract(1, 5, 30, 20, 4), CancelContract(77)]
+    server, agent, clock = FakeServer("PLAYING", 0), Scripted(plan), FakeClock()
+    bot = make_bot(server, agent, clock)
+    grace = bot.settings.playing.event_grace_ms / 1000.0
+
+    async def decide_on(tick: int) -> None:
+        clock.advance(2.0)  # a realistic tick interval: the bot measures it and derives its deadline
+        await bot._on_event(tick_event(clock, tick))
+        clock.advance(grace)
+        await bot._housekeeping()
+
+    async def scenario() -> None:
+        await bot._discover(full=True)
+        assert bot._playing_started and bot.state.team_count == 4
+        assert agent.calls == [], "at tick 0 an earlier run of ours may already have ordered"
+        await decide_on(5)
+        assert len(agent.calls) == 1
+        assert server.sent("PUT", "/stores/5/pricing") == [
+            {"productCategory": "PRODUCE", "qualityTier": "STANDARD", "price": 44}
+        ]
+        assert [b for b in server.sent("POST", "/contracts") if b["durationTicks"] <= LIMIT] == []
+        assert server.sent("DELETE", "/contracts/") == [] and bot.counters.actions_skipped == 2
+        # The contracts event arrives: from the next tick on the full plan is carried out.
+        await bot._on_event(stream_event(clock, "contracts", {"contracts": []}))
+        agent.script[0] = SetPrice(5, 45)
+        await decide_on(6)
+
+    run(scenario())
+    orders = [b for b in server.sent("POST", "/contracts") if b["durationTicks"] <= LIMIT]
+    assert [(b["storeId"], b["quantityPerTick"]) for b in orders] == [(5, 30)]
+    assert len(server.sent("DELETE", "/contracts/77")) == 1
+    assert bot.counters.agent_errors == 0
+
+
+def test_a_silent_stream_does_not_freeze_the_bot(caplog: pytest.LogCaptureFixture) -> None:
+    plan = [SetPrice(9, 51), SubmitContract(1, 9, 30, 20, 4)]
+    server, agent, clock = FakeServer("PLAYING", 3), Scripted(plan), FakeClock()
+    bot = make_bot(server, agent, clock)
+    cfg = bot.settings.playing
+    silence = cfg.watchdog_ticks * cfg.assumed_tick_ms / 1000.0 + 0.1
+
+    async def scenario() -> None:
+        await bot._discover(full=True)
+        await bot._housekeeping()
+        assert agent.calls == [], "no tick has been announced yet"
+        server.tick, server.stock[9] = 9, 37
+        clock.advance(silence)
+        await bot._housekeeping()  # no tick event ever arrived: the watchdog must still fire
+        assert bot.state.tick == 9 and len(agent.calls) == 1
+        assert agent.calls[0].own[9].stock == 37, "stock is read per store when the stream is silent"
+        assert server.sent("PUT", "/stores/9/pricing")[0]["price"] == 51
+        assert [b for b in server.sent("POST", "/contracts") if b["durationTicks"] <= LIMIT] == []
+        clock.advance(0.2)
+        await bot._housekeeping()
+        assert len(agent.calls) == 1, "one decision per tick"
+        server.phase, server.tick = "FINISHED", 60
+        clock.advance(silence)
+        await bot._housekeeping()
+
+    with caplog.at_level(logging.WARNING, logger="spicebot.bot"):
+        run(scenario())
+    assert bot.counters.games_finished == 1 and bot._stop
+    messages = " ".join(r.getMessage() for r in caplog.records)
+    assert "tick_watchdog" in messages and "deciding_without_stream" in messages
+
+
+def test_a_stream_that_keeps_dying_right_after_opening_is_reported(caplog: pytest.LogCaptureFixture) -> None:
+    server, clock = FakeServer("LOBBY"), FakeClock()
+    bot = make_bot(server, Scripted(), clock)
+    cfg = bot.settings.stream
+
+    async def flap(times: int, alive_s: float) -> None:
+        for n in range(times):
+            await bot._on_signal(connected(clock, n))
+            clock.advance(alive_s)
+            await bot._on_signal(dropped(clock, n))
+
+    def reports() -> int:
+        return sum("stream_contested" in r.getMessage() for r in caplog.records)
+
+    with caplog.at_level(logging.ERROR, logger="spicebot.bot"):
+        run(flap(cfg.contested_closes - 1, 0.01))
+        assert reports() == 0
+        run(flap(1, cfg.contested_window_s + 1))  # one healthy connection clears the suspicion
+        run(flap(cfg.contested_closes - 1, 0.01))
+        assert reports() == 0
+        run(flap(3, 0.01))
+        assert reports() == 1, "reported once, not on every further close"
+
+
+def test_only_one_bot_per_server_and_key_on_this_machine(tmp_path: Path) -> None:
+    first = InstanceLock("http://game.test", "secret-key", tmp_path)
+    second = InstanceLock("http://game.test", "secret-key", tmp_path)
+    other_key = InstanceLock("http://game.test", "another-key", tmp_path)
+    first.acquire()
+    with pytest.raises(AlreadyRunning) as raised:
+        second.acquire()
+    assert raised.value.holder.isdigit() and "already running" in str(raised.value)
+    other_key.acquire()  # a different team key is a different bot
+    first.release()
+    with second:  # released locks can be taken again (a restart after a crash)
+        pass
+    other_key.release()
+    assert "secret-key" not in first.path.name and first.path != other_key.path

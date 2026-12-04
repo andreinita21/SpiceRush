@@ -7,6 +7,9 @@ the local admin API. Reference bots are the organizers' unmodified Go playbot.
 
     uv run python experiments/local_match.py --rivals 3 --ticks 50 --tick-ms 500 --round-s 2
 
+With ``--kill-after S`` (repeatable) our bot is killed without warning S seconds after the auction
+starts and started again ``--down-s`` seconds later, to check that it recovers in mid-game.
+
 Requires the game server on SPICEBOT_TEST_URL (default http://127.0.0.1:8080) and a playbot
 binary (build: cd ../playbot && go build -o <path> ./cmd/bot; pass it with --playbot).
 """
@@ -16,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -38,6 +42,9 @@ def main() -> int:
                     help="contract duration for the reference bots (their default of 20 is rejected in short games)")
     ap.add_argument("--out", default=str(PROJECT / "var" / "local_match"))
     ap.add_argument("--set", action="append", default=[], help="extra --set overrides for our bot")
+    ap.add_argument("--kill-after", type=float, action="append", default=[],
+                    help="seconds after the auction starts at which our bot is killed (SIGKILL) and restarted")
+    ap.add_argument("--down-s", type=float, default=2.0, help="how long our bot stays down after each kill")
     args = ap.parse_args()
     if not server_available():
         print(f"no game server at {URL}", file=sys.stderr)
@@ -61,7 +68,14 @@ def main() -> int:
     for item in args.set:
         cmd += ["--set", item]
     bot_log = (out / "our_bot.stderr.log").open("w")
-    procs = [("us", subprocess.Popen(cmd, cwd=PROJECT, env=env, stdout=subprocess.PIPE, stderr=bot_log, text=True))]
+
+    def start_bot() -> subprocess.Popen[str]:
+        # Its own process group: `uv run` starts the bot as a child, and killing only the wrapper
+        # would leave the real bot running (that is how E10 first ran three bots on one key).
+        return subprocess.Popen(cmd, cwd=PROJECT, env=env, stdout=subprocess.PIPE, stderr=bot_log, text=True,
+                                start_new_session=True)
+
+    procs = [("us", start_bot())]
     for i, t in enumerate(rivals):
         extra = ["--contract-dur", str(args.playbot_contract_dur)] if args.playbot_contract_dur else []
         log = (out / f"playbot_{i}.log").open("w")
@@ -71,8 +85,18 @@ def main() -> int:
     started = time.time()
     budget = 24 * (args.round_s + 0.3) * 4 + args.ticks * args.tick_ms / 1000 + 60
     summary = None
+    restarts = []
+    for at in sorted(args.kill_after):
+        time.sleep(max(0.0, started + at - time.time()))
+        os.killpg(procs[0][1].pid, signal.SIGKILL)  # no chance to clean up, like a crash or a dead laptop
+        procs[0][1].wait()
+        killed = time.time() - started
+        time.sleep(args.down_s)
+        procs[0] = ("us", start_bot())
+        restarts.append({"killed_at_s": round(killed, 1), "restarted_at_s": round(time.time() - started, 1)})
+        print(f"our bot killed at {killed:.1f} s, restarted at {time.time() - started:.1f} s")
     try:
-        stdout, _ = procs[0][1].communicate(timeout=budget)
+        stdout, _ = procs[0][1].communicate(timeout=max(1.0, started + budget - time.time()))
         for line in reversed(stdout.strip().splitlines()):
             if line.startswith("{"):
                 summary = json.loads(line)
@@ -80,16 +104,19 @@ def main() -> int:
     except subprocess.TimeoutExpired:
         print("our bot did not finish in time", file=sys.stderr)
     finally:
-        for _, p in procs:
+        for name, p in procs:
             if p.poll() is None:
-                p.terminate()
+                if name == "us":
+                    os.killpg(p.pid, signal.SIGTERM)
+                else:
+                    p.terminate()
         bot_log.close()
     results = org.results(game_id)
     org.close()
     standings = [{k: s[k] for k in ("rank", "teamName", "finalScore", "balance", "totalRevenue", "inventoryValue",
                                     "contractRefundValue", "ownedStores")} for s in results.get("standings", [])]
     report = {"game_id": game_id, "us": us.name, "elapsed_s": round(time.time() - started, 1), "standings": standings,
-              "bot_summary": summary}
+              "restarts": restarts, "bot_summary": summary}
     (out / "report.json").write_text(json.dumps(report, indent=1))
     print(json.dumps(report, indent=1))
     ours = next((s for s in standings if s["teamName"] == us.name), None)

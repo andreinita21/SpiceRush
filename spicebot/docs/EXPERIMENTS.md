@@ -121,6 +121,40 @@ Limitări comune: latențele sunt locale (sub 20 ms) și nu spun nimic despre pr
 - **Verificare:** testul trece (2 magazine, locul 1, scor peste soldul inițial); testul unitar `test_last_chance_bid_follows_the_competition_seen_not_the_budget` fixează comportamentul.
 - **Ce rămâne:** dacă un rival licitează prima dată foarte mult chiar în ultima rundă, oferta bazată pe istoric poate pierde. Riscul se reduce cumpărând devreme; cuantificarea lui cere simulatorul de licitație.
 
+## E10 — Bot omorât și repornit în timpul jocului; mai multe instanțe pe aceeași cheie
+
+- **Ipoteză:** botul oprit brusc (SIGKILL) și repornit după câteva secunde reia singur jocul, și în licitație, și în faza de joc.
+- **Configurație:** serverul local, harta Default, 4 echipe (botul nostru și 3 boți de referință), 60 de tick-uri × 500 ms, runde de 2 s. Botul este omorât la 21 s de la pornirea licitației (în licitație, după ce și-a cumpărat magazinele) și la 62 s (în jurul tick-ului 24), apoi repornit după 3 s cu aceeași comandă. Comandă: `uv run python experiments/local_match.py --rivals 3 --ticks 60 --tick-ms 500 --round-s 2 --playbot-contract-dur 6 --kill-after 21 --kill-after 62 --down-s 3 --playbot <cale>`.
+
+**Rularea 1 (cu un defect în scriptul de test, păstrată pentru ce a scos la iveală).** Scriptul omora doar procesul `uv run`, nu și botul pornit de el, așa că **trei instanțe ale botului au rulat simultan cu aceeași cheie**. Din log: 22 de conectări la stream și 20 de închideri „closed by server”, 8 deschideri amânate de propriul buget de reconectări (câte ~10 s), `tick_watchdog` până la 18,6 s fără niciun tick. O instanță a rămas fără tick-uri în ultima parte a jocului, alta a preluat de la tick-ul 25, iar a treia (cea repornită în licitație) **nu a mai intrat deloc în faza de joc și nu a observat sfârșitul jocului**. Scorul final a fost totuși 698.054 (locul 1 față de boții de referință), pentru că în fiecare moment una dintre instanțe avea stream-ul.
+
+- **Cauze găsite:**
+  1. Serverul păstrează un singur stream per cheie, deci instanțele își închid stream-ul una alteia la nesfârșit.
+  2. O schimbare de fază aflată printr-o resincronizare (la reconectarea stream-ului), nu printr-un eveniment sau prin polling, actualiza starea fără să pornească jocul; iar `tick_watchdog` se arma abia după primul eveniment `tick`. Un bot fără stream rămânea blocat.
+  3. Un `FINISHED` aflat pe aceeași cale nu era înregistrat niciodată (cu `--once` procesul nu se mai oprea).
+- **Corecții** (`runtime/bot.py`, `runtime/instance_lock.py`, `cli.py`):
+  - toate căile care citesc starea trec prin `LiveBot._sync_phase`, singurul loc care tratează joc nou, început de joc și sfârșit;
+  - watchdog-ul pornește de la începutul fazei de joc; când stream-ul tace, botul citește stocul per magazin și **ajustează doar prețurile** (`deciding_without_stream`);
+  - cât timp imaginea contractelor este veche nu se trimit nici comenzi, nici anulări (înainte se rețineau doar comenzile);
+  - comenzile de la tick-ul 0 se trimit doar dacă procesul a văzut jocul înainte de PLAYING (altfel o rulare anterioară poate să fi comandat deja);
+  - după o repornire numărul de echipe se ia din clasament (lista din lobby nu mai există);
+  - blocaj de instanță unică per server și cheie (`spicebot run` iese cu codul 3 dacă altă instanță rulează pe aceeași mașină) și eroarea `stream_contested` când stream-ul este închis repetat imediat după deschidere (altcineva folosește cheia de pe altă mașină);
+  - logul JSON conține `pid`, ca să se poată separa procesele care scriu în același fișier.
+
+**Rularea 2 (după corecții, cu botul omorât efectiv).** Fișier: `experiments/results/E10_restart_match_run2.json`.
+
+| Moment | Ce s-a întâmplat |
+|---|---|
+| 21,0 s | proces omorât în licitație; ambele magazine (598 și 352 de credite) erau deja cumpărate |
+| 24,0 s | repornit: `world_discovered` cu faza AUCTION și 4 echipe; a așteptat sfârșitul licitației |
+| început PLAYING | `playing_started` la tick-ul 0, limită de durată 6 citită din refuzul serverului, primele contracte semnate înainte de primul tick |
+| 62,0 s | proces omorât în joc |
+| 65,0 s | repornit: `world_discovered` cu faza PLAYING, `playing_started` la tick-ul 25 |
+| final | locul 1, 551.825, 2 magazine; 3 conectări la stream în total (una per proces); 0 acțiuni respinse, 0 termene ratate, niciun avertisment în log |
+
+- **Teste care fixează comportamentul:** `tests/unit/test_bot_lifecycle.py` (6 teste, pe un server simulat prin `httpx.MockTransport`).
+- **Limitări:** latență locală; o singură rulare după corecții; pauză de 3 s; nu a fost încercată o repornire în ultimele secunde ale unei runde de licitație (oferta decisivă a acelei runde s-ar pierde); două instanțe pe mașini diferite sunt doar detectate și raportate, nu rezolvate. Scorurile celor două rulări nu sunt comparabile între ele (magazine diferite la licitație).
+
 ## Neexecutat încă
 
-Licitația în simulator, adversari cu strategii diferite, jocuri cu 21 de participanți, hărți generate pentru alte dimensiuni, latență și erori de rețea injectate, repornirea botului în timpul jocului, limitele de trafic sub încărcare, ratinguri la limite, jocuri de sute sau mii de tick-uri pe serverul real.
+Latență și erori de rețea injectate între bot și server, limitele de trafic sub încărcare, ratinguri la limite, jocuri de sute sau mii de tick-uri pe serverul real, repornire chiar înaintea termenului unei runde de licitație.

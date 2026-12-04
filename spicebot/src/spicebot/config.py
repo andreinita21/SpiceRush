@@ -110,6 +110,8 @@ class StreamSettings:
     opens_burst: float = _f(ge=1)
     limit_backoff_s: float = _f(gt=0)
     stale_after_s: float = _f(gt=0)
+    contested_window_s: float = _f(gt=0)
+    contested_closes: int = _f(ge=1)
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,6 +144,26 @@ class LifecycleSettings:
     identify_interval_s: float = _f(gt=0)
     state_poll_s: float = _f(gt=0)
     forever: bool = _f()
+
+
+@dataclass(frozen=True, slots=True)
+class SimulationSettings:
+    teams: int = _f(ge=1)
+    playing_ticks: int = _f(ge=1, le=100_000)
+    starting_balance: int = _f(ge=1)
+    round_duration_s: int = _f(ge=1)
+    poll_interval_ms: int = _f(ge=1)
+    bid_cooldown_ms: int = _f(ge=1)
+    max_stores_per_team: int = _f(ge=1)
+    min_bid: int = _f(ge=1)
+    max_bid: int = _f(ge=1)
+    max_live_contracts: int = _f(ge=1)
+    max_total_contracts: int = _f(ge=1)
+    workers: int = _f(ge=0)
+    seed: int = _f(ge=0)
+    games_per_family: int = _f(ge=1)
+    rounds_per_series: int = _f(ge=1)
+    finalists: int = _f(ge=1)
 
 
 @dataclass(frozen=True, slots=True)
@@ -185,6 +207,7 @@ _SECTIONS: dict[str, type] = {
     "auction": AuctionTimingSettings,
     "playing": PlayingTimingSettings,
     "lifecycle": LifecycleSettings,
+    "simulation": SimulationSettings,
     "overrides": GameParamValues,
     "priors": GameParamValues,
 }
@@ -206,6 +229,7 @@ class Settings:
     auction: AuctionTimingSettings
     playing: PlayingTimingSettings
     lifecycle: LifecycleSettings
+    simulation: SimulationSettings
     overrides: GameParamValues
     priors: GameParamValues
     strategy: Mapping[str, Any]

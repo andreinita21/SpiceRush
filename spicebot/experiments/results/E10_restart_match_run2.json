@@ -1,0 +1,91 @@
+{
+ "game_id": 16,
+ "us": "Team Amber Foxes a608c015",
+ "elapsed_s": 82.6,
+ "standings": [
+  {
+   "rank": 1,
+   "teamName": "Team Amber Foxes a608c015",
+   "finalScore": 551825,
+   "balance": 534174,
+   "totalRevenue": 997302,
+   "inventoryValue": 4032,
+   "contractRefundValue": 13619,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Coral Ravens b6d54207",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Cosmic Wolves 2e6677e9",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 4,
+   "teamName": "Team Crimson Dolphins 62edd6b1",
+   "finalScore": 99235,
+   "balance": 98499,
+   "totalRevenue": 17820,
+   "inventoryValue": 0,
+   "contractRefundValue": 736,
+   "ownedStores": 1
+  }
+ ],
+ "restarts": [
+  {
+   "killed_at_s": 21.0,
+   "restarted_at_s": 24.0
+  },
+  {
+   "killed_at_s": 62.0,
+   "restarted_at_s": 65.0
+  }
+ ],
+ "bot_summary": {
+  "games": [
+   {
+    "game": "it-b79b35",
+    "tick": 60,
+    "rank": 1,
+    "teams": 4,
+    "score": 551825,
+    "classification": null,
+    "top": [
+     [
+      "Team Amber Foxes a608c015",
+      551825,
+      null
+     ],
+     [
+      "Team Coral Ravens b6d54207",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Cosmic Wolves 2e6677e9",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Crimson Dolphins 62edd6b1",
+      99235,
+      null
+     ]
+    ]
+   }
+  ]
+ }
+}

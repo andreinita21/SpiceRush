@@ -85,6 +85,7 @@ class JsonFormatter(_BaseFormatter):
             "level": record.levelname,
             "logger": record.name,
             "event": message,
+            "pid": record.process,  # tells restarted or duplicate processes apart in one log file
         }
         for k, v in fields.items():
             out[k if k not in out else f"field_{k}"] = v

@@ -203,6 +203,10 @@ class GameState:
             self.team_count = max(self.team_count, len(snap.lobby_teams))
         return new_game
 
+    def note_team_count(self, count: int) -> None:
+        """Number of teams in the game, learned from the standings when the lobby list is gone."""
+        self.team_count = max(self.team_count, count)
+
     def apply_map(self, data: MapData) -> None:
         if data.store_zones is None:
             return

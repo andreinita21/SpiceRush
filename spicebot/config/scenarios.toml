@@ -1,0 +1,55 @@
+# Scenario families for simulated tournaments (`spicebot benchmark --family NAME`).
+#
+# A family says how the conditions of each game are drawn; every draw comes from the game's own
+# seed, so a tournament is reproducible. Anything not listed here comes from [simulation] in
+# defaults.toml. Keys:
+#   map                  "organizers" = the organizers' generator settings scaled to the team count,
+#                        "randomized" = far outside them (see sim/mapgen.py MapSpec.randomized)
+#   playing_ticks        game lengths; one is drawn per game
+#   teams                [low, high] number of teams, drawn per series (default: simulation.teams)
+#   zone_parallel_share  probability that the auction runs all rounds of a zone at once
+#   reveal_share         probability that the game length is announced to the bots in advance
+#   param_jitter         hidden rule parameters differ from what the bots believe by up to this fraction
+#   rules_jitter         published auction settings (budget, store cap, round length, cooldown) vary
+#   clones               extra teams that play our own strategy
+#
+# The real game length is not published (docs/QUESTIONS.md, O1), so every family spans several.
+
+[organizers]
+description = "Organizers' map shape and documented default rules, four game lengths."
+map = "organizers"
+playing_ticks = [50, 150, 300, 600]
+
+[organizers-parallel]
+description = "Same, with all stores of a zone auctioned at once (ZONE_PARALLEL)."
+map = "organizers"
+playing_ticks = [50, 150, 300, 600]
+zone_parallel_share = 1.0
+
+[announced]
+description = "Default rules, game length announced before the auction."
+map = "organizers"
+playing_ticks = [50, 150, 300, 600]
+reveal_share = 1.0
+
+[misbelief]
+description = "Default map shape, but the hidden rule parameters differ from the documented defaults."
+map = "organizers"
+playing_ticks = [50, 150, 300, 600]
+param_jitter = 0.4
+
+[randomized]
+description = "Out of distribution: map, hidden parameters, auction settings, team count and game length all vary."
+map = "randomized"
+teams = [3, 30]
+playing_ticks = [10, 25, 50, 100, 200, 400, 800]
+zone_parallel_share = 0.3
+reveal_share = 0.3
+param_jitter = 0.4
+rules_jitter = 0.5
+
+[selfplay]
+description = "Half of the field plays our own strategy (herd effects among similar bots)."
+map = "organizers"
+playing_ticks = [50, 300]
+clones = 10

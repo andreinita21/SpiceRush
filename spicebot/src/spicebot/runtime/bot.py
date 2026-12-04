@@ -94,6 +94,13 @@ class LiveBot:
         self._generation = 0
         self._discovered_generation = -1
         self._playing_started = False
+        self._playing_since: float | None = None
+        #: The game was seen in LOBBY or AUCTION by this process, so it cannot have contracts yet.
+        self._saw_pre_playing = False
+        self._active_generation = -1  # generation seen in AUCTION or PLAYING
+        self._finished_generation = -1  # generation whose end has been recorded
+        self._stream_opened_at: float | None = None
+        self._quick_closes = 0
         self._pending_tick: int | None = None
         self._pending_since = 0.0
         self._decided_tick = -1
@@ -172,6 +179,9 @@ class LiveBot:
             if st.auction is not None:
                 self.api.set_bid_cooldown_ms(st.auction.bid_cooldown_ms)
             st.apply_suppliers(await self.api.get_suppliers())
+            if st.team_count == 0 and st.phase != c.PHASE_LOBBY:
+                # Joined after the lobby (a restart): the list of lobby teams is gone, count standings.
+                st.note_team_count(len(await self.api.get_leaderboard()))
             if full or self._discovered_generation != st.generation:
                 st.apply_map(await self.api.get_map())
                 missing = [s.id for s in st.stores.values() if s.capacity is None]
@@ -210,15 +220,60 @@ class LiveBot:
             if isinstance(exc, AuthError):
                 raise
             event(log, logging.WARNING, "discovery_failed", error=str(exc))
+            return
+        await self._sync_phase()
+
+    async def _sync_phase(self) -> None:
+        """React to the phase the server reports, however it was learned (event, poll or resync).
+
+        Every path that refreshes the state ends here, so a transition cannot be missed because
+        it was first seen by the "wrong" path (E10: a restarted bot never started playing).
+        """
+        st = self.state
+        if st.generation != self._generation:
+            await self._new_game()
+        if st.phase in (c.PHASE_LOBBY, c.PHASE_AUCTION):
+            self._saw_pre_playing = True
+        if st.phase in (c.PHASE_AUCTION, c.PHASE_PLAYING):
+            self._active_generation = st.generation
+        if st.phase == c.PHASE_PLAYING and not self._playing_started:
+            await self._begin_playing()
+        elif (
+            st.phase == c.PHASE_FINISHED
+            and self._active_generation == st.generation
+            and self._finished_generation != st.generation
+        ):
+            self._finish_game()
 
     async def _on_signal(self, signal: StreamSignal) -> None:
         self.journal.write("stream", kind=signal.kind.value, reason=signal.reason)
+        now = self.clock.monotonic()
         if signal.kind is SignalKind.CONNECTED:
+            self._stream_opened_at = now
             # Events may have been missed while disconnected: rebuild from the server, then let the
             # snapshot that follows on the stream fill in market, contracts and open rounds.
             self.counters.resyncs += 1
             await self._refresh_identity()
             await self._discover(full=False)
+            return
+        # The server keeps one stream per key and closes the older one when a new one opens. A
+        # stream that dies right after opening, again and again, means somebody else is connected
+        # with our key (a second bot, the web console, a smoke check).
+        opened, self._stream_opened_at = self._stream_opened_at, None
+        cfg = self.settings.stream
+        if opened is not None and now - opened < cfg.contested_window_s:
+            self._quick_closes += 1
+            if self._quick_closes == cfg.contested_closes:
+                event(
+                    log,
+                    logging.ERROR,
+                    "stream_contested",
+                    closes=self._quick_closes,
+                    note="the stream keeps closing right after it opens: another client is probably "
+                    "connected with the same API key; stop it, the bot is half blind until then",
+                )
+        elif opened is not None:
+            self._quick_closes = 0
 
     async def _refresh_identity(self) -> None:
         try:
@@ -258,10 +313,9 @@ class LiveBot:
 
     async def _on_tick(self, tick: TickEvent, ev: StreamEvent) -> None:
         st = self.state
-        previous_phase, previous_tick = st.phase, st.tick
+        previous_tick = st.tick
         st.apply_tick(tick)
-        if st.generation != self._generation:
-            await self._new_game()
+        await self._sync_phase()
         if st.phase == c.PHASE_PLAYING and st.tick > previous_tick:
             if (
                 self._last_tick_at is not None
@@ -279,12 +333,8 @@ class LiveBot:
                 balance=st.balance,
                 standings=[(s.team, s.score) for s in st.standings[:5]],
             )
-            if not self._playing_started:
-                await self._begin_playing()  # we learned about PLAYING from the stream, not from polling
             self._pending_tick, self._pending_since = st.tick, ev.recv_monotonic
             self._refresh_suppliers()
-        elif st.phase == c.PHASE_FINISHED and previous_phase != c.PHASE_FINISHED:
-            self._finish_game()
 
     async def _new_game(self) -> None:
         self._generation = self.state.generation
@@ -293,6 +343,8 @@ class LiveBot:
         self._round_tasks.clear()
         self._round_first_seen_ms.clear()
         self._playing_started = False
+        self._playing_since = None
+        self._saw_pre_playing = False
         self._pending_tick = None
         self._decided_tick = self._contracts_tick = -1
         self._last_tick_at = None
@@ -302,6 +354,7 @@ class LiveBot:
 
     def _finish_game(self) -> None:
         st = self.state
+        self._finished_generation = st.generation
         self._pending_tick = None
         self.counters.games_finished += 1
         mine = next((s for s in st.standings if s.team == st.me), None)
@@ -340,20 +393,18 @@ class LiveBot:
         if st.phase != c.PHASE_PLAYING and now >= self._next_poll:
             self._next_poll = now + self.settings.lifecycle.state_poll_s
             await self._poll_state()
-        if st.phase == c.PHASE_PLAYING and self._last_tick_at is not None:
+        last_heard = self._last_tick_at if self._last_tick_at is not None else self._playing_since
+        if st.phase == c.PHASE_PLAYING and last_heard is not None:
             interval = self._tick_interval_s or self.settings.playing.assumed_tick_ms / 1000.0
-            if (
-                now - self._last_tick_at > self.settings.playing.watchdog_ticks * interval
-                and now >= self._next_poll
-            ):
+            if now - last_heard > self.settings.playing.watchdog_ticks * interval and now >= self._next_poll:
                 self._next_poll = now + max(interval, self.settings.lifecycle.state_poll_s)
-                event(log, logging.WARNING, "tick_watchdog", silent_s=round(now - self._last_tick_at, 2))
+                event(log, logging.WARNING, "tick_watchdog", silent_s=round(now - last_heard, 2))
                 self.counters.resyncs += 1
                 await self._poll_state()
+                await self._decide_without_stream()
 
     async def _poll_state(self) -> None:
         st = self.state
-        before = st.phase
         try:
             st.apply_state(await self.api.get_state())
         except (ApiError, SchemaError) as exc:
@@ -361,12 +412,26 @@ class LiveBot:
                 raise
             event(log, logging.DEBUG, "state_poll_failed", error=str(exc))
             return
-        if st.generation != self._generation:
-            await self._new_game()
-        if st.phase == c.PHASE_PLAYING and not self._playing_started:
-            await self._begin_playing()
-        elif st.phase == c.PHASE_FINISHED and before != c.PHASE_FINISHED:
-            self._finish_game()
+        await self._sync_phase()
+
+    async def _decide_without_stream(self) -> None:
+        """The stream is silent but the game goes on: keep prices in step with the shelves.
+
+        Stock and prices are read per store; contracts cannot be read without the stream, so
+        :meth:`_act` withholds orders and cancellations until a contracts event arrives.
+        """
+        st = self.state
+        stores = st.my_store_ids()
+        if st.phase != c.PHASE_PLAYING or st.tick <= self._decided_tick or not stores:
+            return
+        details = await asyncio.gather(*(self.api.get_store(i) for i in stores), return_exceptions=True)
+        for d in details:
+            if not isinstance(d, BaseException):
+                st.apply_store_detail(d)
+        await self._refresh_identity()
+        event(log, logging.WARNING, "deciding_without_stream", tick=st.tick)
+        self._pending_tick, self._pending_since = st.tick, self.clock.monotonic()
+        await self._decide()
 
     async def _calibrate_clock(self) -> None:
         """A short burst of light requests so Date headers pin down the server clock offset."""
@@ -563,9 +628,9 @@ class LiveBot:
                 outcome=ev.win_outcome,
                 balance=st.balance,
             )
-        if st.phase == c.PHASE_PLAYING and not self._playing_started:
-            await self._begin_playing()
-            return
+        await self._sync_phase()
+        if st.phase != c.PHASE_AUCTION:
+            return  # PLAYING has begun (or the game is gone): the playing loop takes over
         if st.me is not None and st.my_store_ids():
             await self._act(deadline=None)
         if st.auction_complete:
@@ -588,6 +653,7 @@ class LiveBot:
         if self._playing_started:
             return
         self._playing_started = True
+        self._playing_since = self.clock.monotonic()
         st = self.state
         st.phase = c.PHASE_PLAYING
         event(
@@ -604,8 +670,10 @@ class LiveBot:
         await self._probe_duration_limit()
         with contextlib.suppress(ApiError, SchemaError):
             st.apply_suppliers(await self.api.get_suppliers())
-        if st.tick == 0:
-            await self._act(deadline=None)  # tick 0: sign first contracts before the first tick fires
+        if st.tick == 0 and self._saw_pre_playing:
+            # Tick 0: sign the first contracts before the first tick fires. Only if this process saw
+            # the game before PLAYING; otherwise an earlier run of ours may already have ordered.
+            await self._act(deadline=None)
 
     async def _probe_duration_limit(self) -> None:
         """Ask for an impossibly long contract; the refusal names the real limit and costs nothing.
@@ -670,8 +738,9 @@ class LiveBot:
         self.counters.decisions += 1
         self.counters.decision_ms_max = max(self.counters.decision_ms_max, took_ms)
         if st.phase == c.PHASE_PLAYING and self._contracts_tick < st.tick - 1 and st.tick > 0:
-            # Our view of live contracts is stale (missed events): ordering now could double supply.
-            kept = [a for a in actions if not isinstance(a, SubmitContract)]
+            # Our view of live contracts is stale (missed events): ordering could double supply and
+            # cancelling could hit a contract that has become active since. Prices are always safe.
+            kept = [a for a in actions if isinstance(a, SetPrice)]
             self.counters.actions_skipped += len(actions) - len(kept)
             if len(kept) != len(actions):
                 event(

@@ -7,9 +7,10 @@ Rivals' prices, stock and contracts are never included (the server hides them by
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
 
-from spicebot.api.contract import PHASE_FINISHED, PHASE_PLAYING
+from spicebot.api.contract import PHASE_AUCTION, PHASE_FINISHED, PHASE_PLAYING
 from spicebot.core.model import (
     Action,
     AuctionRules,
@@ -26,7 +27,44 @@ from spicebot.core.model import (
     ZoneInfo,
 )
 from spicebot.rules.engine import RuleViolation, World
-from spicebot.rules.formulas import GameParams
+from spicebot.rules.formulas import GameParams, playing_ticks_range
+
+
+@dataclass(frozen=True, slots=True)
+class SharedView:
+    """The public part of an observation. It is identical for every team at a given moment, so a
+    simulator builds it once per decision point and reuses it for all agents."""
+
+    stores: Mapping[int, StoreInfo]
+    zones: Mapping[int, ZoneInfo]
+    suppliers: Mapping[int, SupplierInfo]
+    standings: tuple[Standing, ...]
+
+
+def shared_view(world: World, classifications: Mapping[str, str] | None = None) -> SharedView:
+    zone_ids_by_store: dict[int, list[int]] = {}
+    for z in world.zones:
+        for sid in z.store_ids:
+            zone_ids_by_store.setdefault(sid, []).append(z.id)
+    stores = {
+        s.id: StoreInfo(s.id, s.name, s.capacity, tuple(zone_ids_by_store.get(s.id, ())), s.owner, s.rating)
+        for s in world.stores.values()
+    }
+    zones = {z.id: ZoneInfo(z.id, z.name, z.population, tuple(z.store_ids), True) for z in world.zones}
+    suppliers = {
+        s.id: SupplierInfo(s.id, s.name, s.price, s.capacity, s.used) for s in world.suppliers.values()
+    }
+    labels = classifications or {}
+    standings = tuple(
+        sorted(
+            (
+                Standing(t, world.score(t), world.balance[t], world.revenue[t], labels.get(t))
+                for t in world.balance
+            ),
+            key=lambda s: -s.score,
+        )
+    )
+    return SharedView(stores, zones, suppliers, standings)
 
 
 def observe(
@@ -40,27 +78,20 @@ def observe(
     open_rounds: Sequence[RoundInfo] = (),
     rounds_closed: int | None = None,
     auctioned_store_ids: Iterable[int] | None = None,
-    classifications: dict[str, str] | None = None,
+    classifications: Mapping[str, str] | None = None,
     closing_bids: Sequence[int] = (),
+    shared: SharedView | None = None,
 ) -> Observation:
     """What ``team`` can know about ``world`` right now.
 
     ``beliefs`` lets a test hand the agent wrong parameter beliefs; by default it gets the truth.
-    With ``reveal_game_length=False`` the agent only learns the contract-duration limit, as a real
-    bot would from the server's error message, and a lower bound for the game length.
+    ``reveal_game_length=True`` models organizers announcing the game length: it is known exactly
+    from the start. With ``False`` the agent learns only the contract-duration limit and a lower
+    bound for the game length, and only once PLAYING has begun (a real bot reads the limit from the
+    server's refusal of an over-long contract).
+    ``shared`` is an optional pre-built public view (see :func:`shared_view`).
     """
-    zone_ids_by_store: dict[int, list[int]] = {}
-    for z in world.zones:
-        for sid in z.store_ids:
-            zone_ids_by_store.setdefault(sid, []).append(z.id)
-    stores = {
-        s.id: StoreInfo(s.id, s.name, s.capacity, tuple(zone_ids_by_store.get(s.id, ())), s.owner, s.rating)
-        for s in world.stores.values()
-    }
-    zones = {z.id: ZoneInfo(z.id, z.name, z.population, tuple(z.store_ids), True) for z in world.zones}
-    suppliers = {
-        s.id: SupplierInfo(s.id, s.name, s.price, s.capacity, s.used) for s in world.suppliers.values()
-    }
+    view = shared or shared_view(world, classifications)
     own = {
         s.id: OwnStore(s.id, s.stock or 0, s.price, s.capacity)
         for s in world.stores.values()
@@ -72,41 +103,35 @@ def observe(
         )
         for c in sorted(world.live_contracts(team), key=lambda c: c.id)
     )
-    labels = classifications or {}
-    standings = tuple(
-        sorted(
-            (
-                Standing(t, world.score(t), world.balance[t], world.revenue[t], labels.get(t))
-                for t in world.balance
-            ),
-            key=lambda s: -s.score,
-        )
-    )
     all_auctioned = frozenset(world.stores) if auctioned_store_ids is None else frozenset(auctioned_store_ids)
+    current_phase = phase or (PHASE_FINISHED if world.finished else PHASE_PLAYING)
+    duration_limit: int | None = world.max_duration
+    playing_ticks: int | None
     if reveal_game_length:
         playing_ticks, exact = world.playing_ticks, True
+    elif current_phase == PHASE_AUCTION:
+        # A real bot can only read the limit from a refused contract, and contracts need PLAYING.
+        duration_limit, playing_ticks, exact = None, None, False
     else:
-        from spicebot.rules.formulas import playing_ticks_range
-
-        playing_ticks = playing_ticks_range(world.max_duration, world.params.max_contract_duration_fraction)[
-            0
-        ]
+        # The limit is observed; turning it into a game length uses the fraction the agent believes.
+        believed = beliefs or world.params
+        playing_ticks = playing_ticks_range(world.max_duration, believed.max_contract_duration_fraction)[0]
         exact = False
     return Observation(
         me=team,
-        phase=phase or (PHASE_FINISHED if world.finished else PHASE_PLAYING),
+        phase=current_phase,
         tick=world.tick,
         balance=world.balance[team],
         auction=auction,
         team_count=len(world.balance),
-        stores=stores,
-        zones=zones,
-        suppliers=suppliers,
+        stores=view.stores,
+        zones=view.zones,
+        suppliers=view.suppliers,
         own=own,
         contracts=contracts,
-        standings=standings,
+        standings=view.standings,
         params=beliefs or world.params,
-        max_contract_duration=world.max_duration,
+        max_contract_duration=duration_limit,
         playing_ticks=playing_ticks,
         playing_ticks_exact=exact,
         open_rounds=tuple(open_rounds),
@@ -129,8 +154,8 @@ def apply(world: World, team: str, actions: Iterable[Action]) -> list[tuple[Acti
                 )
             elif isinstance(action, CancelContract):
                 world.cancel_contract(team, action.contract_id)
-            else:  # pragma: no cover - guards against a new action type being forgotten here
-                raise TypeError(f"unknown action {action!r}")
+            else:
+                raise RuleViolation("INVALID", f"unknown action {action!r}")
         except RuleViolation as violation:
             rejected.append((action, violation))
     return rejected

@@ -53,6 +53,10 @@ opens_per_minute = 6.0
 opens_burst = 4.0
 limit_backoff_s = 6.0      # wait after the server refuses a reconnect (429, or 500 with the limit header)
 stale_after_s = 40.0       # no bytes for this long means the stream is dead (server heartbeat: 15 s)
+# The server keeps one stream per key. A stream closed within contested_window_s of opening,
+# contested_closes times in a row, is reported as "somebody else is using our key".
+contested_window_s = 5.0
+contested_closes = 3
 
 [runtime]
 log_level = "INFO"         # DEBUG | INFO | WARNING | ERROR
@@ -78,6 +82,26 @@ watchdog_ticks = 4.0         # resynchronise if no tick arrives for this many ti
 identify_interval_s = 10.0   # in LOBBY, repeat GET /teams/me this often so a reset cannot leave us unidentified
 state_poll_s = 2.0           # poll /game/state this often outside PLAYING to notice phase changes
 forever = true               # after a game finishes, wait for the next lobby instead of exiting
+
+[simulation]
+# Defaults for the in-process simulator. The auction and contract-budget values are the server's
+# documented defaults (GameProperties.java, application.yml); every one can be varied per run.
+teams = 21                   # our bot plus 20 opponents
+playing_ticks = 300
+starting_balance = 100000
+round_duration_s = 10
+poll_interval_ms = 250
+bid_cooldown_ms = 500
+max_stores_per_team = 2
+min_bid = 1
+max_bid = 1000000
+max_live_contracts = 256
+max_total_contracts = 5000
+workers = 0                  # parallel processes for tournaments; 0 = one per CPU core
+seed = 1                     # master seed of simulated games and tournaments
+games_per_family = 30        # tournament size; a multiple of rounds_per_series
+rounds_per_series = 3        # scored rounds combined into the final standings (manual: three rounds)
+finalists = 7                # teams that reach the pitch (slides: top 7)
 
 # Values announced by the organizers. Leave unset to discover or estimate them at runtime.
 # Uncomment only what has actually been confirmed for the competition.
