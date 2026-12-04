@@ -34,13 +34,13 @@ behaves exactly like the baseline, which is how each one is evaluated (docs/BENC
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
 from spicebot.api.contract import MAX_RETAIL_PRICE, PHASE_PLAYING
 from spicebot.config import parse_section, setting
-from spicebot.core.model import CancelContract, ContractInfo, Observation, RoundInfo
+from spicebot.core.model import CancelContract, ContractInfo, Observation, RoundInfo, SubmitContract
 from spicebot.rules.formulas import (
     allocate_stock,
     customers_for,
@@ -59,18 +59,25 @@ from spicebot.strategy.forecast import total_willing, zone_pools
 class AdaptiveConfig(BaselineConfig):
     roll_contracts: bool = setting()
     min_roll_duration: int = setting(ge=2)
+    contract_budget: int = setting(ge=1)
+    roll_budget_share: float = setting(gt=0, le=1)
     cash_aware_duration: bool = setting()
     rating_weight: float = setting(ge=0)
     assumed_ticks: int = setting(ge=1)
     rival_price_memory: float = setting(ge=0, le=1)
     min_margin: float = setting(ge=0)
     parallel_select: bool = setting()
+    quality_slack_full: float = setting(ge=1)
+    quality_relax_share: float = setting(ge=0, le=1)
+    quality_loss_decay: float = setting(gt=0, le=1)
     estimate_unseen_stores: bool = setting()
     unseen_store_threshold: float = setting(ge=0)
     max_reserve_share: float = setting(ge=0, le=1)
     last_resort_reserve_share: float = setting(ge=0, le=1)
     first_store_cover: float = setting(ge=1)
     loss_escalation: float = setting(ge=0, le=1)
+    snipe_markup: float = setting(ge=0)
+    snipe_memory: int = setting(ge=1)
     learn_demand: bool = setting()
     demand_min_spread: float = setting(gt=0)
     initial_markup: float = setting(gt=0, le=1)
@@ -83,6 +90,22 @@ class AdaptiveConfig(BaselineConfig):
         baseline's values unless the adaptive table overrides them."""
         merged = {**strategy.get("baseline", {}), **strategy.get("adaptive", {})}
         return parse_section("strategy.adaptive", cls, merged)
+
+
+#: Searches over more candidates than this look at a coarse grid first, then around its best.
+_EXHAUSTIVE_CANDIDATES = 160
+
+
+def _coarse_to_fine(candidates: range, key: Callable[[int], Any]) -> int:
+    """``min(candidates, key=key)`` for a key that varies smoothly: all candidates when they are
+    few, otherwise every n-th one and then the neighbourhood of the best of those. Prices span
+    thousands of credits where goods are dear; around the default prices nothing changes."""
+    if len(candidates) <= _EXHAUSTIVE_CANDIDATES:
+        return min(candidates, key=key)
+    step = math.ceil(len(candidates) / 64)
+    coarse = min(candidates[::step], key=key)
+    near = range(max(candidates.start, coarse - step), min(candidates.stop, coarse + step + 1))
+    return min(near, key=key)
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,10 +139,13 @@ class AdaptiveAgent(BaselineAgent):
         self._memo: dict[int, _Memo] = {}
         self._demand: DemandEstimator | None = None
         self._sold_out_at: dict[int, int] = {}  # store id -> price at which its shelf emptied last tick
+        self._contracts_signed = 0
         self._last_tick = -1
         self._awaited: set[int] = set()  # stores with a decisive bid of ours whose round is not closed yet
         self._lost_bids = 0
         self._rounds_seen = 0
+        self._visible: dict[int, int] = {}  # store id -> highest bid we could see at the final call
+        self._sniped: list[int] = []  # closing prices of rounds a rival won above what was visible
 
     # ------------------------------------------------------------------ auction
 
@@ -127,6 +153,10 @@ class AdaptiveAgent(BaselineAgent):
         if obs.auction is None:
             return None
         self._count_lost_bids(obs)
+        if final:
+            for r in (*obs.open_rounds, rnd):
+                if r.store_id is not None:
+                    self._visible[r.store_id] = r.high_bid
         amount = self._choose_bid(obs, rnd, final=final)
         if amount is not None and final and rnd.store_id is not None:
             self._awaited.add(rnd.store_id)
@@ -167,8 +197,15 @@ class AdaptiveAgent(BaselineAgent):
 
     def _count_lost_bids(self, obs: Observation) -> None:
         if obs.rounds_closed < self._rounds_seen:  # a new auction
-            self._awaited, self._lost_bids = set(), 0
+            self._awaited, self._lost_bids, self._visible, self._sniped = set(), 0, {}, []
         self._rounds_seen = obs.rounds_closed
+        # A round that closed above the bid visible at the final call was won in the last moments,
+        # where nobody can answer: that price is what such a win costs in this auction.
+        for store_id in [s for s in self._visible if s in obs.closing_prices]:
+            visible = self._visible.pop(store_id)
+            store = obs.stores.get(store_id)
+            if obs.closing_prices[store_id] > visible and (store is None or store.owner != obs.me):
+                self._sniped.append(obs.closing_prices[store_id])
         for store_id in [s for s in self._awaited if s in obs.auctioned_store_ids]:
             self._awaited.discard(store_id)
             store = obs.stores.get(store_id)
@@ -221,13 +258,47 @@ class AdaptiveAgent(BaselineAgent):
         share *= quality + (1.0 - quality) * need  # the shortage, not the store, sets the ceiling
         limit = min(math.floor(spendable * share), rules.max_bid, obs.balance)
         step = max(1, round(limit * self.cfg.raise_fraction))
-        floor = rnd.high_bid + step
+        floor = self._sealed_target(obs, rnd, step)
         amount = floor + push * max(0, limit - floor)
         if push > 0:
             seen = math.ceil(self.cfg.urgent_markup * max(obs.closing_bids, default=0))
             amount = max(amount, min(seen, limit))
         amount = int(min(limit, max(rules.min_bid, amount)))
         return amount if amount >= rules.min_bid and amount > rnd.high_bid else None
+
+    def _sealed_target(self, obs: Observation, rnd: RoundInfo, step: int) -> int:
+        """A step over the visible bid is enough only if nobody else bids in the last moments.
+        Where rivals have been winning rounds that way, aim above what it has cost them."""
+        target = super()._sealed_target(obs, rnd, step)
+        recent = self._sniped[-self.cfg.snipe_memory :] if self.cfg.snipe_markup > 0 else []
+        if recent:
+            target = max(target, math.ceil(self.cfg.snipe_markup * max(recent)))
+        return target
+
+    def _min_quality(self, obs: Observation, owned: int) -> float:
+        """How picky we can afford to be about a store.
+
+        Waiting for a better store pays when stores will be left over: late in the auction rivals
+        are full, prices are low and it is known which neighbours stayed unsold. It does not pay
+        when the stores still to come barely cover the slots that we and the rivals still want to
+        fill: then a skipped store is simply a store somebody else gets. So the threshold follows
+        that ratio, and it is zero when nothing else is left to wait for.
+
+        Two further, optional reductions: per decisive bid lost (others want what we want), and
+        over the last rounds of the auction.
+        """
+        base = super()._min_quality(obs, owned) * self.cfg.quality_loss_decay**self._lost_bids
+        if obs.auction is None:
+            return base
+        needed = max(1, obs.auction.max_stores_per_team - owned)
+        to_come = len(obs.stores) - obs.rounds_closed - len(obs.open_rounds)
+        if self.cfg.quality_slack_full > 1.0:
+            slack = to_come / max(1, self._rival_open_slots(obs) + needed)
+            base *= max(0.0, min(1.0, (slack - 1.0) / (self.cfg.quality_slack_full - 1.0)))
+        if self.cfg.quality_relax_share > 0:
+            spare = max(0, to_come - (needed - 1))  # rounds beyond the ones we need at the very least
+            base *= min(1.0, spare / (self.cfg.quality_relax_share * len(obs.stores)))
+        return base
 
     def _reserve(self, obs: Observation, stores: int) -> int:
         # Where goods are dear compared with the budget, the usual reserve would leave nothing to
@@ -319,6 +390,10 @@ class AdaptiveAgent(BaselineAgent):
         run out: the refund for two unused ticks against one more delivery from the next contract."""
         if not self.cfg.roll_contracts or replacement_duration is None:
             return False
+        if self._contracts_signed >= self.cfg.roll_budget_share * self.cfg.contract_budget:
+            # The server allows each team a fixed number of contracts per game. Rolling uses them
+            # faster; what is left is kept for plain supply until the end.
+            return False
         if replacement_duration < self.cfg.min_roll_duration:
             return False
         kept = 1.0 - obs.params.contract_cancel_penalty_percent / 100.0
@@ -386,6 +461,7 @@ class AdaptiveAgent(BaselineAgent):
             return super().actions(obs)
         if obs.tick < self._last_tick:  # a new game with the same agent object: forget the old one
             self._rival_price, self._memo, self._demand, self._sold_out_at = {}, {}, None, {}
+            self._contracts_signed = 0
         self._last_tick = obs.tick
         memos, self._memo = self._memo, {}
         self._learn_demand(obs, memos)
@@ -393,6 +469,7 @@ class AdaptiveAgent(BaselineAgent):
         self._learn_rival_prices(obs, memos)
         actions = super().actions(obs)
         self._settle_memos(obs, actions)
+        self._contracts_signed += sum(isinstance(a, SubmitContract) for a in actions)
         return actions
 
     def _settle_memos(self, obs: Observation, actions: Sequence[Any]) -> None:
@@ -639,19 +716,26 @@ class AdaptiveAgent(BaselineAgent):
             change = self._rating_change(obs, price, stock, pools, rivals, rival_price)
             return profit + value * min(change, headroom)
 
-        best, best_worth = plan, worth(plan[0], plan[2])
-        floor = max(1, math.ceil(unit_cost * (1.0 + self.cfg.min_margin)))
-        for price in range(plan[0] - 1, floor - 1, -1):
+        def outcome(price: int) -> tuple[int, float]:
             units = total_willing(pools, price, obs.params, obs.wholesale_mean)
             if stock is not None:
                 units = min(units, stock)
+            return units, units * (price - unit_cost)
+
+        def loss(price: int) -> tuple[float, float]:
+            units, profit = outcome(price)
             if units <= 0:
-                continue
-            profit = units * (price - unit_cost)
-            candidate = worth(price, profit)
-            if candidate > best_worth + 1e-9:
-                best, best_worth = (price, units, profit), candidate
-        return best
+                return math.inf, float(price)
+            return -worth(price, profit), -float(price)  # ties go to the higher price, as before
+
+        floor = max(1, math.ceil(unit_cost * (1.0 + self.cfg.min_margin)))
+        if floor >= plan[0]:
+            return plan
+        price = _coarse_to_fine(range(floor, plan[0]), loss)
+        units, profit = outcome(price)
+        if units > 0 and worth(price, profit) > worth(plan[0], plan[2]) + 1e-9:
+            return price, units, profit
+        return plan
 
     def _learn_rival_prices(self, obs: Observation, memos: Mapping[int, _Memo]) -> None:
         """Update, per store, the price its rivals seem to charge: the one that best explains how
@@ -676,15 +760,18 @@ class AdaptiveAgent(BaselineAgent):
                 continue  # clamped: the change says nothing
             observed = store.rating - memo.rating - fulfillment_delta(willing, sold, p)
             previous = self._rival_price.get(store_id, float(memo.price))
-            fitted = min(
-                range(1, top + 1),
-                key=lambda candidate: (
-                    abs(
-                        self._price_term(obs, memo.price, sold, demand, memo.rivals, float(candidate))
-                        - observed
-                    ),
-                    abs(candidate - previous),
-                ),
-            )
+
+            def misfit(
+                candidate: int,
+                memo: _Memo = memo,
+                sold: int = sold,
+                demand: Sequence[int] = demand,
+                observed: float = observed,
+                previous: float = previous,
+            ) -> tuple[float, float]:
+                predicted = self._price_term(obs, memo.price, sold, demand, memo.rivals, float(candidate))
+                return abs(predicted - observed), abs(candidate - previous)
+
+            fitted = _coarse_to_fine(range(1, top + 1), misfit)
             keep = self.cfg.rival_price_memory if store_id in self._rival_price else 0.0
             self._rival_price[store_id] = keep * previous + (1.0 - keep) * fitted

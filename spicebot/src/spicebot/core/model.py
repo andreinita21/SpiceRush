@@ -13,7 +13,7 @@ assume a value.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 from spicebot.rules.formulas import GameParams
@@ -144,6 +144,8 @@ class Observation:
     auctioned_store_ids: frozenset[int]
     #: Highest bid of every round that has closed so far, in closing order (0 = nobody bid).
     closing_bids: tuple[int, ...]
+    #: The same prices by store id, for the stores that could be matched to a round.
+    closing_prices: Mapping[int, int] = field(default_factory=dict)
 
     @property
     def my_store_ids(self) -> tuple[int, ...]:

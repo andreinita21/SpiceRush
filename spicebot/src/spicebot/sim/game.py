@@ -127,6 +127,7 @@ def run_game(
             assert store.owner is not None
             results[store.owner].customers += zone.population / len(open_stores)
     order = list(agents)
+    closing_prices = auction.closing_prices
     target = config.params.fulfillment_target
     while not world.finished:
         view = shared_view(world, classification)
@@ -142,6 +143,7 @@ def run_game(
                 classifications=classification,
                 shared=view,
                 closing_bids=auction.closing_bids,
+                closing_prices=closing_prices,
             )
             started = time.perf_counter()
             try:

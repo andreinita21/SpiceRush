@@ -36,9 +36,21 @@ Ordonate după impactul asupra strategiei și arhitecturii. Coloana „Până pr
 | O16 | O rundă poate depăși 30 de minute (durata de viață a unui stream SSE)? | Reconectarea planificată face oricum parte din client. |
 | O17 | Grila exactă de punctare a pitch-ului. | Păstrăm jurnalul experimentelor și al deciziilor, util pentru pitch. |
 
+### Întrebări apărute după simulări (4 decembrie)
+
+Cele mai multe dintre întrebările de mai sus au acum un răspuns în cod: botul descoperă sau învață singur ce nu i se spune. Rămân utile mai ales răspunsurile care îi dau informație *înainte* de licitație, singurul moment în care nu poate învăța nimic din joc.
+
+| # | Întrebare | Ce schimbă răspunsul | Ce facem fără răspuns |
+|---|---|---|---|
+| O18 | Setările (lungimea jocului, intervalul de tick, parametrii economici, harta) sunt aceleași în toate cele trei runde? | Dacă da, ce aflăm în runda 1 poate fi folosit din start în rundele 2 și 3 (de exemplu lungimea exactă a jocului, pe care API-ul nu o dă). | Fiecare rundă este tratată ca necunoscută; după runda 1 putem seta manual `SPICEBOT_OVERRIDES__PLAYING_TICKS` dacă organizatorii confirmă. |
+| O19 | Limitele de contracte per echipă (5.000 pe joc, 256 simultan) sunt cele din `application.yml`? | Rularea contractelor consumă mai multe contracte decât strategia simplă. | Rularea se oprește singură după 60% din bugetul documentat (`contract_budget`). |
+| O20 | Penalizarea de anulare este 20%? | La peste ~40%, înlocuirea contractelor înainte de expirare pierde bani. | Folosim 20%; dacă se anunță altă valoare, se pune în `[overrides]` sau se oprește rularea (`roll_contracts = false`). |
+
+Răspunsurile la O1 (lungimea jocului) și O10 (geometria hărții) au devenit mai puțin critice, dar rămân cele mai valoroase: fără lungimea jocului nu putem evalua un magazin în credite la licitație, iar fără geometrie alegem magazinele cu informație parțială (E18: portofoliu 1,30 în loc de 1,52).
+
 ## B. Pentru tine
 
-Stadiu la 4 decembrie: ai confirmat continuarea în Python, cu ordinea de priorități propusă și commit-uri pe branch-ul `spicebot` (U1, U5, U6). U2, U3, U4 și U7 rămân deschise.
+Stadiu la 4 decembrie: ai confirmat continuarea în Python, cu ordinea de priorități propusă și commit-uri pe branch-ul `spicebot` (U1, U5, U6). U2, U3, U4 și U7 rămân deschise. Până la un răspuns la U4 am mers pe recomandarea de acolo: protecția contra DNQ are prioritate față de profit (E13).
 
 
 | # | Întrebare | De ce contează | Recomandarea mea |

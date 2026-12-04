@@ -81,3 +81,26 @@ Coloana „Statut” folosește etichetele din [GAME_RULES.md](GAME_RULES.md). C
 | F2 | Contract care expiră exact la ultimul tick | Valorează 0 în scor | [COD] | Evităm; preferăm `endTick = ultimulTick + 1`. |
 | F3 | Acțiuni după `FINISHED` | `409 WRONG_PHASE` | [EXP] | Oprim acțiunile și ne deconectăm curat. |
 | F4 | Nu știm `playingTicks` exact | Nu este expus prin API | [COD] | Estimare din limita de durată; marjă de siguranță la logica de final; valoare furnizată de organizatori prin configurare, dacă există. |
+
+## Situații găsite prin simulare și prin meciuri pe serverul local
+
+Toate rândurile de mai jos sunt implementate și au teste; coloana „Dovadă” trimite la experimentul din [EXPERIMENTS.md](EXPERIMENTS.md).
+
+| # | Situație | Ce se întâmpla | Gestionare implementată | Dovadă |
+|---|---|---|---|---|
+| S1 | Parametrii ascunși ai cererii diferă de cei impliciți | Prețul cerut era peste ce plătește oricine (vânzări zero) sau comenzile erau duble față de cerere | Cererea se învață din vânzările proprii; prețuri de început prudente; prima comandă redusă | E12 |
+| S2 | Tot atâtea magazine câte echipe, mai multe echipe care licitează la fel ca noi | Fără magazin (DNQ) în 21% din jocuri | Plafonul urcă odată cu penuria, oferta urcă după oferte pierdute, tot bugetul minus o rezervă de 10% când magazinele nu mai ajung | E13 |
+| S3 | Marfă foarte scumpă față de buget | Rezerva de capital de lucru depășea soldul, nicio ofertă nu trecea de prețul vizibil | Rezerva este plafonată ca parte din numerar | E13 |
+| S4 | Harta fără geometrie (ca harta Default) | La începutul licitației orice magazin pare singur în zonă; botul cumpăra primele magazine apărute | Vecinii nevăzuți încă sunt estimați din ce s-a aflat până atunci | E18 |
+| S5 | Botul este repornit în timpul licitației sau al jocului | O schimbare de fază aflată la resincronizare nu pornea jocul; sfârșitul nu era înregistrat | Un singur loc tratează tranzițiile de fază; watchdog armat de la începutul jocului | E10 |
+| S6 | Două instanțe ale botului cu aceeași cheie | Își închid stream-ul una alteia; fiecare vede doar o parte din tick-uri | Blocaj de instanță unică pe mașină; eroarea `stream_contested` pentru altă mașină | E10 |
+| S7 | Stream-ul tace în timpul jocului | Botul nu mai decidea nimic | Citește starea prin polling și ajustează doar prețurile; comenzile și anulările sunt reținute cât timp contractele nu sunt la zi | E10 |
+| S8 | Contracte foarte scurte, tick-uri rapide | Câte 8–10 scrieri pe tick depășeau limita proprie de trafic; acțiuni peste termen | Acțiunile unei decizii pleacă simultan; limită proprie de 30 de scrieri pe secundă | E15 |
+| S9 | Mai multe runde deschise deodată, ofertă timpurie aproape de termen | Cooldown-ul ofertei timpurii ar fi blocat oferta decisivă | Oferta timpurie este reținută dacă s-ar suprapune | testul `test_no_early_bid_when_its_cooldown_would_block_the_decisive_one` |
+| S10 | Latență variabilă de sute de milisecunde | Oferta „din ultima clipă” ajunge uneori destul de devreme ca un rival să răspundă, sau prea târziu | Trimitere după latența măsurată (p95) plus marjă; acceptăm că unele runde se pierd | E17 |
+| S11 | Strategia aruncă o excepție | Tick fără nicio acțiune | Apelul este preluat de strategia de bază și numărat | testul `test_a_failing_strategy_is_answered_by_the_baseline_and_gets_the_next_call_again` |
+| S12 | O cheie de configurare scrisă greșit sau pusă în alt loc | Era ignorată fără niciun mesaj | Eroare la pornire | testul `test_a_strategy_setting_that_would_be_ignored_is_an_error` |
+| S14 | Joc foarte lung cu limită de durată foarte mică | Rularea contractelor ar putea epuiza cele 5.000 de contracte permise unei echipe pe joc, după care nu mai există aprovizionare | Rularea se oprește după 60% din buget (`contract_budget`, `roll_budget_share`); restul rămâne pentru aprovizionare simplă | testul `test_rolling_stops_before_the_contract_budget_of_the_game_runs_out` |
+| S13 | Joc prea scurt pentru orice livrare (limita de durată 1) | Nimeni nu poate vinde nimic; magazinul cumpărat este pierdere curată | Nu se semnează contracte; nu putem ști asta în timpul licitației | familia `randomized`, jocurile de 10 tick-uri |
+
+Rămân neacoperite: o penalizare de anulare mult peste 20% (rularea ar pierde bani până este oprită din configurare), reguli de rating diferite de cele implicite.

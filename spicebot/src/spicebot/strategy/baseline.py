@@ -103,13 +103,13 @@ class BaselineAgent:
 
         quality = self._quality(obs, rnd)
         if not urgent:
-            if quality < self.cfg.min_quality and (plentiful or owned > 0):
+            if quality < self._min_quality(obs, owned) and (plentiful or owned > 0):
                 return None
             share *= quality
         limit = min(math.floor(spendable * share), rules.max_bid, obs.balance)
 
         step = max(1, round(limit * self.cfg.raise_fraction))
-        target = rnd.high_bid + step
+        target = self._sealed_target(obs, rnd, step)
         if urgent:
             # We must not leave empty-handed, but the budget is a ceiling, not the bid: aim above
             # what winning has cost so far in this auction, which is the evidence we have of what
@@ -119,6 +119,14 @@ class BaselineAgent:
         if amount < rules.min_bid or amount <= rnd.high_bid:
             return None
         return amount
+
+    def _min_quality(self, obs: Observation, owned: int) -> float:
+        """How good a store must be, relative to the best still obtainable, to be worth a bid."""
+        return self.cfg.min_quality
+
+    def _sealed_target(self, obs: Observation, rnd: RoundInfo, step: int) -> int:
+        """The amount to aim for in the last moments, before the ceiling is applied."""
+        return rnd.high_bid + step
 
     def _rival_open_slots(self, obs: Observation) -> int:
         if obs.auction is None:

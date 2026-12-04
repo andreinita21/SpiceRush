@@ -61,6 +61,10 @@ class AuctionResult:
     def closing_bids(self) -> list[int]:
         return [r.high_bid for r in self.rounds]
 
+    @property
+    def closing_prices(self) -> dict[int, int]:
+        return {r.store_id: r.high_bid for r in self.rounds}
+
 
 def zone_batches(world: World, order: Sequence[int]) -> list[list[int]]:
     """Batches for ZONE_PARALLEL (GameService.calculateBatches): each store goes to its lowest-id
@@ -141,6 +145,7 @@ def run_auction(
         opened.update(batch)
         view = shared_view(world) if membership_known else mask_membership(shared_view(world), opened)
         closing = result.closing_bids
+        closing_prices = result.closing_prices
 
         for s in range(slices):
             final = s == slices - 1
@@ -183,6 +188,7 @@ def run_auction(
                             rounds_closed=len(auctioned),
                             auctioned_store_ids=auctioned,
                             closing_bids=closing,
+                            closing_prices=closing_prices,
                             reveal_game_length=reveal_game_length,
                             shared=view,
                         )
@@ -260,6 +266,7 @@ def run_auction(
                 rounds_closed=len(auctioned),
                 auctioned_store_ids=auctioned,
                 closing_bids=result.closing_bids,
+                closing_prices=result.closing_prices,
                 reveal_game_length=reveal_game_length,
                 shared=view,
             )

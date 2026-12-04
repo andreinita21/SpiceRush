@@ -98,6 +98,7 @@ def observe(
     auctioned_store_ids: Iterable[int] | None = None,
     classifications: Mapping[str, str] | None = None,
     closing_bids: Sequence[int] = (),
+    closing_prices: Mapping[int, int] | None = None,
     shared: SharedView | None = None,
 ) -> Observation:
     """What ``team`` can know about ``world`` right now.
@@ -156,6 +157,7 @@ def observe(
         rounds_closed=len(world.stores) if rounds_closed is None else rounds_closed,
         auctioned_store_ids=all_auctioned,
         closing_bids=tuple(closing_bids),
+        closing_prices=dict(closing_prices or {}),
     )
 
 

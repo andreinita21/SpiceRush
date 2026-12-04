@@ -452,4 +452,9 @@ class GameState:
             rounds_closed=len(self.closed_rounds),
             auctioned_store_ids=frozenset(self.auctioned_store_ids),
             closing_bids=tuple(ev.current_high_bid for ev in self.closed_rounds.values()),
+            closing_prices={
+                sid: ev.current_high_bid
+                for ev in self.closed_rounds.values()
+                if (sid := self.store_id(ev.store_name)) is not None
+            },
         )

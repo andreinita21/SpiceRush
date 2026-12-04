@@ -68,6 +68,19 @@ Separare strictă între fapte și presupuneri. Regulile confirmate sunt detalia
 | I14 | Aceeași hartă și aceleași setări în toate cele trei runde. | Mediu: decide cât învățăm de la o rundă la alta. | Întrebare către organizatori; comparăm `mapId` și setările la fiecare rundă. |
 | I15 | Soldul nu se reportează între runde (fiecare joc pornește de la `startingBalance`). | Mic; rezultă din cod (`GameService.java:468-474`). | Confirmare de la organizatori. |
 
+### Ce s-a întâmplat cu ipotezele după simulări (4 decembrie)
+
+| Ipoteză | Stare | Ce face botul acum |
+|---|---|---|
+| I2 (parametrii economici impliciți) | Nu mai depindem de ea pentru cerere: botul învață cererea per client și prețul de rezervare din vânzările proprii (E12). Parametrii de rating și penalizarea rămân crezuți. | Prețuri de început prudente, apoi curba măsurată. |
+| I3 (mai multe magazine decât locuri) | Nu mai depindem de ea: cu magazine puține botul plătește mai mult pentru primul magazin; 0 DNQ în 240 de jocuri de test (E13). | Plafonul și oferta urmăresc raportul dintre magazinele rămase și echipele fără magazin. |
+| I6 (geometria hărții în `/game/map`) | **Infirmată pe harta Default**: serverul local întoarce `data: null`. Simulatorul a fost corectat să modeleze și acest caz (E18). | Estimează vecinii încă nevăzuți; cu geometrie o folosește direct. |
+| I7 (licitație `SEQUENTIAL`) | Nu mai depindem de ea: calea cu mai multe runde deschise deodată este implementată, măsurată în simulator și rulată o dată pe serverul local (E14). | Detectează modul după numărul de runde deschise. |
+| I9 (latența permite oferte în ultima fereastră) | Testată doar local și printr-un proxy cu latență: cu 150–400 ms și variație mare, o parte din oferte ajung prea devreme sau deloc (E17). | Trimite după latența măsurată; rundele pierdute se recuperează în rundele următoare. |
+| I11 (adversari slabi, câțiva puternici) | Neschimbată; nu poate fi testată înainte de concurs. Simulatorul acoperă și cazul în care jumătate sau toate echipele joacă la fel ca noi. | — |
+| I12 (parametrii se pot estima din vânzări) | **Confirmată în simulator**: două prețuri diferite cu marfă rămasă pe raft ajung; estimările sunt la 1–3% de valorile reale până la tick-ul 5 (E12). | — |
+| I13 (prețul rivalului din variația ratingului) | **Confirmată în simulator** pentru un rival cu preț constant: estimare la ±2 credite după 15 tick-uri (`test_rivals_price_is_read_from_how_our_rating_moves`). Cu mai mulți rivali rezultă un preț „efectiv” comun. | Folosit la prețul orientat spre rating. |
+
 ## 5. Contradicții și nepotriviri găsite
 
 | # | Ce spune o sursă | Ce spune alta / ce face serverul | Ce considerăm adevărat |

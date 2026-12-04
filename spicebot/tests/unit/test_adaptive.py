@@ -43,6 +43,10 @@ OFF: dict[str, Any] = {
     "first_store_cover": 1.0,
     "max_reserve_share": 1.0,
     "estimate_unseen_stores": False,
+    "quality_relax_share": 0.0,
+    "quality_loss_decay": 1.0,
+    "quality_slack_full": 1.0,
+    "snipe_markup": 0.0,
 }
 
 
@@ -142,6 +146,23 @@ def test_rolled_contracts_cost_less_per_delivery_only_when_the_refund_allows_it(
     harsh = dataclasses.replace(obs, params=dataclasses.replace(P, contract_cancel_penalty_percent=60))
     assert not rolling._rolls(harsh, 6), "a 60% penalty leaves less than the next delivery costs"
     assert not plain._rolls(obs, 6)
+
+
+def test_rolling_stops_before_the_contract_budget_of_the_game_runs_out() -> None:
+    obs = observe(world(), "A", auction=RULES)
+    agent = only(roll_contracts=True, contract_budget=100, roll_budget_share=0.6)
+    assert agent._rolls(obs, 6)
+    agent._contracts_signed = 59
+    assert agent._rolls(obs, 6)
+    agent._contracts_signed = 60
+    assert not agent._rolls(obs, 6), "the remaining 40 contracts are for plain supply"
+    # Counted from the contracts the strategy really asks for, and forgotten with a new game.
+    fresh = only(roll_contracts=True)
+    w = world(ticks=30)
+    play(w, {"A": fresh}, 30)
+    assert fresh._contracts_signed == sum(1 for c in w.contracts.values() if c.team == "A") > 10
+    fresh.actions(observe(world(), "A", auction=RULES))
+    assert 0 < fresh._contracts_signed < 10, "tick 0 of a new game"
 
 
 def test_replacement_is_ordered_two_ticks_before_the_end() -> None:
@@ -406,6 +427,108 @@ def test_a_neighbour_with_a_visible_bidder_counts_as_a_competitor() -> None:
     calm = agent._appeal(auction_observation(w, "C", rules=one_each, open_rounds=quiet), ("North",), 1)
     tense = agent._appeal(auction_observation(w, "C", rules=one_each, open_rounds=contested), ("North",), 1)
     assert tense == pytest.approx(200.0) and calm == pytest.approx(400 / (1 + 2 / 3))
+
+
+def test_rounds_won_by_rivals_in_the_last_moments_set_the_price_to_beat() -> None:
+    agent = only(snipe_markup=1.2, snipe_memory=2)
+    w = World(  # enough stores still to come that no bid is a last-chance bid
+        P,
+        playing_ticks=60,
+        zones=[Zone(1, "North", 4000, tuple(range(1, 13)))],
+        stores=[Store(i, f"S{i}", 300, None, 3.0) for i in range(1, 13)],
+        suppliers=[Supplier(1, "mid", 20, 9000)],
+        balances={"A": 100_000, "B": 100_000, "C": 100_000},
+    )
+
+    def after(closed: dict[int, int], owners: dict[int, str]) -> Observation:
+        for sid, owner in owners.items():
+            w.stores[sid].owner = owner
+        obs = auction_observation(w, "C", rules=RULES, rounds_closed=len(closed), auctioned=tuple(closed))
+        return dataclasses.replace(obs, closing_prices=closed, closing_bids=tuple(closed.values()))
+
+    first = agent.auction_bid(after({}, {}), round_for(w, 1), final=True)
+    assert first is not None and first < 1_000, "nothing seen yet: a small step over the visible bid"
+    # Store 1 was visible at 0 and closed at 5,000 for somebody else: a last-moment win.
+    second = agent.auction_bid(
+        after({1: 5_000}, {1: "B"}), round_for(w, 2, high_bid=700, leader="B"), final=True
+    )
+    assert agent._sniped == [5_000] and second == 6_000, "aim 20% above what such a win cost"
+    # Store 2 closed at the 700 that everybody could see: not a last-moment win, nothing learned.
+    third = agent.auction_bid(after({1: 5_000, 2: 700}, {2: "B"}), round_for(w, 3), final=True)
+    assert agent._sniped == [5_000] and third == 6_000
+    # We win store 3 with our own last-moment bid: that is not a rival's price.
+    agent.auction_bid(after({1: 5_000, 2: 700, 3: 6_000}, {3: "C"}), round_for(w, 4), final=True)
+    assert agent._sniped == [5_000]
+    assert only()._sealed_target(after({}, {}), round_for(w, 4, high_bid=40), 10) == 50, "switched off"
+    # A new auction starts from nothing.
+    for store in w.stores.values():
+        store.owner = None
+    agent.auction_bid(after({}, {}), round_for(w, 1), final=True)
+    assert agent._sniped == [] and agent._lost_bids == 0
+
+
+def test_the_quality_threshold_falls_as_the_rounds_run_out() -> None:
+    w = World(
+        P,
+        playing_ticks=60,
+        zones=[Zone(1, "North", 4000, tuple(range(1, 21)))],
+        stores=[Store(i, f"S{i}", 300, None, 3.0) for i in range(1, 21)],
+        suppliers=[Supplier(1, "mid", 20, 9000)],
+        balances={"A": 100_000, "B": 100_000, "C": 100_000},
+    )
+    picky, relaxed = only(min_quality=0.8), only(min_quality=0.8, quality_relax_share=0.25)
+
+    def threshold(agent: AdaptiveAgent, closed: int, owned: int = 1) -> float:
+        obs = auction_observation(w, "C", rules=RULES, rounds_closed=closed, open_rounds=(round_for(w, 20),))
+        return agent._min_quality(obs, owned)
+
+    assert threshold(picky, 0) == threshold(picky, 19) == 0.8, "switched off: never relaxed"
+    assert threshold(relaxed, 0) == 0.8, "19 rounds still to come: as picky as configured"
+    # The window is a quarter of 20 stores = 5 rounds; inside it the threshold falls in step.
+    assert threshold(relaxed, 14) == pytest.approx(0.8)  # 5 to come after this one
+    assert threshold(relaxed, 16) == pytest.approx(0.8 * 3 / 5)
+    assert threshold(relaxed, 19) == 0.0, "the last round: any store beats an empty slot"
+    # With two slots still empty one more round is spoken for.
+    assert threshold(relaxed, 16, owned=0) == pytest.approx(0.8 * 2 / 5)
+    # Stores still to come against slots still wanted: 19 rounds for 2 rivals x 2 slots + our 1.
+    by_supply = only(min_quality=0.8, quality_slack_full=1.5)
+    assert threshold(by_supply, 0) == 0.8, "19 stores for 5 slots: plenty to wait for"
+    assert threshold(by_supply, 13) == pytest.approx(0.8 * (6 / 5 - 1) / 0.5)  # 6 stores for 5 slots
+    assert threshold(by_supply, 14) == 0.0, "5 stores for 5 slots: a skipped store is somebody else's"
+    # Losing decisive bids means others want the same stores: less picky from then on.
+    contested = only(min_quality=0.8, quality_loss_decay=0.5)
+    assert threshold(contested, 0) == 0.8
+    contested._lost_bids = 2
+    assert threshold(contested, 0) == pytest.approx(0.2)
+
+
+def test_wide_price_ranges_are_searched_coarse_to_fine_without_missing_the_optimum() -> None:
+    from spicebot.strategy.adaptive import _coarse_to_fine
+
+    calls: list[int] = []
+
+    def bowl(x: int) -> float:
+        calls.append(x)
+        return (x - 3_217) ** 2
+
+    assert _coarse_to_fine(range(1, 5_001), bowl) == 3_217
+    assert len(calls) < 300, "a few hundred evaluations instead of five thousand"
+    calls.clear()
+    assert _coarse_to_fine(range(20, 70), bowl) == 69 and len(calls) == 50, "small ranges: every candidate"
+    # Where goods are dear the rating-aware price is still at least as good as the plain one.
+    dear = World(
+        P,
+        playing_ticks=300,
+        zones=[Zone(1, "North", 4000, (1, 2))],
+        stores=[Store(1, "S1", 9000, "A", 3.0), Store(2, "S2", 9000, "B", 3.0)],
+        suppliers=[Supplier(1, "dear", 400, 90_000)],
+        balances={"A": 10**7, "B": 10**7, "C": 10**7},
+    )
+    obs = observe(dear, "A", auction=RULES)
+    pools = zone_pools(obs, 1) or []
+    eager, plain = only(rating_weight=1.0), only()
+    low, usual = eager._price_plan(obs, 1, pools, None, 480.0), plain._price_plan(obs, 1, pools, None, 480.0)
+    assert low is not None and usual is not None and 480 * 1.05 <= low[0] < usual[0]
 
 
 # ---------------------------------------------------------------- map without geometry

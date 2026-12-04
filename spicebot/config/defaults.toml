@@ -175,6 +175,8 @@ contention_factor = 1.5      # a supplier counts as contested while cheaper capa
 [strategy.adaptive]
 roll_contracts = true        # replace a contract two ticks before its end and cancel it one tick before
 min_roll_duration = 3        # ... only if the replacement lasts at least this long
+contract_budget = 5000       # contracts a team may sign in one game (application.yml: security.max-contracts-per-team)
+roll_budget_share = 0.6      # stop rolling once this share of that budget is used; the rest is kept for plain supply
 cash_aware_duration = true   # shorter contracts for the full quantity when cash cannot pay the longest
 rating_weight = 0.5          # weight of future rating in pricing (0 = maximise this tick only)
 assumed_ticks = 150          # game length assumed for planning until the real one is learned
@@ -185,8 +187,13 @@ max_reserve_share = 0.3      # working capital held back from bidding never exce
 last_resort_reserve_share = 0.1  # cash kept even when bidding everything for a first store: enough for sales to rebuild it
 first_store_cover = 2.0      # stores left per team without a store below which our ceiling for a first store starts to rise (1 = never)
 loss_escalation = 0.34       # each decisive bid lost while we have no store moves the next bid this far from the visible price to our ceiling
+quality_slack_full = 1.0     # stores still to come per slot still wanted (ours and rivals') at which we are as picky as min_quality says; at 1 store per slot any store will do (1 = rule off)
+quality_relax_share = 0.06   # over this last share of the rounds the quality threshold falls to zero, so that no slot stays empty (0 = never)
+quality_loss_decay = 1.0     # every decisive bid we lose multiplies the quality threshold by this (1 = never; lower values cost 8% in E19)
 estimate_unseen_stores = true # without map geometry: count the zone-mates that have not come up for auction yet
 unseen_store_threshold = 0.5 # a zone expected to get at least this many more stores counts as "may still offer a store"
+snipe_markup = 0.0           # aim this multiple above the recent prices at which rivals won rounds in the last moments (0 = off)
+snipe_memory = 5             # how many such rounds are remembered
 learn_demand = true          # replace the believed demand curve by the one measured from our own sales
 demand_min_spread = 2.0      # price spread (credits, standard deviation) needed before the measured slope is trusted
 initial_markup = 0.6         # until then: cautious price = cost + this share of the believed best markup
