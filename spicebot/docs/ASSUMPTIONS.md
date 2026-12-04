@@ -1,0 +1,84 @@
+# Ce știm, ce am dedus și ce presupunem
+
+Separare strictă între fapte și presupuneri. Regulile confirmate sunt detaliate, cu surse, în [GAME_RULES.md](GAME_RULES.md) și [API_ANALYSIS.md](API_ANALYSIS.md); aici sunt doar rezumate și clasificate.
+
+## 1. Confirmate explicit în documentație
+
+| # | Regulă | Sursă |
+|---|---|---|
+| D1 | Scorul unei runde este averea netă: cash + stoc la cel mai mic preț de listă + valoarea de anulare a contractelor vii. | MAN:49-57, SL-14 |
+| D2 | Trei runde, scoruri însumate; primele 7 echipe merg la pitch (70% concurs / 30% pitch). | SL-25, SL-26 |
+| D3 | Clasamentul combinat ține cont de cea mai proastă clasificare (neclasificat → DNQ → DNS → DSQ). | MAN:131 |
+| D4 | Fiecare magazin se licitează o dată; liderul nu își poate mări oferta; termenul nu se prelungește. | MAN:84-90 |
+| D5 | Contractele se plătesc integral în avans, livrează de la tick-ul de după activare și pot fi anulate cu penalizare. | MAN:163-213 |
+| D6 | Cererea scade liniar cu prețul până la prețul de rezervă; ratingul combină onorarea cererii cu prețul relativ. | MAN:234-294 |
+| D7 | Harta și setările de concurs sunt alese de organizatori și pot diferi de cele locale. | MAN:25-27, SL-9 |
+| D8 | Serverul din repository rulează aceleași reguli ca în concurs. | MAN:13, SL-5 |
+
+## 2. Confirmate experimental (server local)
+
+| # | Constatare | Experiment |
+|---|---|---|
+| X1 | Portarea noastră a tick-ului reproduce exact serverul: 0 diferențe la rating (toleranță 1e-9), stoc, sold, venit și scor, pentru 8 echipe și 10 magazine, pe 40 de tick-uri. | E2 |
+| X2 | Un magazin cu preț peste cel de rezervă și raft gol nu pierde rating; toate celelalte pierd 0,04 la tick-ul 1. | E2 |
+| X3 | Rambursări la anulare: QUEUED = 80% din tot; ACTIVE = 80% din restul calculat de la activare. | E2 |
+| X4 | Prioritate în coada furnizorului: preț oferit mai mare, apoi ordinea semnării; un contract care nu încape rămâne QUEUED. | E2 |
+| X5 | Un contract cu durata 1 expiră fără livrare; cu durata 2 livrează o singură dată. | E2 |
+| X6 | Mesajul de eroare la durată prea mare dezvăluie limita (4 la 40 de tick-uri). | E2 |
+| X7 | Toate codurile de eroare la ofertare din [API_ANALYSIS.md](API_ANALYSIS.md); încercările respinse și cele malformate consumă cooldown-ul. | E2 |
+| X8 | `ZONE_PARALLEL`: închidere descrescătoare după ofertă; `FALLBACK` când liderul nu mai poate plăti; `currentLeader` nu indică neapărat proprietarul. | E3 |
+| X9 | `/game/map` întoarce `data: null` pe Default-ul local și apartenența completă la zone pe o hartă încărcată cu geometrie. | E1, E3 |
+| X10 | Un al doilea stream cu aceeași cheie îl închide pe primul; a 13-a deschidere într-un minut este refuzată. | E3 |
+| X11 | DNQ pentru echipa identificată fără magazin și pentru cea cu ofertă acceptată fără magazin; DNS pentru cea absentă. | E2 |
+| X12 | Botul de referință nemodificat, în jocul local de 50 de tick-uri: licitează 1 credit, ia un singur magazin, toate contractele îi sunt respinse (durată 20 > limita 5), venit 0, scor 99.999. | E4 |
+| X13 | Conexiunile HTTP inactive de aproximativ un minut sunt închise de server. | E2 |
+
+## 3. Deduse logic din reguli confirmate
+
+| # | Concluzie | Se sprijină pe |
+|---|---|---|
+| L1 | Un contract de durată D livrează cel mult D − 1 tick-uri, deci costul efectiv pe unitate este cel puțin `preț × D/(D−1)`. | reguli contracte, X5 |
+| L2 | Anularea cu un tick înainte de expirare, cu înlocuitor deja activ, coboară costul la `preț × (D−1,6)/(D−2)` la penalizarea de 20%. | formula de rambursare, X3 |
+| L3 | Vânzările noastre din tick-ul următor sunt complet previzibile: depind doar de ratingurile deja publicate, de prețul și de stocul nostru. Prețurile rivalilor influențează doar ratingul viitor. | formulele de cerere, X1 |
+| L4 | O ofertă plasată după ultimul polling dinaintea termenului nu poate fi văzută, deci nici contracarată, de boții care reacționează la evenimente. | bucla de licitație |
+| L5 | Dacă suntem singurul magazin cu proprietar dintr-o zonă, primim toată populația și nu avem componentă de preț în rating. | formulele de cerere și rating |
+| L6 | Împărțirea unei comenzi în mai multe contracte mici nu costă nimic în plus și crește șansa de activare la un furnizor aproape plin. | regula „trebuie să încapă integral” |
+| L7 | Scorul, soldul și venitul fiecărei echipe sunt publice la fiecare tick, deci cheltuielile și încasările rivalilor se pot reconstitui din diferențe. | evenimentul `tick` |
+| L8 | Id-urile contractelor sunt globale și crescătoare, deci arată câte contracte au creat toate echipele. | E2 (id-uri 1–60) |
+| L9 | Un DNQ într-o singură rundă ne scoate practic din primele locuri, cât timp alte echipe rămân neclasificate. | D3 |
+| L10 | Valoarea unui magazin crește cu durata jocului, pe când soldul inițial rămâne fix; în jocurile lungi bugetul, nu valoarea, limitează oferta rațională. | E5 |
+
+## 4. Ipoteze de validat
+
+| # | Ipoteză | Impact dacă e falsă | Cum o validăm |
+|---|---|---|---|
+| I1 | Serverul de producție rulează exact codul din repository (commit `b5efca4`). | Mare: orice regulă se poate schimba. | Întrebare către organizatori; test de fum la conectare (forme de payload, coduri de eroare). |
+| I2 | Parametrii economici de concurs sunt cei impliciți (cerere 1,5; k = 3; scări de rating; penalizare 20%; fracție 0,1). | Mare: prețul optim și costul contractelor se schimbă. | Estimare online din propriile vânzări și ratinguri; valori furnizate de organizatori prin configurare. |
+| I3 | Harta de concurs e generată cu același generator, scalată la numărul de echipe (3 magazine per echipă), deci sunt mai multe magazine decât locuri (plafon 2). | Critic: cu puține magazine apare riscul de DNQ și prețuri mari la licitație. | La conectare numărăm magazinele, echipele și plafonul; strategia se alege din raportul lor. |
+| I4 | Durata rundei este de ordinul sutelor sau miilor de tick-uri. | Mare: decide între preț miop și investiție în rating. | Limita de durată a contractelor, în primul moment din PLAYING; valoare de la organizatori. |
+| I5 | `maxContractDurationFraction` este 0,1, deci `playingTicks ≈ 10 × limita`. | Mediu: logica de final poate fi decalată. | Valoare de la organizatori; altfel, marjă de siguranță. |
+| I6 | `/game/map` va conține geometria (zone per magazin) în producție. | Mediu: fără ea evaluăm magazinele cu informație parțială. | Verificare la conectare. |
+| I7 | Licitația de concurs este `SEQUENTIAL`. | Mediu: `ZONE_PARALLEL` cere altă logică de portofoliu. | Detectare la rulare (mai multe runde deschise simultan). Strategia nu e expusă în `auctionSettings`. |
+| I8 | Prețurile și stocurile rivalilor sunt ascunse (`publicStoreVisibility = false`). | Mic: dacă sunt publice, modelarea adversarilor devine mai simplă. | `pricing` nenul la magazinele altora în `/game/state`. |
+| I9 | Latența până la serverul de producție permite oferte în ultima fereastră de polling (250 ms). | Mare pentru licitație. | Măsurare la conectare și în primele runde. |
+| I10 | Tick-ul de producție rămâne mult sub intervalul de tick cu ~20 de echipe. | Mediu: altfel acțiunile noastre pot rata tick-ul. | Măsurare a intervalelor dintre evenimentele `tick` și a latenței scrierilor. |
+| I11 | Majoritatea adversarilor pornesc de la botul de referință și rămân slabi la licitație și aprovizionare; câteva echipe vor fi puternice. | Mediu: dictează agresivitatea la licitație și la preț. | Observare în runda 1; modelare din clasament și `zone-stats`. |
+| I12 | Parametrii ascunși se pot estima din propriile vânzări (două prețuri diferite sunt suficiente pentru `demandPerCustomer` și prețul de rezervă). | Mediu. | Test în simulator cu parametri aleatori. |
+| I13 | Prețul unui rival dintr-o zonă comună se poate deduce din variația ratingului nostru și din venitul lui public. | Mic–mediu. | Test în simulator. |
+| I14 | Aceeași hartă și aceleași setări în toate cele trei runde. | Mediu: decide cât învățăm de la o rundă la alta. | Întrebare către organizatori; comparăm `mapId` și setările la fiecare rundă. |
+| I15 | Soldul nu se reportează între runde (fiecare joc pornește de la `startingBalance`). | Mic; rezultă din cod (`GameService.java:468-474`). | Confirmare de la organizatori. |
+
+## 5. Contradicții și nepotriviri găsite
+
+| # | Ce spune o sursă | Ce spune alta / ce face serverul | Ce considerăm adevărat |
+|---|---|---|---|
+| K1 | SL-16 (note): un contract în coadă „poate aștepta până apare capacitate sau îl anulezi”. | Manualul și codul: la `endTick` contractul QUEUED expiră fără rambursare. | Codul (`SimulationEngine.java:302-308`). |
+| K2 | SL-30: în QUEUED rambursarea este 80% „indiferent de timpul de așteptare”. | Adevărat doar până la `endTick`; după, valoarea este 0 (`ContractRefundCalculator.java:11`). | Codul. |
+| K3 | README și SL-5: botul de referință „joacă un meci complet” (licitează, contractează, setează prețuri). | Cu opțiunile implicite, în presetul local de 50 de tick-uri nu obține niciun contract și licitează 1 credit (E4). | Experimentul. Botul funcționează doar în jocuri de cel puțin 200 de tick-uri sau cu `--contract-dur` redus. |
+| K4 | Comentarii din cod: fracția maximă de durată „implicit 1.0”. | Valoarea implicită reală este 0,1 (`GameProperties.java:83`, confirmat în E2). | 0,1. |
+| K5 | Generatorul hărții Default folosește `demandPerCustomer: 1.66`. | Jocul folosește implicit 1,5. | Nu presupunem niciuna; se estimează la rulare. |
+| K6 | Slide-urile spun doar că scorurile celor trei runde se adună. | Manualul și codul adaugă ordonarea după clasificare. | Manualul și codul. |
+| K7 | Headerul `Retry-After` la cooldown-ul de ofertare este `1` (secunde). | Așteptarea reală este în corp, `retryAfterMs` (sub 500 ms). | `retryAfterMs`. |
+| K8 | Manualul: depășirea limitei de reconectări SSE întoarce 429. | Cu `Accept: text/event-stream` serverul răspunde `500` fără corp (E3). | Tratăm ambele coduri ca limită de reconectare. |
+| K9 | `Retry-After: 1` la limita de reconectări SSE. | Reumplerea reală este un jeton la 5 secunde. | 5 secunde. |
+| K10 | Evenimentul `auction` are câmpul `restricted`, iar botul de referință îl tratează special. | Serverul îl setează mereu pe `false`. | Funcție nefolosită în versiunea curentă; întrebare deschisă. |

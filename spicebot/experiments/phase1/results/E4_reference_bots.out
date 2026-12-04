@@ -1,0 +1,34 @@
+start-auction: HTTP 200 (9 ms)  
+playbot standings: [{"rank": 1, "teamName": "Team Alpha", "finalScore": 99999, "balance": 99999, "totalRevenue": 0, "ownedStores": 1}, {"rank": 1, "teamName": "Team Beta", "finalScore": 99999, "balance": 99999, "totalRevenue": 0, "ownedStores": 1}, {"rank": 1, "teamName": "Team Gamma", "finalScore": 99999, "balance": 99999, "totalRevenue": 0, "ownedStores": 1}, {"rank": 1, "teamName": "Team Delta", "finalScore": 99999, "balance": 99999, "totalRevenue": 0, "ownedStores": 1}]
+auction wins: [('Gazelle Trading Post', 'Team Beta', 1), ('Dustveil Trade Depot', 'Team Alpha', 1), ('Sunstone Trading Post', 'Team Delta', 1), ('Mesquite Market Hall', 'Team Gamma', 1)]
+final leaderboard: [{"teamName": "Team Alpha", "score": 99999, "balance": 99999, "totalRevenue": 0, "classificationStatus": null, "dsqReason": null}, {"teamName": "Team Beta", "score": 99999, "balance": 99999, "totalRevenue": 0, "classificationStatus": null, "dsqReason": null}, {"teamName": "Team Gamma", "score": 99999, "balance": 99999, "totalRevenue": 0, "classificationStatus": null, "dsqReason": null}, {"teamName": "Team Delta", "score": 99999, "balance": 99999, "totalRevenue": 0, "classificationStatus": null, "dsqReason": null}]
+--- Team Alpha: 683 log lines, bids placed=3, failures=338
+     time=2026-12-04T11:16:19.106+02:00 level=INFO msg="auction: placing bid" store="Gazelle Trading Post" amount=1 currentHigh=0
+     time=2026-12-04T11:16:19.358+02:00 level=INFO msg="auction: placing bid" store="Gazelle Trading Post" amount=2 currentHigh=1
+     time=2026-12-04T11:16:20.863+02:00 level=INFO msg="auction: placing bid" store="Dustveil Trade Depot" amount=1 currentHigh=0
+     time=2026-12-04T11:16:19.114+02:00 level=WARN msg="auction: bid failed" err="POST /auction/bid: HTTP 400"
+     time=2026-12-04T11:16:19.362+02:00 level=WARN msg="auction: bid failed" err="POST /auction/bid: HTTP 429"
+     time=2026-12-04T11:17:12.862+02:00 level=INFO msg="contracts: submitting" supplier="Amber Supply Cooperative" category=PRODUCE tier=STANDARD
+     time=2026-12-04T11:17:36.877+02:00 level=INFO msg="game finished" position=1 team="Team Alpha" score=99999 balance=99999 totalRevenue=0
+--- Team Beta: 678 log lines, bids placed=1, failures=336
+     time=2026-12-04T11:16:19.106+02:00 level=INFO msg="auction: placing bid" store="Gazelle Trading Post" amount=1 currentHigh=0
+     time=2026-12-04T11:17:12.867+02:00 level=WARN msg="contracts: submit failed" supplier="Amber Supply Cooperative" err="POST /contracts: HTTP 400"
+     time=2026-12-04T11:17:12.869+02:00 level=WARN msg="contracts: submit failed" supplier="Sandfire Spice Company" err="POST /contracts: HTTP 400"
+     time=2026-12-04T11:17:12.861+02:00 level=INFO msg="contracts: submitting" supplier="Amber Supply Cooperative" category=PRODUCE tier=STANDARD
+     time=2026-12-04T11:17:36.877+02:00 level=INFO msg="game finished — disconnecting"
+--- Team Gamma: 692 log lines, bids placed=8, failures=343
+     time=2026-12-04T11:16:19.106+02:00 level=INFO msg="auction: placing bid" store="Gazelle Trading Post" amount=1 currentHigh=0
+     time=2026-12-04T11:16:19.357+02:00 level=INFO msg="auction: placing bid" store="Gazelle Trading Post" amount=2 currentHigh=1
+     time=2026-12-04T11:16:20.863+02:00 level=INFO msg="auction: placing bid" store="Dustveil Trade Depot" amount=1 currentHigh=0
+     time=2026-12-04T11:16:19.115+02:00 level=WARN msg="auction: bid failed" err="POST /auction/bid: HTTP 400"
+     time=2026-12-04T11:16:19.362+02:00 level=WARN msg="auction: bid failed" err="POST /auction/bid: HTTP 429"
+     time=2026-12-04T11:17:12.861+02:00 level=INFO msg="contracts: submitting" supplier="Amber Supply Cooperative" category=PRODUCE tier=STANDARD
+     time=2026-12-04T11:17:36.877+02:00 level=INFO msg="game finished — disconnecting"
+--- Team Delta: 688 log lines, bids placed=6, failures=341
+     time=2026-12-04T11:16:19.106+02:00 level=INFO msg="auction: placing bid" store="Gazelle Trading Post" amount=1 currentHigh=0
+     time=2026-12-04T11:16:19.357+02:00 level=INFO msg="auction: placing bid" store="Gazelle Trading Post" amount=2 currentHigh=1
+     time=2026-12-04T11:16:20.863+02:00 level=INFO msg="auction: placing bid" store="Dustveil Trade Depot" amount=1 currentHigh=0
+     time=2026-12-04T11:16:19.113+02:00 level=WARN msg="auction: bid failed" err="POST /auction/bid: HTTP 400"
+     time=2026-12-04T11:16:19.362+02:00 level=WARN msg="auction: bid failed" err="POST /auction/bid: HTTP 429"
+     time=2026-12-04T11:17:12.861+02:00 level=INFO msg="contracts: submitting" supplier="Amber Supply Cooperative" category=PRODUCE tier=STANDARD
+     time=2026-12-04T11:17:36.877+02:00 level=INFO msg="game finished — disconnecting"

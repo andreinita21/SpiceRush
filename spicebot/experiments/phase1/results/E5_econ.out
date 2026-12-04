@@ -1,0 +1,53 @@
+reservation R=65.57  myopic optimum p*=43.0  revenue-max R/2=32.8  profit/customer/tick at p*=11.67
+
+[1] Monopoly zone pop=335: profit/tick by price
+   p=30: 2621/tick
+   p=36: 3541/tick
+   p=40: 3842/tick
+   p=43: 3910/tick
+   p=46: 3840/tick
+   p=50: 3522/tick
+
+[2] Duopoly (pop 400), rival fixed at 43: our cumulative profit by our price and horizon T (k credits)
+   our p  T=50      T=150     T=300     T=600     T=1800    
+   24     39        150       336       710       2204      
+   27     64        234       551       1187      3729      
+   30     84        289       695       1547      4957      
+   33     99        327       742       1755      5852      
+   36     109       349       755       1668      6204      
+   39     115       358       746       1547      4492      
+   41     117       357       728       1479      4256      
+   43     116       349       698       1397      4190      
+   46     113       331       642       1249      3975      
+
+[3] Symmetric equilibrium price by best-response iteration (static prices, grid 21..50)
+   n=2 T=50    eq price≈42  profit/store=117k  (if all stayed at 43: 116k)
+   n=2 T=150   eq price≈39  profit/store=340k  (if all stayed at 43: 349k)
+   n=2 T=300   eq price≈37  profit/store=652k  (if all stayed at 43: 698k)
+   n=2 T=600   eq price≈35  profit/store=1226k  (if all stayed at 43: 1397k)
+   n=2 T=1800  eq price≈32  profit/store=3216k  (if all stayed at 43: 4190k)
+   n=4 T=50    eq price≈41  profit/store=58k  (if all stayed at 43: 59k)
+   n=4 T=150   eq price≈37  profit/store=162k  (if all stayed at 43: 176k)
+   n=4 T=300   eq price≈33  profit/store=284k  (if all stayed at 43: 353k)
+   n=4 T=600   eq price≈31  profit/store=502k  (if all stayed at 43: 705k)
+   n=4 T=1800  eq price≈25  profit/store=770k  (if all stayed at 43: 2115k)
+
+[4] vs a starved rival (reference-bot style: 10 units/tick at price 27), pop 400, we price p with full stock
+   T=50: best p=42 profit=128k final ratings us=3.13 rival=2.01
+   T=300: best p=42 profit=1093k final ratings us=3.88 rival=0.50
+   T=1800: best p=43 profit=7444k final ratings us=5.00 rival=0.50
+
+[5] Stock-out cost: rating after T ticks with 0% fulfilment vs 100% (no price effect)
+   T=10: 0%→2.60   100%→3.04
+   T=25: 0%→2.00   100%→3.10
+   T=50: 0%→1.00   100%→3.20
+   T=100: 0%→0.50   100%→3.40
+
+[6] Supply overhead (per delivered unit) by contract duration D: run-to-expiry D/(D-1) vs cancel-one-tick-early (D-1.6)/(D-2)
+   D=2    expire=2.0000  cancel-early=nan
+   D=3    expire=1.5000  cancel-early=1.4000
+   D=4    expire=1.3333  cancel-early=1.2000
+   D=5    expire=1.2500  cancel-early=1.1333
+   D=10   expire=1.1111  cancel-early=1.0500
+   D=30   expire=1.0345  cancel-early=1.0143
+   D=180  expire=1.0056  cancel-early=1.0022

@@ -1,0 +1,32 @@
+upload: 200 {"mapId":2,"name":"ProbeGeo"}
+/game/map mapId: 2 data keys: ['outline', 'stores', 'zones']
+  data.stores[0]: {"name": "Goldsand Trading Post 2", "shelfCapacity": 310, "lng": 0.56882, "lat": 0.09165, "zones": ["Drywell Refuge 2"]}
+  data.zones[0]: {"name": "Sandsong Ridge 2", "population": 450, "c": "#617dd1", "center": [0.23436, 0.20128], "radiusMeters": 6441}
+  outline keys: ['name', 'sceneryThemeOverrides', 'description', 'bbox', 'boundary', 'silhouette', 'region', 'scenery']
+  stores with zones field: 24 of 24
+state stores sample (uploaded map names): ['Goldsand Trading Post 2', 'Dustveil Trade Depot 2', 'Addax Dry Goods 2'] count 24
+SSE replace: first stream alive? False | second status 200
+  reconnect rejected: 500 
+SSE reconnect statuses: [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 500]
+start-auction: HTTP 200 (6 ms)  
+batch 1: 4 rounds, deadlines equal=True: [(49, 'Ginger Salt Shop 2', ['Sandsong Ridge 2']), (50, 'Gazelle Supply Counter 2', ['Sandsong Ridge 2']), (51, 'Sandfire Exchange 2', ['Sandsong Ridge 2']), (52, 'Malachite Salt Shop 2', ['Flint Ridge 2', 'Sandsong Ridge 2'])]
+P1 Beta 500 on r3: HTTP 200 (12 ms)  
+P1 Alpha 3000 on r1: HTTP 200 (6 ms)  
+P1 Alpha 2000 on r2: HTTP 200 (10 ms)  
+P1 Alpha 1000 on r3 (third lead, cap is 2): HTTP 200 (7 ms)  
+batch 2: 3 rounds, deadlines equal=True: [(50, 'Gazelle Supply Counter 2', ['Sandsong Ridge 2']), (51, 'Sandfire Exchange 2', ['Sandsong Ridge 2']), (52, 'Malachite Salt Shop 2', ['Flint Ridge 2', 'Sandsong Ridge 2'])]
+P2 Delta 100 on s2: HTTP 400 (12 ms) {"code": "BID_TOO_LOW", "error": "Bid must exceed current high bid of 1000"} 
+P2 Gamma 60000 on s1: HTTP 200 (5 ms)  
+P2 Gamma 60000 on s2 (cannot afford both): HTTP 200 (6 ms)  
+P2 Epsilon 100000 on s3 (whole balance): HTTP 200 (4 ms)  
+batch 3: 2 rounds, deadlines equal=True: [(51, 'Sandfire Exchange 2', ['Sandsong Ridge 2']), (52, 'Malachite Salt Shop 2', ['Flint Ridge 2', 'Sandsong Ridge 2'])]
+  round 49 Ginger Salt Shop 2: winOutcome=HIGH_BIDDER currentLeader=Team Alpha high=3000 -> owner=Team Alpha
+  round 50 Gazelle Supply Counter 2: winOutcome=HIGH_BIDDER currentLeader=Team Gamma high=60000 -> owner=Team Gamma
+  round 51 Sandfire Exchange 2: winOutcome=FALLBACK currentLeader=Team Gamma high=60000 -> owner=Team Alpha
+  round 52 Malachite Salt Shop 2: winOutcome=HIGH_BIDDER currentLeader=Team Epsilon high=100000 -> owner=Team Epsilon
+  round 50 Gazelle Supply Counter 2: winOutcome=HIGH_BIDDER currentLeader=Team Gamma high=60000 -> owner=Team Gamma
+  round 51 Sandfire Exchange 2: winOutcome=FALLBACK currentLeader=Team Gamma high=60000 -> owner=Team Alpha
+  round 52 Malachite Salt Shop 2: winOutcome=HIGH_BIDDER currentLeader=Team Epsilon high=100000 -> owner=Team Epsilon
+balances: {'Team Alpha': 96000, 'Team Beta': 100000, 'Team Gamma': 40000, 'Team Delta': 100000, 'Team Epsilon': 0}
+cancel game: HTTP 200 (19 ms)  
+tick event after cancel: {"tick": 0, "phase": "FINISHED", "leaderboard": [{"teamName": "Team Beta", "score": 100000, "balance": 100000, "totalRevenue": 0, "classificationStatus": "DNQ", "dsqReason": null}, {"teamName": "Team 

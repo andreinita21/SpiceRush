@@ -1,0 +1,121 @@
+game 2
+auctionSettings {'startingBalance': 100000, 'roundDurationSeconds': 3, 'pollIntervalMs': 250, 'bidCooldownMs': 500, 'maxStoresPerTeam': 2, 'minBid': 1, 'maxBid': 1000000}
+me Team Alpha: HTTP 200 (1 ms) {"teamName": "Team Alpha", "displayName": "Team Alpha", "balance": 0} 
+me Team Beta: HTTP 200 (1 ms) {"teamName": "Team Beta", "displayName": "Team Beta", "balance": 0} 
+me Team Gamma: HTTP 200 (1 ms) {"teamName": "Team Gamma", "displayName": "Team Gamma", "balance": 0} 
+me Team Delta: HTTP 200 (1 ms) {"teamName": "Team Delta", "displayName": "Team Delta", "balance": 0} 
+me Team Epsilon: HTTP 200 (1 ms) {"teamName": "Team Epsilon", "displayName": "Team Epsilon", "balance": 0} 
+me Team Zeta: HTTP 200 (1 ms) {"teamName": "Team Zeta", "displayName": "Team Zeta", "balance": 0} 
+me Team Eta: HTTP 200 (1 ms) {"teamName": "Team Eta", "displayName": "Eta Probe", "balance": 0} 
+alpha snapshot events: [('tick', '{"tick": 0, "phase": "LOBBY", "leaderboard": [{"teamName": "Team Alpha", "score": 0, "balance": 0, "totalRevenue": 0, "classificationStatus": null, "dsqReason":'), ('market', '{"stores": []}'), ('contracts', '{"contracts": []}')]
+display name: HTTP 200 (9 ms) {"teamName": "Team Eta", "displayName": "Eta Probe", "balance": 0} 
+display name dup: HTTP 409 (5 ms) {"code": "DISPLAY_NAME_TAKEN", "error": "Display name is already used or reserved by another team"} 
+lobbyTeams [{'connected': True, 'displayName': 'Team Alpha', 'name': 'Team Alpha'}, {'connected': True, 'displayName': 'Team Beta', 'name': 'Team Beta'}, {'connected': True, 'displayName': 'Team Gamma', 'name': 'Team Gamma'}, {'connected': True, 'displayName': 'Team Delta', 'name': 'Team Delta'}, {'connected': True, 'displayName': 'Team Epsilon', 'name': 'Team Epsilon'}, {'connected': True, 'displayName': 'Team Zeta', 'name': 'Team Zeta'}, {'connected': True, 'displayName': 'Eta Probe', 'name': 'Team Eta'}, {'connected': False, 'displayName': 'Ruthless Solo', 'name': 'Team Theta'}]
+start-auction: HTTP 200 (9 ms)  
+first OPEN event: {"roundId": 25, "storeName": "Sandgrouse Caravan Market", "shelfCapacity": 310, "currentHighBid": 0, "currentLeader": null, "endsAtEpochMs": 1796375534535, "restricted": false, "status": "OPEN", "zoneNames": ["Drywell Refuge"], "winOutcome": null}
+LATE Zeta bid 30ms after deadline (expect 409 expired/closed): HTTP 409 (8 ms) {"code": "NO_OPEN_ROUND", "error": "No open auction round with that id"} 
+[Mirage Trading Post] Zeta 500: HTTP 200 (7 ms)  
+[Mirage Trading Post] Team Beta 1000: HTTP 200 (4 ms)  
+[Dustveil Trade Depot] Zeta 500: HTTP 200 (6 ms)  
+[Dustveil Trade Depot] Team Gamma 1000: HTTP 200 (4 ms)  
+[Aloe Water Market] Zeta 500: HTTP 200 (6 ms)  
+[Aloe Water Market] Team Epsilon 1000: HTTP 200 (4 ms)  
+[Ginger Salt Shop] Zeta 500: HTTP 200 (6 ms)  
+[Ginger Salt Shop] Team Delta 1000: HTTP 200 (4 ms)  
+[White Cliff Caravan Market] Zeta 500: HTTP 200 (7 ms)  
+[White Cliff Caravan Market] Team Alpha 1000: HTTP 200 (5 ms)  
+[Goldsand Trading Post] Zeta 500: HTTP 200 (6 ms)  
+[Goldsand Trading Post] Team Epsilon 1000: HTTP 200 (5 ms)  
+[Sunstone Trading Post] Zeta 500: HTTP 200 (6 ms)  
+[Sunstone Trading Post] Alpha SNIPE at T-23ms: HTTP 200 (12 ms)  
+  >> snipe sent 23 ms before deadline -> HTTP 200 None in 12 ms
+[Juniper Water Market] Zeta 500: HTTP 200 (6 ms)  
+[Juniper Water Market] Team Beta 1000: HTTP 200 (4 ms)  
+T1 Delta 100: HTTP 200 (5 ms)  
+T1 Delta 200 immediately (expect 429 cooldown): HTTP 429 (1 ms) {"retryAfterMs": 497, "code": "BID_RATE_LIMITED", "error": "Wait before bidding again"} {'retry-after': '1', 'x-limit-budget': 'auction_bid'}
+T1 Beta 100 (expect 400 BID_TOO_LOW): HTTP 409 (4 ms) {"code": "STORE_LIMIT_REACHED", "error": "Team has reached the store ownership limit"} 
+T1 Beta 150 immediately (expect 429: rejected attempt consumed cooldown): HTTP 429 (1 ms) {"retryAfterMs": 496, "code": "BID_RATE_LIMITED", "error": "Wait before bidding again"} {'retry-after': '1', 'x-limit-budget': 'auction_bid'}
+T1 Gamma decimal (expect 400): HTTP 400 (2 ms) {"error": "amount must be an integer JSON number"} 
+T1 Gamma right after malformed (expect 429 if malformed consumed cooldown): HTTP 429 (1 ms) {"retryAfterMs": 498, "code": "BID_RATE_LIMITED", "error": "Wait before bidding again"} {'retry-after': '1', 'x-limit-budget': 'auction_bid'}
+T1 Epsilon > balance (expect 400 INSUFFICIENT_FUNDS): HTTP 409 (4 ms) {"code": "STORE_LIMIT_REACHED", "error": "Team has reached the store ownership limit"} 
+T1 Zeta > maxBid (expect 400 BID_OUT_OF_RANGE): HTTP 400 (3 ms) {"code": "BID_OUT_OF_RANGE", "error": "Bid must be between 1 and 1000000"} 
+T1 Delta 200 (expect 409 ALREADY_LEADING): HTTP 409 (7 ms) {"code": "ALREADY_LEADING", "error": "Team is already leading this auction"} 
+T1 Zeta wrong round (expect 409 NO_OPEN_ROUND): HTTP 409 (3 ms) {"code": "NO_OPEN_ROUND", "error": "No open auction round with that id"} 
+T1 Beta string amount (expect 400): HTTP 400 (2 ms) {"error": "amount must be an integer JSON number"} 
+T1 Beta amount 0 (expect 400 validation): HTTP 400 (9 ms) {"errors": {"amount": "bid amount must be at least 1"}} 
+T1 Beta missing amount (expect 400): HTTP 400 (10 ms) {"error": "amount must be an integer JSON number"} 
+CAP Delta at store cap (expect 409 STORE_LIMIT_REACHED): HTTP 409 (5 ms) {"code": "STORE_LIMIT_REACHED", "error": "Team has reached the store ownership limit"} 
+price during AUCTION on owned store (expect 200): HTTP 200 (3 ms)  
+price on someone else's store (expect 400): HTTP 400 (2 ms) {"error": "Team does not own store 10"} 
+price bad category (expect 400): HTTP 400 (2 ms) {"error": "Unknown product category and quality tier: SPICE/STANDARD"} 
+price 0 (expect 400): HTTP 400 (2 ms) {"errors": {"price": "price must be at least 1"}} 
+price decimal (expect 400): HTTP 400 (1 ms) {"error": "price must be an integer JSON number"} 
+GET own store during auction: HTTP 200 (2 ms) {"id": 10, "name": "Ginger Salt Shop", "rating": 3.0, "shelfCapacity": 440, "owner": "Team Delta", "inventory": [], "pricing": [{"price": 45, "qualityTier": "STANDARD", "productCategory": "PRODUCE"}], "financials": null} 
+GET rival store during auction: HTTP 200 (1 ms) {"id": 10, "name": "Ginger Salt Shop", "rating": 3.0, "shelfCapacity": 440, "owner": "Team Delta", "financials": null} 
+[Malachite Salt Shop] Zeta 500: HTTP 200 (6 ms)  
+[Malachite Salt Shop] Team Gamma 1000: HTTP 200 (4 ms)  
+auction took 77.5s; event arrival lag after round start (ms): min=2 max=264
+winOutcomes: {'NO_BIDS': 14, 'HIGH_BIDDER': 10}
+sample CLOSED event: {"roundId": 25, "storeName": "Sandgrouse Caravan Market", "shelfCapacity": 310, "currentHighBid": 0, "currentLeader": null, "endsAtEpochMs": 1796375534535, "restricted": false, "status": "CLOSED", "zoneNames": ["Drywell Refuge"], "winOutcome": "NO_BIDS"}
+phase PLAYING observed 261 ms after last round deadline; tick=0
+owners: {'Goldsand Trading Post': 'Team Epsilon', 'Dustveil Trade Depot': 'Team Gamma', 'Aloe Water Market': 'Team Epsilon', 'Sunstone Trading Post': 'Team Alpha', 'Juniper Water Market': 'Team Beta', 'White Cliff Caravan Market': 'Team Alpha', 'Ginger Salt Shop': 'Team Delta', 'Gazelle Supply Counter': 'Team Delta', 'Mirage Trading Post': 'Team Beta', 'Malachite Salt Shop': 'Team Gamma'}
+balances: {'Team Alpha': 98000, 'Team Beta': 98000, 'Team Gamma': 98000, 'Team Delta': 98900, 'Team Epsilon': 98000, 'Team Zeta': 100000, 'Team Eta': 100000}
+stale keep-alive reconnects so far: {'Team Alpha': 0, 'Team Beta': 0, 'Team Gamma': 0, 'Team Delta': 0, 'Team Epsilon': 0, 'Team Zeta': 0, 'Team Eta': 1, 'Team Theta': 0}
+tick-0 actions took 29 ms; tick now 0
+probe duration 9999: HTTP 400 (2 ms) {"error": "Contract duration must not exceed the limit of 4 ticks"} 
+probe price below list: HTTP 400 (1 ms) {"error": "offeredPrice must be at least the supplier's listed price of 18"} 
+probe qty over capacity: HTTP 400 (2 ms) {"error": "Quantity per tick must not exceed supplier capacity of 593"} 
+probe unknown supplier: HTTP 409 (2 ms) {"code": "OUTSIDE_GAME_MAP", "error": "Supplier is outside the selected game map"} 
+probe not-owned store: HTTP 400 (1 ms) {"error": "Team does not own store 7"} 
+probe decimal qty: HTTP 400 (1 ms) {"error": "quantityPerTick must be an integer JSON number"} 
+probe missing field: HTTP 400 (1 ms) {"error": "durationTicks must be an integer JSON number"} 
+probe unaffordable: HTTP 400 (2 ms) {"error": "Insufficient balance: need 3172000000"} 
+probe storeless team contract: HTTP 400 (1 ms) {"error": "Team does not own store 9"} 
+probe bid during PLAYING: HTTP 409 (1 ms) {"code": "WRONG_PHASE", "error": "Bidding is only available during AUCTION"} 
+probe display name during PLAYING: HTTP 409 (1 ms) {"error": "Display names can only be changed in the lobby"} 
+suppliers at tick 0: HTTP 200 (0 ms) [[1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0]] 
+tick 1: OK phase=PLAYING sold={'Ginger Salt Shop': 0, 'Gazelle Supply Counter': 0, 'Malachite Salt Shop': 0, 'Dustveil Trade Depot': 0, 'Sunstone Trading Post': 0, 'White Cliff Caravan Market': 0, 'Mirage Trading Post': 0, 'Juniper Water Market': 0, 'Aloe Water Market': 0, 'Goldsand Trading Post': 0}
+  >> tick1 ratings: {"Ginger Salt Shop": 2.96, "Gazelle Supply Counter": 2.96, "Malachite Salt Shop": 2.96, "Dustveil Trade Depot": 2.96, "Sunstone Trading Post": 3.0, "White Cliff Caravan Market": 2.96, "Mirage Trading Post": 2.96, "Juniper Water Market": 2.96, "Aloe Water Market": 2.96, "Goldsand Trading Post": 2.96}
+contracts event (Alpha) after tick 1: {"contracts": [{"contractId": 1, "supplierId": 2, "supplierName": "Sandfire Spice Company", "storeId": 9, "quantityPerTick": 150, "offeredPrice": 18, "durationTicks": 4, "startTick": 1, "endTick": 4, "status": "ACTIVE"}]}
+contracts event (Epsilon) after tick 1: {"contracts": [{"contractId": 6, "supplierId": 4, "supplierName": "Mirage Caravan", "storeId": 5, "quantityPerTick": 50, "offeredPrice": 19, "durationTicks": 2, "startTick": 1, "endTick": 2, "status": "ACTIVE"}, {"contractId": 7, "supplierId": 6, "supplierName": "Dawnfire Caravan", "storeId": 1, "quantityPerTick": 30, "offeredPrice": 30, "durationTicks": 4, "startTick": 1, "endTick": 4, "status": "ACTIVE"}], "expired": [5]}
+contracts event (Beta) after tick 1: {"contracts": [{"contractId": 2, "supplierId": 2, "supplierName": "Sandfire Spice Company", "storeId": 7, "quantityPerTick": 200, "offeredPrice": 18, "durationTicks": 4, "startTick": null, "endTick": 4, "status": "QUEUED"}, {"contractId": 8, "supplierId": 4, "supplierName": "Mirage Caravan", "storeId": 7, "quantityPerTick": 40, "offeredPrice": 19, "durationTicks": 4, "startTick": 1, "endTick": 4, "status": "ACTIVE"}]}
+market event (Alpha): {"stores": [{"storeId": 6, "storeName": "Sunstone Trading Post", "rating": 3.0, "shelfCapacity": 400, "usedShelfSpace": 0, "inventory": []}, {"storeId": 9, "storeName": "White Cliff Caravan Market", "rating": 2.96, "shelfCapacity": 400, "usedShelfSpace": 0, "inventory": []}]}
+suppliers after tick 1: [(1, 0), (2, 550), (3, 300), (4, 150), (5, 0), (6, 30), (7, 0)]
+tick 2: OK phase=PLAYING sold={'Ginger Salt Shop': 71, 'Gazelle Supply Counter': 5, 'Malachite Salt Shop': 60, 'Dustveil Trade Depot': 0, 'Sunstone Trading Post': 0, 'White Cliff Caravan Market': 78, 'Mirage Trading Post': 0, 'Juniper Water Market': 40, 'Aloe Water Market': 50, 'Goldsand Trading Post': 30}
+  >> cancel QUEUED c2 (Beta, 200x18xDM): HTTP 200 None server refund=11520 model refund=11520 (status was live, start=None)
+GET own store: {"id": 9, "name": "White Cliff Caravan Market", "rating": 2.964, "shelfCapacity": 400, "owner": "Team Alpha", "inventory": [{"quantity": 72, "qualityTier": "STANDARD", "productCategory": "PRODUCE"}], "pricing": [{"price": 40, "qualityTier": "STANDARD", "productCategory": "PRODUCE"}], "financials": null}
+GET rival store as player: {"id": 9, "name": "White Cliff Caravan Market", "rating": 2.964, "shelfCapacity": 400, "owner": "Team Alpha", "financials": null}
+state store entry (own): {"id": 9, "name": "White Cliff Caravan Market", "rating": 2.964, "owner": "Team Alpha", "pricing": [{"price": 40, "qualityTier": "STANDARD", "productCategory": "PRODUCE"}], "financials": null}
+state store entry (rival): {"id": 7, "name": "Juniper Water Market", "rating": 2.929259259259259, "owner": "Team Beta", "pricing": null, "financials": null}
+tick 3: OK phase=PLAYING sold={'Ginger Salt Shop': 71, 'Gazelle Supply Counter': 5, 'Malachite Salt Shop': 60, 'Dustveil Trade Depot': 0, 'Sunstone Trading Post': 0, 'White Cliff Caravan Market': 78, 'Mirage Trading Post': 0, 'Juniper Water Market': 40, 'Aloe Water Market': 0, 'Goldsand Trading Post': 30}
+  >> cancel ACTIVE c4 (Gamma, 60x19xDM) after tick 3: HTTP 200 None server refund=1824 model refund=1824 (status was live, start=1)
+double cancel (expect 409): HTTP 409 (3 ms) {"error": "Contract already CANCELLED"} 
+cancel someone else's contract (expect 400): HTTP 400 (3 ms) {"error": "Contract does not belong to this team"} 
+cancel unknown contract (expect 400): HTTP 400 (2 ms) {"error": "Contract not found: 999999"} 
+  >> cancel ACTIVE c9 (Delta, 300x22xDM) after tick 3: HTTP 200 None server refund=10560 model refund=10560 (status was live, start=1)
+tick 4: OK phase=PLAYING sold={'Ginger Salt Shop': 72, 'Gazelle Supply Counter': 5, 'Malachite Salt Shop': 0, 'Dustveil Trade Depot': 0, 'Sunstone Trading Post': 78, 'White Cliff Caravan Market': 79, 'Mirage Trading Post': 0, 'Juniper Water Market': 40, 'Aloe Water Market': 0, 'Goldsand Trading Post': 30}
+tick 5: OK phase=PLAYING sold={'Ginger Salt Shop': 72, 'Gazelle Supply Counter': 5, 'Malachite Salt Shop': 0, 'Dustveil Trade Depot': 0, 'Sunstone Trading Post': 79, 'White Cliff Caravan Market': 79, 'Mirage Trading Post': 0, 'Juniper Water Market': 120, 'Aloe Water Market': 0, 'Goldsand Trading Post': 30}
+tick 6: OK phase=PLAYING sold={'Ginger Salt Shop': 72, 'Gazelle Supply Counter': 5, 'Malachite Salt Shop': 0, 'Dustveil Trade Depot': 0, 'Sunstone Trading Post': 80, 'White Cliff Caravan Market': 80, 'Mirage Trading Post': 0, 'Juniper Water Market': 120, 'Aloe Water Market': 0, 'Goldsand Trading Post': 30}
+tick 10: OK phase=PLAYING sold={'Ginger Salt Shop': 75, 'Gazelle Supply Counter': 5, 'Malachite Salt Shop': 0, 'Dustveil Trade Depot': 0, 'Sunstone Trading Post': 0, 'White Cliff Caravan Market': 82, 'Mirage Trading Post': 0, 'Juniper Water Market': 120, 'Aloe Water Market': 0, 'Goldsand Trading Post': 30}
+tick 20: OK phase=PLAYING sold={'Ginger Salt Shop': 81, 'Gazelle Supply Counter': 5, 'Malachite Salt Shop': 0, 'Dustveil Trade Depot': 0, 'Sunstone Trading Post': 0, 'White Cliff Caravan Market': 91, 'Mirage Trading Post': 0, 'Juniper Water Market': 120, 'Aloe Water Market': 0, 'Goldsand Trading Post': 30}
+tick 30: OK phase=PLAYING sold={'Ginger Salt Shop': 88, 'Gazelle Supply Counter': 5, 'Malachite Salt Shop': 0, 'Dustveil Trade Depot': 0, 'Sunstone Trading Post': 0, 'White Cliff Caravan Market': 103, 'Mirage Trading Post': 0, 'Juniper Water Market': 120, 'Aloe Water Market': 0, 'Goldsand Trading Post': 30}
+tick 40: OK phase=FINISHED sold={'Ginger Salt Shop': 96, 'Gazelle Supply Counter': 5, 'Malachite Salt Shop': 0, 'Dustveil Trade Depot': 0, 'Sunstone Trading Post': 50, 'White Cliff Caravan Market': 116, 'Mirage Trading Post': 0, 'Juniper Water Market': 120, 'Aloe Water Market': 0, 'Goldsand Trading Post': 30}
+tick intervals (ms): [1001, 991, 1004, 1001, 996, 1003, 1008, 992, 1001, 1007, 996, 1005] ...
+first tick arrived 511 ms after PLAYING observed, 772 ms after last auction deadline
+ticks with mismatches: 0 of 40
+final leaderboard: [{"teamName": "Team Epsilon", "balance": 115540, "score": 115540, "totalRevenue": 58550}, {"teamName": "Team Beta", "balance": 106120, "score": 106120, "totalRevenue": 146520}, {"teamName": "Team Delta", "balance": 93760, "score": 104452, "totalRevenue": 156300}, {"classificationStatus": "DNQ", "score": 100000, "teamName": "Team Zeta", "balance": 100000, "totalRevenue": 0}, {"classificationStatus": "DNQ", "score": 100000, "teamName": "Team Eta", "balance": 100000, "totalRevenue": 0}, {"classificationStatus": "DNS", "score": 100000, "teamName": "Team Theta", "balance": 100000, "totalRevenue": 0}, {"teamName": "Team Gamma", "balance": 98864, "score": 98864, "totalRevenue": 3600}, {"teamName": "Team Alpha", "balance": 71400, "score": 78976, "totalRevenue": 162680}]
+model scores: {'Team Alpha': 78976, 'Team Beta': 106120, 'Team Gamma': 98864, 'Team Delta': 104452, 'Team Epsilon': 115540, 'Team Zeta': 100000, 'Team Eta': 100000, 'Team Theta': 100000}
+final contracts (Alpha): {"contracts": [{"contractId": 59, "supplierId": 3, "supplierName": "Lantern Carriers", "storeId": 6, "quantityPerTick": 50, "offeredPrice": 22, "durationTicks": 4, "startTick": 38, "endTick": 41, "status": "ACTIVE"}, {"contractId": 60, "supplierId": 3, "supplierName": "Lantern Carriers", "storeId": 6, "quantityPerTick": 10, "offeredPrice": 22, "durationTicks": 4, "startTick": 40, "endTick": 43, "status": "ACTIVE"}], "expired": [55]}
+post-finish contract: HTTP 409 (4 ms) {"code": "WRONG_PHASE", "error": "Supplier contracts are only available during PLAYING"} 
+post-finish price: HTTP 409 (2 ms) {"code": "WRONG_PHASE", "error": "Prices can only change during AUCTION or PLAYING"} 
+post-finish state phase: HTTP 200 (0 ms) {"phase": "FINISHED", "tick": 40} 
+results standings: [{"rank": 1, "teamId": 5, "teamName": "Team Epsilon", "active": true, "finalScore": 115540, "balance": 115540, "totalRevenue": 58550, "inventoryValue": 0, "contractRefundValue": 0, "ownedStores": 2}, {"rank": 2, "teamId": 2, "teamName": "Team Beta", "active": true, "finalScore": 106120, "balance": 106120, "totalRevenue": 146520, "inventoryValue": 0, "contractRefundValue": 0, "ownedStores": 2}, {"rank": 3, "teamId": 4, "teamName": "Team Delta", "active": true, "finalScore": 104452, "balance": 93760, "totalRevenue": 156300, "inventoryValue": 10692, "contractRefundValue": 0, "ownedStores": 2}, {"rank": 4, "teamId": 7, "teamName": "Team Zeta", "active": true, "finalScore": 100000, "balance": 100000, "totalRevenue": 0, "inventoryValue": 0, "contractRefundValue": 0, "ownedStores": 0}, {"rank": 4, "teamId": 8, "teamName": "Team Eta", "active": true, "finalScore": 100000, "balance": 100000, "totalRevenue": 0, "inventoryValue": 0, "contractRefundValue": 0, "ownedStores": 0}, {"rank": 4, "teamId": 9, "teamName": "Team Theta", "active": false, "finalScore": 100000, "balance": 100000, "totalRevenue": 0, "inventoryValue": 0, "contractRefundValue": 0, "ownedStores": 0}, {"rank": 7, "teamId": 3, "teamName": "Team Gamma", "active": true, "finalScore": 98864, "balance": 98864, "totalRevenue": 3600, "inventoryValue": 0, "contractRefundValue": 0, "ownedStores": 2}, {"rank": 8, "teamId": 1, "teamName": "Team Alpha", "active": true, "finalScore": 78976, "balance": 71400, "totalRevenue": 162680, "inventoryValue": 5112, "contractRefundValue": 2464, "ownedStores": 2}]
+game status teams: null
+lobby classification: [('Team Alpha', None), ('Team Beta', None), ('Team Gamma', None), ('Team Delta', None), ('Team Epsilon', None), ('Team Zeta', None), ('Team Eta', None), ('Team Theta', None)]
+
+FINDINGS:
+ - snipe sent 23 ms before deadline -> HTTP 200 None in 12 ms
+ - tick1 ratings: {"Ginger Salt Shop": 2.96, "Gazelle Supply Counter": 2.96, "Malachite Salt Shop": 2.96, "Dustveil Trade Depot": 2.96, "Sunstone Trading Post": 3.0, "White Cliff Caravan Market": 2.96, "Mirage Trading Post": 2.96, "Juniper Water Market": 2.96, "Aloe Water Market": 2.96, "Goldsand Trading Post": 2.96}
+ - cancel QUEUED c2 (Beta, 200x18xDM): HTTP 200 None server refund=11520 model refund=11520 (status was live, start=None)
+ - cancel ACTIVE c4 (Gamma, 60x19xDM) after tick 3: HTTP 200 None server refund=1824 model refund=1824 (status was live, start=1)
+ - cancel ACTIVE c9 (Delta, 300x22xDM) after tick 3: HTTP 200 None server refund=10560 model refund=10560 (status was live, start=1)
