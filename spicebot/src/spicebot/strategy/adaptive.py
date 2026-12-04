@@ -1,0 +1,631 @@
+"""Adaptive strategy: the baseline plus measures whose effect was measured in the simulator.
+
+Every addition has its own switch in ``[strategy.adaptive]``; with all of them off this agent
+behaves exactly like the baseline, which is how each one is evaluated (docs/BENCHMARKS.md).
+
+* **Contract rolling.** A contract is replaced two ticks before its end and cancelled one tick
+  before it, once the replacement is delivering. The refund for the unused part is worth more
+  than the final delivery, so each delivered unit costs less (docs/FINANCIAL_STRATEGY.md).
+* **Cash-aware contract length.** When cash cannot pay the longest contract for all the units
+  needed, sign shorter contracts for the full quantity instead of long ones for part of it.
+* **Pricing for rating.** A lower price than the rivals in a zone raises our rating and so our
+  share of that zone's customers for the rest of the game. The price is chosen to maximise this
+  tick's profit plus the estimated value of the rating change. What rivals charge is not
+  published; it is inferred each tick from how our own rating moved.
+* **Several rounds open at once.** Only one bid fits in the last moments of a batch, so the
+  decisive bid goes to the best store on offer; zone-mates that already have a bidder count as
+  competitors when a store is valued.
+* **Never without a store.** A team without a store is DNQ and ranks below every classified
+  team in the combined standings. For a first store, what we are prepared to pay rises with the
+  shortage of stores, up to everything we can spend. What we actually bid stays just above the
+  visible bid until there is evidence that this is not enough: each last-moment bid that loses
+  raises the next one, and when the stores left no longer cover the teams without one the bid
+  is the whole amount.
+* **Learning demand.** How much a customer buys and the price nobody pays are hidden settings.
+  The documented defaults are used as a starting belief only: the first prices are cautious and
+  differ between stores, and from then on the demand curve measured from our own sales replaces
+  the belief (:mod:`spicebot.strategy.estimator`).
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, replace
+from typing import Any
+
+from spicebot.api.contract import MAX_RETAIL_PRICE, PHASE_PLAYING
+from spicebot.config import parse_section, setting
+from spicebot.core.model import CancelContract, ContractInfo, Observation, RoundInfo
+from spicebot.rules.formulas import (
+    allocate_stock,
+    customers_for,
+    demand_fraction,
+    demand_pool,
+    fulfillment_delta,
+    jround,
+    reservation_price,
+)
+from spicebot.strategy.baseline import BaselineAgent, BaselineConfig
+from spicebot.strategy.estimator import DemandEstimator
+from spicebot.strategy.forecast import total_willing, zone_pools
+
+
+@dataclass(frozen=True, slots=True)
+class AdaptiveConfig(BaselineConfig):
+    roll_contracts: bool = setting()
+    min_roll_duration: int = setting(ge=2)
+    cash_aware_duration: bool = setting()
+    rating_weight: float = setting(ge=0)
+    assumed_ticks: int = setting(ge=1)
+    rival_price_memory: float = setting(ge=0, le=1)
+    min_margin: float = setting(ge=0)
+    parallel_select: bool = setting()
+    max_reserve_share: float = setting(ge=0, le=1)
+    last_resort_reserve_share: float = setting(ge=0, le=1)
+    first_store_cover: float = setting(ge=1)
+    loss_escalation: float = setting(ge=0, le=1)
+    learn_demand: bool = setting()
+    demand_min_spread: float = setting(gt=0)
+    initial_markup: float = setting(gt=0, le=1)
+    initial_supply_share: float = setting(gt=0, le=1)
+    sold_out_step: float = setting(gt=0, le=1)
+
+    @classmethod
+    def from_strategy(cls, strategy: Mapping[str, Any]) -> AdaptiveConfig:
+        """``[strategy.adaptive]`` laid over ``[strategy.baseline]``: shared behaviour keeps the
+        baseline's values unless the adaptive table overrides them."""
+        merged = {**strategy.get("baseline", {}), **strategy.get("adaptive", {})}
+        return parse_section("strategy.adaptive", cls, merged)
+
+
+@dataclass(frozen=True, slots=True)
+class _Rival:
+    """Another store selling in one of our zones. ``price`` is known only for our own stores."""
+
+    pool: int
+    price: int | None
+
+
+@dataclass(frozen=True, slots=True)
+class _Memo:
+    """What we set and expected for one store, kept one tick to read the rating change against."""
+
+    tick: int
+    price: int
+    stock: int
+    rating: float
+    customers: float
+    pools: tuple[int, ...]
+    rivals: tuple[tuple[_Rival, ...], ...]
+
+
+class AdaptiveAgent(BaselineAgent):
+    name = "adaptive"
+
+    def __init__(self, cfg: AdaptiveConfig) -> None:
+        super().__init__(cfg)
+        self.cfg: AdaptiveConfig = cfg
+        self._rival_price: dict[int, float] = {}  # our store id -> effective price of its rivals
+        self._memo: dict[int, _Memo] = {}
+        self._demand: DemandEstimator | None = None
+        self._sold_out_at: dict[int, int] = {}  # store id -> price at which its shelf emptied last tick
+        self._last_tick = -1
+        self._awaited: set[int] = set()  # stores with a decisive bid of ours whose round is not closed yet
+        self._lost_bids = 0
+        self._rounds_seen = 0
+
+    # ------------------------------------------------------------------ auction
+
+    def auction_bid(self, obs: Observation, rnd: RoundInfo, *, final: bool) -> int | None:
+        if obs.auction is None:
+            return None
+        self._count_lost_bids(obs)
+        amount = self._choose_bid(obs, rnd, final=final)
+        if amount is not None and final and rnd.store_id is not None:
+            self._awaited.add(rnd.store_id)
+        return amount
+
+    def _choose_bid(self, obs: Observation, rnd: RoundInfo, *, final: bool) -> int | None:
+        assert obs.auction is not None
+        ceiling, push = self._first_store_pressure(obs)
+        if not self.cfg.parallel_select or len(obs.open_rounds) <= 1:
+            return self._sealed_bid(obs, rnd, ceiling, push) if final else None
+        leading = [r for r in obs.open_rounds if r.leader == obs.me]
+        wanted = obs.auction.max_stores_per_team - len(obs.my_store_ids) - len(leading)
+        if wanted <= 0:
+            return None
+        offers = []
+        for r in obs.open_rounds:
+            amount = self._sealed_bid(obs, r, ceiling, push)
+            if amount is not None:
+                quality = self._quality(obs, r)
+                # When we must win, the store most likely to be won comes first; otherwise the best.
+                key = (r.high_bid, -quality) if push >= 1.0 else (-quality, r.high_bid)
+                offers.append((key, r.round_id, amount))
+        offers.sort()
+        if not offers:
+            return None
+        if final:
+            # One bid fits before the deadline: it goes to the first choice.
+            return offers[0][2] if offers[0][1] == rnd.round_id else None
+        if push >= 1.0 and not leading:
+            # Nothing is reserved while several rounds are open and a bid we cannot pay at closing
+            # falls to the next bidder, so a full bid on a second round is a free safety net.
+            return offers[-1][2] if len(offers) >= 2 and offers[-1][1] == rnd.round_id else None
+        # Earlier, rivals can still answer. Use that time for a second store, keeping the
+        # unanswerable last-moment bid for the best one.
+        if wanted >= 2 and not leading and len(offers) >= 2 and offers[1][1] == rnd.round_id:
+            return offers[1][2]
+        return None
+
+    def _count_lost_bids(self, obs: Observation) -> None:
+        if obs.rounds_closed < self._rounds_seen:  # a new auction
+            self._awaited, self._lost_bids = set(), 0
+        self._rounds_seen = obs.rounds_closed
+        for store_id in [s for s in self._awaited if s in obs.auctioned_store_ids]:
+            self._awaited.discard(store_id)
+            store = obs.stores.get(store_id)
+            if store is None or store.owner != obs.me:
+                self._lost_bids += 1
+
+    def _first_store_pressure(self, obs: Observation) -> tuple[float, float]:
+        """(ceiling, push), both from 0 to 1, for a team that has no store yet.
+
+        ``ceiling`` raises what we are prepared to pay from the usual share of our cash (0) to all
+        of it (1). ``push`` says how much of the gap between the visible bid and that ceiling we
+        actually bid (0 = a small step over the visible bid).
+
+        Losing a decisive bid is the evidence that rivals bid in the last moments too, and it
+        matters only when stores are short: with plenty of rounds left it is just a lost lottery.
+        When fewer stores are left than teams without one, somebody will end with none: we take
+        the next store at whatever it costs, and after one lost bid we stop trying to be cheap.
+        """
+        if obs.my_store_ids or self.cfg.first_store_cover <= 1.0:
+            return 0.0, 0.0
+        supply = len(obs.stores) - obs.rounds_closed  # rounds open now and still to come
+        owners = {s.owner for s in obs.stores.values() if s.owner is not None}
+        storeless = max(1, obs.team_count - len(owners))  # includes us
+        cover = supply / storeless
+        if cover < 1.0:
+            return 1.0, 1.0 if self._lost_bids else 0.0
+        span = self.cfg.first_store_cover - 1.0
+        shortage = max(0.0, min(1.0, (self.cfg.first_store_cover - cover) / span))
+        evidence = shortage * min(1.0, self._lost_bids * self.cfg.loss_escalation)
+        return evidence, evidence
+
+    def _sealed_bid(self, obs: Observation, rnd: RoundInfo, ceiling: float, push: float) -> int | None:
+        """The bid to place when rivals can no longer react."""
+        if ceiling <= 0.0 and push <= 0.0:
+            return super().auction_bid(obs, rnd, final=True)
+        rules = obs.auction
+        if rules is None or rnd.leader == obs.me:
+            return None
+        quality = self._quality(obs, rnd)
+        need = max(ceiling, push)
+        # Working capital matters less the closer we are to ending without a store, but a store
+        # with no cash at all cannot buy its first goods: the last-resort reserve is what sales
+        # can grow back from (measured in E13: without it the round ends near zero).
+        reserve = self._reserve(obs, 1)
+        last_resort = min(reserve, math.floor(self.cfg.last_resort_reserve_share * obs.balance))
+        spendable = obs.balance - math.floor((1.0 - need) * reserve + need * last_resort)
+        if spendable < rules.min_bid:
+            spendable = obs.balance
+        share = self.cfg.share_first + (self.cfg.must_win_share - self.cfg.share_first) * need
+        share *= quality + (1.0 - quality) * need  # the shortage, not the store, sets the ceiling
+        limit = min(math.floor(spendable * share), rules.max_bid, obs.balance)
+        step = max(1, round(limit * self.cfg.raise_fraction))
+        floor = rnd.high_bid + step
+        amount = floor + push * max(0, limit - floor)
+        if push > 0:
+            seen = math.ceil(self.cfg.urgent_markup * max(obs.closing_bids, default=0))
+            amount = max(amount, min(seen, limit))
+        amount = int(min(limit, max(rules.min_bid, amount)))
+        return amount if amount >= rules.min_bid and amount > rnd.high_bid else None
+
+    def _reserve(self, obs: Observation, stores: int) -> int:
+        # Where goods are dear compared with the budget, the usual reserve would leave nothing to
+        # bid with; contracts are then sized to the cash there is (see ``_duration``).
+        return min(super()._reserve(obs, stores), math.floor(self.cfg.max_reserve_share * obs.balance))
+
+    def _appeal(self, obs: Observation, zone_names: Sequence[str], store_id: int | None) -> float:
+        if not self.cfg.parallel_select or len(obs.open_rounds) <= 1:
+            return super()._appeal(obs, zone_names, store_id)
+        # Zone-mates on offer right now: a visible bidder means a competitor, whoever it is.
+        bid_on = {r.store_id for r in obs.open_rounds if r.leader is not None}
+        on_offer = {r.store_id for r in obs.open_rounds}
+        by_name = {z.name: z for z in obs.zones.values()}
+        remaining = max(1, len(obs.stores) - len(obs.auctioned_store_ids) - 1)
+        fill = min(1.0, self._rival_open_slots(obs) / remaining)
+        total = 0.0
+        for name in zone_names:
+            zone = by_name.get(name)
+            if zone is None:
+                continue
+            rivals = 0.0
+            for sid in zone.store_ids:
+                if sid == store_id or sid not in obs.stores:
+                    continue
+                if obs.stores[sid].owner is not None or sid in bid_on:
+                    rivals += 1.0
+                elif sid in on_offer or sid not in obs.auctioned_store_ids:
+                    rivals += fill
+            total += zone.population / (1.0 + rivals)
+        return total
+
+    # ------------------------------------------------------------------ supply
+
+    def _rolls(self, obs: Observation, replacement_duration: int | None) -> bool:
+        """Whether ending a contract one tick early and replacing it is cheaper than letting it
+        run out: the refund for two unused ticks against one more delivery from the next contract."""
+        if not self.cfg.roll_contracts or replacement_duration is None:
+            return False
+        if replacement_duration < self.cfg.min_roll_duration:
+            return False
+        kept = 1.0 - obs.params.contract_cancel_penalty_percent / 100.0
+        return 2.0 * kept > self._overhead(obs, replacement_duration)
+
+    def _overhead(self, obs: Observation, duration: int) -> float:
+        plain = super()._overhead(obs, duration)
+        if not self.cfg.roll_contracts or duration < max(3, self.cfg.min_roll_duration):
+            return plain
+        kept = 1.0 - obs.params.contract_cancel_penalty_percent / 100.0
+        rolled = (duration - 2.0 * kept) / (duration - 2)  # paid D, refunded 2 ticks, D - 2 deliveries
+        return min(plain, rolled)
+
+    def _unit_cost(self, obs: Observation, contracts: Sequence[ContractInfo]) -> float:
+        qty = sum(c.qty for c in contracts)
+        if qty <= 0 or not self.cfg.roll_contracts:
+            return super()._unit_cost(obs, contracts)
+        # Contracts of different lengths are held at once: each one's own overhead counts.
+        return sum(c.price * c.qty * self._overhead(obs, c.duration) for c in contracts) / qty
+
+    def _retiring(self, obs: Observation, c: ContractInfo, ticks_before_end: int) -> bool:
+        if not c.active or c.end_tick - obs.tick != ticks_before_end:
+            return False
+        if obs.playing_ticks is not None and obs.playing_ticks_exact and c.end_tick >= obs.playing_ticks:
+            return False  # its last delivery is the last of the game: nothing to replace it with
+        return self._rolls(obs, BaselineAgent._duration(self, obs))
+
+    def _pipeline(self, obs: Observation, contracts: Sequence[ContractInfo]) -> int:
+        # A contract about to be retired makes room for its replacement now.
+        return sum(c.qty for c in contracts if c.end_tick >= obs.tick + 2 and not self._retiring(obs, c, 2))
+
+    def _retire(self, obs: Observation, already_cancelled: set[int]) -> list[int]:
+        out: list[int] = []
+        for store_id in obs.my_store_ids:
+            own = obs.own.get(store_id)
+            mine = [c for c in obs.contracts if c.store_id == store_id and c.id not in already_cancelled]
+            leaving = [c for c in mine if self._retiring(obs, c, 1)]
+            if own is None or not leaving:
+                continue
+            pools = zone_pools(obs, store_id)
+            if pools is None:
+                continue
+            plan = self._price_plan(obs, store_id, pools, None, self._unit_cost(obs, mine))
+            need = (plan[1] if plan else 0) * (1.0 - self.cfg.reorder_tolerance)
+            arriving = sum(c.qty for c in mine if c.active and c.end_tick >= obs.tick + 1)
+            for c in sorted(leaving, key=lambda c: (c.qty, c.id)):
+                # Only once the replacement is delivering: never trade a sale for a refund.
+                if own.stock + arriving - c.qty >= need:
+                    out.append(c.id)
+                    arriving -= c.qty
+        return out
+
+    def _duration(self, obs: Observation, units_per_tick: int = 0, budget: int = 0) -> int | None:
+        duration = super()._duration(obs, units_per_tick, budget)
+        if duration is None or not self.cfg.cash_aware_duration or units_per_tick <= 0 or not obs.suppliers:
+            return duration
+        price = min(s.price for s in obs.suppliers.values()) + self.cfg.queue_premium
+        affordable = budget // (units_per_tick * price)
+        return min(duration, max(self.cfg.min_duration, affordable))
+
+    # ------------------------------------------------------------------ pricing
+
+    def actions(self, obs: Observation) -> Sequence[Any]:
+        if obs.phase != PHASE_PLAYING:
+            return super().actions(obs)
+        if obs.tick < self._last_tick:  # a new game with the same agent object: forget the old one
+            self._rival_price, self._memo, self._demand, self._sold_out_at = {}, {}, None, {}
+        self._last_tick = obs.tick
+        memos, self._memo = self._memo, {}
+        self._learn_demand(obs, memos)
+        obs = self._with_learned_demand(obs)
+        self._learn_rival_prices(obs, memos)
+        actions = super().actions(obs)
+        self._settle_memos(obs, actions)
+        return actions
+
+    def _settle_memos(self, obs: Observation, actions: Sequence[Any]) -> None:
+        """Make each memo say what will really be on the shelf: contracts cancelled in this very
+        decision no longer deliver, and reading sales against the larger stock would overstate them."""
+        cancelled = {a.contract_id for a in actions if isinstance(a, CancelContract)}
+        if not cancelled:
+            return
+        for store_id, memo in list(self._memo.items()):
+            own = obs.own.get(store_id)
+            if own is None:
+                continue
+            arriving = sum(
+                c.qty
+                for c in obs.contracts
+                if c.store_id == store_id
+                and c.active
+                and c.end_tick >= obs.tick + 1
+                and c.id not in cancelled
+            )
+            stock = min(own.capacity, own.stock + arriving)
+            if stock != memo.stock:
+                self._memo[store_id] = replace(memo, stock=stock)
+
+    # --- demand
+
+    def _learn_demand(self, obs: Observation, memos: Mapping[int, _Memo]) -> None:
+        if not self.cfg.learn_demand or obs.wholesale_mean <= 0:
+            return
+        if self._demand is None:
+            self._demand = DemandEstimator(
+                prior_per_customer=obs.params.demand_per_customer,
+                prior_reservation=reservation_price(obs.params.demand_elasticity_k, obs.wholesale_mean),
+                min_spread=self.cfg.demand_min_spread,
+            )
+        self._sold_out_at = {}
+        for store_id, memo in memos.items():
+            own = obs.own.get(store_id)
+            if own is None or memo.tick + 1 != obs.tick or own.price != memo.price:
+                continue
+            sold = memo.stock - own.stock
+            if 0 <= sold <= memo.stock:
+                self._demand.observe(memo.price, memo.customers, sold, sold_out=own.stock <= 0)
+                if own.stock <= 0 < sold:
+                    self._sold_out_at[store_id] = memo.price
+
+    def _with_learned_demand(self, obs: Observation) -> Observation:
+        """The observation with the measured demand curve in place of the believed one."""
+        if self._demand is None or obs.wholesale_mean <= 0:
+            return obs
+        per_customer, reservation = self._demand.estimate()
+        params = replace(
+            obs.params,
+            demand_per_customer=per_customer,
+            demand_elasticity_k=reservation / obs.wholesale_mean,
+        )
+        return replace(obs, params=params)
+
+    def _exploring(self) -> bool:
+        return self._demand is not None and not self._demand.identified
+
+    def _customers(self, obs: Observation, store_id: int) -> float:
+        store = obs.stores[store_id]
+        total = 0.0
+        for zone_id in store.zone_ids or ():
+            zone = obs.zones[zone_id]
+            open_stores = [obs.stores[i] for i in zone.store_ids if i in obs.stores and obs.stores[i].owner]
+            ratings = sum(s.rating for s in open_stores)
+            total += customers_for(zone.population, store.rating, ratings, len(open_stores))
+        return total
+
+    # --- rivals
+
+    def _rivals(self, obs: Observation, store_id: int) -> tuple[tuple[_Rival, ...], ...]:
+        """For each zone our store serves (ordered by zone id): the other stores selling there."""
+        store = obs.stores[store_id]
+        out: list[tuple[_Rival, ...]] = []
+        for zone_id in sorted(store.zone_ids or ()):
+            zone = obs.zones[zone_id]
+            open_stores = [obs.stores[i] for i in zone.store_ids if i in obs.stores and obs.stores[i].owner]
+            total = sum(s.rating for s in open_stores)
+            rivals = []
+            for other in open_stores:
+                if other.id == store_id:
+                    continue
+                customers = customers_for(zone.population, other.rating, total, len(open_stores))
+                pool = demand_pool(customers, obs.params.demand_per_customer)
+                sibling = obs.own.get(other.id)
+                rivals.append(_Rival(pool, sibling.price if sibling is not None else None))
+            out.append(tuple(rivals))
+        return tuple(out)
+
+    def _price_term(
+        self,
+        obs: Observation,
+        price: int,
+        sold: int,
+        demand: Sequence[int],
+        rivals: Sequence[Sequence[_Rival]],
+        rival_price: float,
+    ) -> float:
+        """Rating change from our price against the sales-weighted zone average
+        (SimulationEngine: rating update), with rivals assumed to charge ``rival_price``."""
+        if sold <= 0:
+            return 0.0
+        k, mean = obs.params.demand_elasticity_k, obs.wholesale_mean
+        total = 0.0
+        for ours, others in zip(allocate_stock(sold, demand), rivals, strict=True):
+            if ours <= 0:
+                continue
+            units, value = float(ours), float(ours) * price
+            competing = 0
+            for rival in others:
+                their_price = rival_price if rival.price is None else float(rival.price)
+                their_units = min(rival.pool, jround(rival.pool * demand_fraction(their_price, k, mean)))  # type: ignore[arg-type]
+                if their_units > 0:
+                    competing += 1
+                    units += their_units
+                    value += their_units * their_price
+            average = value / units
+            if competing and average > 0:
+                total += ours / sold * (average - price) / average * obs.params.rating_delta_scale
+        return total
+
+    def _rating_change(
+        self,
+        obs: Observation,
+        price: int,
+        stock: int | None,
+        pools: Sequence[int],
+        rivals: Sequence[Sequence[_Rival]],
+        rival_price: float,
+    ) -> float:
+        fraction = demand_fraction(price, obs.params.demand_elasticity_k, obs.wholesale_mean)
+        demand = [min(jround(pool * fraction), pool) for pool in pools]
+        willing = sum(demand)
+        sold = willing if stock is None else min(willing, stock)
+        return fulfillment_delta(willing, sold, obs.params) + self._price_term(
+            obs, price, sold, demand, rivals, rival_price
+        )
+
+    def _rating_value(self, obs: Observation, store_id: int, profit_per_tick: float) -> float:
+        """Credits one more rating point is worth to this store until the game ends: the extra
+        share of each zone's customers, at today's profit per customer."""
+        store = obs.stores[store_id]
+        customers = 0.0
+        gain = 0.0  # customers gained per rating point
+        for zone_id in store.zone_ids or ():
+            zone = obs.zones[zone_id]
+            others = sum(
+                obs.stores[i].rating
+                for i in zone.store_ids
+                if i != store_id and i in obs.stores and obs.stores[i].owner is not None
+            )
+            total = store.rating + others
+            if total <= 0:
+                continue
+            customers += zone.population * store.rating / total
+            gain += zone.population * others / (total * total)
+        if customers <= 0 or gain <= 0:
+            return 0.0
+        length = obs.playing_ticks if obs.playing_ticks is not None else self.cfg.assumed_ticks
+        remaining = max(0, length - obs.tick - 1)
+        return profit_per_tick / customers * gain * remaining
+
+    def _price_plan(
+        self, obs: Observation, store_id: int, pools: Sequence[int], stock: int | None, unit_cost: float
+    ) -> tuple[int, int, float] | None:
+        plan = super()._price_plan(obs, store_id, pools, stock, unit_cost)
+        if plan is None or store_id not in obs.stores:
+            return plan
+        if stock is None and self._demand is not None and self._demand.observations == 0:
+            # Nothing has been sold yet: the first supply is sized below the believed demand, so
+            # that a wrong belief costs little; a shelf that sells out raises its price instead.
+            share = self.cfg.initial_supply_share
+            return plan[0], math.ceil(plan[1] * share), plan[2] * share
+        rivals = self._rivals(obs, store_id)
+        if stock is not None and self._exploring():
+            plan = self._probe(obs, store_id, pools, stock, unit_cost, plan)
+        elif self.cfg.rating_weight > 0 and any(rivals):
+            free = plan if stock is None else super()._price_plan(obs, store_id, pools, None, unit_cost)
+            value = self.cfg.rating_weight * self._rating_value(obs, store_id, free[2] if free else 0.0)
+            if value > 0:
+                plan = self._best_for_rating(obs, store_id, pools, stock, unit_cost, plan, rivals, value)
+        if stock is not None:
+            self._memo[store_id] = _Memo(
+                obs.tick,
+                plan[0],
+                stock,
+                obs.stores[store_id].rating,
+                self._customers(obs, store_id),
+                tuple(pools),
+                rivals,
+            )
+        return plan
+
+    def _probe(
+        self,
+        obs: Observation,
+        store_id: int,
+        pools: Sequence[int],
+        stock: int,
+        unit_cost: float,
+        plan: tuple[int, int, float],
+    ) -> tuple[int, int, float]:
+        """Price while the demand curve is still a belief.
+
+        Our stores alternate between a cautious price, which sells even if customers accept much
+        less than believed, and the believed best price for the goods on the shelf: whichever way
+        the belief is wrong, one of them still sells, and two prices with goods left over measure
+        the curve. A shelf that emptied says "more demand than goods at that price", so its next
+        price is higher: the next reading has to come from where goods are left.
+        """
+        free = super()._price_plan(obs, store_id, pools, None, unit_cost)
+        if free is None:
+            return plan
+        cautious = max(1, math.ceil(unit_cost + self.cfg.initial_markup * (free[0] - unit_cost)))
+        bold = max(free[0], plan[0])
+        order = sorted(obs.my_store_ids).index(store_id) if store_id in obs.my_store_ids else 0
+        price = cautious if (order + obs.tick) % 2 == 0 else bold
+        emptied_at = self._sold_out_at.get(store_id)
+        if emptied_at is not None:
+            price = max(price, bold, emptied_at + max(1, round(self.cfg.sold_out_step * emptied_at)))
+        price = min(price, MAX_RETAIL_PRICE)
+        units = min(stock, total_willing(pools, price, obs.params, obs.wholesale_mean))
+        return price, units, units * (price - unit_cost)
+
+    def _best_for_rating(
+        self,
+        obs: Observation,
+        store_id: int,
+        pools: Sequence[int],
+        stock: int | None,
+        unit_cost: float,
+        plan: tuple[int, int, float],
+        rivals: Sequence[Sequence[_Rival]],
+        value: float,
+    ) -> tuple[int, int, float]:
+        rating = obs.stores[store_id].rating
+        headroom = obs.params.max_rating - rating
+        rival_price = self._rival_price.get(store_id, float(plan[0]))
+
+        def worth(price: int, profit: float) -> float:
+            change = self._rating_change(obs, price, stock, pools, rivals, rival_price)
+            return profit + value * min(change, headroom)
+
+        best, best_worth = plan, worth(plan[0], plan[2])
+        floor = max(1, math.ceil(unit_cost * (1.0 + self.cfg.min_margin)))
+        for price in range(plan[0] - 1, floor - 1, -1):
+            units = total_willing(pools, price, obs.params, obs.wholesale_mean)
+            if stock is not None:
+                units = min(units, stock)
+            if units <= 0:
+                continue
+            profit = units * (price - unit_cost)
+            candidate = worth(price, profit)
+            if candidate > best_worth + 1e-9:
+                best, best_worth = (price, units, profit), candidate
+        return best
+
+    def _learn_rival_prices(self, obs: Observation, memos: Mapping[int, _Memo]) -> None:
+        """Update, per store, the price its rivals seem to charge: the one that best explains how
+        our rating moved on the last tick, given what we charged and sold."""
+        if self.cfg.rating_weight <= 0 or self._exploring():
+            return
+        p = obs.params
+        top = math.ceil(reservation_price(p.demand_elasticity_k, obs.wholesale_mean))
+        for store_id, memo in memos.items():
+            own, store = obs.own.get(store_id), obs.stores.get(store_id)
+            if own is None or store is None or memo.tick + 1 != obs.tick or own.price != memo.price:
+                continue
+            if not any(memo.rivals) or top <= 1:
+                continue
+            fraction = demand_fraction(memo.price, p.demand_elasticity_k, obs.wholesale_mean)
+            demand = [min(jround(pool * fraction), pool) for pool in memo.pools]
+            willing = sum(demand)
+            sold = memo.stock - own.stock
+            if sold <= 0 or abs(sold - min(willing, memo.stock)) > max(2.0, 0.03 * sold):
+                continue  # sales did not go as modelled: no clean reading of the price signal
+            if not p.min_rating + 1e-9 < store.rating < p.max_rating - 1e-9:
+                continue  # clamped: the change says nothing
+            observed = store.rating - memo.rating - fulfillment_delta(willing, sold, p)
+            previous = self._rival_price.get(store_id, float(memo.price))
+            fitted = min(
+                range(1, top + 1),
+                key=lambda candidate: (
+                    abs(
+                        self._price_term(obs, memo.price, sold, demand, memo.rivals, float(candidate))
+                        - observed
+                    ),
+                    abs(candidate - previous),
+                ),
+            )
+            keep = self.cfg.rival_price_memory if store_id in self._rival_price else 0.0
+            self._rival_price[store_id] = keep * previous + (1.0 - keep) * fitted

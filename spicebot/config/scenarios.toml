@@ -12,6 +12,8 @@
 #   param_jitter         hidden rule parameters differ from what the bots believe by up to this fraction
 #   rules_jitter         published auction settings (budget, store cap, round length, cooldown) vary
 #   clones               extra teams that play our own strategy
+#   map_spec             table of map settings forced to a value (fields of sim/mapgen.py MapSpec)
+#   rules                table of auction settings forced to a value (fields of AuctionRules)
 #
 # The real game length is not published (docs/QUESTIONS.md, O1), so every family spans several.
 
@@ -53,3 +55,33 @@ description = "Half of the field plays our own strategy (herd effects among simi
 map = "organizers"
 playing_ticks = [50, 300]
 clones = 10
+
+[mirror]
+description = "Every team plays our own strategy: the worst case for crowding into the same stores and suppliers."
+map = "organizers"
+playing_ticks = [50, 300]
+clones = 1000
+
+
+# --- not enough stores for everybody: a team that ends without a store is DNQ, below every
+# classified team in the combined standings, so these families measure the worst risk there is.
+
+[scarce]
+description = "As many stores as teams, two allowed per team: half of the field can end without a store."
+map = "organizers"
+playing_ticks = [50, 300]
+map_spec = { stores_per_player = 1.0 }
+
+[scarce-parallel]
+description = "Same shortage, with all stores of a zone auctioned at once."
+map = "organizers"
+playing_ticks = [50, 300]
+zone_parallel_share = 1.0
+map_spec = { stores_per_player = 1.0 }
+
+[scarce-mirror]
+description = "Shortage and half of the field playing our own strategy."
+map = "organizers"
+playing_ticks = [50, 300]
+clones = 10
+map_spec = { stores_per_player = 1.0 }

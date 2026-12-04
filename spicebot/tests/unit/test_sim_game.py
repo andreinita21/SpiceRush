@@ -98,6 +98,8 @@ def test_game_runs_to_the_last_tick_and_the_sheet_adds_up() -> None:
     assert result.ticks == 30
     assert sorted(t.rank for t in result.teams.values()) == [1, 2, 3, 4, 5]
     assert result.stores_owned == sum(t.stores for t in result.teams.values()) <= result.stores_total
+    assert 0 < sum(t.customers for t in result.teams.values()) <= result.population
+    assert all((t.customers > 0) == (t.stores > 0) for t in result.teams.values())
     assert set(result.final_ratings) == {r.store_id for r in result.auction.rounds if r.winner}
     for t in result.teams.values():
         assert t.agent == "baseline" and t.agent_errors == 0 and t.rejected_actions == 0

@@ -39,6 +39,8 @@ class TeamResult:
     stores: int
     paid_at_auction: int
     revenue: int
+    #: Customers its stores attract when play begins (zone population split among owned stores).
+    customers: float = 0.0
     units_sold: int = 0
     units_wasted: int = 0
     short_store_ticks: int = 0  # store-ticks served below the fulfilment target
@@ -59,6 +61,7 @@ class GameResult:
     ticks: int
     stores_total: int
     stores_owned: int
+    population: int = 0
     final_ratings: dict[int, float] = field(default_factory=dict)
 
     def ranking(self) -> list[TeamResult]:
@@ -114,6 +117,11 @@ def run_game(
         )
         for t in agents
     }
+    for zone in world.zones:
+        open_stores = [world.stores[i] for i in zone.store_ids if world.stores[i].owner is not None]
+        for store in open_stores:
+            assert store.owner is not None
+            results[store.owner].customers += zone.population / len(open_stores)
     order = list(agents)
     target = config.params.fulfillment_target
     while not world.finished:
@@ -165,5 +173,6 @@ def run_game(
         ticks=world.tick,
         stores_total=len(world.stores),
         stores_owned=sum(owned.values()),
+        population=game_map.population,
         final_ratings={s.id: s.rating for s in world.stores.values() if s.owner},
     )

@@ -1,0 +1,493 @@
+"""The adaptive strategy: each addition on crafted situations, and legality on random ones."""
+
+from __future__ import annotations
+
+import dataclasses
+import random
+from typing import Any
+
+import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
+from conftest import make_settings
+from sim_harness import auction_observation, round_for
+from spicebot.cli import _parse_variant
+from spicebot.core.model import (
+    AuctionRules,
+    CancelContract,
+    ContractInfo,
+    Observation,
+    SetPrice,
+    SubmitContract,
+)
+from spicebot.rules.engine import ACTIVE, CANCELLED, QUEUED, Store, Supplier, World, Zone
+from spicebot.rules.formulas import GameParams
+from spicebot.sim.adapter import apply, observe
+from spicebot.strategy.adaptive import AdaptiveAgent, AdaptiveConfig
+from spicebot.strategy.baseline import BaselineAgent, BaselineConfig
+from spicebot.strategy.forecast import zone_pools
+from spicebot.strategy.registry import make_agent_from
+
+P = GameParams(1.5, 3.0, 0.8, 0.02, 0.05, 0.05, 3.0, 0.5, 5.0, 20, 0.1)
+RULES = AuctionRules(100_000, 10, 250, 500, 2, 1, 1_000_000)
+STRATEGY = make_settings(profile="simulation").strategy
+#: Every addition switched off: the agent must then be the baseline.
+OFF: dict[str, Any] = {
+    "roll_contracts": False,
+    "cash_aware_duration": False,
+    "rating_weight": 0.0,
+    "parallel_select": False,
+    "learn_demand": False,
+    "first_store_cover": 1.0,
+    "max_reserve_share": 1.0,
+}
+
+
+def adaptive(**changes: Any) -> AdaptiveAgent:
+    """The shipped configuration with ``changes`` applied (pass ``**OFF`` first to isolate one switch)."""
+    table = {**STRATEGY, "adaptive": {**STRATEGY["adaptive"], **changes}}
+    return AdaptiveAgent(AdaptiveConfig.from_strategy(table))
+
+
+def only(**switched_on: Any) -> AdaptiveAgent:
+    return adaptive(**{**OFF, **switched_on})
+
+
+def world(
+    ticks: int = 60,
+    balance: int = 100_000,
+    owners: tuple[str | None, ...] = ("A", "B", None, "A"),
+    params: GameParams = P,
+) -> World:
+    return World(
+        params,
+        playing_ticks=ticks,
+        zones=[Zone(1, "North", 400, (1, 2)), Zone(2, "South", 300, (2, 3)), Zone(3, "East", 200, (4,))],
+        stores=[
+            Store(i + 1, f"S{i + 1}", cap, owner, params.initial_rating)
+            for i, (cap, owner) in enumerate(zip((300, 350, 250, 200), owners, strict=True))
+        ],
+        suppliers=[Supplier(1, "cheap", 18, 150), Supplier(2, "mid", 20, 400), Supplier(3, "dear", 24, 900)],
+        balances={"A": balance, "B": balance, "C": balance},
+    )
+
+
+def play(w: World, agents: dict[str, Any], n: int, *, beliefs: GameParams | None = None) -> int:
+    """Run ``n`` ticks; returns how many actions the rules rejected."""
+    rejected = 0
+    for _ in range(n):
+        if w.finished:
+            break
+        for team, agent in agents.items():
+            obs = observe(w, team, auction=RULES, beliefs=beliefs)
+            rejected += len(apply(w, team, agent.actions(obs)))
+        w.step()
+    return rejected
+
+
+def contract(
+    cid: int, store: int, qty: int, *, start: int | None, end: int, price: int = 20, duration: int = 6
+) -> ContractInfo:
+    return ContractInfo(
+        cid, 2, store, qty, price, duration, start, end, ACTIVE if start is not None else QUEUED
+    )
+
+
+def at(obs: Observation, tick: int, contracts: tuple[ContractInfo, ...], **changes: Any) -> Observation:
+    return dataclasses.replace(obs, tick=tick, contracts=contracts, **changes)
+
+
+# ---------------------------------------------------------------- the yardstick
+
+
+def test_with_every_addition_switched_off_it_plays_exactly_like_the_baseline() -> None:
+    base_cfg = BaselineConfig.from_strategy(STRATEGY)
+    plain, twin = world(owners=("A", "B", "C", "A")), world(owners=("A", "B", "C", "A"))
+    assert play(plain, {t: BaselineAgent(base_cfg) for t in "ABC"}, 60) == 0
+    assert play(twin, {t: only() for t in "ABC"}, 60) == 0
+    assert {t: plain.score(t) for t in "ABC"} == {t: twin.score(t) for t in "ABC"}
+    assert [s.rating for s in plain.stores.values()] == [s.rating for s in twin.stores.values()]
+
+
+def test_adaptive_table_is_laid_over_the_baseline_table() -> None:
+    table = {**STRATEGY, "name": "adaptive", "adaptive": {**STRATEGY["adaptive"], "min_quality": 0.25}}
+    agent = make_agent_from(table)
+    assert isinstance(agent, AdaptiveAgent) and agent.name == "adaptive"
+    assert agent.cfg.min_quality == 0.25, "a baseline key repeated in [strategy.adaptive] wins"
+    assert agent.cfg.share_first == STRATEGY["baseline"]["share_first"], "the rest is inherited"
+
+
+def test_benchmark_variants_can_switch_strategy_and_change_its_keys() -> None:
+    name, table = _parse_variant("fast:name=adaptive,rating_weight=0.9,roll_contracts=false", STRATEGY)
+    assert name == "fast" and table["name"] == "adaptive"
+    assert table["adaptive"]["rating_weight"] == 0.9 and table["adaptive"]["roll_contracts"] is False
+    assert table["baseline"] == STRATEGY["baseline"]
+    _, same = _parse_variant("picky:min_quality=0.8", STRATEGY)
+    assert same["name"] == STRATEGY["name"] and same[STRATEGY["name"]]["min_quality"] == 0.8
+
+
+# ---------------------------------------------------------------- contract rolling
+
+
+def test_rolled_contracts_cost_less_per_delivery_only_when_the_refund_allows_it() -> None:
+    obs = observe(world(), "A", auction=RULES)
+    rolling, plain = only(roll_contracts=True), only()
+    assert plain._overhead(obs, 5) == pytest.approx(5 / 4)
+    assert rolling._overhead(obs, 5) == pytest.approx((5 - 1.6) / 3)  # paid 5, refunded 2 x 80%, 3 deliveries
+    assert rolling._overhead(obs, 2) == pytest.approx(2.0), "too short to roll"
+    assert rolling._rolls(obs, 6) and not rolling._rolls(obs, 2) and not rolling._rolls(obs, None)
+    harsh = dataclasses.replace(obs, params=dataclasses.replace(P, contract_cancel_penalty_percent=60))
+    assert not rolling._rolls(harsh, 6), "a 60% penalty leaves less than the next delivery costs"
+    assert not plain._rolls(obs, 6)
+
+
+def test_replacement_is_ordered_two_ticks_before_the_end() -> None:
+    obs = observe(world(), "A", auction=RULES)
+    ending_soon = contract(1, 1, 120, start=5, end=12)
+    for agent, counted in ((only(roll_contracts=True), 0), (only(), 120)):
+        assert agent._pipeline(at(obs, 10, (ending_soon,)), [ending_soon]) == counted
+    later = contract(2, 1, 120, start=5, end=13)
+    assert only(roll_contracts=True)._pipeline(at(obs, 10, (later,)), [later]) == 120
+
+
+def test_old_contract_is_ended_only_once_its_replacement_delivers() -> None:
+    obs = observe(world(), "A", auction=RULES)
+    agent = only(roll_contracts=True)
+    old = contract(1, 1, 150, start=5, end=11)
+    waiting = at(obs, 10, (old, contract(2, 1, 150, start=None, end=16)))
+    assert agent._retire(waiting, set()) == [], "the replacement is still queued: keep selling"
+    delivering = at(obs, 10, (old, contract(2, 1, 150, start=10, end=16)))
+    assert agent._retire(delivering, set()) == [1]
+    assert agent._retire(delivering, {1}) == [], "already being cancelled for another reason"
+    assert only()._retire(delivering, set()) == []
+    # With the exact game length known, the contract that covers the last tick is left alone.
+    last = at(obs, 59, (contract(1, 1, 150, start=54, end=60), contract(2, 1, 150, start=59, end=65)))
+    assert agent._retire(last, set()) == []
+
+
+def test_rolling_ends_contracts_one_tick_early_and_earns_more() -> None:
+    def game(agent: AdaptiveAgent) -> tuple[World, list[tuple[int, int]]]:
+        w = world(ticks=50)
+        ended_early: list[tuple[int, int]] = []
+        while not w.finished:
+            before = {c.id for c in w.contracts.values() if c.team == "A" and c.status == ACTIVE}
+            assert apply(w, "A", agent.actions(observe(w, "A", auction=RULES))) == []
+            for c in w.contracts.values():
+                if c.id in before and c.status == CANCELLED:
+                    ended_early.append((c.end_tick - w.tick, c.duration))
+            w.step()
+        return w, ended_early
+
+    rolled, early = game(only(roll_contracts=True))
+    plain, never = game(only())
+    assert never == []
+    one_tick_early = sum(gap == 1 for gap, _ in early)
+    assert one_tick_early >= 10 and one_tick_early >= 0.9 * len(early), "rolled one tick before the end"
+    assert rolled.score("A") > plain.score("A") * 1.05
+    assert rolled.revenue["A"] >= plain.revenue["A"] * 0.98, "no sale was traded for a refund"
+
+
+# ---------------------------------------------------------------- contract length
+
+
+def test_short_of_cash_it_signs_shorter_contracts_for_the_full_quantity() -> None:
+    obs = observe(world(), "A", auction=RULES)
+    careful, plain = only(cash_aware_duration=True), only()
+    assert plain._duration(obs, 300, 20_000) == 6
+    assert careful._duration(obs, 300, 20_000) == 3  # 20,000 // (300 units x 19 credits) = 3 ticks
+    assert careful._duration(obs, 300, 100_000) == 6, "enough cash: the longest contract is cheapest"
+    assert careful._duration(obs, 300, 500) == careful.cfg.min_duration, "never below the minimum"
+    poor_plain, poor_careful = world(balance=12_000), world(balance=12_000)
+    play(poor_plain, {"A": only()}, 6)
+    play(poor_careful, {"A": only(cash_aware_duration=True)}, 6)
+    assert poor_careful.revenue["A"] > poor_plain.revenue["A"]
+
+
+# ---------------------------------------------------------------- learning demand
+
+
+@pytest.mark.parametrize(("per_customer", "k"), [(1.5, 1.84), (0.9, 2.4), (2.2, 4.0)])
+def test_wrong_beliefs_about_demand_are_replaced_by_what_sales_show(per_customer: float, k: float) -> None:
+    truth = dataclasses.replace(P, demand_per_customer=per_customer, demand_elasticity_k=k)
+    w = world(ticks=40, params=truth)
+    agent = only(learn_demand=True)
+    assert play(w, {"A": agent}, 40, beliefs=P) == 0
+    assert agent._demand is not None and agent._demand.identified
+    learned_per_customer, reservation = agent._demand.estimate()
+    assert reservation / w.wholesale_mean == pytest.approx(k, rel=0.05)
+    assert learned_per_customer == pytest.approx(per_customer, rel=0.05)
+    # Nearly as good as a bot that was told the true parameters from the start.
+    informed = world(ticks=40, params=truth)
+    play(informed, {"A": only()}, 40)
+    assert w.score("A") - 100_000 > 0.9 * (informed.score("A") - 100_000) > 0
+
+
+def test_without_learning_a_lower_reservation_price_means_no_sales_at_all() -> None:
+    """The failure this addition removes (docs/EXPERIMENTS.md, E12)."""
+    truth = dataclasses.replace(P, demand_elasticity_k=1.84)
+    w = world(ticks=40, params=truth)
+    play(w, {"A": only()}, 40, beliefs=P)
+    assert w.revenue["A"] == 0 and w.score("A") < 100_000
+
+
+def test_first_prices_are_cautious_and_differ_between_stores() -> None:
+    w = world(ticks=40)
+    agent = only(learn_demand=True)
+    first: dict[int, int] = {}
+    for _ in range(6):
+        actions = list(agent.actions(observe(w, "A", auction=RULES, beliefs=P)))
+        for a in actions:
+            if isinstance(a, SetPrice) and a.price < 100 and a.store_id not in first:
+                first[a.store_id] = a.price
+        apply(w, "A", actions)
+        w.step()
+    believed_best = only()._price_plan(observe(world(), "A", auction=RULES), 4, [300], None, 24.0)
+    assert believed_best is not None
+    assert len(first) == 2
+    # One store sells even if customers accept far less than believed; the other tests the belief.
+    assert min(first.values()) < believed_best[0] <= max(first.values())
+
+
+def test_learning_costs_little_when_the_beliefs_were_right() -> None:
+    learner, trusting = world(ticks=50), world(ticks=50)
+    play(learner, {"A": only(learn_demand=True)}, 50)
+    play(trusting, {"A": only()}, 50)
+    assert learner.score("A") > 100_000 + 0.97 * (trusting.score("A") - 100_000)
+
+
+def test_sales_are_read_against_the_stock_that_really_arrives() -> None:
+    """A contract cancelled in the same decision no longer delivers; counting it would overstate
+    sales and bend the measured demand curve (found while tracing E12)."""
+    obs = at(
+        observe(world(), "A", auction=RULES),
+        10,
+        (contract(1, 1, 60, start=5, end=20), contract(2, 1, 40, start=5, end=20)),
+    )
+    agent = only(learn_demand=True)
+    agent._memo[1] = agent._memo.get(1) or _memo_for(agent, obs, stock=100)
+    agent._settle_memos(obs, [CancelContract(2)])
+    assert agent._memo[1].stock == 60
+    agent._settle_memos(obs, [SetPrice(1, 40)])
+    assert agent._memo[1].stock == 60, "nothing cancelled: nothing to correct"
+
+
+def _memo_for(agent: AdaptiveAgent, obs: Observation, *, stock: int) -> Any:
+    pools = zone_pools(obs, 1) or []
+    agent._demand = None  # not exploring: the plan is the plain one
+    agent._price_plan(obs, 1, pools, stock, 24.0)
+    return agent._memo[1]
+
+
+# ---------------------------------------------------------------- pricing for rating
+
+
+def test_price_for_rating_only_where_there_is_a_competitor_and_time_left() -> None:
+    w = world(ticks=300)
+    obs = observe(w, "A", auction=RULES)
+    eager, plain = only(rating_weight=1.0), only()
+    alone, shared = zone_pools(obs, 4), zone_pools(obs, 1)
+    assert alone is not None and shared is not None
+    assert eager._price_plan(obs, 4, alone, 200, 21.0) == plain._price_plan(obs, 4, alone, 200, 21.0)
+    low, usual = eager._price_plan(obs, 1, shared, 300, 21.0), plain._price_plan(obs, 1, shared, 300, 21.0)
+    assert low is not None and usual is not None and low[0] < usual[0], "share is worth a lower price"
+    assert low[0] >= 21.0 * (1 + eager.cfg.min_margin), "never below cost plus the minimum margin"
+    last_tick = dataclasses.replace(obs, tick=299)
+    assert eager._price_plan(last_tick, 1, shared, 300, 21.0) == usual, (
+        "no future: no reason to give up profit"
+    )
+    capped = dataclasses.replace(
+        obs, stores={**obs.stores, 1: dataclasses.replace(obs.stores[1], rating=P.max_rating)}
+    )
+    top = eager._price_plan(capped, 1, zone_pools(capped, 1) or [], 300, 21.0)
+    assert top == plain._price_plan(capped, 1, zone_pools(capped, 1) or [], 300, 21.0)
+
+
+def test_weight_and_horizon_both_move_the_price() -> None:
+    def price(weight: float, ticks: int) -> int:
+        obs = observe(world(ticks=ticks), "A", auction=RULES)
+        plan = only(rating_weight=weight)._price_plan(obs, 1, zone_pools(obs, 1) or [], 300, 21.0)
+        assert plan is not None
+        return plan[0]
+
+    assert price(1.0, 600) <= price(1.0, 150) <= price(1.0, 30) <= price(0.0, 600)
+    assert price(1.0, 600) < price(0.25, 600) <= price(0.0, 600)
+
+
+@pytest.mark.parametrize("rival_price", [30, 38, 46])
+def test_rivals_price_is_read_from_how_our_rating_moves(rival_price: int) -> None:
+    w = world(ticks=200)
+    w.stores[2].price, w.stores[2].stock = rival_price, 10**7  # team B sells steadily at one price
+    agent = only(rating_weight=0.3)
+    play(w, {"A": agent}, 15)
+    assert agent._rival_price[1] == pytest.approx(rival_price, abs=2.0)
+    assert 4 not in agent._rival_price, "a store without competitors has nothing to read"
+
+
+# ---------------------------------------------------------------- auction
+
+
+def unsold(**kwargs: Any) -> World:
+    return world(owners=(None, None, None, None), **kwargs)
+
+
+def test_with_enough_stores_for_everyone_it_bids_like_the_baseline() -> None:
+    w = unsold()
+    obs = auction_observation(w, "C", rules=RULES)
+    rnd = round_for(w, 1, high_bid=700, leader="B")
+    careful, plain = only(first_store_cover=2.0, loss_escalation=0.34), only()
+    assert careful._first_store_pressure(obs) == (0.0, 0.0)
+    assert careful.auction_bid(obs, rnd, final=True) == plain.auction_bid(obs, rnd, final=True) is not None
+    assert careful.auction_bid(obs, rnd, final=False) is None
+
+
+def test_fewer_stores_than_teams_without_one_and_a_lost_bid_mean_bidding_everything() -> None:
+    w = unsold()
+    agent = only(first_store_cover=2.0, loss_escalation=0.34)
+    # Two rounds left for three teams without a store: somebody will end with none.
+    obs = auction_observation(w, "C", rules=RULES, rounds_closed=2, auctioned=(3, 4))
+    assert agent._first_store_pressure(obs) == (1.0, 0.0)
+    kept = min(agent._reserve(obs, 1), int(agent.cfg.last_resort_reserve_share * obs.balance))
+    assert 0 < kept <= 0.1 * obs.balance, "only the cash that sales can grow back from is held back"
+    ceiling = obs.balance - kept
+    first = agent.auction_bid(obs, round_for(w, 1, high_bid=20_000, leader="B"), final=True)
+    assert first == 20_000 + round(ceiling * agent.cfg.raise_fraction), "prepared to pay all, bids just above"
+    # That bid lost: store 1 went to B. From now on the bid is the whole ceiling.
+    w.stores[1].owner = "B"
+    after = auction_observation(w, "C", rules=RULES, rounds_closed=3, auctioned=(1, 3, 4))
+    everything = agent.auction_bid(after, round_for(w, 2, high_bid=5, leader="A"), final=True)
+    assert everything == ceiling, "after a lost bid: all but the last-resort reserve"
+    assert agent._lost_bids == 1 and agent._first_store_pressure(after) == (1.0, 1.0)
+
+
+def test_lost_bids_only_count_when_stores_are_short_and_a_won_bid_never_counts() -> None:
+    w = unsold()
+    agent = only(first_store_cover=2.0, loss_escalation=0.5)
+    obs = auction_observation(w, "C", rules=RULES)  # 4 stores, 3 teams without one: cover 1.33
+    assert agent.auction_bid(obs, round_for(w, 1), final=True) is not None
+    w.stores[1].owner = "B"
+    lost = auction_observation(w, "C", rules=RULES, rounds_closed=1, auctioned=(1,))
+    ceiling, push = agent._first_store_pressure(lost)  # 3 stores for 2 teams: cover 1.5, half short
+    agent._count_lost_bids(lost)
+    assert agent._lost_bids == 1 and (ceiling, push) == (0.0, 0.0)
+    assert agent._first_store_pressure(lost) == pytest.approx((0.25, 0.25))  # shortage 0.5 x one loss 0.5
+
+    winner = only(first_store_cover=2.0, loss_escalation=0.5)
+    w2 = unsold()
+    assert winner.auction_bid(auction_observation(w2, "C", rules=RULES), round_for(w2, 1), final=True)
+    w2.stores[1].owner = "C"
+    won = auction_observation(w2, "C", rules=RULES, rounds_closed=1, auctioned=(1,))
+    winner._count_lost_bids(won)
+    assert winner._lost_bids == 0 and winner._first_store_pressure(won) == (0.0, 0.0)
+
+
+def test_with_several_rounds_open_the_decisive_bid_goes_to_the_best_store() -> None:
+    w = unsold()
+    east, north = round_for(w, 4, round_id=1), round_for(w, 1, round_id=2)
+    # Store 2, the only neighbour of store 1 in North, was offered earlier and nobody took it.
+    obs = auction_observation(w, "C", rules=RULES, rounds_closed=1, auctioned=(2,), open_rounds=(east, north))
+    agent = only(parallel_select=True)
+    bids = {r.store_id: agent.auction_bid(obs, r, final=True) for r in (east, north)}
+    assert sum(b is not None for b in bids.values()) == 1, "one bid fits before the deadline"
+    assert bids[1] is not None, "North's 400 customers, now without a competitor, beat East's 200"
+    # Earlier in the round the second choice gets a bid, so both stores can be won.
+    early = {r.store_id: agent.auction_bid(obs, r, final=False) for r in (east, north)}
+    assert early[4] is not None and early[1] is None
+
+
+def test_a_neighbour_with_a_visible_bidder_counts_as_a_competitor() -> None:
+    w = unsold()
+    agent = only(parallel_select=True)
+    one_each = dataclasses.replace(RULES, max_stores_per_team=1)  # two rivals cannot take all three others
+    quiet = (round_for(w, 1, round_id=1), round_for(w, 2, round_id=2))
+    contested = (round_for(w, 1, round_id=1), round_for(w, 2, round_id=2, high_bid=900, leader="B"))
+    calm = agent._appeal(auction_observation(w, "C", rules=one_each, open_rounds=quiet), ("North",), 1)
+    tense = agent._appeal(auction_observation(w, "C", rules=one_each, open_rounds=contested), ("North",), 1)
+    assert tense == pytest.approx(200.0) and calm == pytest.approx(400 / (1 + 2 / 3))
+
+
+# ---------------------------------------------------------------- always legal
+
+
+@given(st.integers(0, 10_000), st.integers(8, 70), st.integers(2_000, 200_000))
+@settings(max_examples=25, deadline=None)
+def test_adaptive_only_takes_legal_affordable_actions_even_with_wrong_beliefs(
+    seed: int, ticks: int, balance: int
+) -> None:
+    rng = random.Random(seed)
+    n_zones, n_stores = rng.randint(1, 4), rng.randint(2, 8)
+    teams = [f"T{i}" for i in range(rng.randint(1, 4))]
+    truth = dataclasses.replace(
+        P,
+        demand_per_customer=P.demand_per_customer * rng.uniform(0.5, 1.6),
+        demand_elasticity_k=P.demand_elasticity_k * rng.uniform(0.55, 1.5),
+        contract_cancel_penalty_percent=rng.choice((5, 20, 45, 80)),
+    )
+    stores = [
+        Store(i + 1, f"S{i + 1}", rng.randint(20, 500), rng.choice([*teams, None]), 3.0)
+        for i in range(n_stores)
+    ]
+    zones = [
+        Zone(
+            z + 1,
+            f"Z{z + 1}",
+            rng.randint(10, 900),
+            tuple(sorted(rng.sample(range(1, n_stores + 1), rng.randint(1, n_stores)))),
+        )
+        for z in range(n_zones)
+    ]
+    suppliers = [
+        Supplier(i + 1, f"U{i + 1}", rng.randint(5, 60), rng.randint(5, 800))
+        for i in range(rng.randint(1, 5))
+    ]
+    w = World(
+        truth,
+        playing_ticks=ticks,
+        zones=zones,
+        stores=stores,
+        suppliers=suppliers,
+        balances=dict.fromkeys(teams, balance),
+    )
+    agents = {t: adaptive() for t in teams}
+    while not w.finished:
+        for team, agent in agents.items():
+            obs = observe(w, team, auction=RULES, beliefs=P, reveal_game_length=bool(seed % 2))
+            actions = list(agent.actions(obs))
+            assert sum(a.cost for a in actions if isinstance(a, SubmitContract)) <= obs.balance
+            live = {c.id for c in obs.contracts}
+            assert all(a.contract_id in live for a in actions if isinstance(a, CancelContract))
+            assert apply(w, team, actions) == []
+        w.step()
+
+
+def test_dear_goods_do_not_leave_the_bot_unable_to_bid() -> None:
+    """Found in a randomized game (E13): the working-capital reserve exceeded the whole budget,
+    every bid was below the visible price and the bot ended without a store."""
+    w = World(
+        P,
+        playing_ticks=60,
+        zones=[Zone(1, "North", 4000, (1, 2)), Zone(2, "South", 3000, (3,))],
+        stores=[Store(i, f"S{i}", 3000, None, 3.0) for i in (1, 2, 3)],
+        suppliers=[Supplier(1, "dear", 400, 9000)],
+        balances={"A": 70_000, "B": 70_000, "C": 70_000},
+    )
+    obs = auction_observation(w, "C", rules=RULES)
+    careful = only(max_reserve_share=0.3, first_store_cover=2.0, loss_escalation=0.34)
+    baseline = BaselineAgent(BaselineConfig.from_strategy(STRATEGY))
+    assert baseline._reserve(obs, 1) > obs.balance, "the baseline reserve alone is more than all our cash"
+    assert careful._reserve(obs, 1) == int(0.3 * obs.balance)
+    assert careful.auction_bid(obs, round_for(w, 3, high_bid=4_000, leader="B"), final=True) is not None
+    # And when stores run short the reserve is given up altogether.
+    short = auction_observation(w, "C", rules=RULES, rounds_closed=1, auctioned=(1,))
+    w.stores[1].owner = "B"
+    assert (
+        careful._first_store_pressure(
+            auction_observation(w, "C", rules=RULES, rounds_closed=1, auctioned=(1,))
+        )[0]
+        == 0.0
+    )
+    w.stores[2].owner = "B"
+    last = auction_observation(w, "C", rules=RULES, rounds_closed=2, auctioned=(1, 2))
+    assert careful._first_store_pressure(last) == (1.0, 0.0), "one store left for two teams without one"
+    assert careful.auction_bid(last, round_for(w, 3, high_bid=60_000, leader="A"), final=True) == 61_260
+    assert short.balance == 70_000

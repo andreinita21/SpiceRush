@@ -187,6 +187,7 @@ def row(team: str, rank: int, score: int, *, role: str = OPPONENT, classified: b
         10,
         1.0,
         0.5,
+        customers=100.0 if classified else 0.0,
     )
 
 
@@ -203,6 +204,7 @@ def game(index: int, rows: list[TeamRow], *, contender: str = "current", series_
         starting_balance=100,
         stores_total=6,
         stores_owned=4,
+        population=300,
         rows=rows,
         hero_decision_ms=[1.0, 2.0, 3.0, 4.0],
     )
@@ -241,6 +243,10 @@ def test_summary_metrics_on_known_results() -> None:
     assert m["multiple"]["mean"] == pytest.approx((3 + 1.5 + 1 + 4) / 4) and m["multiple"]["min"] == 1.0
     assert m["score"]["max"] == 400 and m["decision_ms"]["p50"] == 2.0 and m["decision_ms"]["max"] == 4.0
     assert m["stores_owned_share"] == pytest.approx(4 / 6)
+    # 100 customers of a population of 300 among 3 teams is exactly the fair share, in 3 of 4 games.
+    assert m["portfolio_mean"] == pytest.approx(0.75)
+    # Operating profit (score - budget 100 + paid 10) per customer (100) and tick (10), where it traded.
+    assert m["efficiency_mean"] == pytest.approx((210 + 60 + 310) / 3 / 1000)
     assert m["series"]["series"] == 1, "the fourth game is an incomplete series and is left out"
     field = summary["field"]["current"]
     assert next(iter(field)) == "bot-A", "the field table is ordered from strongest to weakest"

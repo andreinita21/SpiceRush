@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import random
 import tomllib
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +40,10 @@ class Family:
     param_jitter: float = 0.0
     rules_jitter: float = 0.0
     clones: int = 0
+    #: Map settings forced to a value whatever the map kind, e.g. ``{"stores_per_player": 1.0}``.
+    map_spec: dict[str, float] = field(default_factory=dict)
+    #: Auction settings forced to a value, e.g. ``{"max_stores_per_team": 3}``.
+    rules: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,6 +89,8 @@ def parse_family(name: str, raw: dict[str, Any]) -> Family:
     clones = raw.get("clones", 0)
     if isinstance(clones, bool) or not isinstance(clones, int) or clones < 0:
         raise ConfigError(f"scenarios [{name}] clones: expected a non-negative integer")
+    forced_map = _forced(name, "map_spec", raw.get("map_spec", {}), MapSpec, skip=("players",))
+    forced_rules = _forced(name, "rules", raw.get("rules", {}), AuctionRules, integers=True)
     return Family(
         name=name,
         description=str(raw.get("description", "")),
@@ -96,7 +102,26 @@ def parse_family(name: str, raw: dict[str, Any]) -> Family:
         param_jitter=_share(name, "param_jitter", raw.get("param_jitter", 0.0), upper=0.9),
         rules_jitter=_share(name, "rules_jitter", raw.get("rules_jitter", 0.0), upper=0.9),
         clones=clones,
+        map_spec=forced_map,
+        rules=forced_rules,
     )
+
+
+def _forced(
+    name: str, key: str, raw: Any, cls: type, *, skip: tuple[str, ...] = (), integers: bool = False
+) -> dict[str, Any]:
+    """A table of settings to force, checked against the fields of ``cls``."""
+    if not isinstance(raw, dict):
+        raise ConfigError(f"scenarios [{name}] {key}: expected a table")
+    allowed = {f.name for f in fields(cls)} - set(skip)
+    unknown = sorted(set(raw) - allowed)
+    if unknown:
+        raise ConfigError(f"scenarios [{name}] {key}: unknown key(s) {', '.join(unknown)}")
+    for k, v in raw.items():
+        ok = isinstance(v, int) if integers else isinstance(v, int | float)
+        if isinstance(v, bool) or not ok or v <= 0:
+            raise ConfigError(f"scenarios [{name}] {key}.{k}: expected a positive number, got {v!r}")
+    return dict(raw)
 
 
 def load_families(config_dir: Path) -> dict[str, Family]:
@@ -189,10 +214,11 @@ def draw_scenario(
     spec = MapSpec.from_organizers(teams)
     if family.map == MAP_RANDOMIZED:
         spec = spec.randomized(rng)
+    spec = replace(spec, **family.map_spec)
     config = GameConfig(
         params=jitter_params(beliefs, family.param_jitter, rng),
         playing_ticks=rng.choice(family.playing_ticks),
-        rules=jitter_rules(default_rules(sim), family.rules_jitter, rng),
+        rules=replace(jitter_rules(default_rules(sim), family.rules_jitter, rng), **family.rules),
         auction_strategy=ZONE_PARALLEL if rng.random() < family.zone_parallel_share else SEQUENTIAL,
         reveal_game_length=rng.random() < family.reveal_share,
         limits=Limits(sim.max_live_contracts, sim.max_total_contracts),

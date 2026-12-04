@@ -147,7 +147,8 @@ def _pick_families(settings: Settings, names: Sequence[str] | None) -> list[Any]
 
 
 def _parse_variant(text: str, strategy: Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
-    """``NAME:key=value,key=value`` -> (NAME, a copy of the strategy table with those keys changed)."""
+    """``NAME:key=value,key=value`` -> (NAME, a copy of the strategy table with those keys changed).
+    ``name=<strategy>`` selects another strategy; later keys then apply to that strategy."""
     name, sep, body = text.partition(":")
     if not sep or not name or not body:
         raise ConfigError(f"--variant expects NAME:key=value[,key=value...], got {text!r}")
@@ -155,13 +156,18 @@ def _parse_variant(text: str, strategy: Mapping[str, Any]) -> tuple[str, dict[st
     table = dict(strategy.get(active, {}))
     for pair in body.split(","):
         key, eq, raw = pair.partition("=")
+        key = key.strip()
         if not eq or not key:
             raise ConfigError(f"--variant {name}: expected key=value, got {pair!r}")
         try:
-            table[key.strip()] = json.loads(raw)
+            value = json.loads(raw)
         except ValueError:
-            table[key.strip()] = raw
-    return name, {**strategy, active: table}
+            value = raw
+        if key == "name":  # switch strategy; the keys that follow belong to that strategy's table
+            active, table = value, dict(strategy.get(value, {}))
+        else:
+            table[key] = value
+    return name, {**strategy, "name": active, active: table}
 
 
 def _git_state(project_dir: Any) -> dict[str, Any]:

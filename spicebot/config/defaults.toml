@@ -167,3 +167,24 @@ min_order_qty = 3            # ignore shortfalls smaller than this many units pe
 fair_share_factor = 1.0      # hold at most this multiple of our demand-proportional share of each supplier
 queue_premium = 1            # credits added to the listed price at suppliers that rivals are likely to fill
 contention_factor = 1.5      # a supplier counts as contested while cheaper capacity is below this multiple of market demand
+
+# The adaptive strategy = the baseline (it reads [strategy.baseline] too; a key repeated here
+# overrides it) plus the additions below. Each switch can be turned off to measure its effect.
+[strategy.adaptive]
+roll_contracts = true        # replace a contract two ticks before its end and cancel it one tick before
+min_roll_duration = 3        # ... only if the replacement lasts at least this long
+cash_aware_duration = true   # shorter contracts for the full quantity when cash cannot pay the longest
+rating_weight = 0.5          # weight of future rating in pricing (0 = maximise this tick only)
+assumed_ticks = 150          # game length assumed for planning until the real one is learned
+rival_price_memory = 0.7     # how much of the previous estimate of rivals' price is kept each tick
+min_margin = 0.05            # never price below unit cost plus this fraction
+parallel_select = true       # with several rounds open at once, aim the decisive bid at the best store
+max_reserve_share = 0.3      # working capital held back from bidding never exceeds this share of our cash (1 = the baseline's reserve)
+last_resort_reserve_share = 0.1  # cash kept even when bidding everything for a first store: enough for sales to rebuild it
+first_store_cover = 2.0      # stores left per team without a store below which our ceiling for a first store starts to rise (1 = never)
+loss_escalation = 0.34       # each decisive bid lost while we have no store moves the next bid this far from the visible price to our ceiling
+learn_demand = true          # replace the believed demand curve by the one measured from our own sales
+demand_min_spread = 2.0      # price spread (credits, standard deviation) needed before the measured slope is trusted
+initial_markup = 0.6         # until then: cautious price = cost + this share of the believed best markup
+initial_supply_share = 0.6   # before the first sale: order this share of the believed demand
+sold_out_step = 0.08         # a shelf that emptied while demand is still unmeasured raises its price by this fraction

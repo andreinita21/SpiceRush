@@ -81,6 +81,7 @@ class TeamRow:
     decisions: int
     decision_ms_total: float
     decision_ms_max: float
+    customers: float = 0.0
 
 
 @dataclass(slots=True)
@@ -97,6 +98,7 @@ class GameRecord:
     starting_balance: int = 0
     stores_total: int = 0
     stores_owned: int = 0
+    population: int = 0
     rows: list[TeamRow] = field(default_factory=list)
     hero_decision_ms: list[float] = field(default_factory=list)
     wall_s: float = 0.0
@@ -189,6 +191,7 @@ def play(task: GameTask) -> GameRecord:
         record.reveal_game_length = scenario.config.reveal_game_length
         record.starting_balance = scenario.config.rules.starting_balance
         record.stores_total, record.stores_owned = result.stores_total, result.stores_owned
+        record.population = result.population
         record.hero_decision_ms = result.teams[hero_team].decision_samples
         record.rows = [
             TeamRow(
@@ -210,6 +213,7 @@ def play(task: GameTask) -> GameRecord:
                 decisions=t.decisions,
                 decision_ms_total=t.decision_ms_total,
                 decision_ms_max=t.decision_ms_max,
+                customers=t.customers,
             )
             for t in result.ranking()
         ]
@@ -334,6 +338,13 @@ def _row_metrics(rows: Sequence[tuple[TeamRow, GameRecord]], *, finalists: int) 
     sold = sum(row.units_sold for row, _ in rows)
     wasted = sum(row.units_wasted for row, _ in rows)
     store_ticks = sum(row.stores * game.playing_ticks for row, game in rows)
+    # Two halves of a result: what the auction secured, and what was earned per customer served.
+    portfolio = [row.customers * game.teams / game.population for row, game in rows if game.population]
+    efficiency = [
+        (row.score - game.starting_balance + row.paid) / (row.customers * game.playing_ticks)
+        for row, game in rows
+        if row.customers > 0 and game.playing_ticks
+    ]
     return {
         "games": n,
         "win_rate": _rate(sum(r == 1 for r in ranks), n),
@@ -347,6 +358,10 @@ def _row_metrics(rows: Sequence[tuple[TeamRow, GameRecord]], *, finalists: int) 
         # Net worth as a multiple of the starting budget: comparable across scenarios.
         "multiple": describe([row.score / game.starting_balance for row, game in rows]),
         "stores_mean": statistics.fmean(row.stores for row, _ in rows),
+        # Customers won at the auction relative to an equal split of the population (1.0 = fair share).
+        "portfolio_mean": statistics.fmean(portfolio) if portfolio else math.nan,
+        # Operating profit per customer and tick (auction payments excluded).
+        "efficiency_mean": statistics.fmean(efficiency) if efficiency else math.nan,
         "paid_share_mean": statistics.fmean(row.paid / game.starting_balance for row, game in rows),
         "wasted_share": _rate(wasted, sold + wasted),
         "short_store_tick_share": _rate(sum(row.short_store_ticks for row, _ in rows), store_ticks),
@@ -544,6 +559,8 @@ def render(summary: Mapping[str, Any]) -> str:
                     f"{m['multiple']['mean']:.2f} ± {m['multiple']['ci95']:.2f}",
                     f"{m['multiple']['min']:.2f}",
                     f"{m['stores_mean']:.2f}",
+                    f"{m['portfolio_mean']:.2f}",
+                    f"{m['efficiency_mean']:.2f}",
                     _pct(m["paid_share_mean"]),
                     str(m["rejected_actions"]),
                     str(m["agent_errors"]),
@@ -566,6 +583,8 @@ def render(summary: Mapping[str, Any]) -> str:
             "net worth / budget",
             "worst",
             "stores",
+            "portfolio",
+            "profit / customer-tick",
             "paid",
             "rejected",
             "errors",
@@ -672,6 +691,8 @@ def render(summary: Mapping[str, Any]) -> str:
                 f"{m['rank_percentile']['mean']:.2f}",
                 f"{m['multiple']['mean']:.2f}",
                 f"{m['stores_mean']:.2f}",
+                f"{m['portfolio_mean']:.2f}",
+                f"{m['efficiency_mean']:.2f}",
                 _pct(m["paid_share_mean"]),
                 _pct(m["wasted_share"]),
                 f"{m['rejected_actions'] / m['games']:.1f}",
@@ -691,6 +712,8 @@ def render(summary: Mapping[str, Any]) -> str:
                 "percentile",
                 "net worth / budget",
                 "stores",
+                "portfolio",
+                "profit / customer-tick",
                 "paid",
                 "wasted",
                 "rejected / game",

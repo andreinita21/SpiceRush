@@ -217,6 +217,10 @@ class BaselineAgent:
             else:
                 claimed[c.supplier_id] = claimed.get(c.supplier_id, 0) + c.qty
 
+        for contract_id in self._retire(obs, cancelled_ids):
+            cancels.append(CancelContract(contract_id))
+            cancelled_ids.add(contract_id)
+
         market = self._market_demand(obs)
         plans: list[tuple[int, int, int]] = []  # (store id, shortfall, demand) for stores that need supply
         our_demand = 0
@@ -233,36 +237,18 @@ class BaselineAgent:
                 continue
 
             unit_cost = self._unit_cost(obs, contracts)
-            free_plan = best_price(
-                pools,
-                stock=None,
-                unit_cost=unit_cost,
-                params=obs.params,
-                wholesale_mean=obs.wholesale_mean,
-                max_price=MAX_RETAIL_PRICE,
-            )
+            free_plan = self._price_plan(obs, store_id, pools, None, unit_cost)
             demand = free_plan[1] if free_plan else 0
             our_demand += demand
 
             arriving = sum(c.qty for c in contracts if c.active and c.end_tick >= obs.tick + 1)
             stock_next = min(own.capacity, own.stock + arriving)
-            plan = (
-                best_price(
-                    pools,
-                    stock=stock_next,
-                    unit_cost=unit_cost,
-                    params=obs.params,
-                    wholesale_mean=obs.wholesale_mean,
-                    max_price=MAX_RETAIL_PRICE,
-                )
-                if stock_next > 0
-                else None
-            )
+            plan = self._price_plan(obs, store_id, pools, stock_next, unit_cost) if stock_next > 0 else None
             price = plan[0] if plan else closed
             if own.price != price:
                 prices.append(SetPrice(store_id, price))
 
-            pipeline = sum(c.qty for c in contracts if c.end_tick >= obs.tick + 2)
+            pipeline = self._pipeline(obs, contracts)
             buffer_target = self.cfg.buffer_ticks * demand
             stock_after = stock_next - (plan[1] if plan else 0)
             overflow = stock_after + pipeline - own.capacity  # units per tick that would not fit on the shelf
@@ -292,7 +278,7 @@ class BaselineAgent:
             if demand > 0 and shortfall >= max(self.cfg.min_order_qty, self.cfg.reorder_tolerance * demand):
                 plans.append((store_id, shortfall, demand))
 
-        duration = self._duration(obs) if plans else None
+        duration = self._duration(obs, sum(shortfall for _, shortfall, _ in plans), budget) if plans else None
         if duration is not None:
             share = min(1.0, our_demand / market) if market > 0 else 1.0
             held: dict[int, int] = {}  # supplier -> units per tick we already hold or have asked for
@@ -308,6 +294,34 @@ class BaselineAgent:
 
         return [*cancels, *prices, *orders]
 
+    # ------------------------------------------------------------------ extension points
+
+    def _price_plan(
+        self, obs: Observation, store_id: int, pools: Sequence[int], stock: int | None, unit_cost: float
+    ) -> tuple[int, int, float] | None:
+        """(price, units, profit) for the coming tick with ``stock`` units on the shelf
+        (``None`` = as much as customers want: the plan that supply is sized for)."""
+        return best_price(
+            pools,
+            stock=stock,
+            unit_cost=unit_cost,
+            params=obs.params,
+            wholesale_mean=obs.wholesale_mean,
+            max_price=MAX_RETAIL_PRICE,
+        )
+
+    def _pipeline(self, obs: Observation, contracts: Sequence[ContractInfo]) -> int:
+        """Units per tick that live contracts will still deliver when an order placed now starts to."""
+        return sum(c.qty for c in contracts if c.end_tick >= obs.tick + 2)
+
+    def _retire(self, obs: Observation, already_cancelled: set[int]) -> list[int]:
+        """Ids of healthy contracts to end ahead of time. The baseline lets every contract run out."""
+        return []
+
+    def _overhead(self, obs: Observation, duration: int) -> float:
+        """Ticks paid per tick delivered: a contract of D ticks delivers D - 1 times."""
+        return duration / max(1, duration - 1)
+
     def _unit_cost(self, obs: Observation, contracts: Sequence[ContractInfo]) -> float:
         """What a delivered unit costs us: the price we pay, spread over the ticks that deliver."""
         qty = sum(c.qty for c in contracts)
@@ -317,11 +331,13 @@ class BaselineAgent:
             base = float(min(s.price for s in obs.suppliers.values()))
         else:
             return 0.0
-        duration = obs.max_contract_duration or self.cfg.min_duration
-        return base * duration / max(1, duration - 1)  # a contract of D ticks delivers D - 1 times
+        return base * self._overhead(obs, obs.max_contract_duration or self.cfg.min_duration)
 
-    def _duration(self, obs: Observation) -> int | None:
-        """Contract length to request now, or ``None`` if ordering no longer makes sense."""
+    def _duration(self, obs: Observation, units_per_tick: int = 0, budget: int = 0) -> int | None:
+        """Contract length to request now, or ``None`` if ordering no longer makes sense.
+
+        ``units_per_tick`` and ``budget`` describe what is about to be bought; the baseline always
+        asks for the longest contract and buys fewer units if cash is short."""
         longest = obs.max_contract_duration or self.cfg.min_duration
         duration = longest
         if obs.playing_ticks is not None:

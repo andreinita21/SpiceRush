@@ -7,9 +7,10 @@ from typing import Any
 
 from spicebot.config import ConfigError, Settings
 from spicebot.core.model import Agent
+from spicebot.strategy.adaptive import AdaptiveAgent, AdaptiveConfig
 from spicebot.strategy.baseline import BaselineAgent, BaselineConfig
 
-STRATEGIES = ("baseline",)
+STRATEGIES = ("baseline", "adaptive")
 
 
 def make_agent_from(strategy: Mapping[str, Any]) -> Agent:
@@ -17,6 +18,8 @@ def make_agent_from(strategy: Mapping[str, Any]) -> Agent:
     name = strategy.get("name")
     if name == "baseline":
         return BaselineAgent(BaselineConfig.from_strategy(strategy))
+    if name == "adaptive":
+        return AdaptiveAgent(AdaptiveConfig.from_strategy(strategy))
     raise ConfigError(f"strategy.name: unknown strategy {name!r} (available: {', '.join(STRATEGIES)})")
 
 
