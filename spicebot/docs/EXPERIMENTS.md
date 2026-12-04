@@ -68,6 +68,14 @@ Limitări comune: latențele sunt locale (sub 20 ms) și nu spun nimic despre pr
 - **Limitări:** prețuri statice, o singură zonă, fără constrângeri de raft, de numerar sau de capacitate la furnizori, rivali care nu reacționează în tabelul 2. Indică direcții, nu valori de folosit direct.
 - **Ieșire brută:** `results/E5_econ.out`.
 
+## E6 — Clientul nostru, cap-coadă pe serverul real
+
+- **Ipoteză:** `ApiClient` și `EventStream` (Faza 2) respectă contractul real al serverului pe tot parcursul unui joc.
+- **Configurație:** hartă minusculă încărcată prin API-ul de administrare (3 magazine, 2 zone, 2 furnizori), două echipe create pe loc, 20 de tick-uri × 500 ms, runde de licitație de 2 s. Comandă: `make test-integration` (`tests/integration/test_live_api.py`).
+- **Rezultat:** testul trece (un joc, circa 17 s). Verificat prin clientul nostru: identificare, instantaneul SSE din LOBBY, raportul `smoke` (0,75 magazine pe loc de echipă, fără geometrie), ofertă acceptată, cooldown raportat cu `retryAfterMs` sub 500 ms și bugetul `auction_bid`, `ALREADY_LEADING`, `INSUFFICIENT_FUNDS`, preț setat în AUCTION, proba de durată („limit of 2 ticks” la 20 de tick-uri), respingerea prețului sub listă, două contracte semnate și soldul scăzut exact cu costul lor, id-urile primite prin evenimentul `contracts`, anulare și a doua anulare respinsă cu 409, evenimentul final cu faza `FINISHED` la tick-ul 20, clasificarea `DNS` a echipei absente, `WRONG_PHASE` după final.
+- **Constatare nouă:** după `FINISHED`, `/game/state` întoarce `gameName: null` și setările de licitație implicite ale serverului, nu pe cele ale jocului încheiat. Setările trebuie citite în LOBBY sau în timpul jocului.
+- **Limitări:** un singur joc, latență locală, o singură echipă activă.
+
 ## Neexecutat încă
 
 Jocuri cu 21 de participanți, hărți generate pentru alte dimensiuni, latență și erori de rețea injectate, repornirea botului în timpul jocului, limitele de trafic sub încărcare, ratinguri la limite, jocuri de sute sau mii de tick-uri pe serverul real.

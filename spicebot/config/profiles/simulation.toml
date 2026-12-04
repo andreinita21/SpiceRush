@@ -1,0 +1,5 @@
+# In-process simulator: no network, no credentials.
+[runtime]
+log_level = "WARNING"
+log_format = "text"
+journal = false

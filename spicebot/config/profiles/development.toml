@@ -1,0 +1,7 @@
+# Local development against the organizers' server started with the `local` profile.
+[server]
+base_url = "http://127.0.0.1:8080"
+
+[runtime]
+log_level = "DEBUG"
+log_format = "text"

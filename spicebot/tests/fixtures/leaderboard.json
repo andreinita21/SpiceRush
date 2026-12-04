@@ -1,0 +1,26 @@
+[
+ {
+  "teamName": "Team Alpha",
+  "balance": 99999,
+  "score": 99999,
+  "totalRevenue": 0
+ },
+ {
+  "teamName": "Team Beta",
+  "balance": 99999,
+  "score": 99999,
+  "totalRevenue": 0
+ },
+ {
+  "teamName": "Team Gamma",
+  "balance": 99999,
+  "score": 99999,
+  "totalRevenue": 0
+ },
+ {
+  "teamName": "Team Delta",
+  "balance": 99999,
+  "score": 99999,
+  "totalRevenue": 0
+ }
+]

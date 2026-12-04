@@ -1,0 +1,9 @@
+# Competition server. URL and key come from the environment (.env); nothing else changes in code.
+[runtime]
+log_level = "INFO"
+log_format = "json"
+
+[stream]
+# Be extra careful with the shared reconnect budget on competition day.
+opens_per_minute = 4.0
+opens_burst = 3.0

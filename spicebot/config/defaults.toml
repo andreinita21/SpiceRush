@@ -1,0 +1,94 @@
+# Single source of default values for every tunable. The code holds no numeric defaults.
+#
+# Precedence (lowest to highest):
+#   config/defaults.toml  <  config/profiles/<profile>.toml  <  environment (.env, SPICEBOT_*)  <  CLI flags
+#
+# Environment overrides use SPICEBOT_<SECTION>__<KEY>, e.g. SPICEBOT_HTTP__READ_TIMEOUT_S=3.
+# Shortcuts: SPICEBOT_URL (server.base_url), SPICEBOT_API_KEY (server.api_key), SPICEBOT_PROFILE.
+
+[server]
+base_url = ""          # required for live profiles
+verify_tls = true
+# api_key is accepted only from the environment; a key written in a config file is rejected at startup.
+
+[http]
+connect_timeout_s = 3.0
+read_timeout_s = 5.0
+write_timeout_s = 5.0
+pool_timeout_s = 2.0
+max_connections = 8
+max_keepalive_connections = 4
+# The server closes idle keep-alive connections after about a minute (experiment E2),
+# so pooled connections are retired well before that.
+keepalive_expiry_s = 20.0
+
+[retry]
+read_attempts = 4
+idempotent_write_attempts = 3
+backoff_base_s = 0.1
+backoff_cap_s = 2.0
+jitter = 0.5               # 0 = fixed delays, 1 = fully random in [0, delay]
+
+[rate_limit]
+# Our own budgets. They are far below the server's documented budgets (application.yml:
+# 1000 requests/s and 100 writes/s per team), which are not exposed through the API.
+requests_per_s = 40.0
+requests_burst = 80.0
+mutations_per_s = 10.0
+mutations_burst = 20.0
+decrease_factor = 0.5      # multiplicative decrease after a 429
+min_rate_fraction = 0.1    # never throttle ourselves below this fraction of the nominal rate
+recovery_s = 30.0          # time to climb back to the nominal rate
+
+[breaker]
+failure_threshold = 6      # consecutive transport/5xx failures before the circuit opens
+open_s = 3.0               # how long calls fail fast before a single probe is allowed
+
+[stream]
+reconnect_base_s = 0.5
+reconnect_cap_s = 15.0
+jitter = 0.5
+# The server allows 12 stream opens per minute per team (burst 12, one token every 5 s).
+opens_per_minute = 6.0
+opens_burst = 4.0
+limit_backoff_s = 6.0      # wait after the server refuses a reconnect (429, or 500 with the limit header)
+stale_after_s = 40.0       # no bytes for this long means the stream is dead (server heartbeat: 15 s)
+
+[runtime]
+log_level = "INFO"         # DEBUG | INFO | WARNING | ERROR
+log_format = "json"        # json | text
+var_dir = "var"            # journals, logs and experiment output (git-ignored)
+journal = true             # append every event, action and response to a JSONL journal
+
+# Values announced by the organizers. Leave unset to discover or estimate them at runtime.
+# Uncomment only what has actually been confirmed for the competition.
+[overrides]
+# playing_ticks = 0
+# tick_interval_ms = 0
+# demand_per_customer = 0.0
+# demand_elasticity_k = 0.0
+# fulfillment_target = 0.0
+# fulfillment_reward_scale = 0.0
+# stockout_penalty_scale = 0.0
+# rating_delta_scale = 0.0
+# initial_rating = 0.0
+# min_rating = 0.0
+# max_rating = 0.0
+# contract_cancel_penalty_percent = 0
+# max_contract_duration_fraction = 0.0
+
+# Starting beliefs for parameters the API does not expose. These are the server defaults
+# documented in game-server/.../config/GameProperties.java; the bot checks them against its
+# own observations and replaces them with estimates when they disagree.
+[priors]
+demand_per_customer = 1.5
+demand_elasticity_k = 3.0
+fulfillment_target = 0.8
+fulfillment_reward_scale = 0.02
+stockout_penalty_scale = 0.05
+rating_delta_scale = 0.05
+initial_rating = 3.0
+min_rating = 0.5
+max_rating = 5.0
+contract_cancel_penalty_percent = 20
+max_contract_duration_fraction = 0.1

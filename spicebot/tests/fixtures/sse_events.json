@@ -1,0 +1,23 @@
+{
+  "_comment": "Event payloads captured from the real server in experiments E2/E3 (see docs/EXPERIMENTS.md).",
+  "tick": {"tick": 1, "phase": "PLAYING", "leaderboard": [
+    {"teamName": "Team Alpha", "score": 97840, "balance": 87200, "totalRevenue": 0, "classificationStatus": null, "dsqReason": null},
+    {"teamName": "Team Zeta", "score": 100000, "balance": 100000, "totalRevenue": 0, "classificationStatus": "DNQ", "dsqReason": null}]},
+  "auction_open": {"roundId": 1, "storeName": "Sandfire Exchange", "shelfCapacity": 440, "currentHighBid": 0, "currentLeader": null, "endsAtEpochMs": 1796375414321, "restricted": false, "status": "OPEN", "zoneNames": ["Sandsong Ridge"], "winOutcome": null},
+  "auction_closed": {"roundId": 51, "storeName": "Sandfire Exchange 2", "shelfCapacity": 440, "currentHighBid": 60000, "currentLeader": "Team Gamma", "endsAtEpochMs": 1796375534535, "restricted": false, "status": "CLOSED", "zoneNames": ["Sandsong Ridge 2"], "winOutcome": "FALLBACK"},
+  "market": {"stores": [
+    {"storeId": 6, "storeName": "Sunstone Trading Post", "rating": 3.0, "shelfCapacity": 400, "usedShelfSpace": 0, "inventory": []},
+    {"storeId": 9, "storeName": "White Cliff Caravan Market", "rating": 2.964, "shelfCapacity": 400, "usedShelfSpace": 72, "inventory": [{"productCategory": "PRODUCE", "qualityTier": "STANDARD", "quantity": 72}]}]},
+  "contracts": {"contracts": [
+    {"contractId": 6, "supplierId": 4, "supplierName": "Mirage Caravan", "storeId": 5, "quantityPerTick": 50, "offeredPrice": 19, "durationTicks": 2, "startTick": 1, "endTick": 2, "status": "ACTIVE"},
+    {"contractId": 2, "supplierId": 2, "supplierName": "Sandfire Spice Company", "storeId": 7, "quantityPerTick": 200, "offeredPrice": 18, "durationTicks": 4, "startTick": null, "endTick": 4, "status": "QUEUED"}], "expired": [5]},
+  "contracts_empty": {"contracts": []},
+  "zone_stats": {"zones": [
+    {"zoneId": 3, "zoneName": "Sandgrouse Basin", "population": 400, "stores": [
+      {"storeId": 6, "storeName": "Sunstone Trading Post", "rating": 3.0, "ownerTeam": "Team Alpha"},
+      {"storeId": 20, "storeName": "Badlands Spice Vault", "rating": 3.0, "ownerTeam": null}]}]},
+  "game_map_with_geometry": {"mapId": 2, "data": {"outline": {"name": "x"}, "stores": [
+    {"name": "Goldsand Trading Post 2", "shelfCapacity": 310, "lng": 0.56882, "lat": 0.09165, "zones": ["Drywell Refuge 2"]},
+    {"name": "Addax Dry Goods 2", "shelfCapacity": 310, "lng": 0.49334, "lat": 0.1615, "zones": ["Hoopoe Ridge 2", "Aloe Refuge 2"]}],
+    "zones": [{"name": "Sandsong Ridge 2", "population": 450, "c": "#617dd1", "center": [0.23436, 0.20128], "radiusMeters": 6441}]}}
+}

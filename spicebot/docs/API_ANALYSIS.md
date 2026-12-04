@@ -135,3 +135,4 @@ Serverul nu oferă chei de idempotență.
 3. Snipe-ul trimis cu 23 ms înainte de termen a fost acceptat local (procesare 12–14 ms) — [EXP] E2. Valoarea nu se transferă în producție; latența reală trebuie măsurată acolo.
 4. Clientul botului de referință trimite doar `Accept: text/event-stream`, deci vede `500` în loc de `429` la limita de reconectări.
 5. Serverul rulează corect și pe JDK 27 (Homebrew), deși proiectul țintește Java 25 — [EXP].
+6. După `FINISHED`, `/game/state` nu mai descrie jocul încheiat: `gameName` este `null`, iar `auctionSettings` revine la valorile implicite ale serverului — [EXP] E6. Setările unui joc se citesc în LOBBY, AUCTION sau PLAYING.

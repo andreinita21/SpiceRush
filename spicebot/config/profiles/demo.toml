@@ -1,0 +1,4 @@
+# A hosted practice/demo server. URL and key come from the environment (.env).
+[runtime]
+log_level = "INFO"
+log_format = "json"
