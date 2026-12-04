@@ -14,6 +14,22 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from spicebot.api.contract import MAX_PLAYING_TICKS
+
+#: Contract timing, from the rules of the game (docs/GAME_RULES.md, section 6; checked on the
+#: server in experiment E2). A contract signed during tick T with duration D activates at T + 1 and
+#: delivers at T + 2 ... T + D: the first delivery comes two ticks after signing, there are at most
+#: D - 1 of them, and so the shortest contract that delivers anything lasts two ticks.
+FIRST_DELIVERY_AFTER_TICKS = 2
+SHORTEST_DELIVERING_DURATION = 2
+
+#: Half of the search window of :func:`playing_ticks_range`, in "steps": one step of the duration
+#: limit covers about 1 / fraction game lengths. The inverse is found by trying the forward formula
+#: on every length within a few steps of the arithmetic guess, so its rounding cannot hide a match.
+_INVERSE_MIN_STEP = 4
+_INVERSE_STEP_PAD = 2
+_INVERSE_STEPS = 2
+
 
 def jround(x: float) -> int:
     """Java ``Math.round(double)``: nearest integer, ties toward positive infinity.
@@ -124,7 +140,9 @@ def max_contract_duration(playing_ticks: int, fraction: float) -> int:
     return max(1, min(playing_ticks, math.floor(playing_ticks * fraction)))
 
 
-def playing_ticks_range(duration_limit: int, fraction: float, *, max_ticks: int = 100_000) -> tuple[int, int]:
+def playing_ticks_range(
+    duration_limit: int, fraction: float, *, max_ticks: int = MAX_PLAYING_TICKS
+) -> tuple[int, int]:
     """Game lengths consistent with an observed duration limit (inverse of the formula above).
 
     Returns an inclusive ``(low, high)``. With the default fraction of 0.1 a limit of 4 means
@@ -133,10 +151,10 @@ def playing_ticks_range(duration_limit: int, fraction: float, *, max_ticks: int 
     ``playingTicks`` (GameInitRequest).
     """
     guess = round(duration_limit / fraction)
-    span = max(4, math.ceil(1 / fraction) + 2)
+    span = _INVERSE_STEPS * max(_INVERSE_MIN_STEP, math.ceil(1 / fraction) + _INVERSE_STEP_PAD)
     matches = [
         t
-        for t in range(max(1, guess - 2 * span), min(max_ticks, guess + 2 * span) + 1)
+        for t in range(max(1, guess - span), min(max_ticks, guess + span) + 1)
         if max_contract_duration(t, fraction) == duration_limit
     ]
     if not matches:  # unreachable for valid inputs; fall back to the analytic estimate

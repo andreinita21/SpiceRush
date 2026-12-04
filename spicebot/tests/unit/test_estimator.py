@@ -19,7 +19,9 @@ def sales(customers: int, price: int, per_customer: float, k: float) -> int:
 
 
 def fresh(min_spread: float = 2.0) -> DemandEstimator:
-    return DemandEstimator(prior_per_customer=1.5, prior_reservation=3.0 * MEAN, min_spread=min_spread)
+    return DemandEstimator(
+        prior_per_customer=1.5, prior_reservation=3.0 * MEAN, min_spread=min_spread, max_points=800
+    )
 
 
 def test_without_observations_it_returns_the_beliefs() -> None:

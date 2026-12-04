@@ -110,6 +110,7 @@ class StreamSettings:
     opens_burst: float = _f(ge=1)
     limit_backoff_s: float = _f(gt=0)
     stale_after_s: float = _f(gt=0)
+    recovery_s: float = _f(gt=0)
     contested_window_s: float = _f(gt=0)
     contested_closes: int = _f(ge=1)
 
@@ -129,6 +130,11 @@ class AuctionTimingSettings:
     calibration_samples: int = _f(ge=0, le=200)
     calibration_spacing_ms: float = _f(gt=0)
     prewarm_ms: float = _f(ge=0)
+    latency_percentile: float = _f(gt=0, le=100)
+    latency_min_samples: int = _f(ge=1)
+    playing_wait_polls: float = _f(ge=0)
+    playing_wait_extra_s: float = _f(ge=0)
+    playing_wait_step_ms: float = _f(gt=0)
 
 
 @dataclass(frozen=True, slots=True)
@@ -137,12 +143,15 @@ class PlayingTimingSettings:
     assumed_tick_ms: float = _f(gt=0)
     event_grace_ms: float = _f(ge=0)
     watchdog_ticks: float = _f(gt=1)
+    tick_interval_smoothing: float = _f(gt=0, le=1)
+    supplier_wait_ms: float = _f(ge=0)
 
 
 @dataclass(frozen=True, slots=True)
 class LifecycleSettings:
     identify_interval_s: float = _f(gt=0)
     state_poll_s: float = _f(gt=0)
+    housekeeping_s: float = _f(gt=0)
     forever: bool = _f()
 
 

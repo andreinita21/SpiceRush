@@ -166,7 +166,7 @@ class ApiClient:
         return TeamInfo.from_json((await self._get(c.PATH_ME, "GET /teams/me", deadline)).body)
 
     async def get_state(self, *, deadline: float | None = None) -> GameStateSnapshot:
-        return GameStateSnapshot.from_json((await self._get(c.PATH_STATE, "GET /game/state", deadline)).body)
+        return GameStateSnapshot.from_json((await self._get(c.PATH_STATE, c.ROUTE_STATE, deadline)).body)
 
     async def get_store(self, store_id: int, *, deadline: float | None = None) -> StoreDetail:
         _require_int("store_id", store_id, lo=1)
@@ -212,7 +212,7 @@ class ApiClient:
             res = await self._execute(
                 "POST",
                 c.PATH_BID,
-                route="POST /auction/bid",
+                route=c.ROUTE_BID,
                 kind=RequestKind.BID,
                 json_body=body,
                 deadline=deadline,

@@ -45,8 +45,9 @@ Cele mai multe dintre întrebările de mai sus au acum un răspuns în cod: botu
 | O18 | Setările (lungimea jocului, intervalul de tick, parametrii economici, harta) sunt aceleași în toate cele trei runde? | Dacă da, ce aflăm în runda 1 poate fi folosit din start în rundele 2 și 3 (de exemplu lungimea exactă a jocului, pe care API-ul nu o dă). | Fiecare rundă este tratată ca necunoscută; după runda 1 putem seta manual `SPICEBOT_OVERRIDES__PLAYING_TICKS` dacă organizatorii confirmă. |
 | O19 | Limitele de contracte per echipă (5.000 pe joc, 256 simultan) sunt cele din `application.yml`? | Rularea contractelor consumă mai multe contracte decât strategia simplă. | Rularea se oprește singură după 60% din bugetul documentat (`contract_budget`). |
 | O20 | Penalizarea de anulare este 20%? | La peste ~40%, înlocuirea contractelor înainte de expirare pierde bani. | Folosim 20%; dacă se anunță altă valoare, se pune în `[overrides]` sau se oprește rularea (`roll_contracts = false`). |
+| O21 | Hărțile de concurs au prețuri, populație și buget de același ordin de mărime ca harta Default? | Dacă un magazin aduce mai puțin decât bugetul, contează cât plătim pe el, nu doar ce magazin luăm (E22). | Botul citește totul din API și plafonează oferta la un sfert din profitul estimat al magazinului; singurul lucru pe care îl presupune este lungimea jocului. |
 
-Răspunsurile la O1 (lungimea jocului) și O10 (geometria hărții) au devenit mai puțin critice, dar rămân cele mai valoroase: fără lungimea jocului nu putem evalua un magazin în credite la licitație, iar fără geometrie alegem magazinele cu informație parțială (E18: portofoliu 1,30 în loc de 1,52).
+Răspunsurile la O1 (lungimea jocului) și O10 (geometria hărții) au devenit mai puțin critice, dar rămân cele mai valoroase: fără lungimea jocului, valoarea în credite a unui magazin se calculează la licitație cu o lungime asumată (150 de tick-uri, E22), iar fără geometrie alegem magazinele cu informație parțială (E18: portofoliu 1,30 în loc de 1,52).
 
 ## B. Pentru tine
 

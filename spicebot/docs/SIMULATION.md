@@ -57,18 +57,40 @@ Definite în [`config/scenarios.toml`](../config/scenarios.toml); fiecare joc î
 
 O familie nouă înseamnă o tabelă nouă în fișier; codul nu se modifică.
 
+### Scenarii de evaluare, ținute separat
+
+Familiile de mai sus sunt cele cu care strategia a fost construită și calibrată. Pentru a vedea dacă merge doar pe ele, există un al doilea fișier, [`config/holdout.toml`](../config/holdout.toml), folosit **doar** la evaluarea finală (B3 în [BENCHMARKS.md](BENCHMARKS.md)), cu `--scenarios holdout.toml`:
+
+| Familie | Ce are diferit față de orice scenariu de dezvoltare |
+|---|---|
+| `eval-lengths` | Lungimi de joc nefolosite (75, 120, 240, 450), moduri de licitație amestecate, jumătate din hărți fără geometrie. |
+| `eval-three-slots` | Trei magazine permise per echipă, exact câte magazine sunt. |
+| `eval-crowded` | Mai puține magazine decât echipe (0,7 per echipă). |
+| `eval-poor`, `eval-rich` | O cincime, respectiv de zece ori bugetul obișnuit, la aceleași prețuri. |
+| `eval-tight-supply` | Trei furnizori care acoperă împreună jumătate din cerere. |
+| `eval-dear-goods` | Marfă de opt ori mai scumpă, cu diferențe mari între furnizori. |
+| `eval-small-field`, `eval-large-field` | 4–8 echipe, respectiv 35–50. |
+| `eval-wrong-beliefs` | Parametri ascunși la până la ±70% de valorile documentate. |
+| `eval-slow-bids` | Runde scurte și cooldown cât runda: o singură ofertă per rundă. |
+| `eval-everything` | Totul departe de valorile implicite, deodată, plus trei echipe care joacă strategia noastră. |
+
+Regula de folosire: se rulează o dată, după ce strategia este înghețată. Dacă strategia se schimbă din cauza a ceea ce arată, aceste scenarii devin scenarii de dezvoltare și trebuie construit alt set de evaluare.
+
+Experimentele care au nevoie de scenarii proprii le țin lângă ele, de exemplu `experiments/scenarios/scale.toml` (E22).
+
 ## 4. Turnee
 
 ```bash
 uv run spicebot benchmark --family organizers --games 30
 ```
 
+- **Scenarii și adversari.** `--scenarios fișier.toml` alege alt fișier de familii (un nume din `config/` sau o cale). `--opponents grupă` (repetabil) alege din ce grupe se trag adversarii; implicit, cele trei grupe de dezvoltare.
 - **Concurenți.** Strategia configurată (`current`) și, opțional, variante: `--variant nume:cheie=valoare,...` schimbă chei ale strategiei active, iar `name=<strategie>` schimbă strategia. Toți concurenții joacă **exact aceleași jocuri**: aceeași hartă, aceiași adversari pe aceleași locuri, aceleași numere aleatoare. Diferențele sunt deci pereche, ceea ce elimină cea mai mare parte din zgomot.
 - **Serii.** Jocurile sunt grupate câte `simulation.rounds_per_series` (3, ca rundele punctate) cu aceleași echipe. O serie este clasată ca în concurs: întâi echipele clasificate în toate rundele, apoi după scorul total.
 - **Reproductibilitate.** Totul derivă dintr-un seed; rezultatul nu depinde de numărul de procese (testat). `--out fișier.json` salvează configurația completă, commit-ul, seed-ul, fiecare joc și tabelele.
 - **Un joc care crapă** (defect în simulator) este raportat în tabel și dă cod de ieșire 1; nu oprește turneul și nu dispare.
 
-**Metrici per concurent:** victorii, top 3, „finalist” (primii `simulation.finalists`, adică 7), rata DNQ, rang mediu și median, percentilă în clasament, avere netă raportată la bugetul inițial (medie, interval de 95%, cel mai slab joc), magazine, acțiuni respinse, erori ale strategiei, timp de decizie (p50, p95, p99, maxim).
+**Metrici per concurent:** victorii, top 3, top 5, „finalist” (primii `simulation.finalists`, adică 7), rata DNQ, rang mediu și median, percentilă în clasament, avere netă raportată la bugetul inițial (medie, interval de 95%, cel mai slab, median și cel mai bun joc), magazine, marfă pierdută, acțiuni respinse, erori ale strategiei, timp de decizie (p50, p95, p99, maxim). Fișierul de rezultate mai conține timpul de procesor al tuturor proceselor și vârful de memorie al celui mai mare.
 
 **Două măsuri de diagnostic** separă cele două jumătăți ale unui rezultat:
 

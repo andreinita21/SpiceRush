@@ -74,6 +74,7 @@ def _cmd_smoke(args: argparse.Namespace) -> int:
 
 
 def _cmd_run(args: argparse.Namespace) -> int:
+    import contextlib
     import signal
     import time
 
@@ -117,9 +118,11 @@ def _cmd_run(args: argparse.Namespace) -> int:
     async def main() -> int:
         loop = asyncio.get_running_loop()
         for sig in (signal.SIGINT, signal.SIGTERM):
-            loop.add_signal_handler(sig, bot.stop)
+            # Event loops on Windows have no signal handlers; Ctrl+C still ends the run there.
+            with contextlib.suppress(NotImplementedError):
+                loop.add_signal_handler(sig, bot.stop)
         counters = await bot.run()
-        print(json.dumps({"games": counters.results}, ensure_ascii=False, default=str))
+        print(json.dumps({"games": counters.results, **bot.report()}, ensure_ascii=False, default=str))
         return 0
 
     try:
@@ -140,16 +143,30 @@ def _sim_settings(args: argparse.Namespace) -> Settings:
     )
 
 
-def _pick_families(settings: Settings, names: Sequence[str] | None) -> list[Any]:
-    from spicebot.sim.scenarios import load_families
+def _pick_families(settings: Settings, names: Sequence[str] | None, file: str | None = None) -> list[Any]:
+    from spicebot.sim.scenarios import SCENARIO_FILE, load_families
 
-    families = load_families(settings.config_dir)
+    families = load_families(settings.config_dir, file or SCENARIO_FILE)
     if not names:
         return list(families.values())
     unknown = [n for n in names if n not in families]
     if unknown:
         raise ConfigError(f"unknown scenario family {', '.join(unknown)} (available: {', '.join(families)})")
     return [families[n] for n in names]
+
+
+def _pick_opponents(groups: Sequence[str] | None) -> tuple[list[str], list[str]]:
+    """(groups, sorted opponent names). Without ``groups``: the development set."""
+    from spicebot.sim.opponents import GROUPS, all_opponents
+
+    chosen = list(dict.fromkeys(groups)) if groups else list(GROUPS)
+    try:
+        names = sorted(all_opponents(chosen))
+    except ValueError as exc:
+        raise ConfigError(str(exc)) from exc
+    if not names:
+        raise ConfigError(f"no opponent found in group(s) {', '.join(chosen)}")
+    return chosen, names
 
 
 def _parse_variant(text: str, strategy: Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
@@ -176,8 +193,14 @@ def _parse_variant(text: str, strategy: Mapping[str, Any]) -> tuple[str, dict[st
     return name, {**strategy, "name": active, active: table}
 
 
+#: What determines the numbers of a simulated tournament: the code, the configuration and the
+#: scenario files of experiments. Results and documents written by a run are deliberately not here.
+_RESULT_INPUTS = ("src", "config", "experiments/scenarios", "pyproject.toml", "uv.lock")
+
+
 def _git_state(project_dir: Any) -> dict[str, Any]:
-    """Commit the results were produced from, if the project is a git checkout."""
+    """Commit the results were produced from, if the project is a git checkout, and whether the
+    code or configuration differed from that commit (tracked changes and new files alike)."""
     import subprocess
 
     def git(*argv: str) -> str | None:
@@ -190,30 +213,32 @@ def _git_state(project_dir: Any) -> dict[str, Any]:
         return done.stdout.strip() if done.returncode == 0 else None
 
     commit = git("rev-parse", "HEAD")
-    status = git("status", "--porcelain")
-    return {"commit": commit, "uncommitted_changes": bool(status) if status is not None else None}
+    status = git("status", "--porcelain", "--", *_RESULT_INPUTS)
+    return {
+        "commit": commit,
+        "uncommitted_changes": bool(status) if status is not None else None,
+        "checked_paths": list(_RESULT_INPUTS),
+    }
 
 
 def _cmd_simulate(args: argparse.Namespace) -> int:
     import dataclasses
 
     from spicebot.runtime.state import beliefs_from
-    from spicebot.sim.opponents import all_opponents
     from spicebot.sim.tournament import GameTask, plan_games, play
     from spicebot.strategy.registry import make_agent_from
 
     settings = _sim_settings(args)
     sim = settings.simulation
-    (family,) = _pick_families(settings, [args.family] if args.family else None)[:1]
+    (family,) = _pick_families(settings, [args.family] if args.family else None, args.scenarios)[:1]
     if args.ticks:
         family = dataclasses.replace(family, playing_ticks=(args.ticks,))
     if args.teams:
         family = dataclasses.replace(family, teams=(args.teams, args.teams))
     make_agent_from(settings.strategy)  # configuration errors surface before the game starts
     seed = sim.seed if args.seed is None else args.seed
-    (plan,) = plan_games(
-        [family], games=1, series_len=1, seed=seed, sim=sim, opponents=sorted(all_opponents())
-    )
+    _, opponents = _pick_opponents(args.opponents)
+    (plan,) = plan_games([family], games=1, series_len=1, seed=seed, sim=sim, opponents=opponents)
     strategy = json.loads(json.dumps(settings.strategy, default=dict))
     record = play(GameTask(plan, "ours", strategy, sim, beliefs_from(settings.overrides, settings.priors)))
     if record.error:
@@ -279,13 +304,13 @@ def _cmd_benchmark(args: argparse.Namespace) -> int:
     from pathlib import Path
 
     from spicebot.runtime.state import beliefs_from
-    from spicebot.sim.opponents import all_opponents
     from spicebot.sim.tournament import records_as_json, render, resolve_workers, run_tournament, summarize
     from spicebot.strategy.registry import make_agent_from
+    from spicebot.util.procinfo import resource_usage
 
     settings = _sim_settings(args)
     sim = settings.simulation
-    families = _pick_families(settings, args.family)
+    families = _pick_families(settings, args.family, args.scenarios)
     contenders: dict[str, Mapping[str, Any]] = {"current": settings.strategy}
     for text in args.variant or []:
         name, strategy = _parse_variant(text, settings.strategy)
@@ -299,7 +324,7 @@ def _cmd_benchmark(args: argparse.Namespace) -> int:
             raise ConfigError(f"contender {name}: {exc}") from exc
     games = args.games or sim.games_per_family
     seed = sim.seed if args.seed is None else args.seed
-    opponents = sorted(all_opponents())
+    groups, opponents = _pick_opponents(args.opponents)
     beliefs = beliefs_from(settings.overrides, settings.priors)
     total = games * len(families) * len(contenders)
     workers = resolve_workers(sim.workers if args.workers is None else args.workers, total)
@@ -340,6 +365,8 @@ def _cmd_benchmark(args: argparse.Namespace) -> int:
             "games_per_family": games,
             "families": [dataclasses.asdict(f) for f in families],
             "contenders": {k: json.loads(json.dumps(v, default=dict)) for k, v in contenders.items()},
+            "scenario_file": args.scenarios or "scenarios.toml",
+            "opponent_groups": groups,
             "opponents": opponents,
             "simulation": dataclasses.asdict(sim),
             "beliefs": dataclasses.asdict(beliefs),
@@ -347,6 +374,8 @@ def _cmd_benchmark(args: argparse.Namespace) -> int:
             "python": platform.python_version(),
             "wall_s": round(time.monotonic() - started, 1),
             "workers": workers,
+            # CPU time of all worker processes together and the peak memory of the largest one.
+            "process": resource_usage(children=workers > 1),
             "summary": summary,
         }
         if not args.no_games:
@@ -355,6 +384,24 @@ def _cmd_benchmark(args: argparse.Namespace) -> int:
         out.with_suffix(".md").write_text(text + "\n", encoding="utf-8")
         print(f"written: {out} and {out.with_suffix('.md')}", file=sys.stderr)
     return 1 if summary["games_failed"] else 0
+
+
+def _add_field_options(p: argparse.ArgumentParser) -> None:
+    from spicebot.sim.opponents import ALL_GROUPS
+
+    p.add_argument(
+        "--scenarios",
+        metavar="FILE",
+        help="scenario file: a name inside the config directory or a path (default: scenarios.toml)",
+    )
+    p.add_argument(
+        "--opponents",
+        action="append",
+        choices=ALL_GROUPS,
+        metavar="GROUP",
+        help=f"opponent group to draw the field from; repeatable ({', '.join(ALL_GROUPS)}; "
+        "default: the development groups, that is all but holdout)",
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -407,6 +454,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--ticks", type=int, help="game length, instead of drawing one from the family")
     p.add_argument("--teams", type=int, help="number of teams, instead of the family's")
     p.add_argument("--json", action="store_true", help="print the full result as JSON")
+    _add_field_options(p)
     p.set_defaults(func=_cmd_simulate)
 
     p = sub.add_parser("benchmark", parents=[common], help="simulated tournament against the opponent bots")
@@ -422,6 +470,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="NAME:KEY=VALUE[,KEY=VALUE...]",
         help="also play a variant of the configured strategy on the same games; repeatable",
     )
+    _add_field_options(p)
     p.add_argument(
         "--out", help="write the full results to this JSON file (and the tables next to it as .md)"
     )

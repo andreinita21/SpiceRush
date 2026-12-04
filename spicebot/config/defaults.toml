@@ -55,6 +55,7 @@ opens_per_minute = 6.0
 opens_burst = 4.0
 limit_backoff_s = 6.0      # wait after the server refuses a reconnect (429, or 500 with the limit header)
 stale_after_s = 40.0       # no bytes for this long means the stream is dead (server heartbeat: 15 s)
+recovery_s = 60.0          # time for our own reconnect budget to climb back after a refusal
 # The server keeps one stream per key. A stream closed within contested_window_s of opening,
 # contested_closes times in a row, is reported as "somebody else is using our key".
 contested_window_s = 5.0
@@ -73,16 +74,27 @@ assumed_rtt_ms = 150         # round-trip time assumed until it has been measure
 calibration_samples = 30     # light requests used to align our clock with the server's
 calibration_spacing_ms = 35
 prewarm_ms = 400             # refresh the connection this long before the decisive bid
+latency_percentile = 95      # the decisive bid leaves this percentile of the measured latency before the deadline
+latency_min_samples = 3      # measurements needed before the measured latency replaces assumed_rtt_ms
+# After the last round closes, PLAYING starts at the server's next auction poll. The bot looks for
+# it every playing_wait_step_ms, for at most playing_wait_polls poll intervals (as published in
+# auctionSettings) plus playing_wait_extra_s; after that the regular state polling takes over.
+playing_wait_polls = 4.0
+playing_wait_extra_s = 2.0
+playing_wait_step_ms = 20
 
 [playing]
 decision_fraction = 0.6      # all actions of a tick must be sent within this fraction of the tick interval
 assumed_tick_ms = 1000       # tick interval assumed until two ticks have been observed
 event_grace_ms = 250         # wait this long for the market/contracts events of a tick before deciding anyway
 watchdog_ticks = 4.0         # resynchronise if no tick arrives for this many tick intervals
+tick_interval_smoothing = 0.3  # weight of the newest gap between ticks in the measured tick interval
+supplier_wait_ms = 150       # wait this long for the tick's supplier list before deciding with the previous one
 
 [lifecycle]
 identify_interval_s = 10.0   # in LOBBY, repeat GET /teams/me this often so a reset cannot leave us unidentified
 state_poll_s = 2.0           # poll /game/state this often outside PLAYING to notice phase changes
+housekeeping_s = 0.25        # with nothing pending, look at timers (watchdog, polling, identification) this often
 forever = true               # after a game finishes, wait for the next lobby instead of exiting
 
 [simulation]
@@ -162,6 +174,7 @@ supply_margin = 0.05         # order this fraction above expected sales so a sma
 reorder_tolerance = 0.08     # top up only when incoming supply is short by more than this fraction of demand
 oversupply_tolerance = 0.30  # cancel supply when it exceeds demand by more than this fraction and the shelf is filling
 buffer_ticks = 1.0           # shelf stock, in ticks of expected sales, above which extra supply is considered excess
+trim_waste_share = 0.5       # when deliveries overflow the shelf, cancel a contract once this share of what it brings is thrown away
 max_cash_share = 0.7         # share of cash that one tick's new contracts may commit
 min_duration = 3             # shortest contract we sign (duration 1 never delivers; 2 pays double per unit)
 queue_patience_ticks = 2     # cancel a contract still waiting in a supplier queue after this many ticks
@@ -185,6 +198,10 @@ parallel_select = true       # with several rounds open at once, aim the decisiv
 estimate_unseen_stores = true # without map geometry: count the zone-mates that have not come up for auction yet
 unseen_store_threshold = 0.5 # a zone expected to get at least this many more stores counts as "may still offer a store"
 max_reserve_share = 0.3      # working capital held back from bidding never exceeds this share of our cash (1 = the baseline's reserve)
+# Never bid more than this share of what the store is expected to earn over the game (0 = no such
+# limit). It matters only where stores earn little compared with the budget: cheap goods, a small
+# market, a short game (E22). A first store that may be the only way to avoid a DNQ is exempt.
+value_bid_share = 0.25
 # Extra escalation for a first store under shortage. Needed before the auction was calibrated (21% DNQ
 # in the hardest scenario, E13); with the settings above it no longer prevented any DNQ in 1,680
 # bot-games and cost about one budget per game where stores are short (E20). Off, kept as a switch.
@@ -201,10 +218,15 @@ cash_aware_duration = true   # shorter contracts for the full quantity when cash
 rating_weight = 0.5          # weight of future rating in pricing (0 = maximise this tick only)
 assumed_ticks = 150          # game length assumed for planning until the real one is learned
 rival_price_memory = 0.7     # how much of the previous estimate of rivals' price is kept each tick
+# A tick tells us what rivals charge only if our own sales went as the demand model says: within
+# this fraction of the units sold, or this many units, whichever is larger.
+rival_reading_tolerance = 0.03
+rival_reading_units = 2.0
 min_margin = 0.05            # never price below unit cost plus this fraction
 # --- learning the demand curve ---
 learn_demand = true          # replace the believed demand curve by the one measured from our own sales
 demand_min_spread = 2.0      # price spread (credits, standard deviation) needed before the measured slope is trusted
+demand_memory = 800          # sales readings kept for the demand curve; older ones are dropped
 initial_markup = 0.6         # until then: cautious price = cost + this share of the believed best markup
 initial_supply_share = 0.6   # before the first sale: order this share of the believed demand
 sold_out_step = 0.08         # a shelf that emptied while demand is still unmeasured raises its price by this fraction

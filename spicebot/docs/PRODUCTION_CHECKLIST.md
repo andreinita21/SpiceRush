@@ -51,8 +51,8 @@ pkill -f "spicebot run"
 ## După rundă
 
 - [ ] De salvat scorul și rezultatul din `game_finished` și fișierele din `var/`.
-- [ ] De verificat contoarele de la `bot_stopped`: `deadlines_missed`, `actions_rejected`, `uncertain_writes`, `agent_errors`, `strategy_fallbacks`. Toate ar trebui să fie 0 sau aproape.
-- [ ] De notat tick-ul final și limita de durată din `game_length_inferred`: raportul lor spune dacă fracția de durată este cea implicită (0,1). Dacă lungimea rundei a fost aflată și organizatorii confirmă că rămâne aceeași, se poate seta `SPICEBOT_OVERRIDES__PLAYING_TICKS`.
+- [ ] De verificat contoarele de la `bot_stopped`: `deadlines_missed`, `actions_rejected`, `uncertain_writes`, `agent_errors`, `strategy_fallbacks`. Toate ar trebui să fie 0 sau aproape. În același eveniment: `api.counts` (cereri pe cod HTTP; un singur `http_400` per joc este normal, e cererea prin care botul află limita de durată), `api.latency` pe rută și `process` (procesor și memorie; local, în jur de 1 s și 50 MB pentru un meci).
+- [ ] De notat tick-ul final și limita de durată din `game_length_inferred`: raportul lor spune dacă fracția de durată este cea implicită (0,1). Dacă lungimea rundei a fost aflată și organizatorii confirmă că rămâne aceeași, se setează `SPICEBOT_OVERRIDES__PLAYING_TICKS`. Contează la licitație: până atunci botul evaluează magazinele ca pentru un joc de 150 de tick-uri (`assumed_ticks`), ceea ce îl face prea prudent într-un joc mult mai lung, dacă magazinele aduc puțin față de buget (E22).
 - [ ] Orice schimbare de cod sau de configurare între runde trece prin `make test` și `make check-config` înainte de repornire.
 - [ ] Botul lăsat pornit așteaptă singur lobby-ul următor (`lifecycle.forever = true`). După o schimbare de cod sau de configurare trebuie repornit.
 
@@ -66,6 +66,7 @@ O variabilă de mediu în `.env` sau un `--set` la pornire. O cheie scrisă gre�
 | opresc rularea contractelor (de exemplu dacă penalizarea de anulare e mult peste 20%) | `SPICEBOT_STRATEGY__ADAPTIVE__ROLL_CONTRACTS=false` |
 | opresc prețul orientat spre rating | `SPICEBOT_STRATEGY__ADAPTIVE__RATING_WEIGHT=0` |
 | opresc învățarea cererii | `SPICEBOT_STRATEGY__ADAPTIVE__LEARN_DEMAND=false` |
+| opresc plafonul de valoare de la licitație (de exemplu dacă pierdem magazine pe oferte mici într-un joc despre care știm că e lung) | `SPICEBOT_STRATEGY__ADAPTIVE__VALUE_BID_SHARE=0` |
 | văd mai mult în log | `SPICEBOT_RUNTIME__LOG_LEVEL=DEBUG` |
 
 Efectul oricărei schimbări se poate măsura înainte, în simulator, pe aceleași jocuri:
@@ -78,4 +79,5 @@ uv run spicebot benchmark --family organizers --games 30 --variant "proba:roll_c
 
 - Serverul de producție nu a fost atins. Latența reală, eventualele proxy-uri și limitele de trafic de acolo sunt necunoscute (O13); botul le măsoară și se adaptează, dar asta nu a fost văzut decât local, inclusiv printr-un proxy care adaugă latență și taie conexiuni (E17).
 - Dacă regulile serverului de producție diferă de cele din repository (O6), testul „golden” nu ne mai protejează. Primul semn ar fi `order_rejected` sau vânzări diferite de cele prezise; învățarea cererii acoperă doar parametrii de cerere.
-- Parametrii de licitație au fost calibrați împotriva adversarilor din simulator, scriși de noi.
+- Parametrii de licitație au fost calibrați împotriva adversarilor din simulator, scriși de noi. Evaluarea pe adversari și scenarii nefolosite la calibrare este în [BENCHMARKS.md](BENCHMARKS.md), B3.
+- Pe Windows botul nu a fost pornit niciodată (codul nu mai presupune handlere de semnal sau modulul `resource`, dar asta nu e un test).

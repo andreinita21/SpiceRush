@@ -355,6 +355,46 @@ Limitări comune: latențele sunt locale (sub 20 ms) și nu spun nimic despre pr
 - **Ce arată:** configurația care a ieșit din calibrare funcționează prin tot lanțul real, în ambele moduri de licitație, pe o hartă fără geometrie.
 - **Ce nu arată:** nimic despre adversari puternici (boții de referință rămân la aproximativ 100.000) și nimic despre serverul de producție. Scorurile celor două rulări nu sunt comparabile între ele.
 
+## E22 — Altă scară a economiei: botul plătea magazinele mai mult decât aduc
+
+- **De ce:** auditul de hardcoding ([HARDCODING_AUDIT.md](HARDCODING_AUDIT.md)) a scos câțiva parametri exprimați în credite sau în unități, care nu se scalează singuri. Întrebarea: depinde ceva din strategie de nivelul prețurilor sau de mărimea pieței pe care le au, întâmplător, setările organizatorilor?
+- **Configurație:** trei familii de scenarii de dezvoltare, în `experiments/scenarios/scale.toml`, pe harta organizatorilor și cu același buget: `dear-goods` (marfă de 10 ori mai scumpă), `cheap-goods` (de aproape 4 ori mai ieftină), `tiny-market` (populație de 20 de ori mai mică). Lungimi de 50, 150 și 300 de tick-uri, neanunțate; în primele două, parametrii ascunși diferă cu până la ±40% de cei crezuți. 30 de jocuri per familie, seed 1, cei 22 de adversari. Comenzile sunt în `experiments/run_benchmarks.sh`, tabelele complete în [BENCHMARKS.md](BENCHMARKS.md), secțiunea B4.
+- **Rezultat 1, cel căutat:** parametrii în unități absolute nu sunt o problemă. `demand_min_spread` adus la scara prețurilor: −1,36 ± 1,70 bugete cu marfă scumpă, +0,01 ± 0,01 cu marfă ieftină. `min_order_qty` coborât la 1 în piața mică: +0,01 ± 0,01. Cu marfă scumpă botul este pe locul 1 în 60% din jocuri și în primii 3 în 93%.
+- **Rezultat 2, necăutat:** în `tiny-market` botul era la mijlocul clasamentului: rang mediu 9,2, primii 7 în 37% din jocuri, iar în cel mai slab joc termina cu 0,67 din bugetul de pornire, adică mai rău decât dacă nu juca. La fel în jocurile de 50 de tick-uri din toate cele trei familii: primii 7 în 60%.
+- **Cauza:** plătea 30% din buget pe magazine care, într-o piață atât de mică, aduc mai puțin de atât. Adversarii care estimează ce valorează un magazin plăteau 3–6% și terminau în față. Plafonul nostru de licitație era o cotă din numerar. Asta e corect cât timp un magazin aduce de multe ori bugetul, cum se întâmplă cu setările documentate (10–40 de bugete pe joc), și greșit când nu se întâmplă. Presupunerea nu era scrisă nicăieri.
+- **Schimbare:** plafon de valoare (`value_bid_share`). Valoarea estimată a unui magazin este numărul de clienți așteptați × profitul maxim per client și tick pe curba de cerere crezută, cu marfa la prețul mediu al furnizorilor pe cele mai lungi contracte × lungimea jocului (cea asumată, `assumed_ticks`, cât timp nu e cunoscută). Oferta nu depășește cota configurată din această valoare. Excepție: primul magazin, când magazinele nu ajung pentru toți sau rundele sunt pe terminate; acolo alternativa este DNQ.
+- **Măsurare** (aceleași 90 de jocuri pentru fiecare variantă):
+
+| Plafon | Rang mediu | Primii 7 | Cel mai slab joc | Plătit pe magazine | Serii în primii 7 | `tiny-market`: rang, primii 7 |
+|---|---|---|---|---|---|---|
+| fără | 5,5 | 70% | 0,67 | 33% | 73% | 9,2; 37% |
+| 1,0 | 4,9 | 73% | 0,72 | 31% | 83% | 7,8; 43% |
+| 0,5 | 4,2 | 81% | 0,78 | 28% | 90% | 5,8; 67% |
+| **0,25** | **3,8** | **86%** | **0,91** | **25%** | **100%** | **4,6; 83%** |
+
+  Față de varianta fără plafon, cea cu 0,25 este mai bună în 36 de jocuri și mai slabă în 8, cu 1,6 locuri mai sus în medie. Cu marfă scumpă plafonul nu se atinge niciodată (rezultate identice).
+- **Pe scenariile de dezvoltare obișnuite plafonul nu schimbă aproape nimic:** în B2, 119 din 120 de jocuri sunt identice cu și fără el; în B1, rezultatele pe familii sunt aceleași ca înainte, cu diferențe la a doua zecimală în trei familii din douăsprezece.
+- **De ce 0,25 și nu 0,5:** 0,25 dă cel mai bun rang mediu, cele mai multe finale și cel mai bun „cel mai slab joc”. Costul lui se vede în jocurile de 300 de tick-uri, unde lungimea asumată (150) subestimează valoarea: botul câștigă 17% din ele, față de 30% fără plafon, deși rămâne în primii 7 în 96%. Dacă lungimea jocului se află și se setează (`SPICEBOT_OVERRIDES__PLAYING_TICKS`), acest cost dispare.
+- **Limite:** valoarea se calculează din parametrii crezuți și dintr-o lungime asumată; cota a fost aleasă pe 90 de jocuri din trei familii. De aceea evaluarea B3 are familii cu buget de zece ori mai mare și de cinci ori mai mic, nefolosite aici. În piața mică rămâne o pierdere de marfă de aproximativ 8% (rotunjirea în sus a comenzilor mici), pe care cei mai buni adversari nu o au; nu a fost reparată.
+
+## E23 — După audit: aceleași rezultate, și cât consumă botul
+
+- **Ce s-a schimbat în cod:** numerele de reglaj scrise în cod au fost mutate în configurare, constantele care decurg din reguli au primit nume ([HARDCODING_AUDIT.md](HARDCODING_AUDIT.md)); botul raportează la oprire timpul de procesor, vârful de memorie și numărul de cereri.
+- **Aceleași rezultate:** B1 reluat pe codul refăcut (înainte de plafonul de valoare din E22), comparat cu cel publicat la commit-ul `c8f792a`: 4.608 valori din rezumat comparate, 0 diferențe, 720 de jocuri. Fișier: `experiments/results/E23_B1_replay_after_audit.json`. Timpii de decizie nu intră în comparație.
+- **La fel și pe codul final**, care are în plus plafonul de valoare: strategia de bază din B1 dă exact rezultatele publicate (1.262 de valori, 0 diferențe), iar strategia `adaptive` cu plafonul oprit (varianta `no_value_ceiling` din B2) dă exact rezultatele strategiei `adaptive` publicate (556 de valori, 0 diferențe). Tot ce diferă față de rezultatele publicate vine deci din plafonul de valoare.
+- **Pe serverul local**, cu codul final (audit și plafon de valoare): testele de integrare, 2 din 2; două meciuri de 50 de tick-uri × 500 ms, cu runde de 2 s, harta Default și 3 boți de referință.
+
+| Rulare | Loc și scor | Magazine | Acțiuni trimise / respinse | Termene ratate | Scrieri incerte | Erori de strategie / preluări | Cereri HTTP | Procesor | Memorie (vârf) |
+|---|---|---|---|---|---|---|---|---|---|
+| licitație `SEQUENTIAL` | 1, 428.069 | 2 (532 și 639 de credite) | 209 / 0 | 0 | 0 | 0 / 0 | 448 în 78 s | 1,21 s | 48,4 MB |
+| licitație `ZONE_PARALLEL` | 1, 387.035 | 2 (597 și 717 credite) | 194 / 0 | 0 | 0 | 0 / 0 | 353 în 43 s | 1,04 s | 48,8 MB |
+
+  Fișiere: `experiments/results/E23_local_match_sequential.json`, `E23_local_match_zone_parallel.json` (contoare, cereri și latență pe rută, resurse). Niciun avertisment în log.
+- **Singura cerere răspunsă cu 400** în fiecare meci este cea prin care botul află limita de durată a contractelor: o cerere cu durată peste limita de validare a serverului, refuzată înainte de orice plată, al cărei mesaj de eroare numește limita.
+- **Latența scrierilor** (local, deci fără valoare pentru producție): p95 între 8 și 13 ms pe rutele de scriere, maxim 13 ms.
+- **În simulator:** timpul de procesor al unui turneu, vârful de memorie al proceselor și timpii de decizie se scriu la fiecare rulare în [BENCHMARKS.md](BENCHMARKS.md), la metricile operaționale ale B1. Ordinul de mărime: câteva secunde de procesor pentru un joc cu 21 de boți, în jur de 50 MB per proces, câteva milisecunde per decizie.
+- **Ce nu arată:** adversarii din meciurile locale sunt boții de referință, care rămân la aproximativ 100.000; scorurile celor două meciuri nu sunt comparabile între ele sau cu E21 (alte hărți de magazine câștigate, altă ordine a rundelor).
+
 ## Neexecutat încă
 
 Limitele de trafic sub încărcare, ratinguri la limite, jocuri de sute sau mii de tick-uri pe serverul real, repornire chiar înaintea termenului unei runde de licitație, licitație `ZONE_PARALLEL` pe serverul real împotriva unor adversari care licitează serios, orice rulare pe serverul de producție.

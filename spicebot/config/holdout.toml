@@ -1,0 +1,93 @@
+# Evaluation-only scenario families (`spicebot benchmark --scenarios holdout.toml`).
+#
+# None of these was used while developing or calibrating the strategy; the development families
+# are in scenarios.toml. They answer one question: does the strategy only do well on the
+# conditions it was tuned on? A strategy change made after looking at results on them turns them
+# into development scenarios, and a new evaluation set is then needed (docs/BENCHMARKS.md, B3).
+# Same keys as scenarios.toml. Absolute values below are to be read against the organizers'
+# generator settings and [simulation] in defaults.toml, which every other value still comes from.
+
+[eval-lengths]
+description = "Default rules with game lengths never used in development; mixed auction modes, half of the maps without geometry."
+map = "organizers"
+playing_ticks = [75, 120, 240, 450]
+zone_parallel_share = 0.5
+hidden_membership_share = 0.5
+
+[eval-three-slots]
+description = "Three stores allowed per team, exactly as many stores as slots."
+map = "organizers"
+playing_ticks = [75, 240]
+hidden_membership_share = 0.5
+rules = { max_stores_per_team = 3 }
+
+[eval-crowded]
+description = "Fewer stores than teams (0.7 per team): at least 30% of the field ends without a store."
+map = "organizers"
+playing_ticks = [75, 240]
+zone_parallel_share = 0.5
+hidden_membership_share = 0.5
+map_spec = { stores_per_player = 0.7 }
+
+[eval-poor]
+description = "A fifth of the usual budget with the usual goods prices: working capital is the limit."
+map = "organizers"
+playing_ticks = [75, 240]
+rules = { starting_balance = 20000 }
+
+[eval-rich]
+description = "Ten times the usual budget: money is not the limit, stores and suppliers are."
+map = "organizers"
+playing_ticks = [75, 240]
+rules = { starting_balance = 1000000 }
+
+[eval-tight-supply]
+description = "Three suppliers that together cover half of the demand."
+map = "organizers"
+playing_ticks = [120, 450]
+map_spec = { supplier_capacity_multiplier = 0.5, supplier_count = 3 }
+
+[eval-dear-goods]
+description = "Goods eight times dearer against the same budget, with wide price gaps between suppliers."
+map = "organizers"
+playing_ticks = [120, 450]
+map_spec = { base_price = 176.0, supplier_price_variation = 0.4 }
+
+[eval-small-field]
+description = "Four to eight teams."
+map = "organizers"
+teams = [4, 8]
+playing_ticks = [75, 240]
+hidden_membership_share = 0.5
+
+[eval-large-field]
+description = "Thirty-five to fifty teams, more than in any development scenario."
+map = "organizers"
+teams = [35, 50]
+playing_ticks = [75, 240]
+hidden_membership_share = 0.5
+
+[eval-wrong-beliefs]
+description = "Hidden rule parameters up to 70% away from the documented defaults."
+map = "organizers"
+playing_ticks = [75, 240, 450]
+param_jitter = 0.7
+hidden_membership_share = 0.5
+
+[eval-slow-bids]
+description = "Short rounds, slow polling and a cooldown as long as the round: one bid attempt per round."
+map = "organizers"
+playing_ticks = [120]
+rules = { round_duration_s = 3, bid_cooldown_ms = 3000, poll_interval_ms = 500 }
+
+[eval-everything]
+description = "Far from every default at once: map, hidden parameters, auction settings, 8 to 40 teams, 40 to 1000 ticks, three teams playing our own strategy."
+map = "randomized"
+teams = [8, 40]
+playing_ticks = [40, 90, 180, 360, 1000]
+zone_parallel_share = 0.5
+reveal_share = 0.5
+param_jitter = 0.6
+rules_jitter = 0.7
+clones = 3
+hidden_membership_share = 0.5

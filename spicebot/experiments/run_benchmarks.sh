@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Reproduces the tables of docs/BENCHMARKS.md. About 20 minutes on 12 cores.
-# Results land in experiments/results/ as JSON (configuration, commit, seed, summary) and
-# Markdown (the tables). The numbers depend on the code of the strategy and of the opponents:
-# each JSON file records the commit it was produced from.
+# Reproduces the development tables of docs/BENCHMARKS.md (B1, B2) and experiment E22.
+# About 15 minutes on 12 cores. Results land in experiments/results/ as JSON (configuration,
+# commit, seed, summary) and Markdown (the tables). The numbers depend on the code of the strategy
+# and of the opponents: each JSON file records the commit it was produced from.
+#
+# The held-out evaluation (B3) is a separate script on purpose: experiments/run_evaluation.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=experiments/results
 
-# B1: the strategy in use against the frozen baseline, every scenario family.
+# B1: the strategy in use against the frozen baseline, every development scenario family.
 uv run spicebot benchmark --games 30 --variant "baseline:name=baseline" \
     --no-games --out "$OUT/B1_all_families.json"
 
@@ -25,4 +27,21 @@ uv run spicebot benchmark --games 24 \
     --variant "no_reserve_cap:max_reserve_share=1.0" \
     --variant "no_snipe_price:snipe_markup=0" \
     --variant "less_picky:min_quality=0.6,quality_slack_full=1.0" \
+    --variant "no_value_ceiling:value_bid_share=0" \
     --no-games --out "$OUT/B2_leave_one_out.json"
+
+# E22: does anything depend on the price level or on the size of the market? Scenarios with
+# goods ten times dearer, four times cheaper, and a market twenty times smaller.
+SCALE=experiments/scenarios/scale.toml
+uv run spicebot benchmark --scenarios "$SCALE" --games 30 \
+    --variant "no_value_ceiling:value_bid_share=0" \
+    --variant "ceiling_050:value_bid_share=0.5" \
+    --variant "ceiling_100:value_bid_share=1.0" \
+    --no-games --out "$OUT/E22_value_ceiling.json"
+# Parameters expressed in absolute units, rescaled to each scenario's price level or volume.
+uv run spicebot benchmark --scenarios "$SCALE" --family dear-goods --games 30 \
+    --variant "spread_scaled:demand_min_spread=20" --no-games --out "$OUT/E22_spread_dear_goods.json"
+uv run spicebot benchmark --scenarios "$SCALE" --family cheap-goods --games 30 \
+    --variant "spread_scaled:demand_min_spread=0.55" --no-games --out "$OUT/E22_spread_cheap_goods.json"
+uv run spicebot benchmark --scenarios "$SCALE" --family tiny-market --games 30 \
+    --variant "min_order_1:min_order_qty=1" --no-games --out "$OUT/E22_min_order_tiny_market.json"

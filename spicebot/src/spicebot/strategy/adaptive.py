@@ -42,23 +42,26 @@ from spicebot.api.contract import MAX_RETAIL_PRICE, PHASE_PLAYING
 from spicebot.config import parse_section, setting
 from spicebot.core.model import CancelContract, ContractInfo, Observation, RoundInfo, SubmitContract
 from spicebot.rules.formulas import (
+    FIRST_DELIVERY_AFTER_TICKS,
+    SHORTEST_DELIVERING_DURATION,
     allocate_stock,
     customers_for,
     demand_fraction,
     demand_pool,
     fulfillment_delta,
     jround,
+    max_contract_duration,
     reservation_price,
 )
 from spicebot.strategy.baseline import BaselineAgent, BaselineConfig
 from spicebot.strategy.estimator import DemandEstimator
-from spicebot.strategy.forecast import total_willing, zone_pools
+from spicebot.strategy.forecast import peak_profit_per_customer, total_willing, zone_pools
 
 
 @dataclass(frozen=True, slots=True)
 class AdaptiveConfig(BaselineConfig):
     roll_contracts: bool = setting()
-    min_roll_duration: int = setting(ge=2)
+    min_roll_duration: int = setting(ge=SHORTEST_DELIVERING_DURATION)
     contract_budget: int = setting(ge=1)
     roll_budget_share: float = setting(gt=0, le=1)
     cash_aware_duration: bool = setting()
@@ -79,8 +82,12 @@ class AdaptiveConfig(BaselineConfig):
     snipe_markup: float = setting(ge=0)
     snipe_memory: int = setting(ge=1)
     snipe_quality_band: float = setting(ge=0, le=1)
+    value_bid_share: float = setting(ge=0)
+    rival_reading_tolerance: float = setting(ge=0, le=1)
+    rival_reading_units: float = setting(ge=0)
     learn_demand: bool = setting()
     demand_min_spread: float = setting(gt=0)
+    demand_memory: int = setting(ge=2)
     initial_markup: float = setting(gt=0, le=1)
     initial_supply_share: float = setting(gt=0, le=1)
     sold_out_step: float = setting(gt=0, le=1)
@@ -93,8 +100,19 @@ class AdaptiveConfig(BaselineConfig):
         return parse_section("strategy.adaptive", cls, merged)
 
 
-#: Searches over more candidates than this look at a coarse grid first, then around its best.
+#: Searches over more candidates than this look at a coarse grid of about _COARSE_POINTS first,
+#: then around its best. A bound on work per decision, not a property of the game.
 _EXHAUSTIVE_CANDIDATES = 160
+_COARSE_POINTS = 64
+#: Two values this close are the same as far as floating point can tell.
+_EPS = 1e-9
+#: Rolling a contract (docs/FINANCIAL_STRATEGY.md, section 2). Its replacement is ordered
+#: FIRST_DELIVERY_AFTER_TICKS before it ends, so the new deliveries take over without a gap, and
+#: the contract itself is cancelled _ROLL_CANCEL_BEFORE_END tick before its end, which forgoes
+#: that many deliveries. The refund clock starts at activation, one tick after signing, so the
+#: cancellation gives back one prepaid tick more than that. These follow from the contract rules.
+_ROLL_CANCEL_BEFORE_END = 1
+_ROLL_REFUNDED_TICKS = _ROLL_CANCEL_BEFORE_END + 1
 
 
 def _coarse_to_fine(candidates: range, key: Callable[[int], Any]) -> int:
@@ -103,7 +121,7 @@ def _coarse_to_fine(candidates: range, key: Callable[[int], Any]) -> int:
     thousands of credits where goods are dear; around the default prices nothing changes."""
     if len(candidates) <= _EXHAUSTIVE_CANDIDATES:
         return min(candidates, key=key)
-    step = math.ceil(len(candidates) / 64)
+    step = math.ceil(len(candidates) / _COARSE_POINTS)
     coarse = min(candidates[::step], key=key)
     near = range(max(candidates.start, coarse - step), min(candidates.stop, coarse + step + 1))
     return min(near, key=key)
@@ -191,10 +209,10 @@ class AdaptiveAgent(BaselineAgent):
         if push >= 1.0 and not leading:
             # Nothing is reserved while several rounds are open and a bid we cannot pay at closing
             # falls to the next bidder, so a full bid on a second round is a free safety net.
-            return offers[-1][2] if len(offers) >= 2 and offers[-1][1] == rnd.round_id else None
+            return offers[-1][2] if len(offers) > 1 and offers[-1][1] == rnd.round_id else None
         # Earlier, rivals can still answer. Use that time for a second store, keeping the
         # unanswerable last-moment bid for the best one.
-        if wanted >= 2 and not leading and len(offers) >= 2 and offers[1][1] == rnd.round_id:
+        if wanted > 1 and not leading and len(offers) > 1 and offers[1][1] == rnd.round_id:
             return offers[1][2]
         return None
 
@@ -286,6 +304,30 @@ class AdaptiveAgent(BaselineAgent):
         if similar:
             target = max(target, math.ceil(self.cfg.snipe_markup * max(similar)))
         return target
+
+    def _worth(self, obs: Observation, rnd: RoundInfo) -> int | None:
+        """Never pay more for a store than a share of what it is expected to earn.
+
+        Shares of our cash are the right ceiling while stores earn many times the budget, which is
+        the case with the documented settings. Where goods are cheap, the market small or the game
+        short, a store can earn less than the cash we hold, and bidding by cash alone pays more
+        than the store brings back (docs/EXPERIMENTS.md, E22)."""
+        if self.cfg.value_bid_share <= 0:
+            return None
+        value = self._store_value(obs, rnd)
+        return None if value is None else math.floor(self.cfg.value_bid_share * value)
+
+    def _store_value(self, obs: Observation, rnd: RoundInfo) -> float | None:
+        """Operating profit the store is expected to bring over the game, from what is believed
+        now: the customers it can expect, the believed demand curve, goods at the mean supplier
+        price on the longest contracts, and the game length (assumed while it is not known)."""
+        if obs.wholesale_mean <= 0:
+            return None
+        ticks = obs.playing_ticks if obs.playing_ticks is not None else self.cfg.assumed_ticks
+        longest = max_contract_duration(ticks, obs.params.max_contract_duration_fraction)
+        cost = obs.wholesale_mean * BaselineAgent._overhead(self, obs, longest)
+        per_customer_tick = peak_profit_per_customer(obs.params, obs.wholesale_mean, cost)
+        return self._appeal(obs, rnd.zone_names, rnd.store_id) * per_customer_tick * ticks
 
     def _min_quality(self, obs: Observation, owned: int) -> float:
         """How picky we can afford to be about a store.
@@ -409,14 +451,15 @@ class AdaptiveAgent(BaselineAgent):
         if replacement_duration < self.cfg.min_roll_duration:
             return False
         kept = 1.0 - obs.params.contract_cancel_penalty_percent / 100.0
-        return 2.0 * kept > self._overhead(obs, replacement_duration)
+        return _ROLL_REFUNDED_TICKS * kept > self._overhead(obs, replacement_duration)
 
     def _overhead(self, obs: Observation, duration: int) -> float:
         plain = super()._overhead(obs, duration)
-        if not self.cfg.roll_contracts or duration < max(3, self.cfg.min_roll_duration):
+        deliveries = duration - 1 - _ROLL_CANCEL_BEFORE_END  # D - 1 by the rules, less the one forgone
+        if not self.cfg.roll_contracts or deliveries < 1 or duration < self.cfg.min_roll_duration:
             return plain
         kept = 1.0 - obs.params.contract_cancel_penalty_percent / 100.0
-        rolled = (duration - 2.0 * kept) / (duration - 2)  # paid D, refunded 2 ticks, D - 2 deliveries
+        rolled = (duration - _ROLL_REFUNDED_TICKS * kept) / deliveries  # paid D, part of it refunded
         return min(plain, rolled)
 
     def _unit_cost(self, obs: Observation, contracts: Sequence[ContractInfo]) -> float:
@@ -435,14 +478,17 @@ class AdaptiveAgent(BaselineAgent):
 
     def _pipeline(self, obs: Observation, contracts: Sequence[ContractInfo]) -> int:
         # A contract about to be retired makes room for its replacement now.
-        return sum(c.qty for c in contracts if c.end_tick >= obs.tick + 2 and not self._retiring(obs, c, 2))
+        lead = FIRST_DELIVERY_AFTER_TICKS
+        return sum(
+            c.qty for c in contracts if c.end_tick >= obs.tick + lead and not self._retiring(obs, c, lead)
+        )
 
     def _retire(self, obs: Observation, already_cancelled: set[int]) -> list[int]:
         out: list[int] = []
         for store_id in obs.my_store_ids:
             own = obs.own.get(store_id)
             mine = [c for c in obs.contracts if c.store_id == store_id and c.id not in already_cancelled]
-            leaving = [c for c in mine if self._retiring(obs, c, 1)]
+            leaving = [c for c in mine if self._retiring(obs, c, _ROLL_CANCEL_BEFORE_END)]
             if own is None or not leaving:
                 continue
             pools = zone_pools(obs, store_id)
@@ -516,6 +562,7 @@ class AdaptiveAgent(BaselineAgent):
                 prior_per_customer=obs.params.demand_per_customer,
                 prior_reservation=reservation_price(obs.params.demand_elasticity_k, obs.wholesale_mean),
                 min_spread=self.cfg.demand_min_spread,
+                max_points=self.cfg.demand_memory,
             )
         self._sold_out_at = {}
         for store_id, memo in memos.items():
@@ -745,7 +792,7 @@ class AdaptiveAgent(BaselineAgent):
             return plan
         price = _coarse_to_fine(range(floor, plan[0]), loss)
         units, profit = outcome(price)
-        if units > 0 and worth(price, profit) > worth(plan[0], plan[2]) + 1e-9:
+        if units > 0 and worth(price, profit) > worth(plan[0], plan[2]) + _EPS:
             return price, units, profit
         return plan
 
@@ -766,9 +813,10 @@ class AdaptiveAgent(BaselineAgent):
             demand = [min(jround(pool * fraction), pool) for pool in memo.pools]
             willing = sum(demand)
             sold = memo.stock - own.stock
-            if sold <= 0 or abs(sold - min(willing, memo.stock)) > max(2.0, 0.03 * sold):
+            allowed = max(self.cfg.rival_reading_units, self.cfg.rival_reading_tolerance * sold)
+            if sold <= 0 or abs(sold - min(willing, memo.stock)) > allowed:
                 continue  # sales did not go as modelled: no clean reading of the price signal
-            if not p.min_rating + 1e-9 < store.rating < p.max_rating - 1e-9:
+            if not p.min_rating + _EPS < store.rating < p.max_rating - _EPS:
                 continue  # clamped: the change says nothing
             observed = store.rating - memo.rating - fulfillment_delta(willing, sold, p)
             previous = self._rival_price.get(store_id, float(memo.price))

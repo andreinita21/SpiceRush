@@ -129,8 +129,11 @@ def _forced(
     return dict(raw)
 
 
-def load_families(config_dir: Path) -> dict[str, Family]:
-    path = config_dir / SCENARIO_FILE
+def load_families(config_dir: Path, file: str | Path = SCENARIO_FILE) -> dict[str, Family]:
+    """The families of one scenario file: ``file`` is a name inside ``config_dir`` or a path."""
+    path = Path(file)
+    if not path.is_absolute() and not path.exists():
+        path = config_dir / path
     try:
         with path.open("rb") as fh:
             raw = tomllib.load(fh)

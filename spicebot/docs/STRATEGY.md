@@ -73,7 +73,7 @@ Rezultate măsurate: fără acțiuni respinse și fără termene ratate pe serve
 
 ## 6. Strategia folosită: `adaptive`
 
-`strategy/adaptive.py` moștenește strategia de bază și îi schimbă comportamentul doar prin adăugirile de mai jos. Fiecare are un comutator în `[strategy.adaptive]`; cu toate oprite, botul joacă identic cu cel de bază (există un test pentru asta). Cifrele complete, pe familii de scenarii, sunt în [BENCHMARKS.md](BENCHMARKS.md): B1 compară strategia cu cea de bază (mai bună în 280 din 360 de jocuri, în medie cu 4,4 bugete și 3 locuri), B2 oprește pe rând fiecare adăugire.
+`strategy/adaptive.py` moștenește strategia de bază și îi schimbă comportamentul doar prin adăugirile de mai jos. Fiecare are un comutator în `[strategy.adaptive]`; cu toate oprite, botul joacă identic cu cel de bază (există un test pentru asta). Cifrele complete, pe familii de scenarii, sunt în [BENCHMARKS.md](BENCHMARKS.md): B1 compară strategia cu cea de bază (mai bună în 280 din 360 de jocuri, în medie cu 4,4 bugete și 3 locuri), B2 oprește pe rând fiecare adăugire, B4 o încearcă la altă scară a economiei, iar B3 o evaluează pe jocuri, scenarii și adversari nefolosiți la dezvoltare.
 
 | Adăugire | Ce face | De ce | Comutator | Dovadă |
 |---|---|---|---|---|
@@ -83,6 +83,7 @@ Rezultate măsurate: fără acțiuni respinse și fără termene ratate pe serve
 | Preț pentru rating | Alege prețul care maximizează profitul tick-ului plus valoarea estimată a schimbării de rating până la sfârșitul jocului; prețul rivalilor se deduce din mișcarea propriului rating | Un preț sub media zonei crește ratingul, deci cota de clienți pentru tot restul jocului | `rating_weight`, `rival_price_memory`, `min_margin`, `assumed_ticks` | E16: aproape tot câștigul e în jocurile lungi; rezultat plat pentru ponderi între 0,25 și 1. B2: fără el −0,81 ± 0,41 |
 | Rularea contractelor | Înlocuiește fiecare contract cu două tick-uri înainte de sfârșit și îl anulează cu un tick înainte, după ce înlocuitorul livrează | Rambursarea pentru două tick-uri valorează mai mult decât ultima livrare | `roll_contracts`, `min_roll_duration`, `contract_budget`, `roll_budget_share` | E16: +12,6% la 50 de tick-uri. B2: fără ea −0,64 ± 0,49, mai slab în 100 din 120 de jocuri |
 | Lungimea contractului după numerar | Contracte mai scurte pentru toată cantitatea, când banii nu ajung pentru cele lungi | Rafturi pline din primele tick-uri | `cash_aware_duration` | B2: fără ea −0,57 ± 0,47 (efectul a apărut după ce licitația a început să coste mai mult; în E16 nu se distingea de zgomot) |
+| Plafon de valoare la licitație | Nu oferă pentru un magazin mai mult de un sfert din profitul pe care îl estimează că îl aduce până la sfârșitul jocului (clienți așteptați × profit maxim per client și tick × lungimea jocului, asumată cât timp nu e cunoscută). Nu se aplică primului magazin când magazinele nu ajung pentru toți | Cotele din numerar presupun că un magazin aduce de multe ori bugetul. Unde marfa e ieftină, piața mică sau jocul scurt, nu e așa, iar botul plătea mai mult decât recupera | `value_bid_share`, `assumed_ticks` | E22, B4: în trei familii la altă scară, primii 7 urcă de la 70% la 86% din jocuri și de la 73% la 100% din serii; în piața mică, rangul mediu de la 9,2 la 4,6. Pe familiile obișnuite nu se atinge (B2: 119 din 120 de jocuri identice) |
 | Niciodată fără magazin | Rezerva de capital de lucru este plafonată, ca să nu blocheze ofertele; pragul de calitate dispare când magazinele abia ajung; plafonul urcă odată cu penuria (regula strategiei de bază). O escaladare suplimentară, până la tot bugetul, există ca comutator și este oprită | DNQ într-o rundă ne pune sub toate echipele clasificate | `max_reserve_share`, `quality_slack_full`; opțional `first_store_cover`, `loss_escalation`, `last_resort_reserve_share` | E13, E20: 0 DNQ în 1.680 de jocuri-bot din familiile cu penurie. B2: escaladarea opțională costă −0,33 ± 0,24; plafonul rezervei nu are efect în familiile din B2 (previne cazul cu marfă scumpă din E13) |
 | Mai multe runde deschise deodată | Oferta decisivă merge la cel mai bun magazin al lotului; un vecin cu ofertant vizibil contează drept concurent; o ofertă timpurie pentru al doilea magazin | În `ZONE_PARALLEL` încape o singură ofertă în ultima clipă | `parallel_select` | **Fără efect măsurabil în simulator** (B2: +0,03 ± 0,42). Rămâne pornită pentru că este calea rulată pe serverul real (E14) și alege runda determinist, nu după ordinea sosirii evenimentelor |
 
@@ -90,7 +91,7 @@ Rezultate măsurate: fără acțiuni respinse și fără termene ratate pe serve
 
 **Licitație.** Pentru fiecare magazin scos la licitație calculează *atractivitatea*: populația zonelor lui împărțită la numărul de magazine care vor avea proprietar acolo (cele deja vândute, plus cele încă nelicitate sau încă nevăzute, ponderate cu șansa de a fi cumpărate). Licitează doar în ultima fereastră de polling a rundei, când oferta nu mai poate fi contracarată, și doar pe magazinele apropiate de cel mai bun încă disponibil. Cât de pretențios este depinde de ce se vede: cât timp urmează mai multe magazine decât locuri libere (ale noastre și ale rivalilor), așteaptă; când raportul se apropie de unu, ia ce apare, pentru că un loc gol nu produce nimic.
 
-Suma licitată pornește de la un pas peste oferta vizibilă. Dacă rundele recente s-au închis peste ce se vedea la apelul final (adică altcineva a câștigat în ultima clipă), țintește peste acele prețuri, fără să depășească plafonul. Plafonul este o cotă din numerarul rămas după rezerva de lucru, înmulțită cu calitatea magazinului. Excepția este primul magazin în condiții de penurie (tabelul de mai sus).
+Suma licitată pornește de la un pas peste oferta vizibilă. Dacă rundele recente s-au închis peste ce se vedea la apelul final (adică altcineva a câștigat în ultima clipă), țintește peste acele prețuri, fără să depășească plafonul. Plafonul este cel mai mic dintre două: o cotă din numerarul rămas după rezerva de lucru, înmulțită cu calitatea magazinului, și un sfert din profitul estimat al magazinului pe tot jocul. Al doilea contează doar unde magazinele aduc puțin față de buget. Excepția la amândouă este primul magazin în condiții de penurie (tabelul de mai sus).
 
 De ce așteptarea dă rezultate: spre sfârșitul licitației rivalii și-au umplut locurile, prețurile scad și se știe deja ce vecini au rămas nevânduți, deci care magazine au zona doar pentru ele.
 
@@ -110,10 +111,32 @@ Nu modelează individual fiecare echipă și nu prezice ofertele lor.
 
 | Idee | De ce ar conta | De ce nu e făcută |
 |---|---|---|
-| Plafon de licitație în credite (valoarea magazinului × lungimea jocului) | Soldul necheltuit valorează puțin la final, iar magazinele mai bune mult | Lungimea jocului nu este cunoscută în timpul licitației; calibrarea cotelor și a pragului de calitate dă deja cea mai mare parte din câștig |
+| Lungimea jocului în valoarea magazinului | Plafonul de valoare folosește o lungime asumată (150 de tick-uri) cât timp cea reală nu e cunoscută; în jocurile de 300 de tick-uri la scară mică, asta costă victorii (E22) | Lungimea nu este publicată în timpul licitației (O1); după prima rundă se poate seta de mână |
+| Pierderea de marfă în piețe foarte mici | În `tiny-market` se pierde la raft aproximativ 8% din marfă, față de sub 1% la cei mai buni adversari (E22) | Apare doar când un magazin vinde câteva unități pe tick; repararea ar schimba și strategia de bază, care e reperul |
 | Memorie între runde (lungimea jocului, parametrii măsurați) | Runda 1 ne spune ce nu spune API-ul | Organizatorii pot schimba setările între runde; trebuie făcută ca punct de plecare verificat, nu ca certitudine |
 | Măsurarea penalizării de anulare și a parametrilor de rating | Rularea contractelor și valoarea ratingului depind de ele | Efect mic în intervalul ±40% testat |
 | Reacție la războaie de preț | Dacă mai multe echipe coboară prețul pentru rating, marjele scad pentru toți | În familiile `mirror` și `selfplay` nu am măsurat pierderi față de strategia de bază |
 | Sfârșitul jocului cu lungime doar estimată | Ultimele contracte pot depăși finalul (pierdere de 20% din ce rămâne) | Câteva mii de credite la un scor de sute de mii |
 
-Nu propunem învățare prin întărire sau rețele neuronale: regulile sunt cunoscute exact, timpul e scurt, iar un model analitic verificabil e mai ușor de apărat și la pitch.
+## 8. Abordări luate în calcul
+
+Brieful cere evaluarea mai multor familii de metode. Ce s-a folosit, ce a fost măsurat ca adversar și ce a fost respins fără măsurare:
+
+| Abordare | Stare | Unde sau de ce |
+|---|---|---|
+| Reguli și euristici | Folosită | Alegerea magazinelor, aprovizionarea, protecția la DNQ. Fiecare regulă are comutator și măsurătoare (B2) |
+| Optimizare exactă | Folosită | Prețul fiecărui tick: căutare exhaustivă pe prețuri întregi, cu modelul exact al serverului (`strategy/forecast.py`) |
+| Model analitic | Folosit | Curba liniară a cererii dă în formă închisă profitul maxim per client, valoarea unui magazin și rezerva de lucru |
+| Estimare statistică din date proprii | Folosită | Curba cererii din vânzări (regresie ponderată, cu observații cenzurate când raftul se golește); prețul rivalilor din mișcarea ratingului |
+| Teoria jocurilor | Folosită ca raționament | Licitație cu primul preț: oferta care nu mai poate fi contracarată; obiectiv lexicografic (întâi fără DNQ, apoi scor); împărțirea zonei cu proprietarii așteptați |
+| Modelarea adversarilor | Folosită, la nivel agregat | Prețul efectiv al rivalilor per magazin, prețurile câștigătoare din ultima clipă, cererea totală la furnizori. Fără model per echipă |
+| Greedy | Folosit | Împărțirea comenzii pe furnizori, de la cel mai ieftin, cu plafon pe cota proprie |
+| Monte Carlo | Măsurat ca adversar și ca metodă de evaluare | `monte_carlo_planner` licitează din scenarii simulate; în B1 termină sub strategia noastră. Turneele sunt ele însele eșantionare Monte Carlo a condițiilor de joc |
+| Optimizare cu orizont de câteva tick-uri | Măsurată ca adversar | `lookahead_optimizer`: în B1 este cel mai bun dintre adversari, sub strategia noastră; în piața mică din E22 ne depășește |
+| Estimare bayesiană | Măsurată ca adversar | `bayesian_estimator`; estimatorul nostru folosește cele mai mici pătrate cu margini active, mai ușor de verificat |
+| Programare liniară sau întreagă | Nefolosită | Împărțirea pe furnizori este o problemă mică, rezolvată greedy; nu justifică un solver ca dependență |
+| Programare dinamică | Nefolosită | Deciziile unui tick depind de starea publicată, nu de un plan pe multe tick-uri; contractele se rulează după o regulă cu formă închisă |
+| MCTS | Nefolosit | Mutări simultane, douăzeci de adversari, informație ascunsă; arborele nu are o formă utilă |
+| Învățare automată, învățare prin întărire | Nefolosite | Regulile sunt cunoscute exact, nu există date despre adversarii reali, iar un model analitic verificabil e mai ușor de apărat la pitch |
+| Algoritmi evolutivi pentru parametri | Nefolosiți | Parametrii s-au calibrat prin comparații pereche pe aceleași jocuri (E16, E19, E22), câte unul, ca fiecare valoare să aibă o explicație; o căutare automată peste toți s-ar fi potrivit pe adversarii scriși de noi |
+| Hibrid | Folosit | Strategia de bază plus adăugiri, cu strategia de bază ca rezervă la orice excepție |

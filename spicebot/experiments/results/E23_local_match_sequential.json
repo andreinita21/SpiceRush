@@ -1,0 +1,205 @@
+{
+ "game_id": 35,
+ "us": "Team Bold Foxes 6b831bc9",
+ "elapsed_s": 77.6,
+ "standings": [
+  {
+   "rank": 1,
+   "teamName": "Team Bold Foxes 6b831bc9",
+   "finalScore": 428069,
+   "balance": 397064,
+   "totalRevenue": 675812,
+   "inventoryValue": 5436,
+   "contractRefundValue": 25569,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Lunar Geckos bdcb2d86",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 2,
+   "teamName": "Team Golden Otters 6f23e9e8",
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 4,
+   "teamName": "Team Golden Lynxes 5bde4c64",
+   "finalScore": 99999,
+   "balance": 99999,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  }
+ ],
+ "restarts": [],
+ "chaos": null,
+ "bot_summary": {
+  "games": [
+   {
+    "game": "it-0b66d7",
+    "tick": 50,
+    "rank": 1,
+    "teams": 4,
+    "score": 428069,
+    "classification": null,
+    "top": [
+     [
+      "Team Bold Foxes 6b831bc9",
+      428069,
+      null
+     ],
+     [
+      "Team Lunar Geckos bdcb2d86",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Golden Otters 6f23e9e8",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Team Golden Lynxes 5bde4c64",
+      99999,
+      null
+     ]
+    ]
+   }
+  ],
+  "counters": {
+   "decisions": 73,
+   "decision_ms_max": 2.29,
+   "actions_sent": 209,
+   "actions_rejected": 0,
+   "actions_skipped": 0,
+   "deadlines_missed": 0,
+   "uncertain_writes": 0,
+   "agent_errors": 0,
+   "strategy_fallbacks": 0,
+   "bids_accepted": 2,
+   "bids_refused": 0,
+   "resyncs": 1,
+   "games_finished": 1
+  },
+  "api": {
+   "latency": {
+    "DELETE /contracts/{id}": {
+     "count": 87,
+     "p50_ms": 5.8,
+     "p95_ms": 8.0,
+     "p99_ms": 11.0,
+     "max_ms": 11.0
+    },
+    "GET /game/map": {
+     "count": 1,
+     "p50_ms": 1.0,
+     "p95_ms": 1.0,
+     "p99_ms": 1.0,
+     "max_ms": 1.0
+    },
+    "GET /game/state": {
+     "count": 77,
+     "p50_ms": 7.6,
+     "p95_ms": 11.4,
+     "p99_ms": 12.0,
+     "max_ms": 12.0
+    },
+    "GET /leaderboard": {
+     "count": 30,
+     "p50_ms": 9.2,
+     "p95_ms": 11.4,
+     "p99_ms": 11.7,
+     "max_ms": 11.7
+    },
+    "GET /stores/{id}": {
+     "count": 24,
+     "p50_ms": 11.3,
+     "p95_ms": 14.1,
+     "p99_ms": 14.6,
+     "max_ms": 14.6
+    },
+    "GET /suppliers": {
+     "count": 52,
+     "p50_ms": 2.8,
+     "p95_ms": 3.5,
+     "p99_ms": 3.7,
+     "max_ms": 3.7
+    },
+    "GET /teams/me": {
+     "count": 52,
+     "p50_ms": 2.2,
+     "p95_ms": 9.9,
+     "p99_ms": 40.3,
+     "max_ms": 40.3
+    },
+    "POST /auction/bid": {
+     "count": 2,
+     "p50_ms": 9.6,
+     "p95_ms": 10.5,
+     "p99_ms": 10.5,
+     "max_ms": 10.5
+    },
+    "POST /contracts": {
+     "count": 97,
+     "p50_ms": 5.6,
+     "p95_ms": 7.8,
+     "p99_ms": 9.8,
+     "max_ms": 9.8
+    },
+    "PUT /stores/{id}/pricing": {
+     "count": 26,
+     "p50_ms": 4.9,
+     "p95_ms": 8.9,
+     "p99_ms": 9.1,
+     "max_ms": 9.1
+    }
+   },
+   "counts": {
+    "deduplicated": 1,
+    "http_200": 447,
+    "http_400": 1
+   },
+   "requests_budget": {
+    "rate": 40.0,
+    "nominal_rate": 40.0,
+    "tokens": 79.2,
+    "blocked_for_s": 0.0,
+    "throttled_count": 0
+   },
+   "mutations_budget": {
+    "rate": 30.0,
+    "nominal_rate": 30.0,
+    "tokens": 40.0,
+    "blocked_for_s": 0.0,
+    "throttled_count": 0
+   },
+   "breaker": {
+    "state": "closed",
+    "opened_count": 0
+   },
+   "clock_offset_ms": {
+    "offset": -90.1,
+    "low": -332.4,
+    "high": 152.2,
+    "samples": 512
+   }
+  },
+  "process": {
+   "cpu_s": 1.21,
+   "max_rss_mb": 48.4
+  }
+ }
+}

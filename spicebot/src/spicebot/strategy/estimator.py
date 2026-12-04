@@ -23,6 +23,25 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+# Numeric guards. Every one is a ratio or a count, so none depends on the price level, on the
+# size of the market or on the length of the game.
+#: The slope is trusted once the exact readings vary in price as much as this many readings that
+#: each lie ``min_spread`` away from their mean.
+_SPREAD_READINGS = 2.0
+#: The price nobody pays is at least this much above the highest price at which something sold.
+_ABOVE_HIGHEST_SALE = 1.01
+#: Sales at or above the believed reservation price: until the line is measured, put it this far
+#: above them.
+_UNEXPLAINED_SALE_ROOM = 1.25
+#: A sold-out shelf contradicts the estimate only when it sold more than this multiple of it.
+_BOUND_SLACK = 1.02
+#: Passes of the fit in which contradicted sold-out readings are added to the points.
+_REFITS = 3
+#: The estimated level stays within this factor of the belief it started from, whatever the data.
+_PRIOR_RANGE = 50.0
+#: Keeps divisions defined before anything has been sold.
+_SMALLEST_RESERVATION = 1e-6
+
 
 @dataclass(frozen=True, slots=True)
 class _Point:
@@ -69,7 +88,8 @@ class DemandEstimator:
     #: Two exact observations must lie at least twice this far apart in price (credits), or the
     #: equivalent spread over more observations, before the measured slope is trusted.
     min_spread: float
-    max_points: int = 800
+    #: Readings of each kind kept; older ones are dropped.
+    max_points: int
 
     _exact: list[_Point] = field(default_factory=list)
     _bounds: list[_Point] = field(default_factory=list)
@@ -99,39 +119,43 @@ class DemandEstimator:
     @property
     def identified(self) -> bool:
         """Whether leftover-stock sales at clearly different prices have been seen."""
-        if len(self._exact) < 2:
+        if len(self._exact) <= 1:
             return False
         w = sum(p.weight for p in self._exact)
         mean_p = sum(p.weight * p.price for p in self._exact) / w
         sxx = sum(p.weight * (p.price - mean_p) ** 2 for p in self._exact)
         # Never shrinks as observations accumulate, unlike a variance would.
-        return sxx / (w / len(self._exact)) >= 2.0 * self.min_spread**2 and _fit_line(self._exact) is not None
+        enough = _SPREAD_READINGS * self.min_spread**2
+        return sxx / (w / len(self._exact)) >= enough and _fit_line(self._exact) is not None
 
     def _capped(self, reservation: float) -> float:
         if self._lowest_unsold is not None and reservation > self._lowest_unsold > self._highest_sold:
             reservation = self._lowest_unsold  # nothing sold there: it cannot be higher
-        return max(reservation, self._highest_sold * 1.01, 1e-6)
+        return max(reservation, self._highest_sold * _ABOVE_HIGHEST_SALE, _SMALLEST_RESERVATION)
 
     def estimate(self) -> tuple[float, float]:
         """(units per customer at price zero, reservation price) given everything seen so far."""
         a, r = self.prior_per_customer, self._capped(self.prior_reservation)
         measured = self.identified
         points = list(self._exact)
-        for _ in range(3):
+        for _ in range(_REFITS):
             if measured:
                 fitted = _fit_line(points)
                 if fitted is not None:
                     a, r = fitted[0], self._capped(fitted[1])
             elif points:
                 if r <= max(p.price for p in points):
-                    r = self._capped(max(p.price for p in points) * 1.25)  # sales the belief cannot explain
+                    # sales the belief cannot explain
+                    r = self._capped(max(p.price for p in points) * _UNEXPLAINED_SALE_ROOM)
                 level = _fit_level(points, r)
                 if level is not None:
                     a = level
             # Sold-out shelves that the estimate cannot explain join the fit as if they were exact.
-            binding = [b for b in self._bounds if b.per_customer > a * max(0.0, 1.0 - b.price / r) * 1.02]
+            binding = [
+                b for b in self._bounds if b.per_customer > a * max(0.0, 1.0 - b.price / r) * _BOUND_SLACK
+            ]
             if len(points) == len(self._exact) + len(binding):
                 break
             points = [*self._exact, *binding]
-        a = min(max(a, self.prior_per_customer / 50.0), self.prior_per_customer * 50.0)
+        a = min(max(a, self.prior_per_customer / _PRIOR_RANGE), self.prior_per_customer * _PRIOR_RANGE)
         return a, r

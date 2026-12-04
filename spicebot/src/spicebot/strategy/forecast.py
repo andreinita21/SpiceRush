@@ -55,9 +55,29 @@ def total_willing(pools: Sequence[int], price: int, params: GameParams, wholesal
     return sum(min(jround(pool * fraction), pool) for pool in pools)
 
 
+def peak_profit_per_customer(params: GameParams, wholesale_mean: float, unit_cost: float) -> float:
+    """Profit per customer and tick at the best price of the linear demand curve, shelf never empty.
+
+    A customer buys ``d * (1 - p / r)`` units at price ``p`` (``d`` units at price zero, nothing at
+    the reservation price ``r``); with unit cost ``c`` the profit ``d * (1 - p / r) * (p - c)`` peaks
+    at ``p = (r + c) / 2``, where it is ``d * (r - c)^2 / (4 r)``."""
+    reservation = reservation_price(params.demand_elasticity_k, wholesale_mean)
+    if reservation <= 0 or unit_cost >= reservation:
+        return 0.0
+    return params.demand_per_customer * (reservation - unit_cost) ** 2 / (4.0 * reservation)
+
+
 #: Up to this many candidate prices every one is tried; beyond it only a window around the
 #: analytic optimum, which is where the best price must lie (see :func:`best_price`).
 _EXHAUSTIVE_PRICES = 300
+#: Half-width of that window: _WINDOW_REACH times the distance over which the profit parabola
+#: loses one unit of demand, plus a price per zone and _WINDOW_PAD more for rounding. Checked
+#: against the exhaustive search on random cases (tests/unit/test_baseline.py).
+_WINDOW_REACH = 2.0
+_WINDOW_PAD = 4
+#: A candidate replaces the best so far only if it is better by more than floating-point noise,
+#: so equal profits keep the lower price.
+_TIE = 1e-9
 
 
 def best_price(
@@ -98,7 +118,9 @@ def best_price(
     # the peak; the parabola loses that much within sqrt(margin * reserve / pool) credits.
     margin = max(1.0, reserve - unit_cost)
     reach = math.sqrt(margin * reserve / max(1, total_pool))
-    half = math.ceil(2.0 * reach + 2.0 * reserve / max(1, total_pool) + len(pools) + 4)
+    half = math.ceil(
+        _WINDOW_REACH * reach + _WINDOW_REACH * reserve / max(1, total_pool) + len(pools) + _WINDOW_PAD
+    )
     window = range(max(low, math.floor(peak) - half), min(top, math.ceil(peak) + half) + 1)
     return _best_in(pools, window, stock, unit_cost, params, wholesale_mean)
 
@@ -119,7 +141,7 @@ def _best_in(
         if units <= 0:
             continue
         profit = units * (price - unit_cost)
-        if best is None or profit > best[2] + 1e-9:
+        if best is None or profit > best[2] + _TIE:
             best = (price, units, profit)
     return best
 

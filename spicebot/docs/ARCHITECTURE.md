@@ -38,12 +38,13 @@ Stadiu: Faza 2 încheiată, strategia de bază și botul pentru serverul real im
 | `util/resilience.py` | Backoff cu jitter, întrerupător de circuit, percentile de latență | Implementat, testat |
 | `util/clocksync.py` | Estimarea decalajului dintre ceasul local și cel al serverului | Implementat, testat (și property-based) |
 | `util/timeutil.py` | Sursă de timp injectabilă (ceas real și ceas fals pentru teste) | Implementat |
+| `util/procinfo.py` | Timp de procesor și vârf de memorie ale procesului, raportate la oprirea botului și în rezultatele turneelor | Implementat |
 | `runtime/health.py`, `cli.py` | Verificare înainte de rundă (`smoke`), validarea configurării (`check-config`) | Implementat, rulat pe serverul local |
 | `rules/formulas.py`, `rules/engine.py` | Regulile jocului: cerere, alocare, rating, contracte, rambursări, scor, tick-ul complet | Implementat; test „golden” pe un joc înregistrat de pe server |
 | `core/model.py` | Portul comun: `Observation`, acțiuni, protocolul `Agent` | Implementat |
 | `strategy/forecast.py` | Prognoza exactă a cererii și prețul optim pe un tick | Implementat, testat față de motor |
 | `strategy/baseline.py` | Strategia de bază (licitație, preț, aprovizionare), configurată integral din `[strategy.baseline]`. Înghețată: este reperul și varianta de rezervă | Implementat, testat (inclusiv legalitate pe hărți aleatoare) |
-| `strategy/adaptive.py` | Strategia folosită: cea de bază plus adăugiri comutabile din `[strategy.adaptive]` (învățarea cererii, protecția contra DNQ, rularea contractelor, preț pentru rating, licitație cu mai multe runde deschise) | Implementat, testat, măsurat în turnee, jucat pe serverul local |
+| `strategy/adaptive.py` | Strategia folosită: cea de bază plus adăugiri comutabile din `[strategy.adaptive]` (învățarea cererii, protecția contra DNQ, rularea contractelor, preț pentru rating, licitație cu mai multe runde deschise, plafon de valoare la licitație) | Implementat, testat, măsurat în turnee, jucat pe serverul local |
 | `strategy/estimator.py` | Învață din vânzările proprii cererea per client și prețul de rezervare | Implementat, testat |
 | `strategy/fallback.py` | Dacă strategia aleasă aruncă o excepție, apelul respectiv primește răspunsul strategiei de bază | Implementat, testat |
 | `runtime/state.py` | Oglinda stării, reconstruită din răspunsuri și evenimente; credințe despre parametri | Implementat, testat |
@@ -51,9 +52,10 @@ Stadiu: Faza 2 încheiată, strategia de bază și botul pentru serverul real im
 | `runtime/instance_lock.py` | Un singur bot per server și cheie pe aceeași mașină | Implementat, testat |
 | `sim/adapter.py` | Observația construită din motorul de reguli, aplicarea acțiunilor | Implementat |
 | `sim/mapgen.py`, `sim/auction.py`, `sim/game.py` | Hărți, licitație pe ceas virtual, joc complet | Implementat, testat ([SIMULATION.md](SIMULATION.md)) |
-| `sim/scenarios.py`, `sim/tournament.py` | Familii de scenarii, turnee pereche în paralel, metrici | Implementat, testat |
-| `sim/opponents/` | 22 de adversari în trei grupe | Implementat, testat |
+| `sim/scenarios.py`, `sim/tournament.py` | Familii de scenarii (de dezvoltare în `config/scenarios.toml`, de evaluare în `config/holdout.toml`), turnee pereche în paralel, metrici | Implementat, testat |
+| `sim/opponents/` | 22 de adversari de dezvoltare în trei grupe; o a patra grupă, `holdout`, scrisă separat, fără acces la strategia noastră, și folosită doar la evaluarea finală | Implementat, testat |
 | `tools/local_organizer.py` | Rolul organizatorului pe serverul local (echipe, hărți, jocuri); nefolosit de bot | Implementat |
+| `tools/literal_audit.py` | Auditul numerelor scrise în codul botului ([HARDCODING_AUDIT.md](HARDCODING_AUDIT.md)); nefolosit de bot | Implementat; rulat de teste |
 | Estimarea parametrilor de rating și a penalizării de anulare | Acum sunt doar crezuți (valorile implicite) | Neimplementat |
 | Memorie între runde | Lungimea jocului și parametrii aflați într-o rundă, folosiți ca punct de plecare în următoarea | Neimplementat |
 

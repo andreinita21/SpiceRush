@@ -34,6 +34,11 @@ class OffsetEstimate:
         return (self.high_ms - self.low_ms) / 2.0
 
 
+#: The HTTP ``Date`` header carries whole seconds: the server's clock was anywhere within the
+#: second that follows the value it sent.
+_DATE_RESOLUTION_MS = 1000.0
+
+
 class ClockSync:
     def __init__(self, window: int = 256) -> None:
         self._lows: deque[float] = deque(maxlen=window)
@@ -41,7 +46,7 @@ class ClockSync:
 
     def observe_date_header(self, t_send_ms: float, t_recv_ms: float, server_date_s: int) -> None:
         d = server_date_s * 1000.0
-        self._lows.append(t_send_ms - d - 1000.0)
+        self._lows.append(t_send_ms - d - _DATE_RESOLUTION_MS)
         self._highs.append(t_recv_ms - d)
 
     def observe_server_stamp(self, server_ms: float, local_recv_ms: float) -> None:
@@ -60,7 +65,7 @@ class ClockSync:
         if not self._highs:
             return None
         high = min(self._highs)
-        low = max(self._lows) if self._lows else high - 1000.0
+        low = max(self._lows) if self._lows else high - _DATE_RESOLUTION_MS
         if low > high:
             high = self._highs[-1]
             low = min(low, high)

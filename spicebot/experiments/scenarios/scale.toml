@@ -1,0 +1,24 @@
+# Development scenarios of experiment E22 (docs/EXPERIMENTS.md): does anything in the strategy
+# depend on the price level or on the size of the market the organizers' defaults happen to have?
+# Same keys as config/scenarios.toml. The organizers' base price is 22 and their population per
+# player 335 (game-server/.../config/generation.json).
+
+[dear-goods]
+description = "Goods ten times dearer against the same budget; hidden parameters away from the defaults."
+map = "organizers"
+playing_ticks = [50, 150, 300]
+param_jitter = 0.4
+map_spec = { base_price = 220.0 }
+
+[cheap-goods]
+description = "Goods at about a quarter of the usual price; hidden parameters away from the defaults."
+map = "organizers"
+playing_ticks = [50, 150, 300]
+param_jitter = 0.4
+map_spec = { base_price = 6.0 }
+
+[tiny-market]
+description = "A twentieth of the usual population: a store sells a handful of units per tick."
+map = "organizers"
+playing_ticks = [50, 150, 300]
+map_spec = { population_per_player = 17.0 }

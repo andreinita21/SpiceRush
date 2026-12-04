@@ -25,6 +25,11 @@ PATH_BID = "/auction/bid"
 PATH_CONTRACTS = "/contracts"
 
 
+#: Labels under which the client keeps per-route latency; whoever reads a measurement uses these.
+ROUTE_STATE = "GET /game/state"
+ROUTE_BID = "POST /auction/bid"
+
+
 def path_store(store_id: int) -> str:
     return f"/stores/{store_id}"
 

@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Write docs/BENCHMARKS.md from the results of experiments/run_benchmarks.sh.
+"""Write docs/BENCHMARKS.md from the results of experiments/run_benchmarks.sh (B1, B2, B4) and
+experiments/run_evaluation.sh (B3).
 
-Every number in the document, in tables and in sentences, is read from
-experiments/results/B1_all_families.json and B2_leave_one_out.json, so the text cannot drift
-away from the measurements.
+Every number in the document, in tables and in sentences, is read from the JSON files in
+experiments/results/, so the text cannot drift away from the measurements. A section whose
+results are missing is left out, with a warning.
 
-    uv run python experiments/render_benchmarks.py
+    uv run python experiments/render_benchmarks.py [--results DIR] [--out FILE]
 """
 
 # ruff: noqa: RUF001  (the document is Romanian prose: en dashes, minus and multiplication signs are meant)
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -21,12 +23,21 @@ RESULTS = PROJECT / "experiments" / "results"
 
 HEADER = """# Benchmark-uri
 
-Toate cifrele de aici vin din turnee rulate în simulatorul local ([SIMULATION.md](SIMULATION.md)) și sunt scrise în acest fișier de `experiments/render_benchmarks.py`, direct din rezultatele salvate în `experiments/results/`. Sunt comparații între variante ale strategiei noastre pe **aceleași jocuri**, împotriva celor 22 de adversari scriși de noi. Nu sunt o predicție pentru concurs.
+Toate cifrele de aici vin din turnee rulate în simulatorul local ([SIMULATION.md](SIMULATION.md)) și sunt scrise în acest fișier de `experiments/render_benchmarks.py`, direct din rezultatele salvate în `experiments/results/`. Sunt comparații între variante ale strategiei noastre pe **aceleași jocuri**, împotriva unor adversari scriși de noi. Nu sunt o predicție pentru concurs.
 
-Reproducere (circa 12 minute pe 12 nuclee):
+Sunt două feluri de rezultate, ținute separat:
+
+- **de dezvoltare** (B1, B2, B4): pe scenariile și adversarii cu care strategia a fost construită și calibrată. Spun ce aduce fiecare decizie, nu cât de bine generalizează.
+- **de evaluare** (B3): pe jocuri, scenarii și adversari care nu au fost folosiți la dezvoltare, rulate o singură dată, după ce strategia a fost înghețată.
+
+Reproducere (circa 15 și 20 de minute pe 12 nuclee):
 
 ```bash
 ./experiments/run_benchmarks.sh
+```
+
+```bash
+./experiments/run_evaluation.sh
 ```
 
 ```bash
@@ -37,10 +48,11 @@ uv run python experiments/render_benchmarks.py
 
 | Coloană | Înseamnă |
 |---|---|
-| `win`, `top 3`, `finalist` | în câte jocuri botul a terminat pe locul 1, în primii 3, în primii 7 (câți merg la pitch) |
+| `win`, `top 3`, `top 5`, `finalist` | în câte jocuri botul a terminat pe locul 1, în primii 3, în primii 5, în primii 7 (câți merg la pitch) |
 | `DNQ` | în câte jocuri a rămas fără magazin |
-| `rank mean` | locul mediu, din 21 de echipe (în `randomized`: 3–30) |
-| `net worth / budget` | scorul final împărțit la bugetul inițial; `±` este intervalul de 95% al mediei; `worst` este cel mai slab joc |
+| `rank` | locul mediu și cel median, din 21 de echipe dacă familia nu spune altfel |
+| `net worth / budget` | scorul final împărțit la bugetul inițial; `±` este intervalul de 95% al mediei |
+| `worst / median / best` | cel mai slab joc, jocul median și cel mai bun, în aceeași unitate |
 | `portfolio` | clienții obținuți la licitație față de o împărțire egală (1,0 = partea echitabilă) |
 | `profit / customer-tick` | profitul din operare pe client și pe tick (fără plata magazinelor) |
 | `paid` | cât din buget s-a dus pe magazine |
@@ -60,6 +72,28 @@ VARIANTS = [
     ("no_parallel", "fără selecția la runde paralele", "organizers-parallel"),
     ("no_reserve_cap", "fără plafonul rezervei de lucru", "scarce-mirror"),
     ("first_store_escalation", "cu escaladarea pentru primul magazin (oprită implicit)", "scarce-mirror"),
+    ("no_value_ceiling", "fără plafonul de valoare la licitație", "organizers"),
+]
+
+#: Held-out evaluation runs: (file stem, what is new, scenario families, opponents).
+EVALUATION = [
+    ("B3_new_games", "doar jocurile", "de dezvoltare", "de dezvoltare"),
+    ("B3_new_scenarios", "scenariile", "de evaluare", "de dezvoltare"),
+    ("B3_new_opponents", "adversarii", "de dezvoltare", "doar cei de evaluare"),
+    ("B3_new_scenarios_and_opponents", "scenariile și adversarii", "de evaluare", "doar cei de evaluare"),
+]
+
+#: Scale experiment (E22): (file stem, family, variant key, what the variant changes).
+SCALE_PARAMETERS = [
+    ("E22_spread_dear_goods", "dear-goods", "spread_scaled", "`demand_min_spread` 2 → 20 credite"),
+    ("E22_spread_cheap_goods", "cheap-goods", "spread_scaled", "`demand_min_spread` 2 → 0,55 credite"),
+    ("E22_min_order_tiny_market", "tiny-market", "min_order_1", "`min_order_qty` 3 → 1"),
+]
+CEILINGS = [
+    ("no_value_ceiling", "fără plafon"),
+    ("ceiling_100", "plafon 1,0"),
+    ("ceiling_050", "plafon 0,5"),
+    ("current", "plafon 0,25 (folosit)"),
 ]
 
 
@@ -87,13 +121,36 @@ def table(header: list[str], rows: list[list[str]]) -> str:
 
 def run_line(doc: dict[str, Any]) -> str:
     git = doc["git"]
-    dirty = " (cu modificări necomise în arborele de lucru)" if git.get("uncommitted_changes") else ""
+    dirty = " (cu modificări necomise în cod sau în configurare)" if git.get("uncommitted_changes") else ""
     return (
         f"rulat {doc['created'][:16].replace('T', ' ')}, commit `{(git.get('commit') or '?')[:7]}`{dirty}, "
         f"seed {doc['seed']}, {doc['games_per_family']} de jocuri per familie, {len(doc['families'])} familii, "
         f"{len(doc['opponents'])} de tipuri de adversari, {doc['workers']} procese, {doc['wall_s']:.0f} s; "
         f"{doc['summary']['games_played']} de jocuri jucate, {doc['summary']['games_failed']} eșuate"
     )
+
+
+FAMILY_HEADER = [
+    "contender",
+    "family",
+    "games",
+    "win",
+    "top 3",
+    "top 5",
+    "finalist",
+    "DNQ",
+    "rank mean / median",
+    "net worth / budget",
+    "worst / median / best",
+    "stores",
+    "portfolio",
+    "profit / customer-tick",
+    "paid",
+]
+
+
+def spread(d: dict[str, Any]) -> str:
+    return f"{ro(d['min'])} / {ro(d['median'])} / {ro(d['max'])}"
 
 
 def family_rows(name: str, by_family: dict[str, Any]) -> list[list[str]]:
@@ -106,11 +163,12 @@ def family_rows(name: str, by_family: dict[str, Any]) -> list[list[str]]:
                 str(m["games"]),
                 pct(m["win_rate"]),
                 pct(m["top3_rate"]),
+                pct(m["top5_rate"]),
                 pct(m["finalist_rate"]),
                 pct(m["dnq_rate"]),
-                ro(m["rank"]["mean"], 1),
+                f"{ro(m['rank']['mean'], 1)} / {m['rank']['median']:.0f}",
                 f"{ro(m['multiple']['mean'])} ± {ro(m['multiple']['ci95'])}",
-                ro(m["multiple"]["min"]),
+                spread(m["multiple"]),
                 ro(m["stores_mean"]),
                 ro(m["portfolio_mean"]),
                 ro(m["efficiency_mean"]),
@@ -130,23 +188,7 @@ def b1(doc: dict[str, Any]) -> str:
         f"strategia de bază, pe aceleași jocuri. Rezultate: `experiments/results/B1_all_families.json`; {run_line(doc)}."
     )
     out += ["", "### Pe familii", ""]
-    header = [
-        "contender",
-        "family",
-        "games",
-        "win",
-        "top 3",
-        "finalist",
-        "DNQ",
-        "rank mean",
-        "net worth / budget",
-        "worst",
-        "stores",
-        "portfolio",
-        "profit / customer-tick",
-        "paid",
-    ]
-    out.append(table(header, family_rows("current", cur) + family_rows("baseline", base)))
+    out.append(table(FAMILY_HEADER, family_rows("current", cur) + family_rows("baseline", base)))
 
     def dnq(by: dict[str, Any]) -> int:
         return round(by["all"]["dnq_rate"] * by["all"]["games"])
@@ -342,6 +384,13 @@ def b1(doc: dict[str, Any]) -> str:
         f"p99 {ro(dm['p99'])}, maxim {ro(dm['max'], 1)} ms, măsurat cu {doc['workers']} procese în paralel pe aceeași mașină. "
         "Fereastra de decizie pe serverul real este de 1.200 ms la tick-uri de 2 s."
     )
+    usage = doc.get("process")
+    if usage:
+        out.append(
+            f"- Resurse pentru întregul turneu: {ro(usage['cpu_s'], 0)} s de procesor în total, cel mult "
+            f"{ro(usage['max_rss_mb'], 0)} MB de memorie per proces. Botul real, într-un meci întreg pe serverul local: "
+            "vezi E23 în [EXPERIMENTS.md](EXPERIMENTS.md)."
+        )
     out.append(
         "- Latența cererilor, termenele ratate și reconectările nu există în simulator. Ele sunt măsurate în meciurile de pe "
         "serverul local ([EXPERIMENTS.md](EXPERIMENTS.md)): E8 și E14 (rețea locală: 0 termene ratate, 0 acțiuni respinse), "
@@ -414,19 +463,266 @@ def b2(doc: dict[str, Any]) -> str:
     return "\n".join(out)
 
 
-def main() -> int:
-    paths = [RESULTS / "B1_all_families.json", RESULTS / "B2_leave_one_out.json"]
-    missing = [str(p) for p in paths if not p.exists()]
-    if missing:
-        print(
-            f"missing results: {', '.join(missing)} (run experiments/run_benchmarks.sh first)",
-            file=sys.stderr,
+def paired_sentence(p: dict[str, Any]) -> str:
+    d = p["multiple_delta"]
+    return (
+        f"mai slabă în {p['worse']} din {p['games']} de jocuri, mai bună în {p['better']}; în medie "
+        f"{signed(d['mean'])} ± {ro(d['ci95'])} bugete și {signed(p['rank_delta']['mean'], 1)} locuri"
+    )
+
+
+def b3(docs: dict[str, dict[str, Any]], reference: dict[str, Any]) -> str:
+    first = next(iter(docs.values()))
+    out = ["## B3 — Evaluare pe jocuri nefolosite la dezvoltare", ""]
+    out.append(
+        f"Strategia și configurația ei au fost înghețate (commit `{(first['git'].get('commit') or '?')[:7]}`) înainte de "
+        f"aceste rulări, care s-au făcut o singură dată, cu seed {first['seed']} (dezvoltarea a folosit seed-uri de o cifră). "
+        "Familiile de evaluare sunt în [`config/holdout.toml`](../config/holdout.toml); adversarii de evaluare, în "
+        "`sim/opponents/holdout.py`, au fost scriși separat, fără acces la strategia noastră, și nu au jucat împotriva ei "
+        "înainte de aceste rulări. Unde joacă doar adversarii de evaluare, fiecare tip apare de mai multe ori în același "
+        "joc. Rândul B1 este reperul de dezvoltare."
+    )
+    out.append("")
+    out.append(
+        "O precizare despre cât de „nevăzute” sunt scenariile: familiile de evaluare au fost definite înaintea "
+        "experimentului E22, iar plafonul de valoare a fost adăugat după aceea, pe scenarii de dezvoltare separate, dar "
+        "știind că printre familiile de evaluare sunt și economii la altă scară (`eval-rich`, `eval-poor`, "
+        "`eval-dear-goods`). Niciun joc din ele nu a fost rulat înainte de înghețare."
+    )
+    out.append("")
+    header = [
+        "ce este nou",
+        "scenarii",
+        "adversari",
+        "contender",
+        "games",
+        "win",
+        "top 3",
+        "top 5",
+        "finalist",
+        "DNQ",
+        "rank mean / median",
+        "net worth / budget",
+        "worst / median / best",
+        "series won",
+        "series in top 7",
+    ]
+
+    def rows(label: str, families: str, opponents: str, doc: dict[str, Any]) -> list[list[str]]:
+        result = []
+        for name in ("current", "baseline"):
+            m = doc["summary"]["contenders"][name]["by_family"]["all"]
+            x = m["series"]
+            result.append(
+                [
+                    label,
+                    families,
+                    opponents,
+                    name,
+                    str(m["games"]),
+                    pct(m["win_rate"]),
+                    pct(m["top3_rate"]),
+                    pct(m["top5_rate"]),
+                    pct(m["finalist_rate"]),
+                    pct(m["dnq_rate"]),
+                    f"{ro(m['rank']['mean'], 1)} / {m['rank']['median']:.0f}",
+                    f"{ro(m['multiple']['mean'])} ± {ro(m['multiple']['ci95'])}",
+                    spread(m["multiple"]),
+                    pct(x["win_rate"]),
+                    pct(x["finalist_rate"]),
+                ]
+            )
+        return result
+
+    body = rows("nimic (B1)", "de dezvoltare", "de dezvoltare", reference)
+    for stem, label, families, opponents in EVALUATION:
+        if stem in docs:
+            body += rows(label, families, opponents, docs[stem])
+    out.append(table(header, body))
+    out += ["", "Rulările:", ""]
+    for stem, _, _, _ in EVALUATION:
+        if stem in docs:
+            out.append(f"- `experiments/results/{stem}.json`: {run_line(docs[stem])}.")
+    out += ["", "Comparația pereche cu strategia de bază, pe aceleași jocuri:", ""]
+    for stem, label, _, _ in EVALUATION:
+        if stem in docs:
+            p = docs[stem]["summary"]["paired"]["baseline vs current"]
+            out.append(f"- nou: {label} — strategia de bază este {paired_sentence(p)}.")
+
+    for stem, label, _, _ in EVALUATION:
+        if stem not in docs or "scenarios" not in stem:
+            continue
+        doc = docs[stem]
+        cur = doc["summary"]["contenders"]["current"]["by_family"]
+        base = doc["summary"]["contenders"]["baseline"]["by_family"]
+        out += ["", f"### Pe familiile de evaluare (nou: {label})", ""]
+        out.append(table(FAMILY_HEADER, family_rows("current", cur) + family_rows("baseline", base)))
+        described = "; ".join(f"`{f['name']}`: {f['description'].rstrip('.')}" for f in doc["families"])
+        out += ["", f"Familiile: {described}."]
+        ranked = sorted((f["name"] for f in doc["families"]), key=lambda f: -cur[f]["rank"]["mean"])
+        weakest = ", ".join(
+            f"`{f}` (rang mediu {ro(cur[f]['rank']['mean'], 1)}, primii 7 în {pct(cur[f]['finalist_rate'])})"
+            for f in ranked[:3]
         )
+        out += ["", f"Cele mai slabe trei familii ale strategiei folosite: {weakest}."]
+
+    for stem, label, _, _ in EVALUATION:
+        if stem not in docs or "opponents" not in stem:
+            continue
+        s = docs[stem]["summary"]
+        out += ["", f"### Adversarii de evaluare (nou: {label})", ""]
+        body = []
+        for agent, m in s["field"]["current"].items():
+            body.append(
+                [
+                    agent,
+                    str(m["games"]),
+                    pct(m["win_rate"]),
+                    pct(m["top3_rate"]),
+                    pct(m["dnq_rate"]),
+                    ro(m["rank"]["mean"], 1),
+                    ro(m["multiple"]["mean"]),
+                    ro(m["portfolio_mean"]),
+                    ro(m["efficiency_mean"]),
+                    pct(m["paid_share_mean"]),
+                    str(m["rejected_actions"]),
+                    str(m["agent_errors"]),
+                ]
+            )
+        out.append(
+            table(
+                [
+                    "agent",
+                    "games",
+                    "win",
+                    "top 3",
+                    "DNQ",
+                    "rank mean",
+                    "net worth / budget",
+                    "portfolio",
+                    "profit / customer-tick",
+                    "paid",
+                    "rejected",
+                    "errors",
+                ],
+                body,
+            )
+        )
+    return "\n".join(out)
+
+
+def b4(ceiling: dict[str, Any], parameters: dict[str, dict[str, Any]]) -> str:
+    s = ceiling["summary"]
+    families = [f["name"] for f in ceiling["families"]]
+    out = ["## B4 — Altă scară a economiei (E22)", ""]
+    out.append(
+        "Scenarii de dezvoltare din [`experiments/scenarios/scale.toml`](../experiments/scenarios/scale.toml): marfă de zece "
+        "ori mai scumpă, de aproape patru ori mai ieftină și o piață de douăzeci de ori mai mică, cu același buget. "
+        f"Rezultate: `experiments/results/E22_value_ceiling.json`; {run_line(ceiling)}."
+    )
+    out += ["", "### Plafonul de valoare la licitație", ""]
+    header = [
+        "variantă",
+        "family",
+        "win",
+        "top 3",
+        "finalist",
+        "rank mean / median",
+        "net worth / budget",
+        "worst",
+        "paid",
+    ]
+    body = []
+    for key, label in CEILINGS:
+        by_family = s["contenders"][key]["by_family"]
+        for family in ["all", *families]:
+            m = by_family[family]
+            body.append(
+                [
+                    label,
+                    family,
+                    pct(m["win_rate"]),
+                    pct(m["top3_rate"]),
+                    pct(m["finalist_rate"]),
+                    f"{ro(m['rank']['mean'], 1)} / {m['rank']['median']:.0f}",
+                    f"{ro(m['multiple']['mean'])} ± {ro(m['multiple']['ci95'])}",
+                    ro(m["multiple"]["min"]),
+                    pct(m["paid_share_mean"]),
+                ]
+            )
+    out.append(table(header, body))
+    out += ["", "Față de strategia folosită, pe aceleași jocuri:", ""]
+    for key, label in CEILINGS:
+        p = s["paired"].get(f"{key} vs current")
+        if p is not None:
+            out.append(f"- {label}: {paired_sentence(p)}.")
+    series = ", ".join(
+        f"{label}: {pct(s['contenders'][key]['by_family']['all']['series']['finalist_rate'])}"
+        for key, label in CEILINGS
+    )
+    out += ["", f"Serii de trei runde terminate în primii 7: {series}."]
+    if parameters:
+        out += ["", "### Parametri în unități absolute, aduși la scara scenariului", ""]
+        body = []
+        for stem, family, key, label in SCALE_PARAMETERS:
+            doc = parameters.get(stem)
+            if doc is None:
+                continue
+            p = doc["summary"]["paired"][f"{key} vs current"]
+            d = p["multiple_delta"]
+            body.append(
+                [
+                    f"`{family}`",
+                    label,
+                    f"{signed(d['mean'])} ± {ro(d['ci95'])}",
+                    f"{p['better']} / {p['worse']} / {p['equal']}",
+                    signed(p["rank_delta"]["mean"]),
+                ]
+            )
+        out.append(
+            table(
+                [
+                    "family",
+                    "schimbare",
+                    "avere netă față de strategia folosită",
+                    "jocuri mai bune / mai rele / egale",
+                    "rang",
+                ],
+                body,
+            )
+        )
+    return "\n".join(out)
+
+
+def load(results: Path, stem: str) -> dict[str, Any] | None:
+    path = results / f"{stem}.json"
+    if not path.exists():
+        print(f"missing: {path}", file=sys.stderr)
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))  # type: ignore[no-any-return]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--results", default=str(RESULTS), help="directory holding the JSON results")
+    ap.add_argument("--out", default=str(PROJECT / "docs" / "BENCHMARKS.md"), help="file to write")
+    args = ap.parse_args()
+    results = Path(args.results)
+    first, second = load(results, "B1_all_families"), load(results, "B2_leave_one_out")
+    if first is None or second is None:
+        print("B1 and B2 are required (run experiments/run_benchmarks.sh first)", file=sys.stderr)
         return 1
-    docs = [json.loads(p.read_text(encoding="utf-8")) for p in paths]
-    text = "\n\n".join([HEADER.rstrip(), b1(docs[0]), b2(docs[1])]) + "\n"
-    (PROJECT / "docs" / "BENCHMARKS.md").write_text(text, encoding="utf-8")
-    print(f"written: docs/BENCHMARKS.md ({len(text.splitlines())} lines)")
+    sections = [HEADER.rstrip(), b1(first), b2(second)]
+    evaluation = {stem: doc for stem, *_ in EVALUATION if (doc := load(results, stem)) is not None}
+    if evaluation:
+        sections.append(b3(evaluation, first))
+    ceiling = load(results, "E22_value_ceiling")
+    if ceiling is not None:
+        parameters = {stem: doc for stem, *_ in SCALE_PARAMETERS if (doc := load(results, stem)) is not None}
+        sections.append(b4(ceiling, parameters))
+    text = "\n\n".join(sections) + "\n"
+    Path(args.out).write_text(text, encoding="utf-8")
+    print(f"written: {args.out} ({len(text.splitlines())} lines)")
     return 0
 
 

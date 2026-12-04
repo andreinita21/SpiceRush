@@ -39,9 +39,16 @@ from spicebot.config import Settings
 from spicebot.core.model import Action, Agent, CancelContract, SetPrice, SubmitContract
 from spicebot.logging_setup import Journal, event
 from spicebot.runtime.state import GameState
+from spicebot.util.procinfo import resource_usage
 from spicebot.util.timeutil import SYSTEM_CLOCK, Clock
 
 log = logging.getLogger("spicebot.bot")
+
+#: While a tick waits for its market and contracts events, the grace period (playing.event_grace_ms)
+#: is checked this many times, but never more often than every _SHORTEST_TIMER_S. Loop mechanics:
+#: neither depends on the server or on the game.
+_GRACE_CHECKS = 4
+_SHORTEST_TIMER_S = 0.005
 
 _DURATION_LIMIT_RE = re.compile(r"limit of (\d+) ticks")
 
@@ -136,11 +143,16 @@ class LiveBot:
             for task in [*self._round_tasks.values(), *self._background]:
                 task.cancel()
             await self.stream.aclose()
-            event(log, logging.INFO, "bot_stopped", counters=self._counter_summary(), api=self.api.stats())
-            self.journal.write("stopped", counters=self._counter_summary(), api=self.api.stats())
+            event(log, logging.INFO, "bot_stopped", **self.report())
+            self.journal.write("stopped", **self.report())
             await self.api.aclose()
             self.journal.close()
         return self.counters
+
+    def report(self) -> dict[str, Any]:
+        """What this run did and what it cost: counters, the client's request statistics, and the
+        CPU time and peak memory of the process."""
+        return {"counters": self._counter_summary(), "api": self.api.stats(), "process": resource_usage()}
 
     async def _pump(self) -> None:
         try:
@@ -166,8 +178,9 @@ class LiveBot:
 
     def _timer_delay(self) -> float:
         if self._pending_tick is not None:
-            return max(0.005, self.settings.playing.event_grace_ms / 1000.0 / 4)
-        return 0.25
+            grace_s = self.settings.playing.event_grace_ms / 1000.0
+            return max(_SHORTEST_TIMER_S, grace_s / _GRACE_CHECKS)
+        return self.settings.lifecycle.housekeeping_s
 
     # ------------------------------------------------------------------ discovery and resync
 
@@ -323,8 +336,11 @@ class LiveBot:
                 and not self.settings.overrides.tick_interval_ms
             ):
                 gap = ev.recv_monotonic - self._last_tick_at
+                weight = self.settings.playing.tick_interval_smoothing
                 self._tick_interval_s = (
-                    gap if self._tick_interval_s is None else 0.7 * self._tick_interval_s + 0.3 * gap
+                    gap
+                    if self._tick_interval_s is None
+                    else (1.0 - weight) * self._tick_interval_s + weight * gap
                 )
             self._last_tick_at = ev.recv_monotonic
             self.journal.write(
@@ -524,14 +540,21 @@ class LiveBot:
             )
         if local_deadline_ms is None:
             return None
-        lat = self.api.latency("POST /auction/bid")
-        p95 = lat.percentile(95) if lat is not None and lat.count >= 3 else None
-        if p95 is None:
-            other = self.api.latency("GET /game/state")
-            p95 = other.percentile(95) if other is not None and other.count >= 3 else None
-        rtt = max(p95 or 0.0, cfg.assumed_rtt_ms if p95 is None else 0.0)
+        measured = self._measured_rtt_ms(c.ROUTE_BID)
+        if measured is None:
+            measured = self._measured_rtt_ms(c.ROUTE_STATE)
+        rtt = max(measured or 0.0, cfg.assumed_rtt_ms if measured is None else 0.0)
         send_ms = local_deadline_ms - rtt - cfg.snipe_margin_ms
         return now_m + (send_ms - now_w) / 1000.0, now_m + (local_deadline_ms - now_w) / 1000.0
+
+    def _measured_rtt_ms(self, route: str) -> float | None:
+        """The configured percentile of the latency measured on ``route``, once there are enough
+        measurements to rely on it."""
+        cfg = self.settings.auction
+        lat = self.api.latency(route)
+        if lat is None or lat.count < cfg.latency_min_samples:
+            return None
+        return lat.percentile(cfg.latency_percentile)
 
     def _early_bid_would_block_final(self) -> bool:
         """Every bid starts the cooldown. An early bid sent too close to the end of the rounds now
@@ -540,9 +563,8 @@ class LiveBot:
         st = self.state
         if st.auction is None:
             return False
-        lat = self.api.latency("POST /auction/bid")
-        p95 = lat.percentile(95) if lat is not None and lat.count >= 3 else None
-        rtt_ms = p95 if p95 is not None else self.settings.auction.assumed_rtt_ms
+        measured = self._measured_rtt_ms(c.ROUTE_BID)
+        rtt_ms = measured if measured is not None else self.settings.auction.assumed_rtt_ms
         busy_s = (st.auction.bid_cooldown_ms + rtt_ms + self.settings.auction.snipe_margin_ms) / 1000.0
         now = self.clock.monotonic()
         for round_id in st.open_rounds:
@@ -659,13 +681,15 @@ class LiveBot:
     async def _await_playing(self) -> None:
         """All rounds are closed: PLAYING starts at the server's next auction poll. Catch it quickly,
         because contracts signed before the first tick deliver one tick earlier."""
-        poll_ms = self.state.auction.poll_interval_ms if self.state.auction else 250
-        give_up = self.clock.monotonic() + 4.0 * poll_ms / 1000.0 + 2.0
+        cfg = self.settings.auction
+        # Without published auction settings there is no poll interval to count in: only the fixed part.
+        poll_s = self.state.auction.poll_interval_ms / 1000.0 if self.state.auction else 0.0
+        give_up = self.clock.monotonic() + cfg.playing_wait_polls * poll_s + cfg.playing_wait_extra_s
         while not self._playing_started and self.clock.monotonic() < give_up and not self._stop:
             await self._poll_state()
             if self._playing_started:
                 return
-            await self.clock.sleep(0.02)
+            await self.clock.sleep(cfg.playing_wait_step_ms / 1000.0)
 
     # ------------------------------------------------------------------ playing
 
@@ -736,7 +760,10 @@ class LiveBot:
         self._decided_tick = tick
         if self._suppliers_task is not None and not self._suppliers_task.done():
             with contextlib.suppress(TimeoutError):  # decide with the previous supplier snapshot
-                await asyncio.wait_for(asyncio.shield(self._suppliers_task), timeout=0.15)
+                await asyncio.wait_for(
+                    asyncio.shield(self._suppliers_task),
+                    timeout=self.settings.playing.supplier_wait_ms / 1000.0,
+                )
         interval = self._tick_interval_s or self.settings.playing.assumed_tick_ms / 1000.0
         deadline = self._pending_since + interval * self.settings.playing.decision_fraction
         await self._act(deadline=deadline)

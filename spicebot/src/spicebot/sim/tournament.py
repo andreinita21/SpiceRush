@@ -30,7 +30,7 @@ from spicebot.core.model import Agent
 from spicebot.rules.formulas import GameParams
 from spicebot.sim.game import run_game
 from spicebot.sim.mapgen import generate_map
-from spicebot.sim.opponents import all_opponents
+from spicebot.sim.opponents import ALL_GROUPS, all_opponents
 from spicebot.sim.scenarios import Family, draw_scenario, draw_teams
 from spicebot.strategy.registry import make_agent_from
 
@@ -170,7 +170,10 @@ def play(task: GameTask) -> GameRecord:
             rng=random.Random(f"{plan.seed}/scenario"),
         )
         game_map = generate_map(scenario.map_spec, random.Random(f"{plan.seed}/map"))
-        registry = all_opponents() if any(s not in (HERO, CLONE) for s in plan.seats) else {}
+        kinds = {s for s in plan.seats if s not in (HERO, CLONE)}
+        registry = all_opponents() if kinds else {}
+        if not kinds <= registry.keys():  # a held-out opponent is seated: only then is that set loaded
+            registry = all_opponents(ALL_GROUPS)
         agents: dict[str, Agent] = {}
         roles: dict[str, str] = {}
         labels: dict[str, str] = {}

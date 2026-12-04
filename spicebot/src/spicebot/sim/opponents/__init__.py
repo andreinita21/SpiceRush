@@ -1,26 +1,41 @@
 """Simulated opponents: distinct strategies used to stress and benchmark our bot.
 
-The concrete strategies live in modules by theme (``bidders``, ``traders``, ``strategists``); each
-exports ``OPPONENTS``, a list of :class:`~spicebot.sim.opponents.base.BaseOpponent` subclasses.
-They are loaded on demand, so importing the package never drags them all in. A theme module that
-is not present is skipped (the set of opponents is a plug-in point); a module that is present but
-fails to import is an error, never silently ignored.
+The concrete strategies live in modules by theme; each exports ``OPPONENTS``, a list of
+:class:`~spicebot.sim.opponents.base.BaseOpponent` subclasses. They are loaded on demand, so
+importing the package never drags them all in. A theme module that is not present is skipped (the
+set of opponents is a plug-in point); a module that is present but fails to import is an error,
+never silently ignored.
+
+Two sets are kept apart on purpose:
+
+  * :data:`GROUPS` are the opponents the strategy was developed and calibrated against;
+  * :data:`HELD_OUT_GROUPS` were written separately, without looking at the strategy, and were
+    never played while it was developed or tuned. They are used only to evaluate it once it is
+    frozen. A strategy change made after looking at results against them turns them into
+    development opponents, and a new held-out set is then needed.
 """
 
 from __future__ import annotations
 
 import importlib
 import importlib.util
+from collections.abc import Sequence
 
 from spicebot.sim.opponents.base import BaseOpponent
 
 GROUPS = ("bidders", "traders", "strategists")
+HELD_OUT_GROUPS = ("holdout",)
+ALL_GROUPS = GROUPS + HELD_OUT_GROUPS
 
 
-def all_opponents() -> dict[str, type[BaseOpponent]]:
-    """Every available opponent class by its ``name``, in a stable order."""
+def all_opponents(groups: Sequence[str] = GROUPS) -> dict[str, type[BaseOpponent]]:
+    """Every available opponent class of ``groups`` by its ``name``, in a stable order. The default
+    is the development set; pass :data:`ALL_GROUPS` to resolve any opponent by name."""
+    unknown = [g for g in groups if g not in ALL_GROUPS]
+    if unknown:
+        raise ValueError(f"unknown opponent group {', '.join(unknown)} (available: {', '.join(ALL_GROUPS)})")
     found: dict[str, type[BaseOpponent]] = {}
-    for group in GROUPS:
+    for group in groups:
         module_name = f"{__name__}.{group}"
         if importlib.util.find_spec(module_name) is None:
             continue

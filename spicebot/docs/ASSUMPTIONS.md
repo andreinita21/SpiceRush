@@ -80,6 +80,7 @@ Separare strictă între fapte și presupuneri. Regulile confirmate sunt detalia
 | I11 (adversari slabi, câțiva puternici) | Neschimbată; nu poate fi testată înainte de concurs. Simulatorul acoperă și cazul în care jumătate sau toate echipele joacă la fel ca noi. | — |
 | I12 (parametrii se pot estima din vânzări) | **Confirmată în simulator**: două prețuri diferite cu marfă rămasă pe raft ajung; estimările sunt la 1–3% de valorile reale până la tick-ul 5 (E12). | — |
 | I13 (prețul rivalului din variația ratingului) | **Confirmată în simulator** pentru un rival cu preț constant: estimare la ±2 credite după 15 tick-uri (`test_rivals_price_is_read_from_how_our_rating_moves`). Cu mai mulți rivali rezultă un preț „efectiv” comun. | Folosit la prețul orientat spre rating. |
+| I14 (nouă: un magazin aduce de multe ori bugetul) | Era o presupunere nescrisă a licitației pe cote din numerar, găsită la auditul de hardcoding. Adevărată cu setările documentate (10–40 de bugete pe joc), falsă cu marfă ieftină, piață mică sau joc scurt (E22). **Nu mai depindem de ea.** | Oferta este plafonată și de valoarea estimată a magazinului. Estimarea folosește o lungime de joc asumată (150 de tick-uri) până când cea reală e cunoscută: aceasta este acum ipoteza rămasă. |
 
 ## 5. Contradicții și nepotriviri găsite
 

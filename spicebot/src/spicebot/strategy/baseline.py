@@ -34,6 +34,7 @@ from spicebot.core.model import (
     SetPrice,
     SubmitContract,
 )
+from spicebot.rules.formulas import FIRST_DELIVERY_AFTER_TICKS, SHORTEST_DELIVERING_DURATION
 from spicebot.strategy.forecast import best_price, closed_price, zone_pools
 
 
@@ -53,12 +54,13 @@ class BaselineConfig:
     oversupply_tolerance: float = setting(ge=0)
     buffer_ticks: float = setting(ge=0)
     max_cash_share: float = setting(gt=0, le=1)
-    min_duration: int = setting(ge=2)
+    min_duration: int = setting(ge=SHORTEST_DELIVERING_DURATION)
     queue_patience_ticks: int = setting(ge=1)
     min_order_qty: int = setting(ge=1)
     fair_share_factor: float = setting(gt=0)
     queue_premium: int = setting(ge=0)
     contention_factor: float = setting(ge=0)
+    trim_waste_share: float = setting(gt=0, le=1)
 
     @classmethod
     def from_strategy(cls, strategy: Mapping[str, Any]) -> BaselineConfig:
@@ -107,6 +109,12 @@ class BaselineAgent:
                 return None
             share *= quality
         limit = min(math.floor(spendable * share), rules.max_bid, obs.balance)
+        if owned > 0 or (plentiful and not urgent):
+            # Cash says what we can pay, not what the store is worth. A first store that may be
+            # the only way to avoid a DNQ is exempt: there the alternative is worth nothing.
+            worth = self._worth(obs, rnd)
+            if worth is not None:
+                limit = min(limit, worth)
 
         step = max(1, round(limit * self.cfg.raise_fraction))
         target = self._sealed_target(obs, rnd, step)
@@ -123,6 +131,11 @@ class BaselineAgent:
     def _min_quality(self, obs: Observation, owned: int) -> float:
         """How good a store must be, relative to the best still obtainable, to be worth a bid."""
         return self.cfg.min_quality
+
+    def _worth(self, obs: Observation, rnd: RoundInfo) -> int | None:
+        """The most this store is worth paying, or ``None`` for no such limit. The baseline has
+        no estimate of what a store earns and bids by its cash alone."""
+        return None
 
     def _sealed_target(self, obs: Observation, rnd: RoundInfo, step: int) -> int:
         """The amount to aim for in the last moments, before the ceiling is applied."""
@@ -266,9 +279,10 @@ class BaselineAgent:
                 # Trim the smallest commitments first, never below what we expect to sell.
                 floor = demand * (1.0 - self.cfg.reorder_tolerance)
                 for c in sorted(contracts, key=lambda c: (c.active, c.qty, c.id)):
-                    if c.end_tick < obs.tick + 2 or pipeline - c.qty < floor:
+                    if c.end_tick < obs.tick + FIRST_DELIVERY_AFTER_TICKS or pipeline - c.qty < floor:
                         continue
-                    wasteful = overflow >= c.qty / 2  # at least half of what it delivers would be thrown away
+                    # most of what it delivers would be thrown away
+                    wasteful = overflow >= self.cfg.trim_waste_share * c.qty
                     if not (wasteful or too_much):
                         continue
                     cancels.append(CancelContract(c.id))
@@ -320,7 +334,7 @@ class BaselineAgent:
 
     def _pipeline(self, obs: Observation, contracts: Sequence[ContractInfo]) -> int:
         """Units per tick that live contracts will still deliver when an order placed now starts to."""
-        return sum(c.qty for c in contracts if c.end_tick >= obs.tick + 2)
+        return sum(c.qty for c in contracts if c.end_tick >= obs.tick + FIRST_DELIVERY_AFTER_TICKS)
 
     def _retire(self, obs: Observation, already_cancelled: set[int]) -> list[int]:
         """Ids of healthy contracts to end ahead of time. The baseline lets every contract run out."""
@@ -353,14 +367,14 @@ class BaselineAgent:
                 obs.playing_ticks + 1 - obs.tick
             )  # a contract ending one tick after the game wastes least
             if obs.playing_ticks_exact:
-                if obs.tick + 2 > obs.playing_ticks:
+                if obs.tick + FIRST_DELIVERY_AFTER_TICKS > obs.playing_ticks:
                     return None  # nothing ordered now could arrive before the game ends
                 duration = min(duration, to_end)
             else:
                 # Game length is only a lower bound: keep supplying, but with short commitments near it.
                 duration = min(duration, max(self.cfg.min_duration, to_end))
         duration = min(duration, longest)
-        return duration if duration >= 2 else None
+        return duration if duration >= SHORTEST_DELIVERING_DURATION else None
 
     def _market_demand(self, obs: Observation) -> int:
         """Units per tick that all owned stores together would sell at their one-tick best price.

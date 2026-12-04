@@ -35,6 +35,12 @@ from spicebot.util.timeutil import SYSTEM_CLOCK, Clock
 
 log = logging.getLogger("spicebot.sse")
 
+#: Label of the stream in errors and logs.
+_ROUTE = "GET /stream"
+#: The server keeps one stream per key; the second connection only lets a reconnect start before
+#: the previous socket has finished closing.
+_STREAM_CONNECTIONS = 2
+
 
 @dataclass(frozen=True, slots=True)
 class StreamEvent:
@@ -122,7 +128,7 @@ class EventStream:
                 write=h.write_timeout_s,
                 pool=h.pool_timeout_s,
             ),
-            limits=httpx.Limits(max_connections=2, max_keepalive_connections=0),
+            limits=httpx.Limits(max_connections=_STREAM_CONNECTIONS, max_keepalive_connections=0),
             verify=settings.server.verify_tls,
             transport=transport,
             follow_redirects=False,
@@ -134,7 +140,7 @@ class EventStream:
             clock,
             decrease_factor=rl.decrease_factor,
             min_rate_fraction=rl.min_rate_fraction,
-            recovery_s=60.0,
+            recovery_s=self._s.recovery_s,
         )
         self._closed = False
         self._seq = 0
@@ -178,9 +184,9 @@ class EventStream:
                 async with self._http.stream("GET", c.PATH_STREAM) as response:
                     status = response.status_code
                     if status == 401:
-                        raise AuthError("stream rejected the API key", route="GET /stream", status=status)
+                        raise AuthError("stream rejected the API key", route=_ROUTE, status=status)
                     if status == 403:
-                        raise Forbidden("stream forbidden for this key", route="GET /stream", status=status)
+                        raise Forbidden("stream forbidden for this key", route=_ROUTE, status=status)
                     if status != 200:
                         await response.aread()
                         budget = response.headers.get(c.HEADER_LIMIT_BUDGET)

@@ -124,7 +124,7 @@ async def smoke_check(
             except (ApiError, SchemaError):
                 break
         stats = api.stats()
-        report["latency"] = stats["latency"].get("GET /game/state")
+        report["latency"] = stats["latency"].get(c.ROUTE_STATE)
         report["clock_offset_ms"] = stats["clock_offset_ms"]
         report["http_counts"] = stats["counts"]
     if check_stream:

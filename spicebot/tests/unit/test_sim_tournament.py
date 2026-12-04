@@ -11,9 +11,11 @@ import pytest
 
 from conftest import make_settings
 from sim_harness import DEFAULT_PARAMS
+from spicebot.cli import _pick_opponents
 from spicebot.config import ConfigError
 from spicebot.sim import tournament
 from spicebot.sim.auction import SEQUENTIAL, ZONE_PARALLEL
+from spicebot.sim.opponents import ALL_GROUPS, GROUPS, HELD_OUT_GROUPS, all_opponents
 from spicebot.sim.opponents.base import BaseOpponent
 from spicebot.sim.scenarios import (
     Family,
@@ -80,6 +82,37 @@ def test_invalid_family_definitions_are_rejected(raw: dict[str, object]) -> None
 def test_missing_scenario_file_is_a_configuration_error(tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match="scenario file not found"):
         load_families(tmp_path)
+
+
+def test_evaluation_scenarios_are_a_separate_valid_file_with_their_own_names() -> None:
+    development = load_families(SETTINGS.config_dir)
+    evaluation = load_families(SETTINGS.config_dir, "holdout.toml")
+    assert evaluation and not set(evaluation) & set(development)
+    assert all(name.startswith("eval-") for name in evaluation)
+    for family in evaluation.values():  # every one can be drawn, at both ends of its team range
+        for teams in family.teams or (SIM.teams, SIM.teams):
+            scenario = draw_scenario(
+                family, teams=teams, sim=SIM, beliefs=DEFAULT_PARAMS, rng=random.Random(1)
+            )
+            assert scenario.config.playing_ticks in family.playing_ticks
+
+
+def test_a_scenario_file_can_be_given_by_path(tmp_path: Path) -> None:
+    path = tmp_path / "mine.toml"
+    path.write_text('[one]\nmap = "organizers"\nplaying_ticks = [5, 6]\n', encoding="utf-8")
+    assert list(load_families(SETTINGS.config_dir, path)) == ["one"]
+    with pytest.raises(ConfigError, match="scenario file not found"):
+        load_families(SETTINGS.config_dir, "no-such-file.toml")
+
+
+def test_held_out_opponents_are_never_part_of_the_default_field() -> None:
+    development, held_out = all_opponents(), all_opponents(HELD_OUT_GROUPS)
+    assert len(development) >= 20 and not set(development) & set(held_out)
+    assert set(all_opponents(ALL_GROUPS)) == set(development) | set(held_out), "names are unique overall"
+    groups, names = _pick_opponents(None)
+    assert tuple(groups) == GROUPS and names == sorted(development)
+    with pytest.raises(ValueError, match="unknown opponent group"):
+        all_opponents(("nobody",))
 
 
 def test_default_family_plays_the_believed_rules_and_the_configured_auction() -> None:
@@ -327,7 +360,7 @@ def tiny_tournament(workers: int, **kwargs: object) -> list[GameRecord]:
 
 
 def test_every_contender_plays_the_same_games(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(tournament, "all_opponents", lambda: {"kind0": Undercutter})
+    monkeypatch.setattr(tournament, "all_opponents", lambda groups=(): {"kind0": Undercutter})
     eager = {**SETTINGS.strategy, "baseline": {**SETTINGS.strategy["baseline"], "min_quality": 0.0}}
     calls: list[tuple[int, int]] = []
     records = tiny_tournament(

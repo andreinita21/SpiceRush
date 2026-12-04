@@ -1,5 +1,5 @@
 # Common tasks. Everything runs inside the uv-managed virtual environment (.venv).
-.PHONY: help setup test test-integration lint format check-config smoke server simulate benchmark
+.PHONY: help setup test test-integration lint format audit check-config smoke server simulate benchmark
 
 help:
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -20,6 +20,9 @@ lint: ## static checks
 format: ## apply the code formatter
 	uv run ruff format src tests
 
+audit: ## list every number written in the bot's code and why it is there (docs/HARDCODING_AUDIT.md)
+	uv run python -m spicebot.tools.literal_audit
+
 check-config: ## validate and print the effective configuration (secrets masked)
 	uv run spicebot check-config
 
@@ -29,7 +32,7 @@ smoke: ## read-only pre-flight check against the configured server
 simulate: ## play one game in the local simulator and print the result sheet
 	uv run spicebot simulate
 
-benchmark: ## simulated tournament over every scenario family in config/scenarios.toml
+benchmark: ## simulated tournament over every development scenario family in config/scenarios.toml
 	uv run spicebot benchmark
 
 server: ## start the organizers' game server locally (needs JDK >= 25 and Maven)

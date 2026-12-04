@@ -47,6 +47,7 @@ OFF: dict[str, Any] = {
     "quality_loss_decay": 1.0,
     "quality_slack_full": 1.0,
     "snipe_markup": 0.0,
+    "value_bid_share": 0.0,
 }
 
 
@@ -628,6 +629,76 @@ def test_adaptive_only_takes_legal_affordable_actions_even_with_wrong_beliefs(
             assert all(a.contract_id in live for a in actions if isinstance(a, CancelContract))
             assert apply(w, team, actions) == []
         w.step()
+
+
+def small_economy(stores: int = 7, price: int = 2) -> World:
+    """Three teams, every store alone in a zone of 100 customers, one supplier. At a price of 2 a
+    store earns a fraction of the budget over a whole game."""
+    return World(
+        P,
+        playing_ticks=60,
+        zones=[Zone(i, f"Z{i}", 100, (i,)) for i in range(1, stores + 1)],
+        stores=[Store(i, f"S{i}", 100, None, P.initial_rating) for i in range(1, stores + 1)],
+        suppliers=[Supplier(1, "only", price, 5000)],
+        balances={"A": 100_000, "B": 100_000, "C": 100_000},
+    )
+
+
+def test_a_store_is_valued_at_what_it_is_expected_to_earn_over_the_game() -> None:
+    w = small_economy()
+    obs = dataclasses.replace(auction_observation(w, "C", rules=RULES), playing_ticks=None)
+    agent = only(value_bid_share=0.5)
+    ticks = agent.cfg.assumed_ticks  # the length is not known during the auction
+    longest = int(ticks * P.max_contract_duration_fraction)
+    cost = 2 * longest / (longest - 1)  # the supplier's price over the ticks that deliver
+    reservation = P.demand_elasticity_k * 2
+    per_customer_tick = P.demand_per_customer * (reservation - cost) ** 2 / (4 * reservation)
+    value = agent._store_value(obs, round_for(w, 1))
+    assert value == pytest.approx(100 * per_customer_tick * ticks)
+    assert agent._worth(obs, round_for(w, 1)) == int(0.5 * value)
+    assert only()._worth(obs, round_for(w, 1)) is None, "switched off: no limit"
+    known = dataclasses.replace(obs, playing_ticks=600)
+    assert agent._store_value(known, round_for(w, 1)) > 4 * value, "a longer game, a more valuable store"
+
+
+def test_no_bid_goes_above_what_the_store_is_worth_when_stores_are_plentiful() -> None:
+    w = small_economy()
+    obs = auction_observation(w, "C", rules=RULES)
+    capped, by_cash = only(value_bid_share=0.5), only()
+    worth = capped._worth(obs, round_for(w, 1))
+    assert worth is not None and 1_000 < worth < 20_000, "far below a third of our cash"
+    cheap = round_for(w, 1, high_bid=700, leader="B")
+    bid = capped.auction_bid(obs, cheap, final=True)
+    assert bid is not None and 700 < bid <= worth
+    dear = round_for(w, 1, high_bid=worth, leader="B")
+    assert capped.auction_bid(obs, dear, final=True) is None, "the visible bid is already all it is worth"
+    assert by_cash.auction_bid(obs, dear, final=True) is not None, "bidding by cash alone goes on"
+
+
+def test_the_value_ceiling_never_stands_between_us_and_a_first_store_when_stores_are_short() -> None:
+    w = small_economy(stores=3)  # three stores, six slots: somebody ends without one
+    obs = auction_observation(w, "C", rules=RULES)
+    capped, by_cash = only(value_bid_share=0.5), only()
+    worth = capped._worth(obs, round_for(w, 1))
+    assert worth is not None
+    dear = round_for(w, 1, high_bid=2 * worth, leader="B")
+    bid = capped.auction_bid(obs, dear, final=True)
+    assert bid is not None and bid == by_cash.auction_bid(obs, dear, final=True), "a DNQ costs more"
+    w.stores[2].owner = "C"  # with a store in hand, the next one is bought only at a sensible price
+    second = auction_observation(w, "C", rules=RULES, rounds_closed=1, auctioned=(2,))
+    assert capped.auction_bid(second, dear, final=True) is None
+    assert by_cash.auction_bid(second, dear, final=True) is not None
+
+
+def test_where_stores_earn_many_times_the_budget_the_value_ceiling_changes_nothing() -> None:
+    w = small_economy(price=20)  # the documented price level
+    obs = dataclasses.replace(auction_observation(w, "C", rules=RULES), playing_ticks=None)
+    capped, by_cash = only(value_bid_share=0.5), only()
+    worth = capped._worth(obs, round_for(w, 1))
+    assert worth is not None and worth > obs.balance / 2, "more than any share of cash we would bid"
+    for high in (0, 700, 20_000, 60_000):
+        rnd = round_for(w, 1, high_bid=high, leader="B" if high else None)
+        assert capped.auction_bid(obs, rnd, final=True) == by_cash.auction_bid(obs, rnd, final=True)
 
 
 def test_dear_goods_do_not_leave_the_bot_unable_to_bid() -> None:
