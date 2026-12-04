@@ -1,0 +1,4808 @@
+{
+ "_comment": "Recorded from the organizers' real server by experiments/phase1/scenario_main.py (E2). Actions are what the script sent; ticks are what the server reported.",
+ "setup": {
+  "playing_ticks": 40,
+  "zones": [
+   {
+    "id": 1,
+    "name": "Sandsong Ridge",
+    "population": 450,
+    "stores": [
+     10,
+     15,
+     18,
+     24
+    ]
+   },
+   {
+    "id": 2,
+    "name": "Flint Ridge",
+    "population": 350,
+    "stores": [
+     2,
+     8,
+     16,
+     24
+    ]
+   },
+   {
+    "id": 3,
+    "name": "Sandgrouse Basin",
+    "population": 400,
+    "stores": [
+     6,
+     9,
+     20,
+     21
+    ]
+   },
+   {
+    "id": 4,
+    "name": "Sunflare Refuge",
+    "population": 390,
+    "stores": [
+     11,
+     17,
+     20,
+     22
+    ]
+   },
+   {
+    "id": 5,
+    "name": "Hoopoe Ridge",
+    "population": 290,
+    "stores": [
+     3,
+     7,
+     14
+    ]
+   },
+   {
+    "id": 6,
+    "name": "Aloe Refuge",
+    "population": 220,
+    "stores": [
+     3,
+     5,
+     12,
+     19
+    ]
+   },
+   {
+    "id": 7,
+    "name": "Drywell Refuge",
+    "population": 290,
+    "stores": [
+     1,
+     4,
+     5
+    ]
+   },
+   {
+    "id": 8,
+    "name": "Suncrest Reach",
+    "population": 290,
+    "stores": [
+     13,
+     19,
+     23
+    ]
+   }
+  ],
+  "stores": [
+   {
+    "id": 1,
+    "name": "Goldsand Trading Post",
+    "capacity": 310,
+    "owner": "Team Epsilon"
+   },
+   {
+    "id": 2,
+    "name": "Dustveil Trade Depot",
+    "capacity": 350,
+    "owner": "Team Gamma"
+   },
+   {
+    "id": 3,
+    "name": "Addax Dry Goods",
+    "capacity": 310,
+    "owner": null
+   },
+   {
+    "id": 4,
+    "name": "Sandgrouse Caravan Market",
+    "capacity": 310,
+    "owner": null
+   },
+   {
+    "id": 5,
+    "name": "Aloe Water Market",
+    "capacity": 310,
+    "owner": "Team Epsilon"
+   },
+   {
+    "id": 6,
+    "name": "Sunstone Trading Post",
+    "capacity": 400,
+    "owner": "Team Alpha"
+   },
+   {
+    "id": 7,
+    "name": "Juniper Water Market",
+    "capacity": 310,
+    "owner": "Team Beta"
+   },
+   {
+    "id": 8,
+    "name": "Cinder Night Market",
+    "capacity": 350,
+    "owner": null
+   },
+   {
+    "id": 9,
+    "name": "White Cliff Caravan Market",
+    "capacity": 400,
+    "owner": "Team Alpha"
+   },
+   {
+    "id": 10,
+    "name": "Ginger Salt Shop",
+    "capacity": 440,
+    "owner": "Team Delta"
+   },
+   {
+    "id": 11,
+    "name": "Basalt Outfitter",
+    "capacity": 390,
+    "owner": null
+   },
+   {
+    "id": 12,
+    "name": "Duneshade Trade Depot",
+    "capacity": 220,
+    "owner": null
+   },
+   {
+    "id": 13,
+    "name": "Ashfall Waystation",
+    "capacity": 310,
+    "owner": null
+   },
+   {
+    "id": 14,
+    "name": "Gazelle Water Market",
+    "capacity": 310,
+    "owner": null
+   },
+   {
+    "id": 15,
+    "name": "Gazelle Supply Counter",
+    "capacity": 440,
+    "owner": null
+   },
+   {
+    "id": 16,
+    "name": "Heat Haze Provision House",
+    "capacity": 350,
+    "owner": null
+   },
+   {
+    "id": 17,
+    "name": "Mesquite Market Hall",
+    "capacity": 390,
+    "owner": null
+   },
+   {
+    "id": 18,
+    "name": "Sandfire Exchange",
+    "capacity": 440,
+    "owner": "Team Delta"
+   },
+   {
+    "id": 19,
+    "name": "Creosote Dry Goods",
+    "capacity": 310,
+    "owner": null
+   },
+   {
+    "id": 20,
+    "name": "Badlands Spice Vault",
+    "capacity": 400,
+    "owner": null
+   },
+   {
+    "id": 21,
+    "name": "Mirage Trading Post",
+    "capacity": 400,
+    "owner": "Team Beta"
+   },
+   {
+    "id": 22,
+    "name": "Mesa Salt Shop",
+    "capacity": 390,
+    "owner": null
+   },
+   {
+    "id": 23,
+    "name": "Gazelle Trading Post",
+    "capacity": 310,
+    "owner": null
+   },
+   {
+    "id": 24,
+    "name": "Malachite Salt Shop",
+    "capacity": 440,
+    "owner": "Team Gamma"
+   }
+  ],
+  "suppliers": [
+   {
+    "id": 1,
+    "name": "Amber Supply Cooperative",
+    "price": 23,
+    "capacity": 746
+   },
+   {
+    "id": 2,
+    "name": "Sandfire Spice Company",
+    "price": 18,
+    "capacity": 593
+   },
+   {
+    "id": 3,
+    "name": "Lantern Carriers",
+    "price": 22,
+    "capacity": 724
+   },
+   {
+    "id": 4,
+    "name": "Mirage Caravan",
+    "price": 19,
+    "capacity": 621
+   },
+   {
+    "id": 5,
+    "name": "Saltglass Supply Cooperative",
+    "price": 23,
+    "capacity": 757
+   },
+   {
+    "id": 6,
+    "name": "Dawnfire Caravan",
+    "price": 24,
+    "capacity": 793
+   },
+   {
+    "id": 7,
+    "name": "Frankincense Trade Combine",
+    "price": 24,
+    "capacity": 793
+   }
+  ],
+  "balances": {
+   "Team Alpha": 98000,
+   "Team Beta": 98000,
+   "Team Gamma": 98000,
+   "Team Delta": 98900,
+   "Team Epsilon": 98000,
+   "Team Zeta": 100000,
+   "Team Eta": 100000,
+   "Team Theta": 100000
+  }
+ },
+ "actions": [
+  {
+   "after_tick": 0,
+   "type": "price",
+   "team": "Team Delta",
+   "store": 10,
+   "price": 45
+  },
+  {
+   "after_tick": 0,
+   "type": "price",
+   "team": "Team Alpha",
+   "store": 6,
+   "price": 1000000
+  },
+  {
+   "after_tick": 0,
+   "type": "price",
+   "team": "Team Alpha",
+   "store": 9,
+   "price": 40
+  },
+  {
+   "after_tick": 0,
+   "type": "price",
+   "team": "Team Beta",
+   "store": 7,
+   "price": 33
+  },
+  {
+   "after_tick": 0,
+   "type": "price",
+   "team": "Team Gamma",
+   "store": 24,
+   "price": 30
+  },
+  {
+   "after_tick": 0,
+   "type": "price",
+   "team": "Team Gamma",
+   "store": 2,
+   "price": 30
+  },
+  {
+   "after_tick": 0,
+   "type": "price",
+   "team": "Team Delta",
+   "store": 18,
+   "price": 64
+  },
+  {
+   "after_tick": 0,
+   "type": "price",
+   "team": "Team Epsilon",
+   "store": 5,
+   "price": 1
+  },
+  {
+   "after_tick": 0,
+   "type": "price",
+   "team": "Team Epsilon",
+   "store": 1,
+   "price": 50
+  },
+  {
+   "after_tick": 0,
+   "type": "contract",
+   "ref": 1,
+   "team": "Team Alpha",
+   "supplier": 2,
+   "store": 9,
+   "qty": 150,
+   "price": 18,
+   "duration": 4
+  },
+  {
+   "after_tick": 0,
+   "type": "contract",
+   "ref": 2,
+   "team": "Team Beta",
+   "supplier": 2,
+   "store": 7,
+   "qty": 200,
+   "price": 18,
+   "duration": 4
+  },
+  {
+   "after_tick": 0,
+   "type": "contract",
+   "ref": 3,
+   "team": "Team Delta",
+   "supplier": 2,
+   "store": 10,
+   "qty": 400,
+   "price": 19,
+   "duration": 4
+  },
+  {
+   "after_tick": 0,
+   "type": "contract",
+   "ref": 4,
+   "team": "Team Gamma",
+   "supplier": 4,
+   "store": 24,
+   "qty": 60,
+   "price": 19,
+   "duration": 4
+  },
+  {
+   "after_tick": 0,
+   "type": "contract",
+   "ref": 5,
+   "team": "Team Epsilon",
+   "supplier": 4,
+   "store": 5,
+   "qty": 50,
+   "price": 19,
+   "duration": 1
+  },
+  {
+   "after_tick": 0,
+   "type": "contract",
+   "ref": 6,
+   "team": "Team Epsilon",
+   "supplier": 4,
+   "store": 5,
+   "qty": 50,
+   "price": 19,
+   "duration": 2
+  },
+  {
+   "after_tick": 0,
+   "type": "contract",
+   "ref": 7,
+   "team": "Team Epsilon",
+   "supplier": 6,
+   "store": 1,
+   "qty": 30,
+   "price": 30,
+   "duration": 4
+  },
+  {
+   "after_tick": 0,
+   "type": "contract",
+   "ref": 8,
+   "team": "Team Beta",
+   "supplier": 4,
+   "store": 7,
+   "qty": 40,
+   "price": 19,
+   "duration": 4
+  },
+  {
+   "after_tick": 0,
+   "type": "contract",
+   "ref": 9,
+   "team": "Team Delta",
+   "supplier": 3,
+   "store": 18,
+   "qty": 300,
+   "price": 22,
+   "duration": 4
+  },
+  {
+   "after_tick": 2,
+   "type": "price",
+   "team": "Team Alpha",
+   "store": 6,
+   "price": 40
+  },
+  {
+   "after_tick": 2,
+   "type": "contract",
+   "ref": 10,
+   "team": "Team Alpha",
+   "supplier": 4,
+   "store": 6,
+   "qty": 100,
+   "price": 19,
+   "duration": 4
+  },
+  {
+   "after_tick": 2,
+   "type": "cancel",
+   "ref": 2,
+   "team": "Team Beta",
+   "refund": 11520
+  },
+  {
+   "after_tick": 3,
+   "type": "cancel",
+   "ref": 4,
+   "team": "Team Gamma",
+   "refund": 1824
+  },
+  {
+   "after_tick": 3,
+   "type": "cancel",
+   "ref": 9,
+   "team": "Team Delta",
+   "refund": 10560
+  },
+  {
+   "after_tick": 3,
+   "type": "contract",
+   "ref": 11,
+   "team": "Team Alpha",
+   "supplier": 1,
+   "store": 9,
+   "qty": 150,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 3,
+   "type": "contract",
+   "ref": 12,
+   "team": "Team Beta",
+   "supplier": 5,
+   "store": 7,
+   "qty": 120,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 3,
+   "type": "contract",
+   "ref": 13,
+   "team": "Team Epsilon",
+   "supplier": 6,
+   "store": 1,
+   "qty": 30,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 3,
+   "type": "contract",
+   "ref": 14,
+   "team": "Team Delta",
+   "supplier": 7,
+   "store": 10,
+   "qty": 100,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 6,
+   "type": "contract",
+   "ref": 15,
+   "team": "Team Alpha",
+   "supplier": 1,
+   "store": 9,
+   "qty": 150,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 6,
+   "type": "contract",
+   "ref": 16,
+   "team": "Team Beta",
+   "supplier": 5,
+   "store": 7,
+   "qty": 120,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 6,
+   "type": "contract",
+   "ref": 17,
+   "team": "Team Epsilon",
+   "supplier": 6,
+   "store": 1,
+   "qty": 30,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 6,
+   "type": "contract",
+   "ref": 18,
+   "team": "Team Delta",
+   "supplier": 7,
+   "store": 10,
+   "qty": 100,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 9,
+   "type": "contract",
+   "ref": 19,
+   "team": "Team Alpha",
+   "supplier": 1,
+   "store": 9,
+   "qty": 150,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 9,
+   "type": "contract",
+   "ref": 20,
+   "team": "Team Beta",
+   "supplier": 5,
+   "store": 7,
+   "qty": 120,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 9,
+   "type": "contract",
+   "ref": 21,
+   "team": "Team Epsilon",
+   "supplier": 6,
+   "store": 1,
+   "qty": 30,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 9,
+   "type": "contract",
+   "ref": 22,
+   "team": "Team Delta",
+   "supplier": 7,
+   "store": 10,
+   "qty": 100,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 12,
+   "type": "contract",
+   "ref": 23,
+   "team": "Team Alpha",
+   "supplier": 1,
+   "store": 9,
+   "qty": 150,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 12,
+   "type": "contract",
+   "ref": 24,
+   "team": "Team Beta",
+   "supplier": 5,
+   "store": 7,
+   "qty": 120,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 12,
+   "type": "contract",
+   "ref": 25,
+   "team": "Team Epsilon",
+   "supplier": 6,
+   "store": 1,
+   "qty": 30,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 12,
+   "type": "contract",
+   "ref": 26,
+   "team": "Team Delta",
+   "supplier": 7,
+   "store": 10,
+   "qty": 100,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 15,
+   "type": "contract",
+   "ref": 27,
+   "team": "Team Alpha",
+   "supplier": 1,
+   "store": 9,
+   "qty": 150,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 15,
+   "type": "contract",
+   "ref": 28,
+   "team": "Team Beta",
+   "supplier": 5,
+   "store": 7,
+   "qty": 120,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 15,
+   "type": "contract",
+   "ref": 29,
+   "team": "Team Epsilon",
+   "supplier": 6,
+   "store": 1,
+   "qty": 30,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 15,
+   "type": "contract",
+   "ref": 30,
+   "team": "Team Delta",
+   "supplier": 7,
+   "store": 10,
+   "qty": 100,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 18,
+   "type": "contract",
+   "ref": 31,
+   "team": "Team Alpha",
+   "supplier": 1,
+   "store": 9,
+   "qty": 150,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 18,
+   "type": "contract",
+   "ref": 32,
+   "team": "Team Beta",
+   "supplier": 5,
+   "store": 7,
+   "qty": 120,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 18,
+   "type": "contract",
+   "ref": 33,
+   "team": "Team Epsilon",
+   "supplier": 6,
+   "store": 1,
+   "qty": 30,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 18,
+   "type": "contract",
+   "ref": 34,
+   "team": "Team Delta",
+   "supplier": 7,
+   "store": 10,
+   "qty": 100,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 21,
+   "type": "contract",
+   "ref": 35,
+   "team": "Team Alpha",
+   "supplier": 1,
+   "store": 9,
+   "qty": 150,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 21,
+   "type": "contract",
+   "ref": 36,
+   "team": "Team Beta",
+   "supplier": 5,
+   "store": 7,
+   "qty": 120,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 21,
+   "type": "contract",
+   "ref": 37,
+   "team": "Team Epsilon",
+   "supplier": 6,
+   "store": 1,
+   "qty": 30,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 21,
+   "type": "contract",
+   "ref": 38,
+   "team": "Team Delta",
+   "supplier": 7,
+   "store": 10,
+   "qty": 100,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 24,
+   "type": "contract",
+   "ref": 39,
+   "team": "Team Alpha",
+   "supplier": 1,
+   "store": 9,
+   "qty": 150,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 24,
+   "type": "contract",
+   "ref": 40,
+   "team": "Team Beta",
+   "supplier": 5,
+   "store": 7,
+   "qty": 120,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 24,
+   "type": "contract",
+   "ref": 41,
+   "team": "Team Epsilon",
+   "supplier": 6,
+   "store": 1,
+   "qty": 30,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 24,
+   "type": "contract",
+   "ref": 42,
+   "team": "Team Delta",
+   "supplier": 7,
+   "store": 10,
+   "qty": 100,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 27,
+   "type": "contract",
+   "ref": 43,
+   "team": "Team Alpha",
+   "supplier": 1,
+   "store": 9,
+   "qty": 150,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 27,
+   "type": "contract",
+   "ref": 44,
+   "team": "Team Beta",
+   "supplier": 5,
+   "store": 7,
+   "qty": 120,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 27,
+   "type": "contract",
+   "ref": 45,
+   "team": "Team Epsilon",
+   "supplier": 6,
+   "store": 1,
+   "qty": 30,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 27,
+   "type": "contract",
+   "ref": 46,
+   "team": "Team Delta",
+   "supplier": 7,
+   "store": 10,
+   "qty": 100,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 30,
+   "type": "contract",
+   "ref": 47,
+   "team": "Team Alpha",
+   "supplier": 1,
+   "store": 9,
+   "qty": 150,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 30,
+   "type": "contract",
+   "ref": 48,
+   "team": "Team Beta",
+   "supplier": 5,
+   "store": 7,
+   "qty": 120,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 30,
+   "type": "contract",
+   "ref": 49,
+   "team": "Team Epsilon",
+   "supplier": 6,
+   "store": 1,
+   "qty": 30,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 30,
+   "type": "contract",
+   "ref": 50,
+   "team": "Team Delta",
+   "supplier": 7,
+   "store": 10,
+   "qty": 100,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 33,
+   "type": "contract",
+   "ref": 51,
+   "team": "Team Alpha",
+   "supplier": 1,
+   "store": 9,
+   "qty": 150,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 33,
+   "type": "contract",
+   "ref": 52,
+   "team": "Team Beta",
+   "supplier": 5,
+   "store": 7,
+   "qty": 120,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 33,
+   "type": "contract",
+   "ref": 53,
+   "team": "Team Epsilon",
+   "supplier": 6,
+   "store": 1,
+   "qty": 30,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 33,
+   "type": "contract",
+   "ref": 54,
+   "team": "Team Delta",
+   "supplier": 7,
+   "store": 10,
+   "qty": 100,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 36,
+   "type": "contract",
+   "ref": 55,
+   "team": "Team Alpha",
+   "supplier": 1,
+   "store": 9,
+   "qty": 150,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 36,
+   "type": "contract",
+   "ref": 56,
+   "team": "Team Beta",
+   "supplier": 5,
+   "store": 7,
+   "qty": 120,
+   "price": 23,
+   "duration": 4
+  },
+  {
+   "after_tick": 36,
+   "type": "contract",
+   "ref": 57,
+   "team": "Team Epsilon",
+   "supplier": 6,
+   "store": 1,
+   "qty": 30,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 36,
+   "type": "contract",
+   "ref": 58,
+   "team": "Team Delta",
+   "supplier": 7,
+   "store": 10,
+   "qty": 100,
+   "price": 24,
+   "duration": 4
+  },
+  {
+   "after_tick": 37,
+   "type": "contract",
+   "ref": 59,
+   "team": "Team Alpha",
+   "supplier": 3,
+   "store": 6,
+   "qty": 50,
+   "price": 22,
+   "duration": 4
+  },
+  {
+   "after_tick": 39,
+   "type": "contract",
+   "ref": 60,
+   "team": "Team Alpha",
+   "supplier": 3,
+   "store": 6,
+   "qty": 10,
+   "price": 22,
+   "duration": 4
+  }
+ ],
+ "ticks": [
+  {
+   "tick": 1,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 2.96,
+    "15": 3.0,
+    "18": 2.96,
+    "24": 2.96,
+    "2": 2.96,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 3.0,
+    "9": 2.96,
+    "20": 3.0,
+    "21": 2.96,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.96,
+    "14": 3.0,
+    "5": 2.96,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.96,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 0,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 0,
+    "18": 0,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     97088,
+     93440,
+     0
+    ],
+    "Team Epsilon": [
+     95950,
+     91550,
+     0
+    ],
+    "Team Alpha": [
+     95840,
+     87200,
+     0
+    ],
+    "Team Beta": [
+     94512,
+     80560,
+     0
+    ],
+    "Team Delta": [
+     87540,
+     42100,
+     0
+    ]
+   }
+  },
+  {
+   "tick": 2,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 2.960268656716418,
+    "15": 3.0,
+    "18": 2.937582089552239,
+    "24": 2.9379376701398665,
+    "2": 2.92,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 3.0,
+    "9": 2.964,
+    "20": 3.0,
+    "21": 2.92,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.929259259259259,
+    "14": 3.0,
+    "5": 2.9439717348927874,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.9166093117408907,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 72,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 329,
+    "18": 295,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Alpha": [
+     98096,
+     90320,
+     3120
+    ],
+    "Team Gamma": [
+     97976,
+     95240,
+     1800
+    ],
+    "Team Epsilon": [
+     95260,
+     93100,
+     1550
+    ],
+    "Team Beta": [
+     95224,
+     81880,
+     1320
+    ],
+    "Team Delta": [
+     90927,
+     45615,
+     3515
+    ]
+   }
+  },
+  {
+   "tick": 3,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 2.9605373134328357,
+    "15": 3.0,
+    "18": 2.915164179104478,
+    "24": 2.915875340279733,
+    "2": 2.88,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.96,
+    "9": 2.968,
+    "20": 3.0,
+    "21": 2.88,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.898518518518518,
+    "14": 3.0,
+    "5": 2.9039717348927874,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.906021076446773,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 144,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 369,
+    "18": 435,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     97040,
+     3600
+    ],
+    "Team Alpha": [
+     98832,
+     85840,
+     6240
+    ],
+    "Team Epsilon": [
+     96040,
+     94600,
+     3050
+    ],
+    "Team Beta": [
+     95936,
+     94720,
+     2640
+    ],
+    "Team Delta": [
+     86322,
+     49130,
+     7030
+    ]
+   }
+  },
+  {
+   "tick": 4,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 2.965871583095757,
+    "15": 3.0,
+    "18": 2.8999506959584105,
+    "24": 2.875875340279733,
+    "2": 2.84,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.964,
+    "9": 2.972,
+    "20": 3.0,
+    "21": 2.84,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.867777777777777,
+    "14": 3.0,
+    "5": 2.8639717348927873,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.8948672302929266,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 22,
+    "9": 215,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 368,
+    "18": 430,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Alpha": [
+     98186,
+     78320,
+     12520
+    ],
+    "Team Epsilon": [
+     95524,
+     93220,
+     4550
+    ],
+    "Team Beta": [
+     93832,
+     85000,
+     3960
+    ],
+    "Team Delta": [
+     75694,
+     53650,
+     10590
+    ]
+   }
+  },
+  {
+   "tick": 5,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 2.971205852758678,
+    "15": 3.0,
+    "18": 2.884737212812343,
+    "24": 2.835875340279733,
+    "2": 2.8,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.968,
+    "9": 2.976,
+    "20": 3.0,
+    "21": 2.8,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.8555555555555547,
+    "14": 3.0,
+    "5": 2.8239717348927873,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.8837133841390803,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 43,
+    "9": 286,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 368,
+    "18": 425,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Alpha": [
+     101882,
+     84640,
+     18840
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Epsilon": [
+     96448,
+     94720,
+     6050
+    ],
+    "Team Beta": [
+     95584,
+     88960,
+     7920
+    ],
+    "Team Delta": [
+     77244,
+     57210,
+     14150
+    ]
+   }
+  },
+  {
+   "tick": 6,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 2.9765401224215995,
+    "15": 3.0,
+    "18": 2.869523729666276,
+    "24": 2.795875340279733,
+    "2": 2.76,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.972,
+    "9": 2.98,
+    "20": 3.0,
+    "21": 2.76,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.8433333333333324,
+    "14": 3.0,
+    "5": 2.7839717348927873,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.872559537985234,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 63,
+    "9": 320,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 368,
+    "18": 420,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Alpha": [
+     103454,
+     91040,
+     25240
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Epsilon": [
+     97372,
+     96220,
+     7550
+    ],
+    "Team Beta": [
+     97336,
+     92920,
+     11880
+    ],
+    "Team Delta": [
+     78794,
+     60770,
+     17710
+    ]
+   }
+  },
+  {
+   "tick": 7,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 2.98185773684601,
+    "15": 3.0,
+    "18": 2.854286559069882,
+    "24": 2.755875340279733,
+    "2": 2.7199999999999998,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.971375,
+    "9": 2.984,
+    "20": 3.0,
+    "21": 2.7199999999999998,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.83111111111111,
+    "14": 3.0,
+    "5": 2.7439717348927872,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.8614056918313877,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 320,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 367,
+    "18": 415,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Alpha": [
+     99760,
+     82960,
+     30960
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Epsilon": [
+     97144,
+     94840,
+     9050
+    ],
+    "Team Beta": [
+     94672,
+     85840,
+     15840
+    ],
+    "Team Delta": [
+     76531,
+     54775,
+     21315
+    ]
+   }
+  },
+  {
+   "tick": 8,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 2.987175351270421,
+    "15": 3.0,
+    "18": 2.839049388473488,
+    "24": 2.715875340279733,
+    "2": 2.6799999999999997,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.931375,
+    "9": 2.988,
+    "20": 3.0,
+    "21": 2.6799999999999997,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.8188888888888877,
+    "14": 3.0,
+    "5": 2.703971734892787,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.8497075786238404,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 319,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 367,
+    "18": 410,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Alpha": [
+     100222,
+     86200,
+     34200
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Epsilon": [
+     98068,
+     96340,
+     10550
+    ],
+    "Team Beta": [
+     96424,
+     89800,
+     19800
+    ],
+    "Team Delta": [
+     78126,
+     58380,
+     24920
+    ]
+   }
+  },
+  {
+   "tick": 9,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 2.9924767211334347,
+    "15": 3.0,
+    "18": 2.8237891145008853,
+    "24": 2.675875340279733,
+    "2": 2.6399999999999997,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.891375,
+    "9": 2.992,
+    "20": 3.0,
+    "21": 2.6399999999999997,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.8066666666666653,
+    "14": 3.0,
+    "5": 2.663971734892787,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.838009465416293,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 318,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 366,
+    "18": 405,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Alpha": [
+     100724,
+     89480,
+     37480
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Epsilon": [
+     98992,
+     97840,
+     12050
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Beta": [
+     98176,
+     93760,
+     23760
+    ],
+    "Team Delta": [
+     79748,
+     62030,
+     28570
+    ]
+   }
+  },
+  {
+   "tick": 10,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 2.9977622421077244,
+    "15": 3.0,
+    "18": 2.8085062998865418,
+    "24": 2.635875340279733,
+    "2": 2.5999999999999996,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.851375,
+    "9": 2.996,
+    "20": 3.0,
+    "21": 2.5999999999999996,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.794444444444443,
+    "14": 3.0,
+    "5": 2.623971734892787,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.8263113522087457,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 318,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 365,
+    "18": 400,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Epsilon": [
+     98764,
+     96460,
+     13550
+    ],
+    "Team Alpha": [
+     95724,
+     78960,
+     40760
+    ],
+    "Team Beta": [
+     95512,
+     86680,
+     27720
+    ],
+    "Team Delta": [
+     77575,
+     56125,
+     32265
+    ]
+   }
+  },
+  {
+   "tick": 11,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.003047763082014,
+    "15": 3.0,
+    "18": 2.793223485272198,
+    "24": 2.5958753402797328,
+    "2": 2.5599999999999996,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.811375,
+    "9": 3.0,
+    "20": 3.0,
+    "21": 2.5599999999999996,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.7822222222222206,
+    "14": 3.0,
+    "5": 2.583971734892787,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.8146132390011984,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 317,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 365,
+    "18": 395,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Epsilon": [
+     99688,
+     97960,
+     15050
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Beta": [
+     97264,
+     90640,
+     31680
+    ],
+    "Team Alpha": [
+     96266,
+     82280,
+     44080
+    ],
+    "Team Delta": [
+     79260,
+     59820,
+     35960
+    ]
+   }
+  },
+  {
+   "tick": 12,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.00831781655795,
+    "15": 3.0,
+    "18": 2.7779186724379734,
+    "24": 2.5558753402797327,
+    "2": 2.5199999999999996,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.771375,
+    "9": 3.004,
+    "20": 3.0,
+    "21": 2.5199999999999996,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.7699999999999982,
+    "14": 3.0,
+    "5": 2.543971734892787,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.802391016778976,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 316,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 364,
+    "18": 390,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     100612,
+     99460,
+     16550
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Beta": [
+     99016,
+     94600,
+     35640
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Alpha": [
+     96848,
+     85640,
+     47440
+    ],
+    "Team Delta": [
+     80972,
+     63560,
+     39700
+    ]
+   }
+  },
+  {
+   "tick": 13,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.013587870033886,
+    "15": 3.0,
+    "18": 2.7626138596037486,
+    "24": 2.5158753402797327,
+    "2": 2.4799999999999995,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.731375,
+    "9": 3.008,
+    "20": 3.0,
+    "21": 2.4799999999999995,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.757777777777776,
+    "14": 3.0,
+    "5": 2.503971734892787,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.7901687945567537,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 315,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 364,
+    "18": 385,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     100384,
+     98080,
+     18050
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Beta": [
+     96352,
+     87520,
+     39600
+    ],
+    "Team Alpha": [
+     91950,
+     75240,
+     50840
+    ],
+    "Team Delta": [
+     78862,
+     57700,
+     43440
+    ]
+   }
+  },
+  {
+   "tick": 14,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.0188428237987472,
+    "15": 3.0,
+    "18": 2.747287571624885,
+    "24": 2.4758753402797327,
+    "2": 2.4399999999999995,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.691375,
+    "9": 3.012,
+    "20": 3.0,
+    "21": 2.4399999999999995,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.7455555555555535,
+    "14": 3.0,
+    "5": 2.463971734892787,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.777441521829481,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 315,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 363,
+    "18": 380,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     101308,
+     99580,
+     19550
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Beta": [
+     98104,
+     91480,
+     43560
+    ],
+    "Team Alpha": [
+     92590,
+     78640,
+     54240
+    ],
+    "Team Delta": [
+     80619,
+     61485,
+     47225
+    ]
+   }
+  },
+  {
+   "tick": 15,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.0240830326760317,
+    "15": 3.0,
+    "18": 2.731940313139245,
+    "24": 2.4358753402797326,
+    "2": 2.3999999999999995,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.651375,
+    "9": 3.016,
+    "20": 3.0,
+    "21": 2.3999999999999995,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.733333333333331,
+    "14": 3.0,
+    "5": 2.423971734892787,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.7647142491022083,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 313,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 362,
+    "18": 375,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     102232,
+     101080,
+     21050
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Beta": [
+     99856,
+     95440,
+     47520
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Alpha": [
+     93274,
+     82120,
+     57720
+    ],
+    "Team Delta": [
+     82421,
+     65315,
+     51055
+    ]
+   }
+  },
+  {
+   "tick": 16,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.0293232415533162,
+    "15": 3.0,
+    "18": 2.7165930546536052,
+    "24": 2.3958753402797326,
+    "2": 2.3599999999999994,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.611375,
+    "9": 3.02,
+    "20": 3.0,
+    "21": 2.3599999999999994,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.721111111111109,
+    "14": 3.0,
+    "5": 2.383971734892787,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.7519869763749356,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 312,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 362,
+    "18": 370,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     102004,
+     99700,
+     22550
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Beta": [
+     97192,
+     88360,
+     51480
+    ],
+    "Team Alpha": [
+     88496,
+     71840,
+     61240
+    ],
+    "Team Delta": [
+     80401,
+     59545,
+     54885
+    ]
+   }
+  },
+  {
+   "tick": 17,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.034549048004929,
+    "15": 3.0,
+    "18": 2.701225312718121,
+    "24": 2.3558753402797326,
+    "2": 2.3199999999999994,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.5713749999999997,
+    "9": 3.024,
+    "20": 3.0,
+    "21": 2.3199999999999994,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.7088888888888865,
+    "14": 3.0,
+    "5": 2.343971734892787,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.739259703647663,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 311,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 361,
+    "18": 365,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     102928,
+     101200,
+     24050
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Beta": [
+     98944,
+     92320,
+     55440
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Alpha": [
+     89278,
+     75400,
+     64800
+    ],
+    "Team Delta": [
+     82248,
+     63420,
+     58760
+    ]
+   }
+  },
+  {
+   "tick": 18,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.0397607826988065,
+    "15": 3.0,
+    "18": 2.6858375576160802,
+    "24": 2.3158753402797325,
+    "2": 2.2799999999999994,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.5313749999999997,
+    "9": 3.028,
+    "20": 3.0,
+    "21": 2.2799999999999994,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.696666666666664,
+    "14": 3.0,
+    "5": 2.303971734892787,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.7260454179333773,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 310,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 360,
+    "18": 360,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     103852,
+     102700,
+     25550
+    ],
+    "Team Beta": [
+     100696,
+     96280,
+     59400
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Alpha": [
+     90100,
+     79000,
+     68400
+    ],
+    "Team Delta": [
+     84140,
+     67340,
+     62680
+    ]
+   }
+  },
+  {
+   "tick": 19,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.044972517392684,
+    "15": 3.0,
+    "18": 2.6704498025140393,
+    "24": 2.2758753402797325,
+    "2": 2.2399999999999993,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.4913749999999997,
+    "9": 3.032,
+    "20": 3.0,
+    "21": 2.2399999999999993,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.6844444444444417,
+    "14": 3.0,
+    "5": 2.263971734892787,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.7128311322190917,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 309,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 360,
+    "18": 355,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     103624,
+     101320,
+     27050
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Beta": [
+     98032,
+     89200,
+     63360
+    ],
+    "Team Alpha": [
+     85442,
+     68840,
+     72040
+    ],
+    "Team Delta": [
+     82210,
+     61660,
+     66600
+    ]
+   }
+  },
+  {
+   "tick": 20,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.0501704997382073,
+    "15": 3.0,
+    "18": 2.6550424885165613,
+    "24": 2.2358753402797324,
+    "2": 2.1999999999999993,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.4513749999999996,
+    "9": 3.036,
+    "20": 3.0,
+    "21": 2.1999999999999993,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.6722222222222194,
+    "14": 3.0,
+    "5": 2.2239717348927868,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.699616846504806,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 309,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 359,
+    "18": 350,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     104548,
+     102820,
+     28550
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Beta": [
+     99784,
+     93160,
+     67320
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Alpha": [
+     86322,
+     72480,
+     75680
+    ],
+    "Team Delta": [
+     84147,
+     65625,
+     70565
+    ]
+   }
+  },
+  {
+   "tick": 21,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.055355038391574,
+    "15": 3.0,
+    "18": 2.6396160546013494,
+    "24": 2.1958753402797324,
+    "2": 2.1599999999999993,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.4113749999999996,
+    "9": 3.04,
+    "20": 3.0,
+    "21": 2.1599999999999993,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.659999999999997,
+    "14": 3.0,
+    "5": 2.1839717348927867,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.68593263597849,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 308,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 358,
+    "18": 345,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     105472,
+     104320,
+     30050
+    ],
+    "Team Beta": [
+     101536,
+     97120,
+     71280
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Alpha": [
+     87224,
+     76160,
+     79360
+    ],
+    "Team Delta": [
+     86129,
+     69635,
+     74575
+    ]
+   }
+  },
+  {
+   "tick": 22,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.0605395770449406,
+    "15": 3.0,
+    "18": 2.6241896206861375,
+    "24": 2.1558753402797324,
+    "2": 2.119999999999999,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.3713749999999996,
+    "9": 3.044,
+    "20": 3.0,
+    "21": 2.119999999999999,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.6477777777777747,
+    "14": 3.0,
+    "5": 2.1439717348927867,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.672248425452174,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 306,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 358,
+    "18": 340,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     105244,
+     102940,
+     31550
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Beta": [
+     98872,
+     90040,
+     75240
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Delta": [
+     84289,
+     64045,
+     78585
+    ],
+    "Team Alpha": [
+     82668,
+     66120,
+     83120
+    ]
+   }
+  },
+  {
+   "tick": 23,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.0657109703864944,
+    "15": 3.0,
+    "18": 2.608744491216347,
+    "24": 2.1158753402797323,
+    "2": 2.079999999999999,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.3313749999999995,
+    "9": 3.048,
+    "20": 3.0,
+    "21": 2.079999999999999,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.6355555555555523,
+    "14": 3.0,
+    "5": 2.1039717348927867,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.658564214925858,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 305,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 357,
+    "18": 335,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     106168,
+     104440,
+     33050
+    ],
+    "Team Beta": [
+     100624,
+     94000,
+     79200
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Delta": [
+     86316,
+     68100,
+     82640
+    ],
+    "Team Alpha": [
+     83690,
+     69920,
+     86920
+    ]
+   }
+  },
+  {
+   "tick": 24,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.0708823637280482,
+    "15": 3.0,
+    "18": 2.5932993617465563,
+    "24": 2.0758753402797323,
+    "2": 2.039999999999999,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.2913749999999995,
+    "9": 3.052,
+    "20": 3.0,
+    "21": 2.039999999999999,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.62333333333333,
+    "14": 3.0,
+    "5": 2.0639717348927866,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.6444262838913755,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 304,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 357,
+    "18": 330,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     107092,
+     105940,
+     34550
+    ],
+    "Team Beta": [
+     102376,
+     97960,
+     83160
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Delta": [
+     88361,
+     72155,
+     86695
+    ],
+    "Team Alpha": [
+     84752,
+     73760,
+     90760
+    ]
+   }
+  },
+  {
+   "tick": 25,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.076040900313414,
+    "15": 3.0,
+    "18": 2.57783594711241,
+    "24": 2.0358753402797323,
+    "2": 1.9999999999999991,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.2513749999999995,
+    "9": 3.056,
+    "20": 3.0,
+    "21": 1.9999999999999991,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.6111111111111076,
+    "14": 3.0,
+    "5": 2.0239717348927866,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.6302883528568928,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 303,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 356,
+    "18": 325,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     106864,
+     104560,
+     36050
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Beta": [
+     99712,
+     90880,
+     87120
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Delta": [
+     86593,
+     66655,
+     90795
+    ],
+    "Team Alpha": [
+     80334,
+     63840,
+     94640
+    ]
+   }
+  },
+  {
+   "tick": 26,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.081186859300145,
+    "15": 3.0,
+    "18": 2.562354644337983,
+    "24": 1.9958753402797322,
+    "2": 1.959999999999999,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.2113749999999994,
+    "9": 3.06,
+    "20": 3.0,
+    "21": 1.959999999999999,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.5988888888888853,
+    "14": 3.0,
+    "5": 1.9839717348927866,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.61615042182241,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 302,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 355,
+    "18": 320,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     107788,
+     106060,
+     37550
+    ],
+    "Team Beta": [
+     101464,
+     94840,
+     91080
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Delta": [
+     88710,
+     70800,
+     94940
+    ],
+    "Team Alpha": [
+     81476,
+     67760,
+     98560
+    ]
+   }
+  },
+  {
+   "tick": 27,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.086332818286876,
+    "15": 3.0,
+    "18": 2.546873341563556,
+    "24": 1.9558753402797322,
+    "2": 1.919999999999999,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.1713749999999994,
+    "9": 3.064,
+    "20": 3.0,
+    "21": 1.919999999999999,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.586666666666663,
+    "14": 3.0,
+    "5": 1.9439717348927865,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.6015741506359693,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 301,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 355,
+    "18": 315,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     108712,
+     107560,
+     39050
+    ],
+    "Team Beta": [
+     103216,
+     98800,
+     95040
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Delta": [
+     90845,
+     74945,
+     99085
+    ],
+    "Team Alpha": [
+     82658,
+     71720,
+     102520
+    ]
+   }
+  },
+  {
+   "tick": 28,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.091466469838189,
+    "15": 3.0,
+    "18": 2.531374534880978,
+    "24": 1.9158753402797322,
+    "2": 1.879999999999999,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.1313749999999994,
+    "9": 3.068,
+    "20": 3.0,
+    "21": 1.879999999999999,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.5744444444444405,
+    "14": 3.0,
+    "5": 1.9039717348927865,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.5869978794495285,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 300,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 354,
+    "18": 310,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     108484,
+     106180,
+     40550
+    ],
+    "Team Beta": [
+     100552,
+     91720,
+     99000
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Delta": [
+     89167,
+     69535,
+     103275
+    ],
+    "Team Alpha": [
+     78360,
+     61920,
+     106520
+    ]
+   }
+  },
+  {
+   "tick": 29,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.096588075505249,
+    "15": 3.0,
+    "18": 2.5158585962741307,
+    "24": 1.8758753402797321,
+    "2": 1.839999999999999,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.0913749999999993,
+    "9": 3.072,
+    "20": 3.0,
+    "21": 1.839999999999999,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.562222222222218,
+    "14": 3.0,
+    "5": 1.8639717348927864,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.5719978794495284,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 299,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 353,
+    "18": 305,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     109408,
+     107680,
+     42050
+    ],
+    "Team Beta": [
+     102304,
+     95680,
+     102960
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Delta": [
+     91374,
+     73770,
+     107510
+    ],
+    "Team Alpha": [
+     79622,
+     65960,
+     110560
+    ]
+   }
+  },
+  {
+   "tick": 30,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.101697888589361,
+    "15": 3.0,
+    "18": 2.5003258859937567,
+    "24": 1.835875340279732,
+    "2": 1.799999999999999,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.0513749999999993,
+    "9": 3.076,
+    "20": 3.0,
+    "21": 1.799999999999999,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.549999999999996,
+    "14": 3.0,
+    "5": 1.8239717348927864,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.5569978794495283,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 297,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 352,
+    "18": 300,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     110332,
+     109180,
+     43550
+    ],
+    "Team Beta": [
+     104056,
+     99640,
+     106920
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Delta": [
+     93626,
+     78050,
+     111790
+    ],
+    "Team Alpha": [
+     80946,
+     70080,
+     114680
+    ]
+   }
+  },
+  {
+   "tick": 31,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.106807701673473,
+    "15": 3.0,
+    "18": 2.4847931757133828,
+    "24": 1.795875340279732,
+    "2": 1.759999999999999,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 2.0113749999999992,
+    "9": 3.08,
+    "20": 3.0,
+    "21": 1.759999999999999,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.5377777777777735,
+    "14": 3.0,
+    "5": 1.7839717348927864,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.541997879449528,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 296,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 352,
+    "18": 295,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     110104,
+     107800,
+     45050
+    ],
+    "Team Beta": [
+     101392,
+     92560,
+     110880
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Delta": [
+     92056,
+     72730,
+     116070
+    ],
+    "Team Alpha": [
+     76808,
+     60440,
+     118840
+    ]
+   }
+  },
+  {
+   "tick": 32,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.111905967569427,
+    "15": 3.0,
+    "18": 2.469244042765406,
+    "24": 1.755875340279732,
+    "2": 1.7199999999999989,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 1.9713749999999992,
+    "9": 3.084,
+    "20": 3.0,
+    "21": 1.7199999999999989,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.525555555555551,
+    "14": 3.0,
+    "5": 1.7439717348927863,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.5265880433839545,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 295,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 351,
+    "18": 290,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     111028,
+     109300,
+     46550
+    ],
+    "Team Beta": [
+     103144,
+     96520,
+     114840
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Delta": [
+     94353,
+     77055,
+     120395
+    ],
+    "Team Alpha": [
+     78230,
+     64640,
+     123040
+    ]
+   }
+  },
+  {
+   "tick": 33,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.116992924091166,
+    "15": 3.0,
+    "18": 2.4536788253741015,
+    "24": 1.715875340279732,
+    "2": 1.6799999999999988,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 1.9313749999999992,
+    "9": 3.088,
+    "20": 3.0,
+    "21": 1.6799999999999988,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.5133333333333288,
+    "14": 3.0,
+    "5": 1.7039717348927863,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.511178207318381,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 294,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 350,
+    "18": 285,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     111952,
+     110800,
+     48050
+    ],
+    "Team Beta": [
+     104896,
+     100480,
+     118800
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Delta": [
+     96695,
+     81425,
+     124765
+    ],
+    "Team Alpha": [
+     79692,
+     68880,
+     127280
+    ]
+   }
+  },
+  {
+   "tick": 34,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.122079880612905,
+    "15": 3.0,
+    "18": 2.438113607982797,
+    "24": 1.675875340279732,
+    "2": 1.6399999999999988,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 1.8913749999999991,
+    "9": 3.092,
+    "20": 3.0,
+    "21": 1.6399999999999988,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.5011111111111064,
+    "14": 3.0,
+    "5": 1.6639717348927863,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.4953717557054778,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 292,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 350,
+    "18": 280,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     111724,
+     109420,
+     49550
+    ],
+    "Team Beta": [
+     102232,
+     93400,
+     122760
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Delta": [
+     95215,
+     76195,
+     129135
+    ],
+    "Team Alpha": [
+     75696,
+     59400,
+     131600
+    ]
+   }
+  },
+  {
+   "tick": 35,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.1271557583025995,
+    "15": 3.0,
+    "18": 2.422532634030362,
+    "24": 1.635875340279732,
+    "2": 1.5999999999999988,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 1.851374999999999,
+    "9": 3.096,
+    "20": 3.0,
+    "21": 1.5999999999999988,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.488888888888884,
+    "14": 3.0,
+    "5": 1.6239717348927862,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.4795653040925747,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 290,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 349,
+    "18": 275,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     112648,
+     110920,
+     51050
+    ],
+    "Team Beta": [
+     103984,
+     97360,
+     126720
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Delta": [
+     97602,
+     80610,
+     133550
+    ],
+    "Team Alpha": [
+     77300,
+     63800,
+     136000
+    ]
+   }
+  },
+  {
+   "tick": 36,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.1322207807241242,
+    "15": 3.0,
+    "18": 2.406936221474308,
+    "24": 1.5958753402797319,
+    "2": 1.5599999999999987,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 1.811374999999999,
+    "9": 3.1,
+    "20": 3.0,
+    "21": 1.5599999999999987,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.4766666666666617,
+    "14": 3.0,
+    "5": 1.5839717348927862,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.4637588524796716,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 289,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 348,
+    "18": 270,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     113572,
+     112420,
+     52550
+    ],
+    "Team Beta": [
+     105736,
+     101320,
+     130680
+    ],
+    "Team Delta": [
+     100034,
+     85070,
+     138010
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Alpha": [
+     78962,
+     68240,
+     140440
+    ]
+   }
+  },
+  {
+   "tick": 37,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.137275164741882,
+    "15": 3.0,
+    "18": 2.3913246787440086,
+    "24": 1.5558753402797318,
+    "2": 1.5199999999999987,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 1.771374999999999,
+    "9": 3.104,
+    "20": 3.0,
+    "21": 1.5199999999999987,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.4644444444444393,
+    "14": 3.0,
+    "5": 1.5439717348927862,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.4475683762891953,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 288,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 347,
+    "18": 265,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     113344,
+     111040,
+     54050
+    ],
+    "Team Beta": [
+     103072,
+     94240,
+     134640
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Delta": [
+     98671,
+     79975,
+     142515
+    ],
+    "Team Alpha": [
+     75144,
+     58920,
+     144920
+    ]
+   }
+  },
+  {
+   "tick": 38,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.1423191207858383,
+    "15": 3.0,
+    "18": 2.375698305117635,
+    "24": 1.5158753402797318,
+    "2": 1.4799999999999986,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 1.731374999999999,
+    "9": 3.108,
+    "20": 3.0,
+    "21": 1.4799999999999986,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.452222222222217,
+    "14": 3.0,
+    "5": 1.5039717348927861,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.431377900098719,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 287,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 346,
+    "18": 260,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     114268,
+     112540,
+     55550
+    ],
+    "Team Beta": [
+     104824,
+     98200,
+     138600
+    ],
+    "Team Delta": [
+     101193,
+     84525,
+     147065
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Alpha": [
+     76006,
+     59040,
+     149440
+    ]
+   }
+  },
+  {
+   "tick": 39,
+   "phase": "PLAYING",
+   "ratings": {
+    "10": 3.147352853103575,
+    "15": 3.0,
+    "18": 2.3600573910806384,
+    "24": 1.4758753402797318,
+    "2": 1.4399999999999986,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 1.730437499999999,
+    "9": 3.112,
+    "20": 3.0,
+    "21": 1.4399999999999986,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.4399999999999946,
+    "14": 3.0,
+    "5": 1.463971734892786,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.414815400098719,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 285,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 345,
+    "18": 255,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     115192,
+     114040,
+     57050
+    ],
+    "Team Beta": [
+     106576,
+     102160,
+     142560
+    ],
+    "Team Delta": [
+     103760,
+     89120,
+     151660
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Alpha": [
+     78930,
+     65640,
+     156040
+    ]
+   }
+  },
+  {
+   "tick": 40,
+   "phase": "FINISHED",
+   "ratings": {
+    "10": 3.1523765600001266,
+    "15": 3.0,
+    "18": 2.344402218666845,
+    "24": 1.4358753402797317,
+    "2": 1.3999999999999986,
+    "8": 3.0,
+    "16": 3.0,
+    "6": 1.729499999999999,
+    "9": 3.116,
+    "20": 3.0,
+    "21": 1.3999999999999986,
+    "11": 3.0,
+    "17": 3.0,
+    "22": 3.0,
+    "3": 3.0,
+    "7": 2.4277777777777723,
+    "14": 3.0,
+    "5": 1.423971734892786,
+    "12": 3.0,
+    "19": 3.0,
+    "1": 2.397892323175642,
+    "4": 3.0,
+    "13": 3.0,
+    "23": 3.0
+   },
+   "stock": {
+    "6": 0,
+    "9": 284,
+    "7": 0,
+    "21": 0,
+    "2": 0,
+    "24": 0,
+    "10": 344,
+    "18": 250,
+    "1": 0,
+    "5": 0
+   },
+   "leaderboard": {
+    "Team Epsilon": [
+     115540,
+     115540,
+     58550
+    ],
+    "Team Beta": [
+     106120,
+     106120,
+     146520
+    ],
+    "Team Delta": [
+     104452,
+     93760,
+     156300
+    ],
+    "Team Zeta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Eta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Theta": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Ruby Wolves 89c2e7bc": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Silver Owls 938af374": [
+     100000,
+     100000,
+     0
+    ],
+    "Team Gamma": [
+     98864,
+     98864,
+     3600
+    ],
+    "Team Alpha": [
+     78976,
+     71400,
+     162680
+    ]
+   }
+  }
+ ]
+}

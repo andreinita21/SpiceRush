@@ -21,6 +21,8 @@ OUT = os.path.join(OUT_DIR, "E2_scripted_game.jsonl")
 TICKS = int(sys.argv[1]) if len(sys.argv) > 1 else 40
 TICK_MS = int(sys.argv[2]) if len(sys.argv) > 2 else 1000
 ROUND_S = int(sys.argv[3]) if len(sys.argv) > 3 else 3
+TRACE = sys.argv[4] if len(sys.argv) > 4 else None  # optional: write a replayable server trace here
+trace_actions = []
 
 OWNERS = {
     "Sunstone Trading Post": "Team Alpha", "White Cliff Caravan Market": "Team Alpha",
@@ -196,6 +198,7 @@ def main():
         if r[0] != 200:
             print("PRICE FAIL", team, sname, p, r[:2])
         model.set_price(store_id[sname], p)
+        trace_actions.append({"after_tick": model.tick, "type": "price", "team": team, "store": store_id[sname], "price": p})
 
     def contract(team, sname, sup, q, p, dur, expect=200, label=""):
         r = C[team].post("/contracts", {"supplierId": sup, "storeId": store_id[sname], "quantityPerTick": q, "offeredPrice": p, "durationTicks": dur})
@@ -204,6 +207,8 @@ def main():
         if r[0] == 200:
             c = model.submit(team, sup, store_id[sname], q, p, dur)
             pending.append((team, c))
+            trace_actions.append({"after_tick": model.tick, "type": "contract", "ref": c.id, "team": team, "supplier": sup,
+                                  "store": store_id[sname], "qty": q, "price": p, "duration": dur})
             return c
         if label:
             show(label, r)
@@ -221,6 +226,15 @@ def main():
     model = E.World(params, zones, stores, sups, bal)
     pending = []
     model.set_price(store_id[owned["Team Delta"][0]], 45)  # set during auction
+    trace_actions.append({"after_tick": 0, "type": "price", "team": "Team Delta", "store": store_id[owned["Team Delta"][0]], "price": 45})
+    trace_setup = {
+        "playing_ticks": TICKS,
+        "zones": [{"id": z.id, "name": z.name, "population": z.population, "stores": z.store_ids} for z in zones],
+        "stores": [{"id": s_.id, "name": s_.name, "capacity": s_.capacity, "owner": s_.owner} for s_ in stores],
+        "suppliers": [{"id": s_.id, "name": s_.name, "price": s_.price, "capacity": s_.capacity} for s_ in sups],
+        "balances": dict(bal),
+    }
+    trace_ticks = []
 
     S18 = next(s_["id"] for s_ in suppliers if s_["pricePerUnit"] == 18)
     S19 = next(s_["id"] for s_ in suppliers if s_["pricePerUnit"] == 19)
@@ -293,6 +307,8 @@ def main():
         r = C[team].delete(f"/contracts/{sid}")
         b1 = C[team].get("/teams/me")[1]["balance"]
         exp = model.cancel(c.id) if r[0] == 200 else None
+        if r[0] == 200:
+            trace_actions.append({"after_tick": model.tick, "type": "cancel", "ref": c.id, "team": team, "refund": b1 - b0})
         note(f"{label}: HTTP {r[0]} {r[1]} server refund={b1 - b0} model refund={exp} (status was {c.status if exp is None else 'live'}, start={c.start})")
         return sid
 
@@ -337,6 +353,9 @@ def main():
                 row["mism"].append(("revenue", n, model.revenue[n], lb[n]["totalRevenue"]))
             if lb[n]["score"] != model.score(n):
                 row["mism"].append(("score", n, model.score(n), lb[n]["score"]))
+        trace_ticks.append({"tick": tick, "phase": d["phase"], "ratings": {str(k): v for k, v in srv_rating.items()},
+                            "stock": {str(k): v for k, v in srv_stock.items()},
+                            "leaderboard": {e["teamName"]: [e["score"], e["balance"], e["totalRevenue"]] for e in d["leaderboard"]}})
         row["sold"] = {store_name[k]: v for k, v in info["sold"].items()}
         row["willing"] = {store_name[k]: v for k, v in info["willing"].items()}
         row["ratings"] = {store_name[k]: srv_rating[k] for k in info["sold"]}
@@ -385,6 +404,12 @@ def main():
         if tick == TICKS - 1:
             contract(A, "Sunstone Trading Post", S22, 10, 22, DM)
     log.close()
+    if TRACE:
+        with open(TRACE, "w") as fh:
+            json.dump({"_comment": "Recorded from the organizers' real server by experiments/phase1/scenario_main.py (E2). "
+                                   "Actions are what the script sent; ticks are what the server reported.",
+                       "setup": trace_setup, "actions": trace_actions, "ticks": trace_ticks}, fh, indent=1)
+        print("trace written:", TRACE, "actions", len(trace_actions), "ticks", len(trace_ticks))
     print("tick intervals (ms):", [round(1000 * (b[1] - a_[1])) for a_, b in zip(tick_times, tick_times[1:])][:12], "...")
     print(f"first tick arrived {1000 * (tick_times[0][1] - t_playing):.0f} ms after PLAYING observed, {1000 * (tick_times[0][1] - last_deadline):.0f} ms after last auction deadline")
     print("ticks with mismatches:", mism, "of", len(tick_times))
