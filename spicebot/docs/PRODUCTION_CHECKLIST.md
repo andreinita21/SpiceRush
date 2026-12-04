@@ -33,6 +33,7 @@ Tot ce e bifabil aici a fost exersat pe serverul **local** al organizatorilor. N
 | În log | Înseamnă | De făcut |
 |---|---|---|
 | `no_store_owned` | am rămas fără magazin (DNQ în această rundă) | nimic în rundă; de analizat jurnalul licitației după |
+| `store_won` cu un preț de 90–100% din buget | magazinele sunt mai puține decât echipele și rivalii plătesc aproape tot; botul a ales magazinul în locul unui DNQ | nimic; scorul rundei va fi mic, dar echipa rămâne clasificată |
 | `stream_contested` | altcineva folosește cheia noastră | oprit celălalt client |
 | `tick_watchdog`, `deciding_without_stream` | stream-ul tace; botul ajustează doar prețurile din ce citește prin polling | verificată rețeaua; comenzile se reiau singure când revine stream-ul |
 | `order_uncertain` | o comandă a plecat și răspunsul s-a pierdut; **nu** a fost retrimisă | nimic; următorul eveniment `contracts` arată dacă există |
@@ -66,6 +67,9 @@ O variabilă de mediu în `.env` sau un `--set` la pornire. O cheie scrisă gre�
 | opresc rularea contractelor (de exemplu dacă penalizarea de anulare e mult peste 20%) | `SPICEBOT_STRATEGY__ADAPTIVE__ROLL_CONTRACTS=false` |
 | opresc prețul orientat spre rating | `SPICEBOT_STRATEGY__ADAPTIVE__RATING_WEIGHT=0` |
 | opresc învățarea cererii | `SPICEBOT_STRATEGY__ADAPTIVE__LEARN_DEMAND=false` |
+| botul să nu ofere niciodată tot bugetul pe un magazin (păstrează 2% chiar dacă riscă să rămână fără) | `SPICEBOT_STRATEGY__ADAPTIVE__FIRST_STORE_ALL_IN=false` |
+| opresc cu totul protecția primului magazin (revine la plafonul vechi, 70–77% din numerar) | `SPICEBOT_STRATEGY__ADAPTIVE__FIRST_STORE_PROTECTION=false` |
+| botul să nu-și limiteze ofertele după soldurile rivalilor din clasament | `SPICEBOT_STRATEGY__ADAPTIVE__CAP_AT_RIVAL_CASH=false` |
 | opresc plafonul de valoare de la licitație (de exemplu dacă pierdem magazine pe oferte mici într-un joc despre care știm că e lung) | `SPICEBOT_STRATEGY__ADAPTIVE__VALUE_BID_SHARE=0` |
 | văd mai mult în log | `SPICEBOT_RUNTIME__LOG_LEVEL=DEBUG` |
 
@@ -80,4 +84,6 @@ uv run spicebot benchmark --family organizers --games 30 --variant "proba:roll_c
 - Serverul de producție nu a fost atins. Latența reală, eventualele proxy-uri și limitele de trafic de acolo sunt necunoscute (O13); botul le măsoară și se adaptează, dar asta nu a fost văzut decât local, inclusiv printr-un proxy care adaugă latență și taie conexiuni (E17).
 - Dacă regulile serverului de producție diferă de cele din repository (O6), testul „golden” nu ne mai protejează. Primul semn ar fi `order_rejected` sau vânzări diferite de cele prezise; învățarea cererii acoperă doar parametrii de cerere.
 - Parametrii de licitație au fost calibrați împotriva adversarilor din simulator, scriși de noi. Evaluarea pe adversari și scenarii nefolosite la calibrare este în [BENCHMARKS.md](BENCHMARKS.md), B3.
+- Dacă tick-ul e de 500 ms și rețeaua adaugă 150–250 ms dus-întors, cele mai multe scrieri nu primesc răspuns până la termen (E26). Cu tick-uri de 2 s, aceeași rețea nu pierde nimic. De verificat la `make smoke`: latența p95 față de intervalul de tick.
+- Limita după soldurile rivalilor presupune că `GET /leaderboard` întoarce în timpul licitației soldul curent al fiecărei echipe. Dacă lista lipsește, e incompletă sau nu arată corect soldul nostru, botul o ignoră (și licitează ca fără ea); nu am verificat pe serverul de concurs că apare.
 - Pe Windows botul nu a fost pornit niciodată (codul nu mai presupune handlere de semnal sau modulul `resource`, dar asta nu e un test).

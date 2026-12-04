@@ -3,6 +3,7 @@ in mid-game, a silent or contested stream. Whole games on the real server: tests
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 from collections.abc import Sequence
@@ -304,6 +305,40 @@ def test_no_early_bid_when_its_cooldown_would_block_the_decisive_one() -> None:
 
     run(scenario())
     assert bot.counters.bids_accepted == 1 and bot.counters.agent_errors == 0
+
+
+class NoLeaderboard(FakeServer):
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/leaderboard":
+            self.requests.append((request.method, request.url.path, None))
+            return httpx.Response(503)
+        return super().__call__(request)
+
+
+def test_standings_are_read_before_a_decisive_bid_and_their_failure_costs_nothing() -> None:
+    """During the auction no tick carries the standings, and they say what cash rivals have left."""
+    server, clock = FakeServer("AUCTION"), FakeClock()
+    bot = make_bot(server, Scripted(), clock)
+
+    async def scenario(bot: LiveBot) -> None:
+        await bot._discover(full=True)
+        assert bot.state.standings == ()
+        soon = clock.monotonic() + 1.0
+        await asyncio.gather(bot._refresh_before_bid(soon), bot._refresh_standings(soon))
+
+    run(scenario(bot))
+    board = fixture_json("leaderboard.json")
+    assert [(s.team, s.balance) for s in bot.state.standings] == [
+        (e["teamName"], e["balance"]) for e in board
+    ]
+    assert bot.state.balance == 90_000, "our own cash was refreshed in the same step"
+
+    broken = NoLeaderboard("AUCTION")
+    other = make_bot(broken, Scripted(), FakeClock())
+    run(scenario(other))
+    assert other.state.standings == () and other.state.balance == 90_000
+    assert broken.sent("GET", "/leaderboard"), "it was asked for"
+    assert other.counters.agent_errors == 0
 
 
 def test_only_one_bot_per_server_and_key_on_this_machine(tmp_path: Path) -> None:

@@ -8,25 +8,43 @@ Tot ce produce echipa stă în acest director. Restul repository-ului (`README.m
 |---|---|
 | 1. Cercetare și înțelegere | Încheiată: reguli extrase din manual, slide-uri și cod, validate pe serverul local. |
 | 2. Mediu și arhitectură | Încheiată: mediu reproductibil, configurare stratificată, client REST și flux SSE robuste, verificare înainte de rundă. |
-| 3. Simulator și adversari | Încheiată: licitație, hărți, jocuri complete, 22 de adversari, turnee pereche în paralel ([SIMULATION.md](docs/SIMULATION.md)). |
+| 3. Simulator și adversari | Încheiată: licitație, hărți, jocuri complete, 22 de adversari de dezvoltare și 8 de evaluare, turnee pereche în paralel ([SIMULATION.md](docs/SIMULATION.md)). |
 | 4. Strategie | Strategia `adaptive` este cea implicită; cea de bază rămâne reper și rezervă ([STRATEGY.md](docs/STRATEGY.md)). |
-| 5. Optimizare și validare | În curs: adăugirile au fost măsurate una câte una; parametrii de licitație sunt calibrați pe adversarii din simulator ([BENCHMARKS.md](docs/BENCHMARKS.md)). |
+| 5. Optimizare și validare | Încheiată pentru această iterație: fiecare adăugire măsurată pe rând, audit al valorilor scrise în cod, evaluare pe jocuri, scenarii și adversari nefolosiți la dezvoltare, reparații și confirmare pe jocuri noi ([BENCHMARKS.md](docs/BENCHMARKS.md)). Nu mai există un set de adversari pe care strategia curentă să nu-l fi văzut. |
 | 6. Producție | Parțial: repornire, instanță unică, rețea degradată și rezervă de strategie sunt testate pe serverul local; nimic nu a fost exersat pe serverul de concurs ([PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md)). |
 
 **Botul joacă un meci complet, nesupravegheat**, de la lobby la scorul final, și își revine singur după o repornire în orice fază (E10, E14).
 
-În simulator (720 de jocuri, 12 familii de scenarii, 22 de tipuri de adversari; [BENCHMARKS.md](docs/BENCHMARKS.md)):
+### Rezultate în simulator
+
+Pe scenariile și adversarii cu care a fost construită strategia (B1: 720 de jocuri, 12 familii de scenarii, 22 de tipuri de adversari):
 
 | | Strategia folosită (`adaptive`) | Strategia de bază |
 |---|---|---|
 | Fără magazin (DNQ) | 0 din 360 de jocuri | 1 din 360 |
-| Scenariul implicit al organizatorilor: locul 1 / primii 3 / primii 7 | 70% / 90% / 100% | 23% / 63% / 90% |
-| Parametri ascunși diferiți de cei impliciți: primii 3 | 97% | 27% |
+| Toate familiile: locul 1 / primii 3 / primii 7 | 36% / 61% / 82% | 12% / 36% / 62% |
+| Scenariul implicit al organizatorilor: locul 1 / primii 3 / primii 7 | 73% / 90% / 100% | 23% / 63% / 90% |
+| Parametri ascunși diferiți de cei impliciți: primii 3 | 93% | 27% |
 | Hartă fără geometrie (ca harta Default): primii 3 | 70% | 13% |
-| Toate familiile: serii de trei runde câștigate / în primii 7 | 46% / 83% | 12% / 65% |
+| Toate familiile: serii de trei runde câștigate / în primii 7 | 44% / 84% | 12% / 65% |
 | Acțiuni respinse de reguli, erori ale strategiei | 0, 0 | 0, 0 |
 
-Sunt comparații între variante ale strategiei noastre pe aceleași jocuri, împotriva unor adversari scriși tot de noi; nu sunt o predicție pentru concurs. Când jumătate sau toate echipele joacă la fel ca noi, botul ajunge la mijlocul clasamentului, cum e de așteptat.
+Contra a opt adversari scriși separat, pe care strategia nu-i văzuse (B5: jocuri noi, aceleași pentru ambele coloane, câte 360 per rând):
+
+| | După reparații | Înaintea reparațiilor |
+|---|---|---|
+| Scenarii de dezvoltare: locul 1 / primii 7 | 14% / 48% | 14% / 49% |
+| — fără magazin | 0 din 360 | 9 din 360 |
+| — serii de trei runde în primii 7 / cu un DNQ | 51% / 0% | 48% / 6% |
+| Scenarii de evaluare: locul 1 / primii 7 | 15% / 52% | 14% / 48% |
+| — fără magazin | 3 din 360 | 31 din 360 |
+| — serii de trei runde în primii 7 / cu un DNQ | 52% / 2% | 44% / 12% |
+
+Ce spun cifrele:
+
+- Contra adversarilor de evaluare avantajul scade mult: botul este în primii 7 în circa jumătate din jocuri, față de 79–95% contra celor de dezvoltare. Prima evaluare (B3) a găsit patru defecte; reparațiile au eliminat aproape toate rundele fără magazin, dar nu au ridicat media.
+- Protecția împotriva rundelor fără magazin are un preț: în piețe cu mai puține magazine decât echipe, contra unor rivali care plătesc aproape tot, botul dă 90–97% din buget pe magazin ([EXPERIMENTS.md](docs/EXPERIMENTS.md), E25).
+- Sunt comparații între variante ale strategiei noastre pe aceleași jocuri, împotriva unor adversari scriși tot de noi; nu sunt o predicție pentru concurs. Când jumătate sau toate echipele joacă la fel ca noi, botul ajunge la mijlocul clasamentului, cum e de așteptat.
 
 ## Pornire rapidă
 
@@ -80,12 +98,20 @@ uv run spicebot benchmark --family organizers --games 30 --variant "fara_rating:
 
 Familiile de scenarii sunt în `config/scenarios.toml`; detalii în [SIMULATION.md](docs/SIMULATION.md).
 
+Scenariile din `config/holdout.toml` și adversarii din grupa `holdout` sunt puși deoparte pentru evaluare: nu se folosesc la reglarea strategiei. Evaluarea s-a rulat o singură dată, pe strategia înghețată (`./experiments/run_evaluation.sh`; [BENCHMARKS.md](docs/BENCHMARKS.md), B3). De atunci aceste scenarii și acești adversari au fost folosiți la reparații, deci nu mai sunt nevăzuți: o nouă evaluare are nevoie de un set nou.
+
+Lista tuturor numerelor scrise în codul botului, cu motivul fiecăruia:
+
+```bash
+make audit
+```
+
 ## Configurare
 
 | Ce | Unde |
 |---|---|
 | Toate valorile implicite, inclusiv parametrii strategiilor | `config/defaults.toml` |
-| Familiile de scenarii pentru simulator | `config/scenarios.toml` |
+| Familiile de scenarii pentru simulator | `config/scenarios.toml` (dezvoltare), `config/holdout.toml` (doar evaluare) |
 | Diferențe pe mediu (`development`, `simulation`, `demo`, `production`) | `config/profiles/<profil>.toml` |
 | URL, cheie, profil | `.env` (ignorat de git) sau variabile `SPICEBOT_*` |
 | Orice altă setare, punctual | `SPICEBOT_<SECȚIUNE>__<CHEIE>=valoare` sau `--set secțiune.cheie=valoare` |
@@ -99,14 +125,15 @@ Trecerea de la serverul local la cel de concurs înseamnă doar `SPICEBOT_PROFIL
 |---|---|
 | [docs/GAME_RULES.md](docs/GAME_RULES.md) | Reguli, formule și mecanici, fiecare cu sursa și statutul. |
 | [docs/API_ANALYSIS.md](docs/API_ANALYSIS.md) | Endpoint-uri, forme de răspuns, coduri de eroare, limite de trafic, SSE, concurență. |
-| [docs/EDGE_CASES.md](docs/EDGE_CASES.md) | Situații-limită și cum vor fi tratate. |
+| [docs/EDGE_CASES.md](docs/EDGE_CASES.md) | Situații-limită și cum sunt tratate. |
 | [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md) | Fapte confirmate, deducții, ipoteze de validat, contradicții între surse. |
 | [docs/QUESTIONS.md](docs/QUESTIONS.md) | Întrebări pentru organizatori și pentru echipă, pe priorități. |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Componente, configurare, politica de reîncercări, ce e implementat și ce e planificat. |
 | [docs/STRATEGY.md](docs/STRATEGY.md) | Analiza strategică, strategia de bază și strategia folosită, cu dovada fiecărei adăugiri. |
 | [docs/FINANCIAL_STRATEGY.md](docs/FINANCIAL_STRATEGY.md) | Fluxul de numerar, costul real al aprovizionării, regulile de alocare a bugetului. |
 | [docs/SIMULATION.md](docs/SIMULATION.md) | Simulatorul: ce e fidel, ce e simplificat, familii de scenarii, turnee, adversari. |
-| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Rezultatele turneelor, pe familii de scenarii, cu comenzile care le reproduc. |
+| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Rezultatele turneelor: de dezvoltare (B1, B2, B4), evaluarea pe jocuri nefolosite la dezvoltare (B3) și confirmarea de după reparații (B5), cu comenzile care le reproduc. |
+| [docs/HARDCODING_AUDIT.md](docs/HARDCODING_AUDIT.md) | Auditul valorilor scrise în cod: ce s-a găsit, ce s-a mutat în configurare, ce rămâne și de ce. |
 | [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) | Jurnalul experimentelor rulate, cu limitările lor. |
 | [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md) | Pașii pentru ziua concursului. |
 

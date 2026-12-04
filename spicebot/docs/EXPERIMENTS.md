@@ -359,7 +359,7 @@ Limitări comune: latențele sunt locale (sub 20 ms) și nu spun nimic despre pr
 
 - **De ce:** auditul de hardcoding ([HARDCODING_AUDIT.md](HARDCODING_AUDIT.md)) a scos câțiva parametri exprimați în credite sau în unități, care nu se scalează singuri. Întrebarea: depinde ceva din strategie de nivelul prețurilor sau de mărimea pieței pe care le au, întâmplător, setările organizatorilor?
 - **Configurație:** trei familii de scenarii de dezvoltare, în `experiments/scenarios/scale.toml`, pe harta organizatorilor și cu același buget: `dear-goods` (marfă de 10 ori mai scumpă), `cheap-goods` (de aproape 4 ori mai ieftină), `tiny-market` (populație de 20 de ori mai mică). Lungimi de 50, 150 și 300 de tick-uri, neanunțate; în primele două, parametrii ascunși diferă cu până la ±40% de cei crezuți. 30 de jocuri per familie, seed 1, cei 22 de adversari. Comenzile sunt în `experiments/run_benchmarks.sh`, tabelele complete în [BENCHMARKS.md](BENCHMARKS.md), secțiunea B4.
-- **Rezultat 1, cel căutat:** parametrii în unități absolute nu sunt o problemă. `demand_min_spread` adus la scara prețurilor: −1,36 ± 1,70 bugete cu marfă scumpă, +0,01 ± 0,01 cu marfă ieftină. `min_order_qty` coborât la 1 în piața mică: +0,01 ± 0,01. Cu marfă scumpă botul este pe locul 1 în 60% din jocuri și în primii 3 în 93%.
+- **Rezultat 1, cel căutat:** parametrii în unități absolute nu sunt o problemă. `demand_min_spread` adus la scara prețurilor: −1,29 ± 2,04 bugete cu marfă scumpă, +0,01 ± 0,01 cu marfă ieftină. `min_order_qty` coborât la 1 în piața mică: +0,01 ± 0,01. Cu marfă scumpă botul este pe locul 1 în 67% din jocuri și în primii 3 în 97%.
 - **Rezultat 2, necăutat:** în `tiny-market` botul era la mijlocul clasamentului: rang mediu 9,2, primii 7 în 37% din jocuri, iar în cel mai slab joc termina cu 0,67 din bugetul de pornire, adică mai rău decât dacă nu juca. La fel în jocurile de 50 de tick-uri din toate cele trei familii: primii 7 în 60%.
 - **Cauza:** plătea 30% din buget pe magazine care, într-o piață atât de mică, aduc mai puțin de atât. Adversarii care estimează ce valorează un magazin plăteau 3–6% și terminau în față. Plafonul nostru de licitație era o cotă din numerar. Asta e corect cât timp un magazin aduce de multe ori bugetul, cum se întâmplă cu setările documentate (10–40 de bugete pe joc), și greșit când nu se întâmplă. Presupunerea nu era scrisă nicăieri.
 - **Schimbare:** plafon de valoare (`value_bid_share`). Valoarea estimată a unui magazin este numărul de clienți așteptați × profitul maxim per client și tick pe curba de cerere crezută, cu marfa la prețul mediu al furnizorilor pe cele mai lungi contracte × lungimea jocului (cea asumată, `assumed_ticks`, cât timp nu e cunoscută). Oferta nu depășește cota configurată din această valoare. Excepție: primul magazin, când magazinele nu ajung pentru toți sau rundele sunt pe terminate; acolo alternativa este DNQ.
@@ -367,9 +367,9 @@ Limitări comune: latențele sunt locale (sub 20 ms) și nu spun nimic despre pr
 
 | Plafon | Rang mediu | Primii 7 | Cel mai slab joc | Plătit pe magazine | Serii în primii 7 | `tiny-market`: rang, primii 7 |
 |---|---|---|---|---|---|---|
-| fără | 5,5 | 70% | 0,67 | 33% | 73% | 9,2; 37% |
+| fără | 5,4 | 70% | 0,67 | 33% | 73% | 9,2; 37% |
 | 1,0 | 4,9 | 73% | 0,72 | 31% | 83% | 7,8; 43% |
-| 0,5 | 4,2 | 81% | 0,78 | 28% | 90% | 5,8; 67% |
+| 0,5 | 4,1 | 81% | 0,78 | 28% | 90% | 5,8; 67% |
 | **0,25** | **3,8** | **86%** | **0,91** | **25%** | **100%** | **4,6; 83%** |
 
   Față de varianta fără plafon, cea cu 0,25 este mai bună în 36 de jocuri și mai slabă în 8, cu 1,6 locuri mai sus în medie. Cu marfă scumpă plafonul nu se atinge niciodată (rezultate identice).
@@ -395,6 +395,91 @@ Limitări comune: latențele sunt locale (sub 20 ms) și nu spun nimic despre pr
 - **În simulator:** timpul de procesor al unui turneu, vârful de memorie al proceselor și timpii de decizie se scriu la fiecare rulare în [BENCHMARKS.md](BENCHMARKS.md), la metricile operaționale ale B1. Ordinul de mărime: câteva secunde de procesor pentru un joc cu 21 de boți, în jur de 50 MB per proces, câteva milisecunde per decizie.
 - **Ce nu arată:** adversarii din meciurile locale sunt boții de referință, care rămân la aproximativ 100.000; scorurile celor două meciuri nu sunt comparabile între ele sau cu E21 (alte hărți de magazine câștigate, altă ordine a rundelor).
 
+## E24 — Evaluarea pe jocuri, scenarii și adversari nefolosiți la dezvoltare (B3)
+
+- **Ce s-a rulat:** strategia și configurația înghețate la commit-ul `b44c2f7`; patru turnee de câte 720 de jocuri, cu seed 20261206, o singură dată (`experiments/run_evaluation.sh`). Familiile de evaluare sunt în `config/holdout.toml`, adversarii de evaluare în `sim/opponents/holdout.py` ([SIMULATION.md](SIMULATION.md)). Tabelele complete, pe familii: [BENCHMARKS.md](BENCHMARKS.md), B3.
+- **Rezultatul**, pentru strategia `adaptive`, pe toate familiile:
+
+| Ce este nou | Locul 1 | Primii 3 | Primii 7 | DNQ | Rang mediu / median | Serii câștigate / în primii 7 |
+|---|---|---|---|---|---|---|
+| nimic (benchmarkul de dezvoltare al aceleiași strategii înghețate) | 35% | 61% | 82% | 0% | 4,2 / 2 | 46% / 83% |
+| doar jocurile (alt seed) | 33% | 61% | 79% | 0% | 4,4 / 2 | 44% / 80% |
+| scenariile | 52% | 83% | 93% | 1% | 2,6 / 1 | 76% / 97% |
+| adversarii | 12% | 26% | 48% | 3% | 9,2 / 8 | 9% / 38% |
+| scenariile și adversarii | 13% | 26% | 49% | 9% | 9,5 / 8 | 10% / 52% |
+
+- **Ce arată, în ordinea importanței:**
+  1. **Rezultatele de dezvoltare nu erau noroc de seed**: pe jocuri noi, cu aceleași scenarii și aceiași adversari, cifrele sunt aproape aceleași.
+  2. **Pe scenarii noi, cu adversarii cunoscuți, botul merge mai bine decât în dezvoltare.** Singura familie slabă este `eval-everything` (totul departe de valorile implicite): primii 7 în 67% din jocuri, două jocuri fără magazin și unul terminat cu 0,00 din buget.
+  3. **Împotriva adversarilor noi, avantajul scade mult.** Botul rămâne cel mai bun tip din câmp ca rang mediu (9,2, față de 10,3–11,6 pentru adversari; o echipă oarecare dintre 21 ar avea 11) și câștigă de două ori și jumătate mai des decât partea echitabilă, dar este în primii 7 doar în jumătate din jocuri. Portofoliul obținut la licitație scade la partea echitabilă (0,98, față de 1,57 în B1). Adversarii noi cheltuiesc 54–82% din buget pe magazine și le evaluează bine; benchmarkul de dezvoltare supraestima deci avantajul nostru la licitație. Ce rămâne este avantajul din operare: profitul pe client și tick este cu 7–14% peste al lor.
+  4. **Patru defecte pe care scenariile și adversarii de dezvoltare nu le-au putut arăta:**
+     - **Fără magazin într-o piață aglomerată.** În `eval-crowded` (0,7 magazine per echipă) contra adversarilor noi, botul a rămas fără magazin în 29 din 30 de jocuri. Ei plătesc până la 95% din buget când magazinele nu ajung; plafonul nostru, după rezerva de lucru, era de 70–77%, deci pierdeam fiecare rundă. Escaladarea opțională (E13, E20) ducea plafonul doar la 90% și fusese oprită, pentru că pe adversarii de dezvoltare nu prevenea nimic.
+     - **Fără magazin la licitația paralelă, deși rămâneau magazine nevândute.** Cu mai multe runde deschise deodată puneam o singură ofertă decisivă; dacă era bătută, nu mai exista alta. Într-un joc din `eval-everything` am fost singura echipă fără magazin, cu 11 magazine rămase fără cumpărător.
+     - **Faliment prin „preț pentru rating”.** Într-un joc de 1.000 de tick-uri, cu puțin numerar față de cerere și cu o țintă de servire mai strictă decât cea crezută (0,95 în loc de 0,8), botul a coborât prețul până aproape de cost ca să câștige rating, a vândut tot ce avea în fiecare tick, a fost penalizat pentru clienții neserviți, ratingul i-a căzut la minim și a terminat cu 207 credite. Adversarii slabi au terminat acel joc cu milioane.
+     - **Marje mici și contracte scurte.** Unde prețul maxim acceptat de clienți e doar cu 37% peste prețul furnizorilor, contractele de 3 tick-uri (alese când banii nu ajung pentru cele lungi) costă pe unitate mai mult decât se poate încasa.
+- **Ce înseamnă pentru metodă:** B3 rămâne publicat așa cum a ieșit. Reparațiile din E25 au fost construite pe aceste jocuri, care au devenit astfel date de dezvoltare; după ele, B3 nu mai este o evaluare a strategiei curente. Confirmarea de după reparații s-a făcut pe jocuri noi (alt seed), ceea ce verifică doar că nu ne-am potrivit pe un seed, nu și generalizarea la alți adversari.
+- **Limite:** adversarii de evaluare vin de la același fel de autor ca cei de dezvoltare și au o bază comună, deci nu sunt opt echipe independente. Faptul că au scos la iveală patru defecte spune că un al treilea set ar mai putea scoate altele.
+
+## E25 — Reparațiile de după evaluare
+
+- **De la ce am pornit:** cele patru defecte din E24. Pentru fiecare am reluat jocul în care a apărut, pas cu pas, până la mecanism; reparația a fost apoi măsurată pereche (cu și fără ea, pe aceleași jocuri) în cele patru combinații din B3. Aceste jocuri sunt de acum date de dezvoltare.
+- **Cele cinci schimbări**, fiecare cu comutatorul ei în `[strategy.adaptive]`:
+
+| Schimbare | Mecanismul găsit | Ce face acum |
+|---|---|---|
+| Garda de stoc la prețul pentru rating (`rating_within_stock`) | Prețul coborât pentru rating cerea mai multă marfă decât era pe raft: aceeași marfă vândută mai ieftin, clienți neserviți, rating în scădere. Cu numerar puțin și un joc lung: faliment | Prețul coborât pentru rating nu trece sub cel la care cererea ar depăși marfa de pe raft. Același joc de 1.000 de tick-uri: de la 207 credite la locul 1 |
+| Protecția primului magazin (`first_store_protection`) | Rivalii plăteau până la 95% din buget; plafonul nostru era 70–77% | Vezi „Cum a ajuns regula la forma ei” mai jos |
+| Ofertă de siguranță la licitația paralelă (`parallel_safety_bids`) | O singură ofertă decisivă pe lot; bătută, nu mai rămânea nimic, deși existau runde fără niciun ofertant | Fără magazin și cu un DNQ posibil: o ofertă mică, timpurie, și pe a doua alegere |
+| Limita după soldul rivalilor (`cap_at_rival_cash`) | Găsită în timpul reparațiilor: în ultima rundă eram singura echipă fără magazin și ofeream 88–98% din buget, deși niciun rival nu mai avea nici jumătate | Nicio ofertă peste soldul celui mai bogat rival care mai are loc de un magazin, plus un credit. Botul citește clasamentul înaintea fiecărei oferte decisive |
+| Lungimea contractului după marjă (`margin_aware_duration`) | Cu bani puțini alegeam contracte de 3 tick-uri pentru toată cantitatea; unde clienții plătesc doar 37% peste prețul furnizorului, costul lor pe unitate depășește orice preț de vânzare | Lungimea la care unitățile plătibile × ce rămâne din prețul maxim după costul lor este cel mai mare. Cu setările documentate alege la fel ca înainte |
+
+- **Cum a ajuns regula de protecție la forma ei.** Prima versiune ridica plafonul la 90% imediat ce rămâneau mai puține magazine decât echipe fără magazin și licita peste prețurile recente. Elimina rundele fără magazin contra adversarilor de evaluare, dar contra celor de dezvoltare, într-o piață aglomerată, plătea circa 80% din buget unde logica veche lua un magazin cu circa 60%, și cobora de pe locul mediu 2,9 pe 5,4. Urma unui asemenea joc a arătat de ce: după ce rivalii puternici își iau magazinul, prețurile scad (de la 68–88 de mii la 30 de mii în ultimele runde), deci răbdarea era acolo calea ieftină. Contra adversarilor de evaluare prețurile rămân la 95% până la capăt. Regula finală folosește exact acest semn: răbdarea se termină devreme doar dacă *toate* magazinele recente s-au vândut peste tot ce suntem dispuși să plătim; altfel, abia în ultimele trei runde. Versiunile intermediare (plafon ridicat imediat, marjă de 50% peste prețurile recente de la început, trecerea peste rezerve după prima ofertă pierdută la plafon) au fost măsurate și abandonate; codul lor nu a fost păstrat, deci cifrele lor de mai sus nu se pot reproduce din repository.
+- **Ce am mai încercat și nu a contat:** nivelul de încredere al regulii (0,8, 0,9, 0,99 dau același rezultat; 0,5 lasă să scape câteva runde fără magazin); cota plafonului de valoare în scenariul cu buget de zece ori mai mare (0,5 e ușor mai bună contra adversarilor de evaluare, 0,25 contra celor de dezvoltare; a rămas 0,25).
+- **Rezultate pe jocuri noi** (B5: seed 20261207, cod la commit-ul `f05b1dc`, patru turnee de câte 2.520 de jocuri, `experiments/run_confirmation.sh`; tabelele complete sunt în [BENCHMARKS.md](BENCHMARKS.md)). „Înghețată” este strategia evaluată în B3, adică toate cele cinci reparații oprite, pe aceleași jocuri:
+
+| Scenarii | Adversari | Fără magazin: reparată / înghețată | Rang mediu | Primii 7 | Serii în primii 7 | Serii cu un DNQ | Cu cât ajunge mai jos strategia înghețată, în același joc |
+|---|---|---|---|---|---|---|---|
+| de dezvoltare | de dezvoltare | 0 / 0 din 360 | 4,3 / 4,2 | 79% / 79% | 82% / 82% | 0% / 0% | −0,03 ± 0,11 locuri |
+| de evaluare | de dezvoltare | 0 / 0 din 360 | 2,4 / 2,3 | 95% / 96% | 99% / 99% | 0% / 0% | −0,04 ± 0,11 |
+| de dezvoltare | de evaluare | 0 / 9 din 360 | 8,5 / 8,7 | 48% / 49% | 51% / 48% | 0% / 6% | +0,19 ± 0,33 |
+| de evaluare | de evaluare | 3 / 31 din 360 | 9,0 / 10,1 | 52% / 48% | 52% / 44% | 2% / 12% | +1,02 ± 0,37 |
+
+- **Ce se confirmă pe jocuri noi:**
+  1. **Rundele fără magazin aproape dispar.** Contra adversarilor de evaluare: 3 din 720 de jocuri, față de 40 din 720 fără reparații. În piața aglomerată (`eval-crowded`) contra lor: 0 din 30, față de 26 din 30; rang mediu 7,3 față de 16,4; serii în primii 7: 90% față de 0%. Cele trei jocuri rămase sunt toate în `eval-everything`.
+  2. **Limita după soldul rivalilor** are efect semnificativ: fără ea botul ajunge cu 0,60 ± 0,25 locuri mai jos pe scenariile de dezvoltare contra adversarilor de evaluare (mai slab în 73 de jocuri, mai bine în 39). În `scarce`: rang mediu 13,1 în loc de 6,4 și 98% din buget plătit în loc de 40%.
+  3. **Lungimea contractului după marjă** are un efect mic, în aceeași direcție în toate cele patru combinații: fără ea botul iese mai slab în 226 de jocuri și mai bine în 151, din 1.440; diferența de rang rămâne sub 0,05 locuri.
+- **Ce nu se confirmă:**
+  - **Garda de stoc** nu are efect măsurabil pe aceste jocuri: fără ea botul iese mai bine în 118 jocuri și mai slab în 102, din 1.440, cu diferențe de rang între −0,01 și +0,02. Situația pentru care a fost făcută (E24: preț coborât pentru rating cu raftul gol, joc lung, numerar puțin) nu a apărut în ele, deci B5 nici nu o confirmă, nici nu o infirmă. Rămâne pornită pentru că repară un faliment observat și nu are un cost măsurabil.
+  - **Reparațiile nu fac botul mai bun în medie.** Contra adversarilor de dezvoltare diferențele sunt în zgomot. Contra celor de evaluare botul rămâne în primii 7 în circa jumătate din jocuri (48% și 52%). Ce s-a schimbat este coada rezultatelor: rundele fără magazin și seriile compromise de ele.
+- **Ce costă protecția primului magazin** (toate pe jocurile noi):
+  - **Penurie cu licitație paralelă, contra adversarilor de evaluare** (`scarce-parallel`): botul plătește 90% din buget, față de 55%, și este în primii 7 în 30% din jocuri, față de 60%. Fără protecție rămâne însă fără magazin în 7 jocuri din 30 și are un DNQ în jumătate din serii. Ca serii în primii 7, rezultatul este același (40%).
+  - **Piață aglomerată, contra adversarilor de dezvoltare** (`eval-crowded`): rang mediu 3,6 față de 2,9. Reluat cu jocurile păstrate (`experiments/results/E25_crowded_market_protection_cost.json`): din 30 de jocuri, 6 ies mai slab cu protecția, 4 mai bine, 20 identic; diferența de rang este 0,73 ± 0,70. Toate jocurile care diferă au licitație paralelă. Urma unuia dintre ele arată că oferta decisivă a mers în ambele cazuri la cel mai bun magazin al lotului; ofertele timpurii diferite au mutat rivalii între runde, iar cu protecția botul a fost depășit cu 830 de credite și a rămas cu a doua alegere, câștigată prin oferta timpurie. Nu am reglat nimic pe aceste jocuri.
+  - **Un joc terminat cu scor zero** (`eval-everything`, adversari de evaluare: 33 de echipe, 26 de magazine, 1.000 de tick-uri). Adversarii plăteau 95% din buget pe fiecare magazin. Familia conține și trei copii ale strategiei noastre: una a luat un magazin cu 98% din buget, oferta egală a botului a pierdut, iar în runda următoare botul a oferit tot numerarul, a câștigat și nu a mai avut cu ce cumpăra marfă. Ultimele trei magazine s-au vândut apoi tot cu 95%: rămânând la 98%, botul ar fi luat unul dintre ele și ar fi păstrat 2% pentru marfă. Escaladarea la tot numerarul a venit deci din concurența cu echipe care licitează ca noi. Runda este clasificată, cu scor 0; fără magazin ar fi rămas cu bugetul ca scor, dar sub toate echipele clasificate. Comutatorul este `first_store_all_in`. O regulă mai strânsă (tot numerarul doar la ultima șansă) nu a fost încercată: ar fi însemnat reglaj pe jocurile de confirmare.
+- **Limite:**
+  - Reparațiile au fost construite pe scenariile și adversarii din B3. B5 arată doar că țin pe alte jocuri de același fel.
+  - Pentru costurile de mai sus am privit joc cu joc două familii din B5 și nu am schimbat nimic după aceea. Orice reglaj făcut de acum pe aceste jocuri are nevoie de un seed nou pentru confirmare.
+  - Protecția nu poate garanta un magazin: dacă un rival oferă tot bugetul la deschiderea rundei înaintea noastră, câștigă el. Într-o piață aglomerată, contra unor rivali care plătesc aproape tot, magazinul obținut costă în medie 90–97% din buget pe jocurile de confirmare, deci scorul rundei este mic.
+  - Limita după soldul rivalilor depinde de un clasament complet în timpul licitației. Pe serverul local `GET /leaderboard` răspunde în orice fază (E26); pe cel de concurs nu am verificat. Dacă lipsește, botul licitează ca fără ea.
+
+## E26 — Serverul local, după reparații
+
+- **Ce s-a rulat**, cu codul de la commit-ul `f05b1dc`: testele de integrare (2 din 2) și patru meciuri de 50 de tick-uri prin `experiments/local_match.py`, cu harta Default și 3 boți de referință.
+
+| Rulare | Loc și scor | Magazine | Acțiuni trimise / eșuate | Termene ratate | Scrieri incerte | Erori de strategie / preluări | Erori de transport | Întrerupător deschis | Procesor, memorie |
+|---|---|---|---|---|---|---|---|---|---|
+| `SEQUENTIAL`, tick 500 ms | 1, 701.996 | 2 (598 și 718 credite) | 228 / 0 | 0 | 0 | 0 / 0 | 0 | 0 | 1,28 s, 48 MB |
+| `ZONE_PARALLEL`, tick 500 ms | 1, 342.493 | 2 (597 și 717) | 223 / 0 | 0 | 0 | 0 / 0 | 0 | 0 | 1,10 s, 48 MB |
+| rețea 150 ± 100 ms, 3% conexiuni tăiate, tick 2 s (ca în E17) | 1, 671.756 | 2 | 237 / 0 | 0 | 0 | 0 / 0 | 2, reluate | 0 | 2,52 s, 48 MB |
+| aceeași rețea, tick 500 ms | 1, 465.186 | 2 | 75 / 105 | 0 | 73 | 0 / 0 | 179 | de 9 ori | 2,28 s, 49 MB |
+
+  Fișiere: `experiments/results/E26_local_match_*.json`.
+- **Ce arată:**
+  - Codul reparat merge prin tot lanțul real, în ambele moduri de licitație. Citirea clasamentului înaintea ofertei decisive funcționează (54 și 38 de citiri în primele două meciuri).
+  - Cu tick-uri de 2 s, rețeaua degradată din E17 nu costă nicio acțiune; p95 la `POST /contracts` este 245 ms (244 atunci).
+  - Cu tick-uri de 500 ms, aceeași rețea depășește fereastra de decizie (300 ms): cele mai multe scrieri rămân fără răspuns până la termen. Botul nu retrimite nicio plată, întrerupătorul de circuit se deschide și se închide la loc, iar meciul se termină tot pe locul 1 contra boților de referință. Este o limită a rețelei, nu ceva ce botul poate repara.
+- **O confuzie de evitat:** prima rulare cu rețea degradată a fost făcută din greșeală cu tick-uri de 500 ms și părea o regresie față de E17 (care a folosit 2 s). Reluată cu aceeași comandă ca E17, a dat rezultatul din rândul al treilea.
+- **Ce nu arată:** nimic despre adversari care licitează serios pe serverul real (boții de referință nu o fac) și nimic despre serverul de concurs.
+
 ## Neexecutat încă
 
-Limitele de trafic sub încărcare, ratinguri la limite, jocuri de sute sau mii de tick-uri pe serverul real, repornire chiar înaintea termenului unei runde de licitație, licitație `ZONE_PARALLEL` pe serverul real împotriva unor adversari care licitează serios, orice rulare pe serverul de producție.
+Limitele de trafic sub încărcare, ratinguri la limite, jocuri de sute sau mii de tick-uri pe serverul real, repornire chiar înaintea termenului unei runde de licitație, licitație pe serverul real împotriva unor adversari care licitează serios (deci nici protecția primului magazin, nici limita după soldul rivalilor nu au fost văzute lucrând acolo), orice rulare pe serverul de producție.

@@ -12,7 +12,9 @@ uv sync --frozen
 
 if [ ! -f .env ]; then
   cp .env.example .env
-  echo "Created .env from .env.example - set SPICEBOT_URL and SPICEBOT_API_KEY in it."
+  echo "Installed. Created .env from .env.example: set SPICEBOT_URL and SPICEBOT_API_KEY in it,"
+  echo "then run 'make check-config'. 'make test' and the simulator need neither."
+  exit 0
 fi
 
 if uv run spicebot check-config >/dev/null; then

@@ -1,0 +1,2623 @@
+{
+ "created": "2026-12-04T21:49:08+0200",
+ "command": "spicebot benchmark",
+ "seed": 20261206,
+ "games_per_family": 30,
+ "families": [
+  {
+   "name": "eval-lengths",
+   "description": "Default rules with game lengths never used in development; mixed auction modes, half of the maps without geometry.",
+   "map": "organizers",
+   "playing_ticks": [
+    75,
+    120,
+    240,
+    450
+   ],
+   "teams": null,
+   "zone_parallel_share": 0.5,
+   "reveal_share": 0.0,
+   "param_jitter": 0.0,
+   "rules_jitter": 0.0,
+   "clones": 0,
+   "hidden_membership_share": 0.5,
+   "map_spec": {},
+   "rules": {}
+  },
+  {
+   "name": "eval-three-slots",
+   "description": "Three stores allowed per team, exactly as many stores as slots.",
+   "map": "organizers",
+   "playing_ticks": [
+    75,
+    240
+   ],
+   "teams": null,
+   "zone_parallel_share": 0.0,
+   "reveal_share": 0.0,
+   "param_jitter": 0.0,
+   "rules_jitter": 0.0,
+   "clones": 0,
+   "hidden_membership_share": 0.5,
+   "map_spec": {},
+   "rules": {
+    "max_stores_per_team": 3
+   }
+  },
+  {
+   "name": "eval-crowded",
+   "description": "Fewer stores than teams (0.7 per team): at least 30% of the field ends without a store.",
+   "map": "organizers",
+   "playing_ticks": [
+    75,
+    240
+   ],
+   "teams": null,
+   "zone_parallel_share": 0.5,
+   "reveal_share": 0.0,
+   "param_jitter": 0.0,
+   "rules_jitter": 0.0,
+   "clones": 0,
+   "hidden_membership_share": 0.5,
+   "map_spec": {
+    "stores_per_player": 0.7
+   },
+   "rules": {}
+  },
+  {
+   "name": "eval-poor",
+   "description": "A fifth of the usual budget with the usual goods prices: working capital is the limit.",
+   "map": "organizers",
+   "playing_ticks": [
+    75,
+    240
+   ],
+   "teams": null,
+   "zone_parallel_share": 0.0,
+   "reveal_share": 0.0,
+   "param_jitter": 0.0,
+   "rules_jitter": 0.0,
+   "clones": 0,
+   "hidden_membership_share": 0.0,
+   "map_spec": {},
+   "rules": {
+    "starting_balance": 20000
+   }
+  },
+  {
+   "name": "eval-rich",
+   "description": "Ten times the usual budget: money is not the limit, stores and suppliers are.",
+   "map": "organizers",
+   "playing_ticks": [
+    75,
+    240
+   ],
+   "teams": null,
+   "zone_parallel_share": 0.0,
+   "reveal_share": 0.0,
+   "param_jitter": 0.0,
+   "rules_jitter": 0.0,
+   "clones": 0,
+   "hidden_membership_share": 0.0,
+   "map_spec": {},
+   "rules": {
+    "starting_balance": 1000000
+   }
+  },
+  {
+   "name": "eval-tight-supply",
+   "description": "Three suppliers that together cover half of the demand.",
+   "map": "organizers",
+   "playing_ticks": [
+    120,
+    450
+   ],
+   "teams": null,
+   "zone_parallel_share": 0.0,
+   "reveal_share": 0.0,
+   "param_jitter": 0.0,
+   "rules_jitter": 0.0,
+   "clones": 0,
+   "hidden_membership_share": 0.0,
+   "map_spec": {
+    "supplier_capacity_multiplier": 0.5,
+    "supplier_count": 3
+   },
+   "rules": {}
+  },
+  {
+   "name": "eval-dear-goods",
+   "description": "Goods eight times dearer against the same budget, with wide price gaps between suppliers.",
+   "map": "organizers",
+   "playing_ticks": [
+    120,
+    450
+   ],
+   "teams": null,
+   "zone_parallel_share": 0.0,
+   "reveal_share": 0.0,
+   "param_jitter": 0.0,
+   "rules_jitter": 0.0,
+   "clones": 0,
+   "hidden_membership_share": 0.0,
+   "map_spec": {
+    "base_price": 176.0,
+    "supplier_price_variation": 0.4
+   },
+   "rules": {}
+  },
+  {
+   "name": "eval-small-field",
+   "description": "Four to eight teams.",
+   "map": "organizers",
+   "playing_ticks": [
+    75,
+    240
+   ],
+   "teams": [
+    4,
+    8
+   ],
+   "zone_parallel_share": 0.0,
+   "reveal_share": 0.0,
+   "param_jitter": 0.0,
+   "rules_jitter": 0.0,
+   "clones": 0,
+   "hidden_membership_share": 0.5,
+   "map_spec": {},
+   "rules": {}
+  },
+  {
+   "name": "eval-large-field",
+   "description": "Thirty-five to fifty teams, more than in any development scenario.",
+   "map": "organizers",
+   "playing_ticks": [
+    75,
+    240
+   ],
+   "teams": [
+    35,
+    50
+   ],
+   "zone_parallel_share": 0.0,
+   "reveal_share": 0.0,
+   "param_jitter": 0.0,
+   "rules_jitter": 0.0,
+   "clones": 0,
+   "hidden_membership_share": 0.5,
+   "map_spec": {},
+   "rules": {}
+  },
+  {
+   "name": "eval-wrong-beliefs",
+   "description": "Hidden rule parameters up to 70% away from the documented defaults.",
+   "map": "organizers",
+   "playing_ticks": [
+    75,
+    240,
+    450
+   ],
+   "teams": null,
+   "zone_parallel_share": 0.0,
+   "reveal_share": 0.0,
+   "param_jitter": 0.7,
+   "rules_jitter": 0.0,
+   "clones": 0,
+   "hidden_membership_share": 0.5,
+   "map_spec": {},
+   "rules": {}
+  },
+  {
+   "name": "eval-slow-bids",
+   "description": "Short rounds, slow polling and a cooldown as long as the round: one bid attempt per round.",
+   "map": "organizers",
+   "playing_ticks": [
+    120
+   ],
+   "teams": null,
+   "zone_parallel_share": 0.0,
+   "reveal_share": 0.0,
+   "param_jitter": 0.0,
+   "rules_jitter": 0.0,
+   "clones": 0,
+   "hidden_membership_share": 0.0,
+   "map_spec": {},
+   "rules": {
+    "round_duration_s": 3,
+    "bid_cooldown_ms": 3000,
+    "poll_interval_ms": 500
+   }
+  },
+  {
+   "name": "eval-everything",
+   "description": "Far from every default at once: map, hidden parameters, auction settings, 8 to 40 teams, 40 to 1000 ticks, three teams playing our own strategy.",
+   "map": "randomized",
+   "playing_ticks": [
+    40,
+    90,
+    180,
+    360,
+    1000
+   ],
+   "teams": [
+    8,
+    40
+   ],
+   "zone_parallel_share": 0.5,
+   "reveal_share": 0.5,
+   "param_jitter": 0.6,
+   "rules_jitter": 0.7,
+   "clones": 3,
+   "hidden_membership_share": 0.5,
+   "map_spec": {},
+   "rules": {}
+  }
+ ],
+ "contenders": {
+  "current": {
+   "name": "adaptive",
+   "baseline": {
+    "reserve_ticks": 4.0,
+    "share_first": 0.35,
+    "share_next": 0.25,
+    "must_win_share": 1.0,
+    "urgent_markup": 1.5,
+    "safety_rounds": 3,
+    "raise_fraction": 0.02,
+    "min_quality": 0.6,
+    "closed_price_factor": 2.0,
+    "supply_margin": 0.05,
+    "reorder_tolerance": 0.08,
+    "oversupply_tolerance": 0.3,
+    "buffer_ticks": 1.0,
+    "trim_waste_share": 0.5,
+    "max_cash_share": 0.7,
+    "min_duration": 3,
+    "queue_patience_ticks": 2,
+    "min_order_qty": 3,
+    "fair_share_factor": 1.0,
+    "queue_premium": 1,
+    "contention_factor": 1.5
+   },
+   "adaptive": {
+    "min_quality": 0.85,
+    "quality_slack_full": 1.3,
+    "quality_relax_share": 0.06,
+    "quality_loss_decay": 1.0,
+    "snipe_markup": 1.2,
+    "snipe_memory": 5,
+    "snipe_quality_band": 1.0,
+    "parallel_select": true,
+    "estimate_unseen_stores": true,
+    "unseen_store_threshold": 0.5,
+    "max_reserve_share": 0.3,
+    "value_bid_share": 0.25,
+    "first_store_cover": 1.0,
+    "loss_escalation": 0.34,
+    "last_resort_reserve_share": 0.1,
+    "first_store_protection": true,
+    "first_store_confidence": 0.99,
+    "bootstrap_reserve_share": 0.02,
+    "first_store_all_in": true,
+    "cap_at_rival_cash": true,
+    "parallel_safety_bids": true,
+    "roll_contracts": true,
+    "min_roll_duration": 3,
+    "contract_budget": 5000,
+    "roll_budget_share": 0.6,
+    "cash_aware_duration": true,
+    "margin_aware_duration": true,
+    "rating_weight": 0.5,
+    "assumed_ticks": 150,
+    "rival_price_memory": 0.7,
+    "rating_within_stock": true,
+    "rival_reading_tolerance": 0.03,
+    "rival_reading_units": 2.0,
+    "min_margin": 0.05,
+    "learn_demand": true,
+    "demand_min_spread": 2.0,
+    "demand_memory": 800,
+    "initial_markup": 0.6,
+    "initial_supply_share": 0.6,
+    "sold_out_step": 0.08
+   }
+  }
+ },
+ "scenario_file": "holdout.toml",
+ "opponent_groups": [
+  "holdout"
+ ],
+ "opponents": [
+  "bandit_pricer",
+  "kelly_bidder",
+  "minimax_regret",
+  "pid_controller",
+  "scoreboard_gambler",
+  "supply_ladder",
+  "tit_for_tat",
+  "zone_diversifier"
+ ],
+ "simulation": {
+  "teams": 21,
+  "playing_ticks": 300,
+  "starting_balance": 100000,
+  "round_duration_s": 10,
+  "poll_interval_ms": 250,
+  "bid_cooldown_ms": 500,
+  "max_stores_per_team": 2,
+  "min_bid": 1,
+  "max_bid": 1000000,
+  "max_live_contracts": 256,
+  "max_total_contracts": 5000,
+  "workers": 0,
+  "seed": 1,
+  "games_per_family": 30,
+  "rounds_per_series": 3,
+  "finalists": 7
+ },
+ "beliefs": {
+  "demand_per_customer": 1.5,
+  "demand_elasticity_k": 3.0,
+  "fulfillment_target": 0.8,
+  "fulfillment_reward_scale": 0.02,
+  "stockout_penalty_scale": 0.05,
+  "rating_delta_scale": 0.05,
+  "initial_rating": 3.0,
+  "min_rating": 0.5,
+  "max_rating": 5.0,
+  "contract_cancel_penalty_percent": 20,
+  "max_contract_duration_fraction": 0.1
+ },
+ "git": {
+  "commit": "f05b1dc23262db77b488547fec5ae02ae4a42e65",
+  "uncommitted_changes": false,
+  "checked_paths": [
+   "src",
+   "config",
+   "experiments/scenarios",
+   "pyproject.toml",
+   "uv.lock"
+  ]
+ },
+ "python": "3.12.13",
+ "wall_s": 147.8,
+ "workers": 12,
+ "process": {
+  "cpu_s": 1323.31,
+  "max_rss_mb": 55.0
+ },
+ "summary": {
+  "games_played": 360,
+  "games_failed": 0,
+  "failures": [],
+  "wall_s_total": 1400.1031616199616,
+  "contenders": {
+   "current": {
+    "by_family": {
+     "all": {
+      "games": 360,
+      "win_rate": 0.1527777777777778,
+      "top3_rate": 0.3,
+      "top5_rate": 0.4444444444444444,
+      "finalist_rate": 0.55,
+      "dnq_rate": 0.002777777777777778,
+      "rank": {
+       "n": 360,
+       "mean": 8.286111111111111,
+       "median": 6.0,
+       "min": 1,
+       "max": 42,
+       "sd": 6.554152090507432,
+       "ci95": 0.6770509254138127
+      },
+      "rank_percentile": {
+       "n": 360,
+       "mean": 0.6239973241537314,
+       "median": 0.6666666666666666,
+       "min": 0.0,
+       "max": 1.0,
+       "sd": 0.30598066235623295,
+       "ci95": 0.03160812989174621
+      },
+      "score": {
+       "n": 360,
+       "mean": 1493604.9055555556,
+       "median": 655886.0,
+       "min": 0,
+       "max": 43602135,
+       "sd": 3343198.088859329,
+       "ci95": 345355.9405773042
+      },
+      "multiple": {
+       "n": 360,
+       "mean": 17.550876108738656,
+       "median": 5.961055,
+       "min": 0.0,
+       "max": 638.8310403938289,
+       "sd": 50.51560070500169,
+       "ci95": 5.218315616247486
+      },
+      "stores_mean": 1.9388888888888889,
+      "portfolio_mean": 1.0736239117444077,
+      "efficiency_mean": 19.506261874518437,
+      "paid_share_mean": 0.33202808338751816,
+      "wasted_share": 0.004743070243444425,
+      "short_store_tick_share": 0.003941264425104474,
+      "rejected_actions": 0,
+      "refused_bids": 1402,
+      "agent_errors": 0,
+      "decision_ms_mean": 3.50036313583815,
+      "decision_ms_max": 45.448042001225986,
+      "decision_ms": {
+       "n": 69200,
+       "mean": 3.5003631470528824,
+       "p50": 2.828083001077175,
+       "p95": 8.166667001205496,
+       "p99": 12.696582998614758,
+       "max": 45.448042001225986
+      },
+      "series": {
+       "series": 120,
+       "series_len": 3,
+       "win_rate": 0.10833333333333334,
+       "top3_rate": 0.3416666666666667,
+       "finalist_rate": 0.6583333333333333,
+       "with_dnq_rate": 0.008333333333333333,
+       "rank": {
+        "n": 120,
+        "mean": 7.175,
+        "median": 5.0,
+        "min": 1,
+        "max": 23,
+        "sd": 5.859220271066275,
+        "ci95": 1.048347523205814
+       },
+       "rank_percentile": {
+        "n": 120,
+        "mean": 0.6615260326428305,
+        "median": 0.75,
+        "min": 0.0,
+        "max": 1.0,
+        "sd": 0.30447081015366934,
+        "ci95": 0.05447674006885897
+       }
+      },
+      "stores_owned_share": 0.6993368072003789
+     },
+     "eval-lengths": {
+      "games": 30,
+      "win_rate": 0.3333333333333333,
+      "top3_rate": 0.5666666666666667,
+      "top5_rate": 0.6666666666666666,
+      "finalist_rate": 0.7,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 30,
+       "mean": 6.0,
+       "median": 3.0,
+       "min": 1,
+       "max": 19,
+       "sd": 6.214554662658654,
+       "ci95": 2.2238498254102077
+      },
+      "rank_percentile": {
+       "n": 30,
+       "mean": 0.75,
+       "median": 0.9,
+       "min": 0.1,
+       "max": 1.0,
+       "sd": 0.31072773313293267,
+       "ci95": 0.11119249127051038
+      },
+      "score": {
+       "n": 30,
+       "mean": 1054520.8666666667,
+       "median": 964403.5,
+       "min": 208940,
+       "max": 3991306,
+       "sd": 759398.7516805072,
+       "ci95": 271747.35327196296
+      },
+      "multiple": {
+       "n": 30,
+       "mean": 10.545208666666667,
+       "median": 9.644034999999999,
+       "min": 2.0894,
+       "max": 39.91306,
+       "sd": 7.593987516805072,
+       "ci95": 2.7174735327196293
+      },
+      "stores_mean": 2.0,
+      "portfolio_mean": 1.5067868117609227,
+      "efficiency_mean": 9.924900946029064,
+      "paid_share_mean": 0.17692833333333333,
+      "wasted_share": 0.007784580095950377,
+      "short_store_tick_share": 0.0035211267605633804,
+      "rejected_actions": 0,
+      "refused_bids": 32,
+      "agent_errors": 0,
+      "decision_ms_mean": 2.987495305164319,
+      "decision_ms_max": 31.17183300491888,
+      "decision_ms": {
+       "n": 6390,
+       "mean": 2.9874953760097607,
+       "p50": 2.511582999431994,
+       "p95": 5.741041000874247,
+       "p99": 7.5849999993806705,
+       "max": 31.17183300491888
+      },
+      "series": {
+       "series": 10,
+       "series_len": 3,
+       "win_rate": 0.4,
+       "top3_rate": 0.7,
+       "finalist_rate": 0.9,
+       "with_dnq_rate": 0.0,
+       "rank": {
+        "n": 10,
+        "mean": 3.2,
+        "median": 2.0,
+        "min": 1,
+        "max": 11,
+        "sd": 3.190262963734773,
+        "ci95": 1.9773454708550833
+       },
+       "rank_percentile": {
+        "n": 10,
+        "mean": 0.89,
+        "median": 0.95,
+        "min": 0.5,
+        "max": 1.0,
+        "sd": 0.15951314818673865,
+        "ci95": 0.09886727354275415
+       }
+      },
+      "stores_owned_share": 0.6253968253968254
+     },
+     "eval-three-slots": {
+      "games": 30,
+      "win_rate": 0.4666666666666667,
+      "top3_rate": 0.5666666666666667,
+      "top5_rate": 0.6333333333333333,
+      "finalist_rate": 0.6333333333333333,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 30,
+       "mean": 5.966666666666667,
+       "median": 2.0,
+       "min": 1,
+       "max": 21,
+       "sd": 6.594058628447453,
+       "ci95": 2.3596535754573345
+      },
+      "rank_percentile": {
+       "n": 30,
+       "mean": 0.7516666666666667,
+       "median": 0.95,
+       "min": 0.0,
+       "max": 1.0,
+       "sd": 0.3297029314223726,
+       "ci95": 0.11798267877286671
+      },
+      "score": {
+       "n": 30,
+       "mean": 526458.2,
+       "median": 403876.0,
+       "min": 200103,
+       "max": 1354455,
+       "sd": 331096.69868790236,
+       "ci95": 118481.4319834121
+      },
+      "multiple": {
+       "n": 30,
+       "mean": 5.264582,
+       "median": 4.03876,
+       "min": 2.00103,
+       "max": 13.54455,
+       "sd": 3.3109669868790235,
+       "ci95": 1.184814319834121
+      },
+      "stores_mean": 3.0,
+      "portfolio_mean": 1.1366015030627095,
+      "efficiency_mean": 9.671192439799096,
+      "paid_share_mean": 0.4549746666666667,
+      "wasted_share": 0.0011072624694037326,
+      "short_store_tick_share": 0.004615384615384616,
+      "rejected_actions": 0,
+      "refused_bids": 357,
+      "agent_errors": 0,
+      "decision_ms_mean": 4.604784871794871,
+      "decision_ms_max": 21.573791003902443,
+      "decision_ms": {
+       "n": 3900,
+       "mean": 4.60478506353236,
+       "p50": 3.8579999963985756,
+       "p95": 8.662667001772206,
+       "p99": 11.318582997773774,
+       "max": 21.573791003902443
+      },
+      "series": {
+       "series": 10,
+       "series_len": 3,
+       "win_rate": 0.3,
+       "top3_rate": 0.6,
+       "finalist_rate": 0.8,
+       "with_dnq_rate": 0.0,
+       "rank": {
+        "n": 10,
+        "mean": 4.7,
+        "median": 2.0,
+        "min": 1,
+        "max": 19,
+        "sd": 5.735852159879995,
+        "ci95": 3.5551180008545424
+       },
+       "rank_percentile": {
+        "n": 10,
+        "mean": 0.8150000000000001,
+        "median": 0.95,
+        "min": 0.1,
+        "max": 1.0,
+        "sd": 0.2867926079939997,
+        "ci95": 0.1777559000427271
+       }
+      },
+      "stores_owned_share": 1.0
+     },
+     "eval-crowded": {
+      "games": 30,
+      "win_rate": 0.1,
+      "top3_rate": 0.2,
+      "top5_rate": 0.26666666666666666,
+      "finalist_rate": 0.4666666666666667,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 30,
+       "mean": 8.633333333333333,
+       "median": 8.0,
+       "min": 1,
+       "max": 15,
+       "sd": 4.766863592106148,
+       "ci95": 1.705800229058473
+      },
+      "rank_percentile": {
+       "n": 30,
+       "mean": 0.6183333333333334,
+       "median": 0.65,
+       "min": 0.3,
+       "max": 1.0,
+       "sd": 0.2383431796053074,
+       "ci95": 0.08529001145292366
+      },
+      "score": {
+       "n": 30,
+       "mean": 674347.0666666667,
+       "median": 567184.5,
+       "min": 174974,
+       "max": 1530544,
+       "sd": 426252.5508876191,
+       "ci95": 152532.51637930822
+      },
+      "multiple": {
+       "n": 30,
+       "mean": 6.743470666666667,
+       "median": 5.671845,
+       "min": 1.74974,
+       "max": 15.30544,
+       "sd": 4.262525508876191,
+       "ci95": 1.5253251637930825
+      },
+      "stores_mean": 1.0,
+      "portfolio_mean": 1.501004874117329,
+      "efficiency_mean": 8.505173068266005,
+      "paid_share_mean": 0.98,
+      "wasted_share": 0.00032337911941942,
+      "short_store_tick_share": 0.0033862433862433864,
+      "rejected_actions": 0,
+      "refused_bids": 171,
+      "agent_errors": 0,
+      "decision_ms_mean": 1.2903195767195765,
+      "decision_ms_max": 9.97562500560889,
+      "decision_ms": {
+       "n": 4725,
+       "mean": 1.2903196973835178,
+       "p50": 1.0537079942878336,
+       "p95": 2.5203330005751923,
+       "p99": 3.3740840008249506,
+       "max": 9.97562500560889
+      },
+      "series": {
+       "series": 10,
+       "series_len": 3,
+       "win_rate": 0.0,
+       "top3_rate": 0.5,
+       "finalist_rate": 0.9,
+       "with_dnq_rate": 0.0,
+       "rank": {
+        "n": 10,
+        "mean": 4.6,
+        "median": 4.0,
+        "min": 2,
+        "max": 8,
+        "sd": 2.270584848790187,
+        "ci95": 1.407323069597817
+       },
+       "rank_percentile": {
+        "n": 10,
+        "mean": 0.82,
+        "median": 0.8500000000000001,
+        "min": 0.65,
+        "max": 0.95,
+        "sd": 0.11352924243950933,
+        "ci95": 0.07036615347989085
+       }
+      },
+      "stores_owned_share": 0.9977777777777778
+     },
+     "eval-poor": {
+      "games": 30,
+      "win_rate": 0.03333333333333333,
+      "top3_rate": 0.16666666666666666,
+      "top5_rate": 0.3333333333333333,
+      "finalist_rate": 0.5,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 30,
+       "mean": 9.8,
+       "median": 7.5,
+       "min": 1,
+       "max": 21,
+       "sd": 6.271995777619972,
+       "ci95": 2.2444048644133483
+      },
+      "rank_percentile": {
+       "n": 30,
+       "mean": 0.56,
+       "median": 0.675,
+       "min": 0.0,
+       "max": 1.0,
+       "sd": 0.3135997888809986,
+       "ci95": 0.11222024322066738
+      },
+      "score": {
+       "n": 30,
+       "mean": 435929.73333333334,
+       "median": 263190.5,
+       "min": 168772,
+       "max": 1036735,
+       "sd": 295306.1782966999,
+       "ci95": 105673.95874618008
+      },
+      "multiple": {
+       "n": 30,
+       "mean": 21.796486666666667,
+       "median": 13.159524999999999,
+       "min": 8.4386,
+       "max": 51.83675,
+       "sd": 14.765308914834995,
+       "ci95": 5.283697937309005
+      },
+      "stores_mean": 2.0,
+      "portfolio_mean": 0.9382338685872311,
+      "efficiency_mean": 9.648533739087389,
+      "paid_share_mean": 0.26633333333333337,
+      "wasted_share": 0.0011871287383577345,
+      "short_store_tick_share": 0.005412054120541206,
+      "rejected_actions": 0,
+      "refused_bids": 104,
+      "agent_errors": 0,
+      "decision_ms_mean": 3.0558474784747847,
+      "decision_ms_max": 14.6390829977463,
+      "decision_ms": {
+       "n": 4065,
+       "mean": 3.0558474871106154,
+       "p50": 2.5889579992508516,
+       "p95": 5.643832999339793,
+       "p99": 7.329624997510109,
+       "max": 14.6390829977463
+      },
+      "series": {
+       "series": 10,
+       "series_len": 3,
+       "win_rate": 0.0,
+       "top3_rate": 0.1,
+       "finalist_rate": 0.4,
+       "with_dnq_rate": 0.0,
+       "rank": {
+        "n": 10,
+        "mean": 10.6,
+        "median": 10.0,
+        "min": 2,
+        "max": 21,
+        "sd": 6.586180818788517,
+        "ci95": 4.082157163940544
+       },
+       "rank_percentile": {
+        "n": 10,
+        "mean": 0.52,
+        "median": 0.55,
+        "min": 0.0,
+        "max": 0.95,
+        "sd": 0.3293090409394258,
+        "ci95": 0.2041078581970272
+       }
+      },
+      "stores_owned_share": 0.6666666666666666
+     },
+     "eval-rich": {
+      "games": 30,
+      "win_rate": 0.06666666666666667,
+      "top3_rate": 0.13333333333333333,
+      "top5_rate": 0.16666666666666666,
+      "finalist_rate": 0.26666666666666666,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 30,
+       "mean": 11.366666666666667,
+       "median": 11.0,
+       "min": 1,
+       "max": 21,
+       "sd": 6.071319423340357,
+       "ci95": 2.17259375329541
+      },
+      "rank_percentile": {
+       "n": 30,
+       "mean": 0.48166666666666663,
+       "median": 0.5,
+       "min": 0.0,
+       "max": 1.0,
+       "sd": 0.30356597116701783,
+       "ci95": 0.10862968766477049
+      },
+      "score": {
+       "n": 30,
+       "mean": 1351791.0333333334,
+       "median": 1420185.5,
+       "min": 1056286,
+       "max": 1800945,
+       "sd": 235328.82388391154,
+       "ci95": 84211.3381112875
+      },
+      "multiple": {
+       "n": 30,
+       "mean": 1.3517910333333334,
+       "median": 1.4201855,
+       "min": 1.056286,
+       "max": 1.800945,
+       "sd": 0.23532882388391152,
+       "ci95": 0.0842113381112875
+      },
+      "stores_mean": 2.0,
+      "portfolio_mean": 0.8256253600904643,
+      "efficiency_mean": 9.85339107494278,
+      "paid_share_mean": 0.08270983333333333,
+      "wasted_share": 0.0018030428881100464,
+      "short_store_tick_share": 0.004192229038854806,
+      "rejected_actions": 0,
+      "refused_bids": 9,
+      "agent_errors": 0,
+      "decision_ms_mean": 2.9907411042944787,
+      "decision_ms_max": 28.98562500195112,
+      "decision_ms": {
+       "n": 4890,
+       "mean": 2.990741248715777,
+       "p50": 2.5098749974858947,
+       "p95": 5.421583999122959,
+       "p99": 6.650374998571351,
+       "max": 28.98562500195112
+      },
+      "series": {
+       "series": 10,
+       "series_len": 3,
+       "win_rate": 0.0,
+       "top3_rate": 0.2,
+       "finalist_rate": 0.4,
+       "with_dnq_rate": 0.0,
+       "rank": {
+        "n": 10,
+        "mean": 11.2,
+        "median": 11.5,
+        "min": 2,
+        "max": 21,
+        "sd": 6.844300142778986,
+        "ci95": 4.242141178435458
+       },
+       "rank_percentile": {
+        "n": 10,
+        "mean": 0.49000000000000005,
+        "median": 0.47500000000000003,
+        "min": 0.0,
+        "max": 0.95,
+        "sd": 0.34221500713894926,
+        "ci95": 0.21210705892177287
+       }
+      },
+      "stores_owned_share": 0.6666666666666666
+     },
+     "eval-tight-supply": {
+      "games": 30,
+      "win_rate": 0.0,
+      "top3_rate": 0.1,
+      "top5_rate": 0.23333333333333334,
+      "finalist_rate": 0.36666666666666664,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 30,
+       "mean": 11.0,
+       "median": 10.0,
+       "min": 2,
+       "max": 21,
+       "sd": 6.181172748898395,
+       "ci95": 2.211904260986473
+      },
+      "rank_percentile": {
+       "n": 30,
+       "mean": 0.5,
+       "median": 0.55,
+       "min": 0.0,
+       "max": 0.95,
+       "sd": 0.30905863744491974,
+       "ci95": 0.11059521304932364
+      },
+      "score": {
+       "n": 30,
+       "mean": 847064.2666666667,
+       "median": 835798.0,
+       "min": 386122,
+       "max": 1669796,
+       "sd": 425917.27664183266,
+       "ci95": 152412.5400312946
+      },
+      "multiple": {
+       "n": 30,
+       "mean": 8.470642666666667,
+       "median": 8.35798,
+       "min": 3.86122,
+       "max": 16.69796,
+       "sd": 4.2591727664183265,
+       "ci95": 1.524125400312946
+      },
+      "stores_mean": 2.0,
+      "portfolio_mean": 0.9256077462901575,
+      "efficiency_mean": 9.183913721326258,
+      "paid_share_mean": 0.340929,
+      "wasted_share": 0.0020363312773376586,
+      "short_store_tick_share": 0.0023085585585585584,
+      "rejected_actions": 0,
+      "refused_bids": 54,
+      "agent_errors": 0,
+      "decision_ms_mean": 3.307242454954955,
+      "decision_ms_max": 21.629999995639082,
+      "decision_ms": {
+       "n": 8880,
+       "mean": 3.3072425659631812,
+       "p50": 2.8389169965521432,
+       "p95": 6.229708000319079,
+       "p99": 8.232542000769172,
+       "max": 21.629999995639082
+      },
+      "series": {
+       "series": 10,
+       "series_len": 3,
+       "win_rate": 0.0,
+       "top3_rate": 0.0,
+       "finalist_rate": 0.2,
+       "with_dnq_rate": 0.0,
+       "rank": {
+        "n": 10,
+        "mean": 13.2,
+        "median": 12.5,
+        "min": 6,
+        "max": 21,
+        "sd": 5.493430419854044,
+        "ci95": 3.4048634497011934
+       },
+       "rank_percentile": {
+        "n": 10,
+        "mean": 0.39,
+        "median": 0.425,
+        "min": 0.0,
+        "max": 0.75,
+        "sd": 0.2746715209927022,
+        "ci95": 0.17024317248505966
+       }
+      },
+      "stores_owned_share": 0.6666666666666666
+     },
+     "eval-dear-goods": {
+      "games": 30,
+      "win_rate": 0.0,
+      "top3_rate": 0.13333333333333333,
+      "top5_rate": 0.23333333333333334,
+      "finalist_rate": 0.4,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 30,
+       "mean": 10.9,
+       "median": 10.5,
+       "min": 2,
+       "max": 21,
+       "sd": 6.171961069893091,
+       "ci95": 2.208607903989121
+      },
+      "rank_percentile": {
+       "n": 30,
+       "mean": 0.505,
+       "median": 0.525,
+       "min": 0.0,
+       "max": 0.95,
+       "sd": 0.3085980534946545,
+       "ci95": 0.11043039519945605
+      },
+      "score": {
+       "n": 30,
+       "mean": 6854955.033333333,
+       "median": 4411537.5,
+       "min": 1597078,
+       "max": 15605632,
+       "sd": 4614895.311527084,
+       "ci95": 1651419.0782635
+      },
+      "multiple": {
+       "n": 30,
+       "mean": 68.54955033333334,
+       "median": 44.115375,
+       "min": 15.97078,
+       "max": 156.05632,
+       "sd": 46.14895311527083,
+       "ci95": 16.514190782634998
+      },
+      "stores_mean": 2.0,
+      "portfolio_mean": 0.9174653644157291,
+      "efficiency_mean": 89.57819714064684,
+      "paid_share_mean": 0.23778566666666665,
+      "wasted_share": 0.0013812044480006269,
+      "short_store_tick_share": 0.001917989417989418,
+      "rejected_actions": 0,
+      "refused_bids": 101,
+      "agent_errors": 0,
+      "decision_ms_mean": 7.870712037037037,
+      "decision_ms_max": 45.448042001225986,
+      "decision_ms": {
+       "n": 7560,
+       "mean": 7.8707121412653045,
+       "p50": 6.65791699429974,
+       "p95": 13.454457999614533,
+       "p99": 17.408040999725927,
+       "max": 45.448042001225986
+      },
+      "series": {
+       "series": 10,
+       "series_len": 3,
+       "win_rate": 0.0,
+       "top3_rate": 0.0,
+       "finalist_rate": 0.5,
+       "with_dnq_rate": 0.0,
+       "rank": {
+        "n": 10,
+        "mean": 10.4,
+        "median": 8.0,
+        "min": 5,
+        "max": 20,
+        "sd": 5.796550698475776,
+        "ci95": 3.5927393448453784
+       },
+       "rank_percentile": {
+        "n": 10,
+        "mean": 0.53,
+        "median": 0.6499999999999999,
+        "min": 0.05,
+        "max": 0.8,
+        "sd": 0.28982753492378877,
+        "ci95": 0.1796369672422689
+       }
+      },
+      "stores_owned_share": 0.6666666666666666
+     },
+     "eval-small-field": {
+      "games": 30,
+      "win_rate": 0.13333333333333333,
+      "top3_rate": 0.5666666666666667,
+      "top5_rate": 0.9,
+      "finalist_rate": 1.0,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 30,
+       "mean": 3.433333333333333,
+       "median": 3.0,
+       "min": 1,
+       "max": 7,
+       "sd": 1.6750364552560584,
+       "ci95": 0.5994040974423275
+      },
+      "rank_percentile": {
+       "n": 30,
+       "mean": 0.4942063492063492,
+       "median": 0.5,
+       "min": 0.0,
+       "max": 1.0,
+       "sd": 0.2951928585327315,
+       "ci95": 0.10563340778943481
+      },
+      "score": {
+       "n": 30,
+       "mean": 596926.4666666667,
+       "median": 620467.5,
+       "min": 248711,
+       "max": 1137990,
+       "sd": 274967.63254730776,
+       "ci95": 98395.90362090207
+      },
+      "multiple": {
+       "n": 30,
+       "mean": 5.969264666666667,
+       "median": 6.204675,
+       "min": 2.48711,
+       "max": 11.3799,
+       "sd": 2.7496763254730774,
+       "ci95": 0.9839590362090207
+      },
+      "stores_mean": 2.0,
+      "portfolio_mean": 0.8782779803473685,
+      "efficiency_mean": 9.710379589855224,
+      "paid_share_mean": 0.18955433333333332,
+      "wasted_share": 0.0008034090798595919,
+      "short_store_tick_share": 0.0032497678737233053,
+      "rejected_actions": 0,
+      "refused_bids": 10,
+      "agent_errors": 0,
+      "decision_ms_mean": 1.8327842154131848,
+      "decision_ms_max": 16.288209000776988,
+      "decision_ms": {
+       "n": 5385,
+       "mean": 1.8327843409691857,
+       "p50": 1.5706670019426383,
+       "p95": 3.6927499968442135,
+       "p99": 4.701291996752843,
+       "max": 16.288209000776988
+      },
+      "series": {
+       "series": 10,
+       "series_len": 3,
+       "win_rate": 0.0,
+       "top3_rate": 0.4,
+       "finalist_rate": 1.0,
+       "with_dnq_rate": 0.0,
+       "rank": {
+        "n": 10,
+        "mean": 4.0,
+        "median": 4.5,
+        "min": 2,
+        "max": 7,
+        "sd": 1.699673171197595,
+        "ci95": 1.0534683457776772
+       },
+       "rank_percentile": {
+        "n": 10,
+        "mean": 0.3576190476190476,
+        "median": 0.3333333333333333,
+        "min": 0.0,
+        "max": 0.8333333333333334,
+        "sd": 0.2881068256010675,
+        "ci95": 0.17857046055469547
+       }
+      },
+      "stores_owned_share": 0.6666666666666666
+     },
+     "eval-large-field": {
+      "games": 30,
+      "win_rate": 0.2,
+      "top3_rate": 0.23333333333333334,
+      "top5_rate": 0.3333333333333333,
+      "finalist_rate": 0.4,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 30,
+       "mean": 11.3,
+       "median": 10.0,
+       "min": 1,
+       "max": 42,
+       "sd": 9.281609551261514,
+       "ci95": 3.321381321838471
+      },
+      "rank_percentile": {
+       "n": 30,
+       "mean": 0.7549089687750202,
+       "median": 0.785482374768089,
+       "min": 0.08888888888888889,
+       "max": 1.0,
+       "sd": 0.21862245402263575,
+       "ci95": 0.07823304043495131
+      },
+      "score": {
+       "n": 30,
+       "mean": 712288.8666666667,
+       "median": 680427.0,
+       "min": 252080,
+       "max": 1489020,
+       "sd": 389768.8445051479,
+       "ci95": 139476.98972081943
+      },
+      "multiple": {
+       "n": 30,
+       "mean": 7.122888666666666,
+       "median": 6.80427,
+       "min": 2.5208,
+       "max": 14.8902,
+       "sd": 3.897688445051479,
+       "ci95": 1.3947698972081943
+      },
+      "stores_mean": 2.0,
+      "portfolio_mean": 1.1083481996756523,
+      "efficiency_mean": 9.848015623619155,
+      "paid_share_mean": 0.28150933333333333,
+      "wasted_share": 0.0027633301244537403,
+      "short_store_tick_share": 0.004352126607319486,
+      "rejected_actions": 0,
+      "refused_bids": 60,
+      "agent_errors": 0,
+      "decision_ms_mean": 4.4347337289812065,
+      "decision_ms_max": 21.42666700092377,
+      "decision_ms": {
+       "n": 5055,
+       "mean": 4.434733788190828,
+       "p50": 3.7286250008037314,
+       "p95": 8.077667000179645,
+       "p99": 10.71770900307456,
+       "max": 21.42666700092377
+      },
+      "series": {
+       "series": 10,
+       "series_len": 3,
+       "win_rate": 0.2,
+       "top3_rate": 0.4,
+       "finalist_rate": 0.5,
+       "with_dnq_rate": 0.0,
+       "rank": {
+        "n": 10,
+        "mean": 9.0,
+        "median": 6.5,
+        "min": 1,
+        "max": 23,
+        "sd": 8.192137151629671,
+        "ci95": 5.077539211512249
+       },
+       "rank_percentile": {
+        "n": 10,
+        "mean": 0.8071478046670251,
+        "median": 0.8796382189239332,
+        "min": 0.40540540540540543,
+        "max": 1.0,
+        "sd": 0.20519631998914112,
+        "ci95": 0.12718199677548295
+       }
+      },
+      "stores_owned_share": 0.6666666666666666
+     },
+     "eval-wrong-beliefs": {
+      "games": 30,
+      "win_rate": 0.23333333333333334,
+      "top3_rate": 0.3333333333333333,
+      "top5_rate": 0.5,
+      "finalist_rate": 0.5333333333333333,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 30,
+       "mean": 7.266666666666667,
+       "median": 5.5,
+       "min": 1,
+       "max": 21,
+       "sd": 5.865935168606865,
+       "ci95": 2.0990979416364484
+      },
+      "rank_percentile": {
+       "n": 30,
+       "mean": 0.6866666666666668,
+       "median": 0.775,
+       "min": 0.0,
+       "max": 1.0,
+       "sd": 0.29329675843034325,
+       "ci95": 0.10495489708182242
+      },
+      "score": {
+       "n": 30,
+       "mean": 777521.9666666667,
+       "median": 464478.0,
+       "min": 64376,
+       "max": 3261600,
+       "sd": 837300.3233139758,
+       "ci95": 299624.07266381645
+      },
+      "multiple": {
+       "n": 30,
+       "mean": 7.775219666666667,
+       "median": 4.64478,
+       "min": 0.64376,
+       "max": 32.616,
+       "sd": 8.373003233139759,
+       "ci95": 2.996240726638164
+      },
+      "stores_mean": 1.8333333333333333,
+      "portfolio_mean": 1.052871796364482,
+      "efficiency_mean": 9.373519875187807,
+      "paid_share_mean": 0.25393,
+      "wasted_share": 0.007613123814039269,
+      "short_store_tick_share": 0.005233494363929146,
+      "rejected_actions": 0,
+      "refused_bids": 30,
+      "agent_errors": 0,
+      "decision_ms_mean": 2.9690203703703704,
+      "decision_ms_max": 34.92095800174866,
+      "decision_ms": {
+       "n": 7020,
+       "mean": 2.969020512564462,
+       "p50": 3.0559170045307837,
+       "p95": 7.4754999950528145,
+       "p99": 10.487125000508968,
+       "max": 34.92095800174866
+      },
+      "series": {
+       "series": 10,
+       "series_len": 3,
+       "win_rate": 0.1,
+       "top3_rate": 0.1,
+       "finalist_rate": 0.6,
+       "with_dnq_rate": 0.0,
+       "rank": {
+        "n": 10,
+        "mean": 7.1,
+        "median": 6.0,
+        "min": 1,
+        "max": 13,
+        "sd": 3.6953424138441564,
+        "ci95": 2.2903969573465255
+       },
+       "rank_percentile": {
+        "n": 10,
+        "mean": 0.6950000000000001,
+        "median": 0.75,
+        "min": 0.4,
+        "max": 1.0,
+        "sd": 0.18476712069220783,
+        "ci95": 0.11451984786732627
+       }
+      },
+      "stores_owned_share": 0.6444444444444445
+     },
+     "eval-slow-bids": {
+      "games": 30,
+      "win_rate": 0.13333333333333333,
+      "top3_rate": 0.26666666666666666,
+      "top5_rate": 0.5666666666666667,
+      "finalist_rate": 0.6666666666666666,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 30,
+       "mean": 6.033333333333333,
+       "median": 5.0,
+       "min": 1,
+       "max": 14,
+       "sd": 3.917100734078655,
+       "ci95": 1.401716495622284
+      },
+      "rank_percentile": {
+       "n": 30,
+       "mean": 0.7483333333333333,
+       "median": 0.8,
+       "min": 0.35,
+       "max": 1.0,
+       "sd": 0.19585503670393276,
+       "ci95": 0.07008582478111419
+      },
+      "score": {
+       "n": 30,
+       "mean": 505645.6,
+       "median": 494737.0,
+       "min": 375411,
+       "max": 765603,
+       "sd": 84430.17898080658,
+       "ci95": 30212.951527164383
+      },
+      "multiple": {
+       "n": 30,
+       "mean": 5.056456,
+       "median": 4.947369999999999,
+       "min": 3.75411,
+       "max": 7.65603,
+       "sd": 0.8443017898080659,
+       "ci95": 0.30212951527164383
+      },
+      "stores_mean": 2.0,
+      "portfolio_mean": 1.0727838740611018,
+      "efficiency_mean": 10.232393382291134,
+      "paid_share_mean": 0.36689066666666664,
+      "wasted_share": 0.0008660092149511509,
+      "short_store_tick_share": 0.005416666666666667,
+      "rejected_actions": 0,
+      "refused_bids": 6,
+      "agent_errors": 0,
+      "decision_ms_mean": 2.8863608333333333,
+      "decision_ms_max": 15.985624995664693,
+      "decision_ms": {
+       "n": 3600,
+       "mean": 2.8863610605528973,
+       "p50": 2.412292000371963,
+       "p95": 5.36429099884117,
+       "p99": 7.057875001919456,
+       "max": 15.985624995664693
+      },
+      "series": {
+       "series": 10,
+       "series_len": 3,
+       "win_rate": 0.1,
+       "top3_rate": 0.5,
+       "finalist_rate": 0.8,
+       "with_dnq_rate": 0.0,
+       "rank": {
+        "n": 10,
+        "mean": 4.3,
+        "median": 3.5,
+        "min": 1,
+        "max": 9,
+        "sd": 2.8303906287138374,
+        "ci95": 1.7542942867274134
+       },
+       "rank_percentile": {
+        "n": 10,
+        "mean": 0.835,
+        "median": 0.875,
+        "min": 0.6,
+        "max": 1.0,
+        "sd": 0.14151953143569185,
+        "ci95": 0.08771471433637065
+       }
+      },
+      "stores_owned_share": 0.6666666666666666
+     },
+     "eval-everything": {
+      "games": 30,
+      "win_rate": 0.13333333333333333,
+      "top3_rate": 0.3333333333333333,
+      "top5_rate": 0.5,
+      "finalist_rate": 0.6666666666666666,
+      "dnq_rate": 0.03333333333333333,
+      "rank": {
+       "n": 30,
+       "mean": 7.733333333333333,
+       "median": 5.5,
+       "min": 1,
+       "max": 33,
+       "sd": 7.574609735404073,
+       "ci95": 2.7105392827009784
+      },
+      "rank_percentile": {
+       "n": 30,
+       "mean": 0.6371859051967411,
+       "median": 0.7761904761904762,
+       "min": 0.0,
+       "max": 1.0,
+       "sd": 0.33454186529064567,
+       "ci95": 0.11971426901903358
+      },
+      "score": {
+       "n": 30,
+       "mean": 3585809.7666666666,
+       "median": 611133.0,
+       "min": 0,
+       "max": 43602135,
+       "sd": 8613907.762894236,
+       "ci95": 3082447.3054706096
+      },
+      "multiple": {
+       "n": 30,
+       "mean": 61.96495227153054,
+       "median": 4.95941343993681,
+       "min": 0.0,
+       "max": 638.8310403938289,
+       "sd": 151.9789246172659,
+       "ci95": 54.38495971512577
+      },
+      "stores_mean": 1.4333333333333333,
+      "portfolio_mean": 1.0198795621597467,
+      "efficiency_mean": 49.54688603174468,
+      "paid_share_mean": 0.3527918339835511,
+      "wasted_share": 0.013412852176659155,
+      "short_store_tick_share": 0.006149193548387097,
+      "rejected_actions": 0,
+      "refused_bids": 468,
+      "agent_errors": 0,
+      "decision_ms_mean": 2.5409342820181116,
+      "decision_ms_max": 20.943417002854403,
+      "decision_ms": {
+       "n": 7730,
+       "mean": 2.540934372417021,
+       "p50": 1.6211249967454933,
+       "p95": 6.875084000057541,
+       "p99": 12.477125004807021,
+       "max": 20.943417002854403
+      },
+      "series": {
+       "series": 10,
+       "series_len": 3,
+       "win_rate": 0.2,
+       "top3_rate": 0.6,
+       "finalist_rate": 0.9,
+       "with_dnq_rate": 0.1,
+       "rank": {
+        "n": 10,
+        "mean": 3.8,
+        "median": 2.5,
+        "min": 1,
+        "max": 10,
+        "sd": 2.9363620727393656,
+        "ci95": 1.8199760682187247
+       },
+       "rank_percentile": {
+        "n": 10,
+        "mean": 0.7885455394278924,
+        "median": 0.907843137254902,
+        "min": 0.18181818181818182,
+        "max": 1.0,
+        "sd": 0.3064614363959615,
+        "ci95": 0.1899467661875401
+       }
+      },
+      "stores_owned_share": 0.6923721709974854
+     }
+    },
+    "by_playing_ticks": {
+     "40": {
+      "games": 12,
+      "win_rate": 0.08333333333333333,
+      "top3_rate": 0.3333333333333333,
+      "top5_rate": 0.5,
+      "finalist_rate": 0.6666666666666666,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 12,
+       "mean": 9.0,
+       "median": 5.5,
+       "min": 1,
+       "max": 33,
+       "sd": 9.448424592106733,
+       "ci95": 5.345949472037288
+      },
+      "rank_percentile": {
+       "n": 12,
+       "mean": 0.5525629377216065,
+       "median": 0.7564935064935066,
+       "min": 0.0,
+       "max": 1.0,
+       "sd": 0.39199170095912295,
+       "ci95": 0.22179018378747195
+      },
+      "score": {
+       "n": 12,
+       "mean": 644289.3333333334,
+       "median": 204339.0,
+       "min": 64459,
+       "max": 4391437,
+       "sd": 1210195.2839187365,
+       "ci95": 684732.4414836481
+      },
+      "multiple": {
+       "n": 12,
+       "mean": 6.1467059104131705,
+       "median": 2.692428009281266,
+       "min": 0.3895862923453507,
+       "max": 26.665191149324784,
+       "sd": 9.078583144710837,
+       "ci95": 5.1366919740100165
+      },
+      "stores_mean": 1.4166666666666667,
+      "portfolio_mean": 1.0368171053310853,
+      "efficiency_mean": 47.397626564503014,
+      "paid_share_mean": 0.34498966128103176,
+      "wasted_share": 0.006351711214123681,
+      "short_store_tick_share": 0.027941176470588237,
+      "rejected_actions": 0,
+      "refused_bids": 227,
+      "agent_errors": 0,
+      "decision_ms_mean": 3.2707083333333333,
+      "decision_ms_max": 17.93358300346881
+     },
+     "75": {
+      "games": 110,
+      "win_rate": 0.2727272727272727,
+      "top3_rate": 0.4090909090909091,
+      "top5_rate": 0.5181818181818182,
+      "finalist_rate": 0.5909090909090909,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 110,
+       "mean": 6.827272727272727,
+       "median": 5.0,
+       "min": 1,
+       "max": 20,
+       "sd": 5.659868528490731,
+       "ci95": 1.0577086887850249
+      },
+      "rank_percentile": {
+       "n": 110,
+       "mean": 0.7095415632294275,
+       "median": 0.75,
+       "min": 0.1,
+       "max": 1.0,
+       "sd": 0.2656197468964187,
+       "ci95": 0.049638664359601174
+      },
+      "score": {
+       "n": 110,
+       "mean": 417243.7090909091,
+       "median": 306639.0,
+       "min": 99745,
+       "max": 1257174,
+       "sd": 293478.21253690973,
+       "ci95": 54844.8172968716
+      },
+      "multiple": {
+       "n": 110,
+       "mean": 4.485753936363636,
+       "median": 3.2116100000000003,
+       "min": 0.99745,
+       "max": 17.7292,
+       "sd": 3.6103433616067657,
+       "ci95": 0.6746961566061516
+      },
+      "stores_mean": 2.0454545454545454,
+      "portfolio_mean": 1.0807004917599476,
+      "efficiency_mean": 9.697862385161805,
+      "paid_share_mean": 0.3548262090909091,
+      "wasted_share": 0.0008082359610145008,
+      "short_store_tick_share": 0.009777777777777778,
+      "rejected_actions": 0,
+      "refused_bids": 405,
+      "agent_errors": 0,
+      "decision_ms_mean": 2.894530424242424,
+      "decision_ms_max": 22.544708001078106
+     },
+     "90": {
+      "games": 3,
+      "win_rate": 0.3333333333333333,
+      "top3_rate": 0.3333333333333333,
+      "top5_rate": 0.6666666666666666,
+      "finalist_rate": 0.6666666666666666,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 3,
+       "mean": 6.666666666666667,
+       "median": 5,
+       "min": 1,
+       "max": 14,
+       "sd": 6.6583281184793925,
+       "ci95": 7.534607561851586
+      },
+      "rank_percentile": {
+       "n": 3,
+       "mean": 0.8333333333333334,
+       "median": 0.8823529411764706,
+       "min": 0.6176470588235294,
+       "max": 1.0,
+       "sd": 0.19583317995527624,
+       "ci95": 0.22160610476034076
+      },
+      "score": {
+       "n": 3,
+       "mean": 7804406.0,
+       "median": 6003245,
+       "min": 3855823,
+       "max": 13554150,
+       "sd": 5093871.058504819,
+       "ci95": 5764257.740616202
+      },
+      "multiple": {
+       "n": 3,
+       "mean": 183.43521747673898,
+       "median": 75.36179213899246,
+       "min": 42.8977682346135,
+       "max": 432.046092056611,
+       "sd": 215.91434281108482,
+       "ci95": 244.3300797300067
+      },
+      "stores_mean": 2.0,
+      "portfolio_mean": 1.0635495383949685,
+      "efficiency_mean": 151.5442111473674,
+      "paid_share_mean": 0.18527168858830753,
+      "wasted_share": 0.0002067805212748959,
+      "short_store_tick_share": 0.018518518518518517,
+      "rejected_actions": 0,
+      "refused_bids": 27,
+      "agent_errors": 0,
+      "decision_ms_mean": 8.564137037037037,
+      "decision_ms_max": 20.943417002854403
+     },
+     "120": {
+      "games": 70,
+      "win_rate": 0.11428571428571428,
+      "top3_rate": 0.2857142857142857,
+      "top5_rate": 0.5,
+      "finalist_rate": 0.6428571428571429,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 70,
+       "mean": 7.1,
+       "median": 5.5,
+       "min": 1,
+       "max": 21,
+       "sd": 5.23962051950385,
+       "ci95": 1.2274586920054418
+      },
+      "rank_percentile": {
+       "n": 70,
+       "mean": 0.695,
+       "median": 0.775,
+       "min": 0.0,
+       "max": 1.0,
+       "sd": 0.2619810259751925,
+       "ci95": 0.0613729346002721
+      },
+      "score": {
+       "n": 70,
+       "mean": 1297210.3285714285,
+       "median": 529643.5,
+       "min": 375411,
+       "max": 5061556,
+       "sd": 1352393.669326019,
+       "ci95": 316818.2425135904
+      },
+      "multiple": {
+       "n": 70,
+       "mean": 12.972103285714287,
+       "median": 5.296435,
+       "min": 3.75411,
+       "max": 50.61556,
+       "sd": 13.52393669326019,
+       "ci95": 3.1681824251359036
+      },
+      "stores_mean": 2.0,
+      "portfolio_mean": 1.130255754811514,
+      "efficiency_mean": 30.6402912453297,
+      "paid_share_mean": 0.3022667142857143,
+      "wasted_share": 0.003255352780211667,
+      "short_store_tick_share": 0.005178571428571428,
+      "rejected_actions": 0,
+      "refused_bids": 105,
+      "agent_errors": 0,
+      "decision_ms_mean": 4.1551366666666665,
+      "decision_ms_max": 30.92958400520729
+     },
+     "180": {
+      "games": 9,
+      "win_rate": 0.1111111111111111,
+      "top3_rate": 0.3333333333333333,
+      "top5_rate": 0.4444444444444444,
+      "finalist_rate": 0.7777777777777778,
+      "dnq_rate": 0.1111111111111111,
+      "rank": {
+       "n": 9,
+       "mean": 7.333333333333333,
+       "median": 6,
+       "min": 1,
+       "max": 25,
+       "sd": 7.483314773547883,
+       "ci95": 4.889098985384616
+      },
+      "rank_percentile": {
+       "n": 9,
+       "mean": 0.6882125347037628,
+       "median": 0.7368421052631579,
+       "min": 0.2727272727272727,
+       "max": 1.0,
+       "sd": 0.254578606479081,
+       "ci95": 0.16632468956633292
+      },
+      "score": {
+       "n": 9,
+       "mean": 681660.6666666666,
+       "median": 235455,
+       "min": 0,
+       "max": 2144140,
+       "sd": 772387.9856854649,
+       "ci95": 504626.8173145037
+      },
+      "multiple": {
+       "n": 9,
+       "mean": 8.06999956652788,
+       "median": 2.8909510618651892,
+       "min": 0.0,
+       "max": 29.865169791347466,
+       "sd": 10.60502804641031,
+       "ci95": 6.928618323654735
+      },
+      "stores_mean": 1.4444444444444444,
+      "portfolio_mean": 0.9531627719791997,
+      "efficiency_mean": 8.309712991554495,
+      "paid_share_mean": 0.22973667861162406,
+      "wasted_share": 0.02498249452296448,
+      "short_store_tick_share": 0.007692307692307693,
+      "rejected_actions": 0,
+      "refused_bids": 76,
+      "agent_errors": 0,
+      "decision_ms_mean": 1.868462962962963,
+      "decision_ms_max": 20.27833399915835
+     },
+     "240": {
+      "games": 108,
+      "win_rate": 0.1111111111111111,
+      "top3_rate": 0.28703703703703703,
+      "top5_rate": 0.42592592592592593,
+      "finalist_rate": 0.5370370370370371,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 108,
+       "mean": 9.185185185185185,
+       "median": 7.0,
+       "min": 1,
+       "max": 42,
+       "sd": 7.377850341821833,
+       "ci95": 1.3914706010912583
+      },
+      "rank_percentile": {
+       "n": 108,
+       "mean": 0.5580915517055931,
+       "median": 0.5816561242093157,
+       "min": 0.0,
+       "max": 1.0,
+       "sd": 0.32347839413461654,
+       "ci95": 0.06100837705734525
+      },
+      "score": {
+       "n": 108,
+       "mean": 1013633.6203703703,
+       "median": 965327.5,
+       "min": 82695,
+       "max": 2514563,
+       "sd": 437872.9090635651,
+       "ci95": 82583.30702677331
+      },
+      "multiple": {
+       "n": 108,
+       "mean": 11.281403314814815,
+       "median": 8.759255,
+       "min": 0.82695,
+       "max": 51.83675,
+       "sd": 10.932389450601091,
+       "ci95": 2.061860544115519
+      },
+      "stores_mean": 1.9259259259259258,
+      "portfolio_mean": 1.090158227599071,
+      "efficiency_mean": 9.516323229534622,
+      "paid_share_mean": 0.34831298148148143,
+      "wasted_share": 0.002279974486493026,
+      "short_store_tick_share": 0.002864583333333333,
+      "rejected_actions": 0,
+      "refused_bids": 354,
+      "agent_errors": 0,
+      "decision_ms_mean": 2.9871476080246913,
+      "decision_ms_max": 28.98562500195112
+     },
+     "360": {
+      "games": 1,
+      "win_rate": 0.0,
+      "top3_rate": 0.0,
+      "top5_rate": 1.0,
+      "finalist_rate": 1.0,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 1,
+       "mean": 4.0,
+       "median": 4,
+       "min": 4,
+       "max": 4,
+       "sd": 0.0,
+       "ci95": 0.0
+      },
+      "rank_percentile": {
+       "n": 1,
+       "mean": 0.7857142857142857,
+       "median": 0.7857142857142857,
+       "min": 0.7857142857142857,
+       "max": 0.7857142857142857,
+       "sd": 0.0,
+       "ci95": 0.0
+      },
+      "score": {
+       "n": 1,
+       "mean": 18537737.0,
+       "median": 18537737,
+       "min": 18537737,
+       "max": 18537737,
+       "sd": 0.0,
+       "ci95": 0.0
+      },
+      "multiple": {
+       "n": 1,
+       "mean": 418.128724484042,
+       "median": 418.128724484042,
+       "min": 418.128724484042,
+       "max": 418.128724484042,
+       "sd": 0.0,
+       "ci95": 0.0
+      },
+      "stores_mean": 1.0,
+      "portfolio_mean": 0.49793956043956045,
+      "efficiency_mean": 213.0264827586207,
+      "paid_share_mean": 0.9000112777715124,
+      "wasted_share": 0.0038614310529868005,
+      "short_store_tick_share": 0.016666666666666666,
+      "rejected_actions": 0,
+      "refused_bids": 11,
+      "agent_errors": 0,
+      "decision_ms_mean": 3.6092805555555554,
+      "decision_ms_max": 9.970375002012588
+     },
+     "450": {
+      "games": 42,
+      "win_rate": 0.023809523809523808,
+      "top3_rate": 0.047619047619047616,
+      "top5_rate": 0.16666666666666666,
+      "finalist_rate": 0.23809523809523808,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 42,
+       "mean": 12.166666666666666,
+       "median": 11.5,
+       "min": 1,
+       "max": 21,
+       "sd": 6.019953272108845,
+       "ci95": 1.8206419547432366
+      },
+      "rank_percentile": {
+       "n": 42,
+       "mean": 0.4416666666666667,
+       "median": 0.475,
+       "min": 0.0,
+       "max": 1.0,
+       "sd": 0.3009976636054422,
+       "ci95": 0.09103209773716182
+      },
+      "score": {
+       "n": 42,
+       "mean": 4379750.261904762,
+       "median": 1501094.5,
+       "min": 64376,
+       "max": 15605632,
+       "sd": 5104886.618029918,
+       "ci95": 1543894.1684237935
+      },
+      "multiple": {
+       "n": 42,
+       "mean": 43.79750261904762,
+       "median": 15.010945,
+       "min": 0.64376,
+       "max": 156.05632,
+       "sd": 51.04886618029917,
+       "ci95": 15.438941684237934
+      },
+      "stores_mean": 1.9523809523809523,
+      "portfolio_mean": 0.9565756155260601,
+      "efficiency_mean": 31.58428951668824,
+      "paid_share_mean": 0.2652142857142857,
+      "wasted_share": 0.0043955012885630645,
+      "short_store_tick_share": 0.0015718157181571816,
+      "rejected_actions": 0,
+      "refused_bids": 70,
+      "agent_errors": 0,
+      "decision_ms_mean": 4.570043121693122,
+      "decision_ms_max": 45.448042001225986
+     },
+     "1000": {
+      "games": 5,
+      "win_rate": 0.2,
+      "top3_rate": 0.4,
+      "top5_rate": 0.4,
+      "finalist_rate": 0.4,
+      "dnq_rate": 0.0,
+      "rank": {
+       "n": 5,
+       "mean": 6.8,
+       "median": 8,
+       "min": 1,
+       "max": 12,
+       "sd": 5.06951674225463,
+       "ci95": 4.443627347111817
+      },
+      "rank_percentile": {
+       "n": 5,
+       "mean": 0.601038961038961,
+       "median": 0.7666666666666667,
+       "min": 0.09090909090909091,
+       "max": 1.0,
+       "sd": 0.4203666719697746,
+       "ci95": 0.36846763396791044
+      },
+      "score": {
+       "n": 5,
+       "mean": 10351384.0,
+       "median": 2399567,
+       "min": 0,
+       "max": 43602135,
+       "sd": 18664490.22035859,
+       "ci95": 16360147.00805592
+      },
+      "multiple": {
+       "n": 5,
+       "mean": 148.82474484158965,
+       "median": 25.855840891705824,
+       "min": 0.0,
+       "max": 638.8310403938289,
+       "sd": 274.9613180875633,
+       "ci95": 241.01422178327974
+      },
+      "stores_mean": 1.2,
+      "portfolio_mean": 1.177505695476424,
+      "efficiency_mean": 26.7902712026801,
+      "paid_share_mean": 0.5840845266186199,
+      "wasted_share": 0.012738217851479536,
+      "short_store_tick_share": 0.0013333333333333333,
+      "rejected_actions": 0,
+      "refused_bids": 127,
+      "agent_errors": 0,
+      "decision_ms_mean": 2.2865826,
+      "decision_ms_max": 11.848833004478365
+     }
+    }
+   }
+  },
+  "field": {
+   "current": {
+    "current": {
+     "games": 360,
+     "win_rate": 0.1527777777777778,
+     "top3_rate": 0.3,
+     "top5_rate": 0.4444444444444444,
+     "finalist_rate": 0.55,
+     "dnq_rate": 0.002777777777777778,
+     "rank": {
+      "n": 360,
+      "mean": 8.286111111111111,
+      "median": 6.0,
+      "min": 1,
+      "max": 42,
+      "sd": 6.554152090507432,
+      "ci95": 0.6770509254138127
+     },
+     "rank_percentile": {
+      "n": 360,
+      "mean": 0.6239973241537314,
+      "median": 0.6666666666666666,
+      "min": 0.0,
+      "max": 1.0,
+      "sd": 0.30598066235623295,
+      "ci95": 0.03160812989174621
+     },
+     "score": {
+      "n": 360,
+      "mean": 1493604.9055555556,
+      "median": 655886.0,
+      "min": 0,
+      "max": 43602135,
+      "sd": 3343198.088859329,
+      "ci95": 345355.9405773042
+     },
+     "multiple": {
+      "n": 360,
+      "mean": 17.550876108738656,
+      "median": 5.961055,
+      "min": 0.0,
+      "max": 638.8310403938289,
+      "sd": 50.51560070500169,
+      "ci95": 5.218315616247486
+     },
+     "stores_mean": 1.9388888888888889,
+     "portfolio_mean": 1.0736239117444077,
+     "efficiency_mean": 19.506261874518437,
+     "paid_share_mean": 0.33202808338751816,
+     "wasted_share": 0.004743070243444425,
+     "short_store_tick_share": 0.003941264425104474,
+     "rejected_actions": 0,
+     "refused_bids": 1402,
+     "agent_errors": 0,
+     "decision_ms_mean": 3.50036313583815,
+     "decision_ms_max": 45.448042001225986
+    },
+    "clone": {
+     "games": 90,
+     "win_rate": 0.06666666666666667,
+     "top3_rate": 0.3,
+     "top5_rate": 0.4888888888888889,
+     "finalist_rate": 0.5666666666666667,
+     "dnq_rate": 0.06666666666666667,
+     "rank": {
+      "n": 90,
+      "mean": 9.244444444444444,
+      "median": 6.0,
+      "min": 1,
+      "max": 35,
+      "sd": 8.628813908247821,
+      "ci95": 1.782731423112416
+     },
+     "rank_percentile": {
+      "n": 90,
+      "mean": 0.5611583238647222,
+      "median": 0.625,
+      "min": 0.0,
+      "max": 1.0,
+      "sd": 0.33689630620248373,
+      "ci95": 0.06960349797596087
+     },
+     "score": {
+      "n": 90,
+      "mean": 4250607.488888889,
+      "median": 460140.0,
+      "min": 0,
+      "max": 55702560,
+      "sd": 10430514.441306971,
+      "ci95": 2154966.609718168
+     },
+     "multiple": {
+      "n": 90,
+      "mean": 81.77767434673662,
+      "median": 4.374395635192529,
+      "min": 0.0,
+      "max": 1256.4014886658397,
+      "sd": 221.33605806027313,
+      "ci95": 45.728503357190554
+     },
+     "stores_mean": 1.3333333333333333,
+     "portfolio_mean": 0.9628643004436894,
+     "efficiency_mean": 45.2264654945095,
+     "paid_share_mean": 0.3343218474626291,
+     "wasted_share": 0.010739531193523624,
+     "short_store_tick_share": 0.007413563829787234,
+     "rejected_actions": 0,
+     "refused_bids": 1482,
+     "agent_errors": 0,
+     "decision_ms_mean": 2.5977102199223805,
+     "decision_ms_max": 33.546250000654254
+    },
+    "kelly_bidder": {
+     "games": 909,
+     "win_rate": 0.07260726072607261,
+     "top3_rate": 0.2156215621562156,
+     "top5_rate": 0.33003300330033003,
+     "finalist_rate": 0.41034103410341033,
+     "dnq_rate": 0.027502750275027504,
+     "rank": {
+      "n": 909,
+      "mean": 11.834983498349835,
+      "median": 10,
+      "min": 1,
+      "max": 50,
+      "sd": 9.892441799825928,
+      "ci95": 0.6430987028638898
+     },
+     "rank_percentile": {
+      "n": 909,
+      "mean": 0.5490035964256433,
+      "median": 0.6,
+      "min": 0.0,
+      "max": 1.0,
+      "sd": 0.33537129063281346,
+      "ci95": 0.02180218457161366
+     },
+     "score": {
+      "n": 909,
+      "mean": 1404218.4510451045,
+      "median": 585977,
+      "min": 428,
+      "max": 25833633,
+      "sd": 2801183.678538637,
+      "ci95": 182102.41986800422
+     },
+     "multiple": {
+      "n": 909,
+      "mean": 15.400699827572126,
+      "median": 5.39675,
+      "min": 0.005930593859834235,
+      "max": 378.49813195024393,
+      "sd": 33.65198871967893,
+      "ci95": 2.187685379639695
+     },
+     "stores_mean": 1.9262926292629263,
+     "portfolio_mean": 1.0219500413001275,
+     "efficiency_mean": 16.754914172687172,
+     "paid_share_mean": 0.606667222423503,
+     "wasted_share": 0.0009023754527751835,
+     "short_store_tick_share": 0.006842410196987254,
+     "rejected_actions": 0,
+     "refused_bids": 14054,
+     "agent_errors": 0,
+     "decision_ms_mean": 0.08298354700263048,
+     "decision_ms_max": 16.40979199873982
+    },
+    "supply_ladder": {
+     "games": 873,
+     "win_rate": 0.05956471935853379,
+     "top3_rate": 0.18327605956471935,
+     "top5_rate": 0.26689576174112256,
+     "finalist_rate": 0.3528064146620848,
+     "dnq_rate": 0.025200458190148912,
+     "rank": {
+      "n": 873,
+      "mean": 12.214203894616265,
+      "median": 11,
+      "min": 1,
+      "max": 46,
+      "sd": 8.533053909778529,
+      "ci95": 0.5660482328592416
+     },
+     "rank_percentile": {
+      "n": 873,
+      "mean": 0.5205681192323275,
+      "median": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "sd": 0.3071653962304693,
+      "ci95": 0.02037610819879123
+     },
+     "score": {
+      "n": 873,
+      "mean": 1146150.565864834,
+      "median": 497513,
+      "min": 327,
+      "max": 51542622,
+      "sd": 2748851.699342759,
+      "ci95": 182347.68738798186
+     },
+     "multiple": {
+      "n": 873,
+      "mean": 12.553506666026347,
+      "median": 4.45976,
+      "min": 0.007548476454293629,
+      "max": 755.1700584589688,
+      "sd": 38.51322548667212,
+      "ci95": 2.5548113792481675
+     },
+     "stores_mean": 1.9381443298969072,
+     "portfolio_mean": 0.9738360061670032,
+     "efficiency_mean": 14.728113867789393,
+     "paid_share_mean": 0.37366832907743586,
+     "wasted_share": 0.00038641932194867956,
+     "short_store_tick_share": 0.001509409516405921,
+     "rejected_actions": 0,
+     "refused_bids": 22125,
+     "agent_errors": 0,
+     "decision_ms_mean": 0.10792388013592832,
+     "decision_ms_max": 11.071458000515122
+    },
+    "zone_diversifier": {
+     "games": 909,
+     "win_rate": 0.041804180418041806,
+     "top3_rate": 0.1353135313531353,
+     "top5_rate": 0.2222222222222222,
+     "finalist_rate": 0.3201320132013201,
+     "dnq_rate": 0.0319031903190319,
+     "rank": {
+      "n": 909,
+      "mean": 12.552255225522552,
+      "median": 11,
+      "min": 1,
+      "max": 47,
+      "sd": 8.689629235587029,
+      "ci95": 0.5649049448916127
+     },
+     "rank_percentile": {
+      "n": 909,
+      "mean": 0.5111971001116633,
+      "median": 0.55,
+      "min": 0.0,
+      "max": 1.0,
+      "sd": 0.2965779131683096,
+      "ci95": 0.019280262155292677
+     },
+     "score": {
+      "n": 909,
+      "mean": 1294933.1936193618,
+      "median": 554154,
+      "min": 329,
+      "max": 38262914,
+      "sd": 3017304.5254282407,
+      "ci95": 196152.24084334675
+     },
+     "multiple": {
+      "n": 909,
+      "mean": 15.882888004110184,
+      "median": 5.36284,
+      "min": 0.007276802282005196,
+      "max": 807.8749203111055,
+      "sd": 50.58713608920217,
+      "ci95": 3.2886240079913773
+     },
+     "stores_mean": 1.8965896589658966,
+     "portfolio_mean": 1.0214218299234106,
+     "efficiency_mean": 16.448821044447495,
+     "paid_share_mean": 0.5953939768869604,
+     "wasted_share": 0.0007802329787014352,
+     "short_store_tick_share": 0.003997014425200688,
+     "rejected_actions": 0,
+     "refused_bids": 13897,
+     "agent_errors": 0,
+     "decision_ms_mean": 0.11114245315752949,
+     "decision_ms_max": 22.79787500447128
+    },
+    "pid_controller": {
+     "games": 894,
+     "win_rate": 0.039149888143176735,
+     "top3_rate": 0.12751677852348994,
+     "top5_rate": 0.20022371364653244,
+     "finalist_rate": 0.2975391498881432,
+     "dnq_rate": 0.026845637583892617,
+     "rank": {
+      "n": 894,
+      "mean": 13.592841163310961,
+      "median": 12.0,
+      "min": 1,
+      "max": 47,
+      "sd": 9.296761840584244,
+      "ci95": 0.6094232480960621
+     },
+     "rank_percentile": {
+      "n": 894,
+      "mean": 0.5062739448319594,
+      "median": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "sd": 0.2888418660870731,
+      "ci95": 0.018934221531682227
+     },
+     "score": {
+      "n": 894,
+      "mean": 1221953.4966442953,
+      "median": 524590.0,
+      "min": 891,
+      "max": 17431586,
+      "sd": 2412138.6325230305,
+      "ci95": 158121.0087444595
+     },
+     "multiple": {
+      "n": 894,
+      "mean": 13.023334842537992,
+      "median": 4.531465000000001,
+      "min": 0.006483630833266629,
+      "max": 551.2106336860895,
+      "sd": 30.235675640618865,
+      "ci95": 1.982015240709549
+     },
+     "stores_mean": 1.9463087248322148,
+     "portfolio_mean": 0.932372387796996,
+     "efficiency_mean": 16.57539894635808,
+     "paid_share_mean": 0.42041997498303346,
+     "wasted_share": 0.0016122853403216207,
+     "short_store_tick_share": 0.0023693201775393555,
+     "rejected_actions": 0,
+     "refused_bids": 15138,
+     "agent_errors": 0,
+     "decision_ms_mean": 0.07861479234292995,
+     "decision_ms_max": 23.38304099976085
+    },
+    "scoreboard_gambler": {
+     "games": 918,
+     "win_rate": 0.023965141612200435,
+     "top3_rate": 0.0860566448801743,
+     "top5_rate": 0.1655773420479303,
+     "finalist_rate": 0.2581699346405229,
+     "dnq_rate": 0.032679738562091505,
+     "rank": {
+      "n": 918,
+      "mean": 12.927015250544663,
+      "median": 12.0,
+      "min": 1,
+      "max": 48,
+      "sd": 7.8760926452375335,
+      "ci95": 0.5095015936879885
+     },
+     "rank_percentile": {
+      "n": 918,
+      "mean": 0.47982767593660636,
+      "median": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "sd": 0.27768332746710395,
+      "ci95": 0.017963234341919827
+     },
+     "score": {
+      "n": 918,
+      "mean": 1197996.6949891069,
+      "median": 507832.0,
+      "min": 538,
+      "max": 27515241,
+      "sd": 2372695.7634691913,
+      "ci95": 153488.8335214387
+     },
+     "multiple": {
+      "n": 918,
+      "mean": 12.812278491646094,
+      "median": 4.794465000000001,
+      "min": 0.005886933046142203,
+      "max": 510.30402907050876,
+      "sd": 30.5199607376341,
+      "ci95": 1.9743252568927143
+     },
+     "stores_mean": 1.9161220043572984,
+     "portfolio_mean": 1.0311644633855395,
+     "efficiency_mean": 15.966018537299655,
+     "paid_share_mean": 0.6183188888329314,
+     "wasted_share": 0.0009117878344924196,
+     "short_store_tick_share": 0.004912378389247212,
+     "rejected_actions": 0,
+     "refused_bids": 9960,
+     "agent_errors": 0,
+     "decision_ms_mean": 0.09311513239370171,
+     "decision_ms_max": 30.038665994652547
+    },
+    "bandit_pricer": {
+     "games": 876,
+     "win_rate": 0.03424657534246575,
+     "top3_rate": 0.10159817351598173,
+     "top5_rate": 0.1952054794520548,
+     "finalist_rate": 0.2728310502283105,
+     "dnq_rate": 0.019406392694063926,
+     "rank": {
+      "n": 876,
+      "mean": 13.66324200913242,
+      "median": 13.0,
+      "min": 1,
+      "max": 46,
+      "sd": 8.838077127177385,
+      "ci95": 0.585277468665108
+     },
+     "rank_percentile": {
+      "n": 876,
+      "mean": 0.4683974294772636,
+      "median": 0.45,
+      "min": 0.0,
+      "max": 1.0,
+      "sd": 0.2975774583078024,
+      "ci95": 0.01970625273167428
+     },
+     "score": {
+      "n": 876,
+      "mean": 1330185.6130136987,
+      "median": 571958.0,
+      "min": 114,
+      "max": 20455584,
+      "sd": 2733800.234353382,
+      "ci95": 181038.43833612578
+     },
+     "multiple": {
+      "n": 876,
+      "mean": 15.165964016431298,
+      "median": 4.675784999999999,
+      "min": 0.0008295554601485923,
+      "max": 652.0331505801352,
+      "sd": 42.931264879634945,
+      "ci95": 2.8430055173515667
+     },
+     "stores_mean": 1.9052511415525115,
+     "portfolio_mean": 1.0295126034369884,
+     "efficiency_mean": 17.070541130473767,
+     "paid_share_mean": 0.5466435348502682,
+     "wasted_share": 0.0050656963851191655,
+     "short_store_tick_share": 0.0028586261721665206,
+     "rejected_actions": 0,
+     "refused_bids": 12129,
+     "agent_errors": 0,
+     "decision_ms_mean": 0.11273952850041172,
+     "decision_ms_max": 15.43770800344646
+    },
+    "tit_for_tat": {
+     "games": 984,
+     "win_rate": 0.032520325203252036,
+     "top3_rate": 0.09959349593495935,
+     "top5_rate": 0.20630081300813008,
+     "finalist_rate": 0.29471544715447157,
+     "dnq_rate": 0.032520325203252036,
+     "rank": {
+      "n": 984,
+      "mean": 13.416666666666666,
+      "median": 12.0,
+      "min": 1,
+      "max": 48,
+      "sd": 8.763489335727094,
+      "ci95": 0.5475648791125728
+     },
+     "rank_percentile": {
+      "n": 984,
+      "mean": 0.4645803888083682,
+      "median": 0.45,
+      "min": 0.0,
+      "max": 1.0,
+      "sd": 0.30423204845422647,
+      "ci95": 0.019009184407273255
+     },
+     "score": {
+      "n": 984,
+      "mean": 1313775.793699187,
+      "median": 551123.5,
+      "min": 1866,
+      "max": 21912763,
+      "sd": 2490233.595400136,
+      "ci95": 155596.06515048153
+     },
+     "multiple": {
+      "n": 984,
+      "mean": 14.757677548052808,
+      "median": 5.381645000000001,
+      "min": 0.014226148461320157,
+      "max": 487.96487313527984,
+      "sd": 31.09399451944577,
+      "ci95": 1.9428310685283334
+     },
+     "stores_mean": 1.899390243902439,
+     "portfolio_mean": 0.9603764350278715,
+     "efficiency_mean": 17.01197145101297,
+     "paid_share_mean": 0.47592404692091095,
+     "wasted_share": 0.0008864670967543707,
+     "short_store_tick_share": 0.00717282177443438,
+     "rejected_actions": 0,
+     "refused_bids": 13304,
+     "agent_errors": 0,
+     "decision_ms_mean": 0.09229156952098347,
+     "decision_ms_max": 18.390209006611258
+    },
+    "minimax_regret": {
+     "games": 906,
+     "win_rate": 0.026490066225165563,
+     "top3_rate": 0.09492273730684327,
+     "top5_rate": 0.16225165562913907,
+     "finalist_rate": 0.24503311258278146,
+     "dnq_rate": 0.02097130242825607,
+     "rank": {
+      "n": 906,
+      "mean": 14.533112582781458,
+      "median": 14.0,
+      "min": 1,
+      "max": 49,
+      "sd": 9.361346802011562,
+      "ci95": 0.6095794349257283
+     },
+     "rank_percentile": {
+      "n": 906,
+      "mean": 0.44770899438797396,
+      "median": 0.42254901960784313,
+      "min": 0.0,
+      "max": 1.0,
+      "sd": 0.2819827985824763,
+      "ci95": 0.018361771938813925
+     },
+     "score": {
+      "n": 906,
+      "mean": 1100504.8134657836,
+      "median": 549237.5,
+      "min": 320,
+      "max": 29072327,
+      "sd": 2116051.3646224565,
+      "ci95": 137790.15160972346
+     },
+     "multiple": {
+      "n": 906,
+      "mean": 11.7478694030423,
+      "median": 4.883615000000001,
+      "min": 0.0038203211980527277,
+      "max": 425.94943811993613,
+      "sd": 25.891983162988545,
+      "ci95": 1.685998905863581
+     },
+     "stores_mean": 1.9216335540838851,
+     "portfolio_mean": 0.9412660875708181,
+     "efficiency_mean": 15.775140632644767,
+     "paid_share_mean": 0.593498487258513,
+     "wasted_share": 0.0017126449001158884,
+     "short_store_tick_share": 0.004278962030863618,
+     "rejected_actions": 0,
+     "refused_bids": 21338,
+     "agent_errors": 0,
+     "decision_ms_mean": 0.1618376070409134,
+     "decision_ms_max": 18.196666998846922
+    }
+   }
+  },
+  "paired": {}
+ }
+}

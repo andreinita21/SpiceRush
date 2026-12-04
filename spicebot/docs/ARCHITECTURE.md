@@ -44,7 +44,7 @@ Stadiu: Faza 2 încheiată, strategia de bază și botul pentru serverul real im
 | `core/model.py` | Portul comun: `Observation`, acțiuni, protocolul `Agent` | Implementat |
 | `strategy/forecast.py` | Prognoza exactă a cererii și prețul optim pe un tick | Implementat, testat față de motor |
 | `strategy/baseline.py` | Strategia de bază (licitație, preț, aprovizionare), configurată integral din `[strategy.baseline]`. Înghețată: este reperul și varianta de rezervă | Implementat, testat (inclusiv legalitate pe hărți aleatoare) |
-| `strategy/adaptive.py` | Strategia folosită: cea de bază plus adăugiri comutabile din `[strategy.adaptive]` (învățarea cererii, protecția contra DNQ, rularea contractelor, preț pentru rating, licitație cu mai multe runde deschise, plafon de valoare la licitație) | Implementat, testat, măsurat în turnee, jucat pe serverul local |
+| `strategy/adaptive.py` | Strategia folosită: cea de bază plus adăugiri comutabile din `[strategy.adaptive]` (învățarea cererii, protecția primului magazin, rularea contractelor, preț pentru rating cu gardă de stoc, licitație cu mai multe runde deschise, plafon de valoare și limită după soldul rivalilor la licitație, lungimea contractelor după numerar și marjă) | Implementat, testat, măsurat în turnee, jucat pe serverul local |
 | `strategy/estimator.py` | Învață din vânzările proprii cererea per client și prețul de rezervare | Implementat, testat |
 | `strategy/fallback.py` | Dacă strategia aleasă aruncă o excepție, apelul respectiv primește răspunsul strategiei de bază | Implementat, testat |
 | `runtime/state.py` | Oglinda stării, reconstruită din răspunsuri și evenimente; credințe despre parametri | Implementat, testat |
@@ -63,7 +63,7 @@ Stadiu: Faza 2 încheiată, strategia de bază și botul pentru serverul real im
 
 Straturi, de la cel mai slab la cel mai puternic: `config/defaults.toml` → `config/profiles/<profil>.toml` → mediu (`.env`, variabile `SPICEBOT_*`) → opțiuni din linia de comandă (`--set secțiune.cheie=valoare`).
 
-- Codul nu conține nicio valoare reglabilă; toate implicitele sunt în `defaults.toml`. O cheie lipsă de acolo este eroare la pornire.
+- Codul nu conține nicio valoare reglabilă; toate implicitele sunt în `defaults.toml`. O cheie lipsă de acolo este eroare la pornire. Afirmația este verificată de un test care scanează toate numerele din codul botului ([HARDCODING_AUDIT.md](HARDCODING_AUDIT.md)).
 - Profiluri: `development` (server local), `simulation` (fără rețea), `demo`, `production`. Schimbarea mediului înseamnă alegerea profilului și setarea `SPICEBOT_URL` și `SPICEBOT_API_KEY`.
 - Cheia API este acceptată doar din mediu. Prezența ei într-un fișier de configurare oprește pornirea. Nu apare în `repr`, în `check-config` sau în loguri.
 - Secțiunile și cheile necunoscute sunt erori, ca o greșeală de tastare să nu cadă în tăcere pe o valoare implicită.
@@ -127,7 +127,7 @@ Degradare controlată:
 
 | Nivel | Ce acoperă acum | Cum se rulează |
 |---|---|---|
-| Unitar | configurare, jurnalizare, limitare, backoff, întrerupător, ceas, parsare, client, flux, reguli, ambele strategii, estimatorul, oglinda stării, ciclul de viață al botului pe un server simulat, simulatorul, turneele, adversarii | `make test` (895 de teste la 4 decembrie, fără rețea, circa 30 s) |
+| Unitar | configurare, jurnalizare, limitare, backoff, întrerupător, ceas, parsare, client, flux, reguli, ambele strategii, estimatorul, oglinda stării, ciclul de viață al botului pe un server simulat, simulatorul, turneele, adversarii (de dezvoltare și de evaluare), auditul numerelor din cod | `make test` (1.186 de teste la 4 decembrie, fără rețea, circa 45 s) |
 | Property-based | găleata cu jetoane, backoff, intervalul de ceas, alocarea stocului, rambursări, conservarea banilor și a capacității, legalitatea acțiunilor ambelor strategii pe hărți aleatoare (și cu credințe greșite), căutarea prețului în fereastră față de căutarea exhaustivă | incluse în `make test` |
 | Integrare | clientul pe un joc complet (lobby, licitație, contracte, anulare, final) și botul întreg jucând nesupravegheat | `make test-integration` (2 teste, necesită serverul local) |
 | Regresie pe date reale | parsarea răspunsurilor capturate de la server; reluarea unui joc de 40 de tick-uri înregistrat de pe server prin motorul nostru | incluse în `make test` |

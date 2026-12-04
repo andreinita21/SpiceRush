@@ -8,6 +8,7 @@ Pe scurt (audit din 4 decembrie):
 - **13 numere de reglaj erau în cod, nu în configurare** (timpi ai buclei de rulare, toleranțe, praguri ale strategiei). Au fost mutate în `config/defaults.toml`, cu aceleași valori.
 - **Comportamentul nu s-a schimbat**: benchmarkul B1, reluat pe codul refăcut, dă aceleași rezultate ca înainte, cifră cu cifră (4.608 valori comparate, 720 de jocuri; detalii în E23).
 - **Auditul a găsit și o dependență care nu era un număr**: licitația pe cote din numerar presupunea, fără să o spună, că un magazin aduce de multe ori bugetul. Unde nu e așa, botul plătea prea mult. A fost corectată și măsurată (E22 în [EXPERIMENTS.md](EXPERIMENTS.md)).
+- **Evaluarea pe jocuri nefolosite la dezvoltare a găsit alte patru presupuneri de același fel** (E24): că rivalii nu plătesc aproape tot bugetul pe un magazin, că o singură ofertă decisivă ajunge la licitația paralelă, că un preț mic crește întotdeauna ratingul și că marfa se vinde mult peste cost. Niciuna nu era un număr în cod; toate au fost reparate (E25).
 - **Un test păstrează rezultatul**: un număr nou în codul botului, fără nume, fără setare și fără justificare, pică testele.
 
 ## 1. Ce s-a verificat și cum
@@ -28,14 +29,14 @@ uv run python -m spicebot.tools.literal_audit
 
 ## 2. Rezultatul scanării
 
-151 de numere diferite de 0 și 1, în 32 de fișiere:
+155 de numere diferite de 0 și 1, în 32 de fișiere (la commit-ul `f05b1dc`):
 
 | Fel | Câte | Exemple |
 |---|---|---|
 | conversie de unități | 31 | `/ 1000.0` (ms în secunde), `/ 100` (procente), `/ 60.0` (pe minut) |
 | constantă cu nume și comentariu | 31 | `MAX_RETAIL_PRICE`, `FIRST_DELIVERY_AFTER_TICKS`, `_EXHAUSTIVE_PRICES` |
-| justificat individual | 29 | coduri de ieșire ale procesului, `0.5` din rotunjirea Java, percentilele afișate în log |
-| index sau tăiere de text | 17 | `plan[2]`, primele 200 de caractere ale unui mesaj de eroare |
+| justificat individual | 30 | coduri de ieșire ale procesului, `0.5` din rotunjirea Java, percentilele afișate în log |
+| index sau tăiere de text | 20 | `plan[2]`, primele 200 de caractere ale unui mesaj de eroare |
 | cod de stare HTTP, în client | 16 | `429`, `status >= 500` |
 | precizia unui număr din log | 15 | `round(x, 2)` |
 | intervalul acceptat al unei setări | 8 | `setting(ge=2)` |
@@ -70,7 +71,7 @@ Două adăugiri făcute cu aceeași ocazie, fără legătură cu numerele: botul
 - **Contractul API** (`api/contract.py`): căi, nume de headere, nume de faze și de evenimente, coduri de respingere, limitele de validare ale cererilor. Sunt fapte publicate ale API-ului, nu parametri ai jocului. Dacă organizatorii schimbă contractul, se schimbă un singur fișier; testul „golden” și testele de integrare semnalează nepotrivirea.
 - **Constante care decurg din reguli**: un contract semnat la tick-ul T livrează de la T + 2 și de cel mult D − 1 ori; rambursarea se calculează în procente întregi; `Math.round` din Java rotunjește jumătățile în sus. Sunt reguli confirmate ([GAME_RULES.md](GAME_RULES.md)), implementate o singură dată în `rules/`.
 - **Limite de calcul**: câte prețuri se încearcă exhaustiv, cât de lată e fereastra de căutare, câte treceri face estimatorul. Țin de timpul de decizie, nu de joc; căutarea pe fereastră este verificată față de cea exhaustivă pe cazuri aleatoare.
-- **Justificări individuale**: cele 29 din tabel sunt listate, cu motiv, de comanda de mai sus.
+- **Justificări individuale**: cele 30 din tabel sunt listate, cu motiv, de comanda de mai sus.
 
 ## 5. Parametri în unități absolute
 
@@ -78,7 +79,7 @@ Aproape toți parametrii strategiei sunt rapoarte (cote din numerar, fracții di
 
 | Parametru | Unitate | De ce e absolut | Verificare |
 |---|---|---|---|
-| `demand_min_spread = 2.0` | credite | Prețurile sunt întregi: sub câteva trepte de preț, panta măsurată e zgomot de rotunjire | E22: cu marfă de 10 ori mai scumpă, o valoare de 10 ori mai mare nu ajută (−1,36 ± 1,70 bugete, mai slabă în 16 din 30 de jocuri). Cu marfă de 4 ori mai ieftină, o valoare de 4 ori mai mică aduce +0,01 ± 0,01 bugete (sub 1% din scor) și o treime de loc. Nu a fost schimbată: efectul e mic și ar cere recalibrare pe scenariile obișnuite |
+| `demand_min_spread = 2.0` | credite | Prețurile sunt întregi: sub câteva trepte de preț, panta măsurată e zgomot de rotunjire | E22: cu marfă de 10 ori mai scumpă, o valoare de 10 ori mai mare nu ajută (−1,29 ± 2,04 bugete, mai slabă în 14 din 30 de jocuri). Cu marfă de 4 ori mai ieftină, o valoare de 4 ori mai mică aduce +0,01 ± 0,01 bugete (sub 1% din scor) și o treime de loc. Nu a fost schimbată: efectul e mic și ar cere recalibrare pe scenariile obișnuite |
 | `min_order_qty = 3` | unități pe tick | Fiecare contract consumă din limita de 5.000 pe joc | E22: într-o piață de 20 de ori mai mică, valoarea 1 nu schimbă rezultatul (+0,01 ± 0,01 bugete, rang 0,0 ± 0,3) |
 | `queue_premium = 1` | credite | Cel mai mic pas peste prețul de listă; ordinea în coadă depinde de cine oferă mai mult, nu cu cât | Din reguli |
 | `rival_reading_units = 2.0` | unități | Marjă pentru rotunjirea pe zone | Din reguli |
@@ -102,6 +103,7 @@ Brieful cere să nu folosim valori implicite inventate pentru parametri critici.
 | Cererea per client și elasticitatea | Valorile documentate, ca punct de plecare; înlocuite de cele măsurate din vânzările proprii |
 | Parametrii de rating, penalizarea de anulare, fracția de durată | Valorile documentate din `[priors]`. **Nu sunt măsurate la rulare** (în intervalul ±40% efectul a fost mic; peste, vezi comutatoarele din [PRODUCTION_CHECKLIST.md](PRODUCTION_CHECKLIST.md)) |
 | Geometria hărții | Estimează vecinii nevăzuți din ce s-a aflat până atunci (E18) |
+| Soldurile rivalilor în timpul licitației (din clasament) | Dacă lista lipsește, e incompletă sau nu arată corect soldul nostru, nu se folosește: ofertele rămân cele calculate fără ea |
 | Numărul de echipe | Vine doar din API: lista de echipe din lobby și clasamentul. După o repornire în mijlocul jocului se recitește clasamentul (E10) |
 
 Valorile din `[priors]` și `[simulation]` sunt cele documentate de organizatori (`GameProperties.java`, `application.yml`), nu observate pe demo; `[overrides]` este gol și se completează doar cu ce anunță organizatorii.
@@ -119,4 +121,4 @@ Numerele din `sim/` descriu condițiile de test și strategiile altor echipe, nu
 - nicio clasă de setări sau de parametri ai strategiei nu are valori implicite în cod: o cheie lipsă din configurare oprește botul la pornire;
 - nicio adresă de server în cod.
 
-Ce nu poate prinde un test: o presupunere care nu e un număr. Dependența găsită în E22 a ieșit din rularea botului în economii la altă scară, nu din scanare. De aceea evaluarea pe scenarii nefolosite la dezvoltare (B3 în [BENCHMARKS.md](BENCHMARKS.md)) face parte din același audit.
+Ce nu poate prinde un test: o presupunere care nu e un număr. Dependența găsită în E22 a ieșit din rularea botului în economii la altă scară, iar cele din E24 din jocuri contra unor adversari scriși separat, nu din scanare. De aceea evaluarea pe scenarii și adversari nefolosiți la dezvoltare (B3 în [BENCHMARKS.md](BENCHMARKS.md)) face parte din același audit, și tot de aceea un al treilea set de adversari ar mai putea găsi altele.

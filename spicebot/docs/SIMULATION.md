@@ -15,7 +15,7 @@ Scopul lui este să compare strategii pe aceleași jocuri, repede și reproducti
 | `sim/adapter.py` | Observația: doar ce ar vedea echipa prin API. Prețurile, stocurile și contractele rivalilor lipsesc. | [API_ANALYSIS.md](API_ANALYSIS.md). |
 | `sim/scenarios.py`, `config/scenarios.toml` | Familii de scenarii, ca date. | — |
 | `sim/tournament.py` | Turnee: jocuri identice pentru toți concurenții, serii, procese paralele, metrici. | — |
-| `sim/opponents/` | 22 de adversari, în trei grupe. | Secțiunea 5. |
+| `sim/opponents/` | 22 de adversari de dezvoltare, în trei grupe, și 8 de evaluare, într-a patra (`holdout`). | Secțiunea 5. |
 
 ## 2. Ce este fidel și ce este simplificat
 
@@ -76,6 +76,8 @@ Familiile de mai sus sunt cele cu care strategia a fost construită și calibrat
 
 Regula de folosire: se rulează o dată, după ce strategia este înghețată. Dacă strategia se schimbă din cauza a ceea ce arată, aceste scenarii devin scenarii de dezvoltare și trebuie construit alt set de evaluare.
 
+**Stadiu (4 decembrie):** evaluarea a fost rulată o dată, la commit-ul `b44c2f7` (B3). A arătat patru defecte, strategia a fost schimbată din cauza lor (E24, E25), deci atât aceste familii, cât și adversarii de evaluare de mai jos sunt de acum date de dezvoltare. Nu există în acest moment un set pe care strategia curentă să nu-l fi văzut; B5 o verifică doar pe jocuri noi de același fel.
+
 Experimentele care au nevoie de scenarii proprii le țin lângă ele, de exemplu `experiments/scenarios/scale.toml` (E22).
 
 ## 4. Turnee
@@ -105,7 +107,11 @@ uv run spicebot simulate --family organizers --ticks 300 --seed 7
 
 ## 5. Adversarii
 
-22 de boți, fiecare o subclasă a `BaseOpponent`, cu aceleași informații și aceleași limite ca orice echipă reală (primesc aceeași `Observation`). Niciunul nu este slăbit intenționat; cei doi boți „de referință” reproduc botul organizatorilor, cu și fără defectele lui, pentru că este probabil ca unele echipe să pornească de la el.
+30 de boți în două seturi ținute separat: 22 de dezvoltare și 8 de evaluare. Fiecare este o subclasă a `BaseOpponent`, cu aceleași informații și aceleași limite ca orice echipă reală (primesc aceeași `Observation`). Niciunul nu este slăbit intenționat; cei doi boți „de referință” reproduc botul organizatorilor, cu și fără defectele lui, pentru că este probabil ca unele echipe să pornească de la el.
+
+### Adversarii de dezvoltare
+
+Cu ei a fost construită și calibrată strategia; din ei se trage implicit câmpul oricărui turneu.
 
 Lista cu descrierea fiecăruia se generează din cod:
 
@@ -121,8 +127,30 @@ uv run python -c "from spicebot.sim.opponents import all_opponents; [print(f'{n:
 
 Categoriile cerute în brief și boții care le acoperă: agresiv (`jump_bidder`, `early_dominator`), defensiv și conservator (`conservative`, `risk_manager`), profit imediat (`margin_maximizer`), termen lung (`rating_builder`, `phase_switcher`), dominare timpurie (`early_dominator`), acumulare târzie (`late_patient`), oportunist (`opportunist`), adaptiv (`bayesian_estimator`, `zone_average_follower`), probabilistic și stocastic (`stochastic`, `monte_carlo_planner`), optimizare matematică (`lookahead_optimizer`), greedy (`sell_through_greedy`), Monte Carlo (`monte_carlo_planner`), gestiunea riscului (`risk_manager`), eficiența resurselor (`efficiency_maximizer`), controlul pieței (`market_controller`), contrarian (`contrarian`), hibrid (`phase_switcher`), contra botului nostru (`leader_hunter`).
 
+### Adversarii de evaluare
+
+`sim/opponents/holdout.py`, grupa `holdout`. Au fost scriși separat, de un agent care nu a avut voie să citească strategia noastră, documentele despre ea sau rezultatele experimentelor, cu cerința explicită de a nu fi slabi și de a nu fi reglați împotriva botului nostru. Intră într-un turneu doar cu `--opponents holdout`. Au fost folosiți întâi la evaluarea B3, apoi, după ce aceasta a scos la iveală defecte, la repararea lor (E25).
+
+| Bot | Ideea |
+|---|---|
+| `kelly_bidder` | Mizează pe un magazin suma care maximizează șansa de câștig × creșterea logaritmică a banilor, peste mai multe lungimi posibile ale jocului; citește „prețul pieței” per client din rundele închise. |
+| `minimax_regret` | Licitează la jumătatea distanței dintre prețul vizibil și valoarea lui; alege prețul și stocul care minimizează regretul în cel mai rău caz, peste parametrii de cerere pe care vânzările lui nu i-au exclus. |
+| `pid_controller` | Două bucle de reglaj: ritmul ofertelor după cât a rămas în urmă față de planul de achiziție, prețul după un regulator PID care ține stocul la o țintă. |
+| `bandit_pricer` | Thompson sampling peste o grilă de prețuri, recompensat cu profitul realizat și cu schimbarea de rating. |
+| `zone_diversifier` | Evaluează un magazin după clienții pe care îi adaugă portofoliului (fără al doilea magazin în aceeași zonă) și împarte fiecare comandă pe mai mulți furnizori. |
+| `supply_ladder` | Blochează furnizorii ieftini cu o primă și cu contracte de lungimi eșalonate, apoi alege prețul care vinde exact ce are contractat. |
+| `tit_for_tat` | Ține prețul de profit maxim până când rivalii din zonă coboară sub el; atunci coboară puțin sub ei o vreme, apoi urcă la loc. |
+| `scoreboard_gambler` | Își dimensionează ofertele după banii pe care îi mai au rivalii cu locuri libere; riscă mai mult cu cât e mai jos în clasament. |
+
+Ce trebuie știut despre ei, din raportul autorului lor:
+
+- Cei opt au o bază comună (aceeași regulă de evaluare a unui magazin, aceeași protecție a raftului, aceeași regulă „trebuie să câștig”), deci sunt mai puțin independenți între ei decât opt echipe reale.
+- Cheltuiesc mult și uniform la licitație: 54–82% din buget, față de 5–67% la adversarii de dezvoltare. Când magazinele nu ajung pentru toți, plătesc până la 95% din buget.
+- În turneul scurt cu care autorul le-a verificat legalitatea (30 de jocuri, alături de adversarii de dezvoltare), șapte din opt s-au clasat peste toți cei 22 de adversari de dezvoltare.
+- `scoreboard_gambler` se bazează pe soldurile celorlalte echipe din clasament în timpul licitației; simulatorul le publică, iar pe serverul real nu am verificat că apar în acel moment.
+
 ## 6. Limite cunoscute
 
-- Adversarii sunt scriși de noi. Echipele reale pot face lucruri la care nu ne-am gândit; de aceea contează familiile `mirror` și `selfplay` (ce se întâmplă dacă alții joacă exact ca noi) mai mult decât rata de victorii împotriva boților.
+- Adversarii sunt scriși de noi, inclusiv cei de evaluare: aceștia din urmă nu au fost văzuți la dezvoltare, dar vin din același fel de autor. Echipele reale pot face lucruri la care nu ne-am gândit; de aceea contează familiile `mirror` și `selfplay` (ce se întâmplă dacă alții joacă exact ca noi) mai mult decât rata de victorii împotriva boților.
 - Un clasament bun în simulator nu este o predicție pentru concurs. Este o măsură relativă între variante ale strategiei noastre, pe aceleași jocuri.
 - Nu există încă un „server simulat” prin care botul real (cu HTTP și SSE) să joace contra acestor adversari; calea aceea este acoperită doar de meciurile de pe serverul local, contra boților de referință.

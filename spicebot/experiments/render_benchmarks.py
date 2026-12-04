@@ -28,16 +28,16 @@ Toate cifrele de aici vin din turnee rulate în simulatorul local ([SIMULATION.m
 Sunt două feluri de rezultate, ținute separat:
 
 - **de dezvoltare** (B1, B2, B4): pe scenariile și adversarii cu care strategia a fost construită și calibrată. Spun ce aduce fiecare decizie, nu cât de bine generalizează.
-- **de evaluare** (B3): pe jocuri, scenarii și adversari care nu au fost folosiți la dezvoltare, rulate o singură dată, după ce strategia a fost înghețată.
+- **de evaluare** (B3): pe jocuri, scenarii și adversari care nu fuseseră folosiți la dezvoltare, rulate o singură dată, după ce strategia a fost înghețată. Evaluarea a găsit defecte, strategia a fost reparată, iar **B5** arată strategia reparată pe jocuri noi de același fel.
 
-Reproducere (circa 15 și 20 de minute pe 12 nuclee):
+Reproducere (circa 20 de minute și o oră pe 12 nuclee; B3 nu se mai rulează: rezultatele lui sunt păstrate așa cum au ieșit):
 
 ```bash
 ./experiments/run_benchmarks.sh
 ```
 
 ```bash
-./experiments/run_evaluation.sh
+./experiments/run_confirmation.sh
 ```
 
 ```bash
@@ -100,6 +100,8 @@ CONFIRMATION = [
         "B3_new_scenarios_and_opponents",
     ),
 ]
+#: A family is listed among those the repairs changed when its mean rank moved by at least this much.
+MOVED_RANKS = 0.3
 REPAIRS = [
     ("frozen", "toate oprite (strategia evaluată în B3)"),
     ("no_first_store_protection", "fără protecția primului magazin"),
@@ -144,14 +146,21 @@ def table(header: list[str], rows: list[list[str]]) -> str:
     return "\n".join(lines)
 
 
+def counted(value: int, noun: str) -> str:
+    """A count with its noun, the Romanian way: "8 tipuri", but "22 de tipuri" and "120 de jocuri"."""
+    tail = value % 100
+    return f"{value} {noun}" if 0 < tail < 20 else f"{value} de {noun}"
+
+
 def run_line(doc: dict[str, Any]) -> str:
     git = doc["git"]
     dirty = " (cu modificări necomise în cod sau în configurare)" if git.get("uncommitted_changes") else ""
     return (
         f"rulat {doc['created'][:16].replace('T', ' ')}, commit `{(git.get('commit') or '?')[:7]}`{dirty}, "
-        f"seed {doc['seed']}, {doc['games_per_family']} de jocuri per familie, {len(doc['families'])} familii, "
-        f"{len(doc['opponents'])} de tipuri de adversari, {doc['workers']} procese, {doc['wall_s']:.0f} s; "
-        f"{doc['summary']['games_played']} de jocuri jucate, {doc['summary']['games_failed']} eșuate"
+        f"seed {doc['seed']}, {counted(doc['games_per_family'], 'jocuri')} per familie, "
+        f"{counted(len(doc['families']), 'familii')}, {counted(len(doc['opponents']), 'tipuri de adversari')}, "
+        f"{counted(doc['workers'], 'procese')}, {doc['wall_s']:.0f} s; "
+        f"{counted(doc['summary']['games_played'], 'jocuri')} jucate, {doc['summary']['games_failed']} eșuate"
     )
 
 
@@ -580,6 +589,12 @@ def b3(docs: dict[str, dict[str, Any]], reference: dict[str, Any]) -> str:
             p = docs[stem]["summary"]["paired"]["baseline vs current"]
             out.append(f"- nou: {label} — strategia de bază este {paired_sentence(p)}.")
 
+    out += [
+        "",
+        "**Ce a urmat.** Rezultatele de mai sus au arătat patru defecte, descrise în "
+        "[EXPERIMENTS.md](EXPERIMENTS.md), E24. Strategia a fost schimbată din cauza lor (E25), deci B3 este "
+        "evaluarea strategiei de la commit-ul de mai sus, nu a celei folosite acum; pentru aceea vezi B5.",
+    ]
     for stem, label, _, _ in EVALUATION:
         if stem not in docs or "scenarios" not in stem:
             continue
@@ -597,12 +612,6 @@ def b3(docs: dict[str, dict[str, Any]], reference: dict[str, Any]) -> str:
         )
         out += ["", f"Cele mai slabe trei familii ale strategiei folosite: {weakest}."]
 
-    out += [
-        "",
-        "**Ce a urmat.** Rezultatele de mai sus au arătat patru defecte, descrise în "
-        "[EXPERIMENTS.md](EXPERIMENTS.md), E24. Strategia a fost schimbată din cauza lor (E25), deci B3 este "
-        "evaluarea strategiei de la commit-ul de mai sus, nu a celei folosite acum; pentru aceea vezi B5.",
-    ]
     for stem, label, _, _ in EVALUATION:
         if stem not in docs or "opponents" not in stem:
             continue
@@ -715,8 +724,10 @@ def b5(docs: dict[str, dict[str, Any]], evaluation: dict[str, dict[str, Any]], r
 
     out += ["", "### Fiecare reparație, oprită pe rând", ""]
     out.append(
-        "Aceleași jocuri; diferențele sunt ale variantei față de strategia folosită, deci o valoare negativă înseamnă "
-        "că reparația ajută."
+        "Aceleași jocuri; diferențele sunt ale variantei față de strategia folosită. La avere netă, o valoare negativă "
+        "înseamnă că varianta fără reparație iese mai slab, deci reparația ajută. La rang este invers: o valoare "
+        "pozitivă înseamnă că varianta ajunge mai jos în clasament. „Mai bune / mai rele” numără jocurile în care "
+        "varianta a ieșit mai bine, respectiv mai rău decât strategia folosită."
     )
     out.append("")
     body = []
@@ -758,6 +769,56 @@ def b5(docs: dict[str, dict[str, Any]], evaluation: dict[str, dict[str, Any]], r
             body,
         )
     )
+
+    moved = []
+    for stem, families, opponents, _ in CONFIRMATION:
+        if stem not in docs:
+            continue
+        contenders = docs[stem]["summary"]["contenders"]
+        cur, old = contenders["current"]["by_family"], contenders["frozen"]["by_family"]
+        for family in (f["name"] for f in docs[stem]["families"]):
+            a, b = cur[family], old[family]
+            if abs(a["rank"]["mean"] - b["rank"]["mean"]) < MOVED_RANKS and a["dnq_rate"] == b["dnq_rate"]:
+                continue
+            moved.append(
+                [
+                    families,
+                    opponents,
+                    f"`{family}`",
+                    f"{ro(a['rank']['mean'], 1)} / {ro(b['rank']['mean'], 1)}",
+                    f"{pct(a['finalist_rate'])} / {pct(b['finalist_rate'])}",
+                    f"{games(a['dnq_rate'], a['games'])} / {games(b['dnq_rate'], b['games'])}",
+                    f"{pct(a['paid_share_mean'])} / {pct(b['paid_share_mean'])}",
+                    f"{ro(a['multiple']['mean'])} / {ro(b['multiple']['mean'])}",
+                    f"{ro(a['multiple']['min'])} / {ro(b['multiple']['min'])}",
+                ]
+            )
+    if moved:
+        out += ["", "### Familiile în care reparațiile schimbă rezultatul", ""]
+        out.append(
+            "Toate familiile, din toate cele patru combinații, în care rangul mediu diferă cu cel puțin "
+            f"{ro(MOVED_RANKS, 1)} locuri sau diferă numărul de jocuri fără magazin; restul nu sunt listate. În fiecare "
+            "celulă: strategia reparată / strategia înghețată, pe aceleași jocuri. Sunt câte 30 de jocuri per familie, "
+            "deci diferențele mici de rang nu se disting de zgomot; tabelul există ca să se vadă și unde reparațiile "
+            "costă, nu doar unde ajută."
+        )
+        out.append("")
+        out.append(
+            table(
+                [
+                    "scenarii",
+                    "adversari",
+                    "familie",
+                    "rang mediu",
+                    "primii 7",
+                    "DNQ",
+                    "plătit pe magazine",
+                    "avere netă / buget",
+                    "cel mai slab joc",
+                ],
+                moved,
+            )
+        )
 
     for stem, families, opponents, _ in CONFIRMATION:
         if stem not in docs or opponents != "de evaluare":
@@ -930,6 +991,10 @@ def main() -> int:
         print("B1 and B2 are required (run experiments/run_benchmarks.sh first)", file=sys.stderr)
         return 1
     sections = [HEADER.rstrip(), b1(first), b2(second)]
+    ceiling = load(results, "E22_value_ceiling")
+    if ceiling is not None:
+        parameters = {stem: doc for stem, *_ in SCALE_PARAMETERS if (doc := load(results, stem)) is not None}
+        sections.append(b4(ceiling, parameters))
     evaluation = {stem: doc for stem, *_ in EVALUATION if (doc := load(results, stem)) is not None}
     if evaluation:
         # The reference row of B3 is the development benchmark of the strategy that was evaluated,
@@ -938,10 +1003,6 @@ def main() -> int:
     confirmation = {stem: doc for stem, *_ in CONFIRMATION if (doc := load(results, stem)) is not None}
     if confirmation:
         sections.append(b5(confirmation, evaluation, results))
-    ceiling = load(results, "E22_value_ceiling")
-    if ceiling is not None:
-        parameters = {stem: doc for stem, *_ in SCALE_PARAMETERS if (doc := load(results, stem)) is not None}
-        sections.append(b4(ceiling, parameters))
     text = "\n\n".join(sections) + "\n"
     Path(args.out).write_text(text, encoding="utf-8")
     print(f"written: {args.out} ({len(text.splitlines())} lines)")

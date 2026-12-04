@@ -77,7 +77,10 @@ def main() -> int:
                                  stderr=(out / "chaos_proxy.log").open("w"))
         our_url = f"http://127.0.0.1:{args.chaos_port}"
         time.sleep(0.5)
-    env = {**os.environ, "SPICEBOT_PROFILE": "development", "SPICEBOT_URL": our_url, "SPICEBOT_API_KEY": us.api_key,
+    # SPICEBOT_TEST_* belong to this tooling (where the local server is); the bot's configuration
+    # refuses variables it does not know, so they must not reach it.
+    inherited = {k: v for k, v in os.environ.items() if not k.startswith("SPICEBOT_TEST_")}
+    env = {**inherited, "SPICEBOT_PROFILE": "development", "SPICEBOT_URL": our_url, "SPICEBOT_API_KEY": us.api_key,
            "SPICEBOT_RUNTIME__VAR_DIR": str(out)}
     cmd = ["uv", "run", "spicebot", "run", "--once", "--set", 'runtime.log_format="json"', "--set", 'runtime.log_level="INFO"']
     for item in args.set:
