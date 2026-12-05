@@ -25,7 +25,8 @@
         },
         {
           "kind": "spicebot",
-          "label": "SpiceBot"
+          "label": "SpiceBot",
+          "strategy": "adaptive"
         },
         {
           "kind": "opponent",
@@ -153,7 +154,8 @@
         },
         {
           "kind": "spicebot",
-          "label": "SpiceBot"
+          "label": "SpiceBot",
+          "strategy": "adaptive"
         },
         {
           "kind": "opponent",

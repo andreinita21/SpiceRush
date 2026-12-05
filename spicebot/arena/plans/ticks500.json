@@ -1,0 +1,1058 @@
+{
+  "focus": "Enhanced v2",
+  "about": "Verificare la lungimea anuntata de organizatori (circa 500 de tick-uri): enhanced_v2 singur in meci si SpiceBot (adaptive) singur in meci, contra acelorasi 19 rivali, in licitatie secventiala si paralela, pe harta generata si pe harta Default.",
+  "scenarios": [
+    {
+      "name": "seq500-v2",
+      "repeats": 3,
+      "params": {
+        "tickIntervalMs": 500,
+        "auctionRoundDurationSeconds": 2,
+        "playingTicks": 500,
+        "map": "generated"
+      },
+      "roster": [
+        {
+          "kind": "spicebot",
+          "strategy": "enhanced_v2",
+          "label": "Enhanced v2"
+        },
+        {
+          "kind": "opponent",
+          "name": "kelly_bidder",
+          "label": "kelly_bidder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "minimax_regret",
+          "label": "minimax_regret",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "pid_controller",
+          "label": "pid_controller",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "bandit_pricer",
+          "label": "bandit_pricer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_diversifier",
+          "label": "zone_diversifier",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "supply_ladder",
+          "label": "supply_ladder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "tit_for_tat",
+          "label": "tit_for_tat",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "scoreboard_gambler",
+          "label": "scoreboard_gambler",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "claude_plan",
+          "label": "claude_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gemini_plan",
+          "label": "gemini_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "shark",
+          "label": "shark",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "monopolist",
+          "label": "monopolist",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "price_warrior",
+          "label": "price_warrior",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "supply_baron",
+          "label": "supply_baron",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "lookahead_optimizer",
+          "label": "lookahead_optimizer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_average_follower",
+          "label": "zone_average_follower",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "market_controller",
+          "label": "market_controller",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "leader_hunter",
+          "label": "leader_hunter",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "rating_builder",
+          "label": "rating_builder",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "seq500-ad",
+      "repeats": 3,
+      "params": {
+        "tickIntervalMs": 500,
+        "auctionRoundDurationSeconds": 2,
+        "playingTicks": 500,
+        "map": "generated"
+      },
+      "roster": [
+        {
+          "kind": "spicebot",
+          "label": "SpiceBot",
+          "strategy": "adaptive"
+        },
+        {
+          "kind": "opponent",
+          "name": "kelly_bidder",
+          "label": "kelly_bidder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "minimax_regret",
+          "label": "minimax_regret",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "pid_controller",
+          "label": "pid_controller",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "bandit_pricer",
+          "label": "bandit_pricer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_diversifier",
+          "label": "zone_diversifier",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "supply_ladder",
+          "label": "supply_ladder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "tit_for_tat",
+          "label": "tit_for_tat",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "scoreboard_gambler",
+          "label": "scoreboard_gambler",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "claude_plan",
+          "label": "claude_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gemini_plan",
+          "label": "gemini_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "shark",
+          "label": "shark",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "monopolist",
+          "label": "monopolist",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "price_warrior",
+          "label": "price_warrior",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "supply_baron",
+          "label": "supply_baron",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "lookahead_optimizer",
+          "label": "lookahead_optimizer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_average_follower",
+          "label": "zone_average_follower",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "market_controller",
+          "label": "market_controller",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "leader_hunter",
+          "label": "leader_hunter",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "rating_builder",
+          "label": "rating_builder",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "par500-v2",
+      "repeats": 3,
+      "params": {
+        "tickIntervalMs": 500,
+        "auctionRoundDurationSeconds": 2,
+        "playingTicks": 500,
+        "map": "generated",
+        "auctionStrategy": "ZONE_PARALLEL"
+      },
+      "roster": [
+        {
+          "kind": "spicebot",
+          "strategy": "enhanced_v2",
+          "label": "Enhanced v2"
+        },
+        {
+          "kind": "opponent",
+          "name": "kelly_bidder",
+          "label": "kelly_bidder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "minimax_regret",
+          "label": "minimax_regret",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "pid_controller",
+          "label": "pid_controller",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "bandit_pricer",
+          "label": "bandit_pricer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_diversifier",
+          "label": "zone_diversifier",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "supply_ladder",
+          "label": "supply_ladder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "tit_for_tat",
+          "label": "tit_for_tat",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "scoreboard_gambler",
+          "label": "scoreboard_gambler",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "claude_plan",
+          "label": "claude_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gemini_plan",
+          "label": "gemini_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "shark",
+          "label": "shark",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "monopolist",
+          "label": "monopolist",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "price_warrior",
+          "label": "price_warrior",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "supply_baron",
+          "label": "supply_baron",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "lookahead_optimizer",
+          "label": "lookahead_optimizer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_average_follower",
+          "label": "zone_average_follower",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "market_controller",
+          "label": "market_controller",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "leader_hunter",
+          "label": "leader_hunter",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "rating_builder",
+          "label": "rating_builder",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "par500-ad",
+      "repeats": 3,
+      "params": {
+        "tickIntervalMs": 500,
+        "auctionRoundDurationSeconds": 2,
+        "playingTicks": 500,
+        "map": "generated",
+        "auctionStrategy": "ZONE_PARALLEL"
+      },
+      "roster": [
+        {
+          "kind": "spicebot",
+          "label": "SpiceBot",
+          "strategy": "adaptive"
+        },
+        {
+          "kind": "opponent",
+          "name": "kelly_bidder",
+          "label": "kelly_bidder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "minimax_regret",
+          "label": "minimax_regret",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "pid_controller",
+          "label": "pid_controller",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "bandit_pricer",
+          "label": "bandit_pricer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_diversifier",
+          "label": "zone_diversifier",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "supply_ladder",
+          "label": "supply_ladder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "tit_for_tat",
+          "label": "tit_for_tat",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "scoreboard_gambler",
+          "label": "scoreboard_gambler",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "claude_plan",
+          "label": "claude_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gemini_plan",
+          "label": "gemini_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "shark",
+          "label": "shark",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "monopolist",
+          "label": "monopolist",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "price_warrior",
+          "label": "price_warrior",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "supply_baron",
+          "label": "supply_baron",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "lookahead_optimizer",
+          "label": "lookahead_optimizer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_average_follower",
+          "label": "zone_average_follower",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "market_controller",
+          "label": "market_controller",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "leader_hunter",
+          "label": "leader_hunter",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "rating_builder",
+          "label": "rating_builder",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "def-seq500-v2",
+      "repeats": 1,
+      "params": {
+        "tickIntervalMs": 500,
+        "auctionRoundDurationSeconds": 2,
+        "playingTicks": 500,
+        "map": "default"
+      },
+      "roster": [
+        {
+          "kind": "spicebot",
+          "strategy": "enhanced_v2",
+          "label": "Enhanced v2"
+        },
+        {
+          "kind": "opponent",
+          "name": "kelly_bidder",
+          "label": "kelly_bidder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "minimax_regret",
+          "label": "minimax_regret",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "pid_controller",
+          "label": "pid_controller",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "bandit_pricer",
+          "label": "bandit_pricer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_diversifier",
+          "label": "zone_diversifier",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "supply_ladder",
+          "label": "supply_ladder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "tit_for_tat",
+          "label": "tit_for_tat",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "scoreboard_gambler",
+          "label": "scoreboard_gambler",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "claude_plan",
+          "label": "claude_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gemini_plan",
+          "label": "gemini_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "shark",
+          "label": "shark",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "monopolist",
+          "label": "monopolist",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "price_warrior",
+          "label": "price_warrior",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "supply_baron",
+          "label": "supply_baron",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "lookahead_optimizer",
+          "label": "lookahead_optimizer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_average_follower",
+          "label": "zone_average_follower",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "market_controller",
+          "label": "market_controller",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "leader_hunter",
+          "label": "leader_hunter",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "rating_builder",
+          "label": "rating_builder",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "def-seq500-ad",
+      "repeats": 1,
+      "params": {
+        "tickIntervalMs": 500,
+        "auctionRoundDurationSeconds": 2,
+        "playingTicks": 500,
+        "map": "default"
+      },
+      "roster": [
+        {
+          "kind": "spicebot",
+          "label": "SpiceBot",
+          "strategy": "adaptive"
+        },
+        {
+          "kind": "opponent",
+          "name": "kelly_bidder",
+          "label": "kelly_bidder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "minimax_regret",
+          "label": "minimax_regret",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "pid_controller",
+          "label": "pid_controller",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "bandit_pricer",
+          "label": "bandit_pricer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_diversifier",
+          "label": "zone_diversifier",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "supply_ladder",
+          "label": "supply_ladder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "tit_for_tat",
+          "label": "tit_for_tat",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "scoreboard_gambler",
+          "label": "scoreboard_gambler",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "claude_plan",
+          "label": "claude_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gemini_plan",
+          "label": "gemini_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "shark",
+          "label": "shark",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "monopolist",
+          "label": "monopolist",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "price_warrior",
+          "label": "price_warrior",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "supply_baron",
+          "label": "supply_baron",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "lookahead_optimizer",
+          "label": "lookahead_optimizer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_average_follower",
+          "label": "zone_average_follower",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "market_controller",
+          "label": "market_controller",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "leader_hunter",
+          "label": "leader_hunter",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "rating_builder",
+          "label": "rating_builder",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "def-par500-v2",
+      "repeats": 1,
+      "params": {
+        "tickIntervalMs": 500,
+        "auctionRoundDurationSeconds": 2,
+        "playingTicks": 500,
+        "map": "default",
+        "auctionStrategy": "ZONE_PARALLEL"
+      },
+      "roster": [
+        {
+          "kind": "spicebot",
+          "strategy": "enhanced_v2",
+          "label": "Enhanced v2"
+        },
+        {
+          "kind": "opponent",
+          "name": "kelly_bidder",
+          "label": "kelly_bidder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "minimax_regret",
+          "label": "minimax_regret",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "pid_controller",
+          "label": "pid_controller",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "bandit_pricer",
+          "label": "bandit_pricer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_diversifier",
+          "label": "zone_diversifier",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "supply_ladder",
+          "label": "supply_ladder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "tit_for_tat",
+          "label": "tit_for_tat",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "scoreboard_gambler",
+          "label": "scoreboard_gambler",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "claude_plan",
+          "label": "claude_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gemini_plan",
+          "label": "gemini_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "shark",
+          "label": "shark",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "monopolist",
+          "label": "monopolist",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "price_warrior",
+          "label": "price_warrior",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "supply_baron",
+          "label": "supply_baron",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "lookahead_optimizer",
+          "label": "lookahead_optimizer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_average_follower",
+          "label": "zone_average_follower",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "market_controller",
+          "label": "market_controller",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "leader_hunter",
+          "label": "leader_hunter",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "rating_builder",
+          "label": "rating_builder",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "def-par500-ad",
+      "repeats": 1,
+      "params": {
+        "tickIntervalMs": 500,
+        "auctionRoundDurationSeconds": 2,
+        "playingTicks": 500,
+        "map": "default",
+        "auctionStrategy": "ZONE_PARALLEL"
+      },
+      "roster": [
+        {
+          "kind": "spicebot",
+          "label": "SpiceBot",
+          "strategy": "adaptive"
+        },
+        {
+          "kind": "opponent",
+          "name": "kelly_bidder",
+          "label": "kelly_bidder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "minimax_regret",
+          "label": "minimax_regret",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "pid_controller",
+          "label": "pid_controller",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "bandit_pricer",
+          "label": "bandit_pricer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_diversifier",
+          "label": "zone_diversifier",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "supply_ladder",
+          "label": "supply_ladder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "tit_for_tat",
+          "label": "tit_for_tat",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "scoreboard_gambler",
+          "label": "scoreboard_gambler",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "claude_plan",
+          "label": "claude_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gemini_plan",
+          "label": "gemini_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "shark",
+          "label": "shark",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "monopolist",
+          "label": "monopolist",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "price_warrior",
+          "label": "price_warrior",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "supply_baron",
+          "label": "supply_baron",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "lookahead_optimizer",
+          "label": "lookahead_optimizer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_average_follower",
+          "label": "zone_average_follower",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "market_controller",
+          "label": "market_controller",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "leader_hunter",
+          "label": "leader_hunter",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "rating_builder",
+          "label": "rating_builder",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

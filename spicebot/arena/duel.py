@@ -37,11 +37,14 @@ HOLDOUT = ["kelly_bidder", "minimax_regret", "pid_controller", "bandit_pricer", 
 CHALLENGERS = ["claude_plan", "gemini_plan", "shark", "monopolist", "price_warrior", "supply_baron"]
 DEV = ["lookahead_optimizer", "zone_average_follower", "market_controller", "leader_hunter", "rating_builder"]
 
-#: Line-ups around the focus seat. ``copies`` adds teams that play the unchanged SpiceBot.
+#: Line-ups around the focus seat. ``copies5`` adds five teams that play the adaptive strategy (what
+#: "SpiceBot" was when the field was first used), ``v2copies5`` five that play ``enhanced_v2``.
 FIELDS: dict[str, list[dict[str, Any]]] = {
     "strong19": [_o(n) for n in HOLDOUT + CHALLENGERS + DEV],
-    "copies5": [{"kind": "spicebot", "label": "Copie SpiceBot", "count": 5}]
+    "copies5": [{"kind": "spicebot", "strategy": "adaptive", "label": "Copie SpiceBot", "count": 5}]
                + [_o(n) for n in HOLDOUT[:6] + CHALLENGERS + DEV[:2]],
+    "v2copies5": [{"kind": "spicebot", "strategy": "enhanced_v2", "label": "Copie enhanced_v2", "count": 5}]
+                 + [_o(n) for n in HOLDOUT[:6] + CHALLENGERS + DEV[:2]],
     "best7": [_o(n) for n in ["kelly_bidder", "claude_plan", "monopolist", "shark", "supply_baron", "price_warrior",
                               "zone_average_follower"]],
     # Rivals that pay little at the auction (14-41% of their budget in the 1,800-tick benchmark):

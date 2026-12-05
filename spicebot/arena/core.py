@@ -53,9 +53,9 @@ SPICEBOT_STRATEGIES = ("adaptive", "enhanced", "enhanced_v2")
 def strategy_table(spec: dict[str, Any], strategy: dict[str, Any]) -> dict[str, Any]:
     """The ``[strategy]`` table for a SpiceBot or baseline spec, with the spec's changes applied."""
     kind = spec.get("kind")
-    # A SpiceBot entry plays the shipped strategy (adaptive) unless it names another one, e.g.
-    # {"kind": "spicebot", "strategy": "enhanced_v2"}; its "set" changes keys of that strategy's table.
-    name = (spec.get("strategy") or "adaptive") if kind == "spicebot" else "baseline"
+    # A SpiceBot entry plays the configured strategy (config/defaults.toml) unless it names one, e.g.
+    # {"kind": "spicebot", "strategy": "adaptive"}; its "set" changes keys of that strategy's table.
+    name = (spec.get("strategy") or strategy.get("name", "adaptive")) if kind == "spicebot" else "baseline"
     if kind == "spicebot" and name not in SPICEBOT_STRATEGIES:
         raise ValueError(f"strategie SpiceBot necunoscută: {name!r} (sunt: {', '.join(SPICEBOT_STRATEGIES)})")
     table = copy.deepcopy(dict(strategy))

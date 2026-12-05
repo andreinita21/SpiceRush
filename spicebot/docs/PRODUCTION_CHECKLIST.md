@@ -65,7 +65,7 @@ O variabilă de mediu în `.env` sau un `--set` la pornire. O cheie scrisă gre�
 | Vreau să… | Setare |
 |---|---|
 | joc cu strategia de bază | `SPICEBOT_STRATEGY__NAME=baseline` |
-| joc cu `enhanced_v2` (licitația paralelă proprie și bugetul pe două magazine; E37, [BOT_MODELS.md](BOT_MODELS.md)). Cheltuiește aproape tot bugetul la licitație: nu pentru jocuri scurte | `SPICEBOT_STRATEGY__NAME=enhanced_v2` |
+| revin la strategia dinainte de 5 decembrie (`adaptive`, plafoane 60%). De folosit dacă rundele se dovedesc scurte (în jur de 50 de tick-uri: `enhanced_v2` cheltuiește acolo prea mult la licitație) sau dacă `enhanced_v2` se poartă neașteptat; se poate schimba între runde ([BOT_MODELS.md](BOT_MODELS.md), E38, E39) | `SPICEBOT_STRATEGY__NAME=adaptive` |
 | opresc rularea contractelor (de exemplu dacă penalizarea de anulare e mult peste 20%) | `SPICEBOT_STRATEGY__ADAPTIVE__ROLL_CONTRACTS=false` |
 | opresc prețul orientat spre rating | `SPICEBOT_STRATEGY__ADAPTIVE__RATING_WEIGHT=0` |
 | opresc învățarea cererii | `SPICEBOT_STRATEGY__ADAPTIVE__LEARN_DEMAND=false` |

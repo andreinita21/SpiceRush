@@ -152,12 +152,15 @@ max_contract_duration_fraction = 0.1
 
 # ---------------------------------------------------------------------------------------------
 # Strategy. Decision logic reads every number from here; nothing is tuned inside the code.
-#   baseline  simple and frozen: the yardstick, and what answers if the chosen strategy fails
-#   adaptive  the baseline plus the additions measured in the simulator (docs/BENCHMARKS.md)
-#   enhanced  the adaptive strategy with the prize auction and secure zones (src/spicebot/strategy/enhanced.py)
-#   enhanced_v2  the prize auction plus its own logic for zone-parallel auctions (src/spicebot/strategy/enhanced_v2.py)
+#   baseline     simple and frozen: the yardstick, and what answers if the chosen strategy fails
+#   adaptive     the baseline plus the additions measured in the simulator (docs/BENCHMARKS.md);
+#                the strategy in use until 5 December 2026 (SPICEBOT_STRATEGY__NAME=adaptive brings it back)
+#   enhanced     the adaptive strategy with the prize auction and secure zones (src/spicebot/strategy/enhanced.py)
+#   enhanced_v2  the adaptive strategy's shop with an auction that buys customers, with its own logic for
+#                zone-parallel auctions (docs/BOT_MODELS.md); in use since 5 December 2026, after the
+#                organizers said games last about 500 ticks (E38, E39)
 [strategy]
-name = "adaptive"
+name = "enhanced_v2"
 
 [strategy.baseline]
 # --- auction ---
@@ -269,9 +272,9 @@ initial_supply_share = 0.6   # before the first sale: order this share of the be
 sold_out_step = 0.08         # a shelf that emptied while demand is still unmeasured raises its price by this fraction
 
 # enhanced_v2 = the adaptive strategy (it reads [strategy.baseline] and [strategy.adaptive] too; a
-# key repeated here overrides them) with an auction that buys customers. Not the strategy in use:
-# chosen with strategy.name = "enhanced_v2" (SPICEBOT_STRATEGY__NAME=enhanced_v2). What it does and
-# what was measured: docs/BOT_MODELS.md, docs/EXPERIMENTS.md (E33, E37).
+# key repeated here overrides them) with an auction that buys customers. What it does and what was
+# measured: docs/BOT_MODELS.md, docs/EXPERIMENTS.md (E33, E37, E38, E39). It spends most of the budget
+# at the auction, which is right for games of hundreds of ticks and not for games of about 50.
 [strategy.enhanced_v2]
 # --- how much: the two-slot budget (one round at a time and in batches) ---
 seed_share = 0.03            # cash kept per store for its first contracts, as a share of the starting budget (sales refill it within a few ticks)

@@ -92,7 +92,7 @@ Rezultatele ajung în `var/arena/lab/<campanie>/`: `report.md`, `summary.json`, 
 
 Planurile de scenarii sunt în `arena/plans/`: `competition.json` (SpiceBot în formatul din exemplul organizatorilor și în variații ale lui), `config60.json` (aceleași scenarii, cu plafoanele de ofertă la 60%) `prototype.json` (prototipul, varianta 60/60 și SpiceBot în același meci) și `enhanced_v2.json` (`enhanced_v2`, `prize_auction` și SpiceBot în același meci, în licitație paralelă și secvențială; E37).
 
-O strategie a botului alta decât cea implicită se cere într-un spec cu `"strategy"`: `{"kind": "spicebot", "strategy": "enhanced_v2"}`. Prototipul cu același nume din `arena/prototypes.py` este forma în care a fost măsurată întâi și ia aceleași decizii.
+Un spec `{"kind": "spicebot"}` joacă strategia configurată în `config/defaults.toml` (din 5 decembrie: `enhanced_v2`); alta se cere cu `"strategy"`: `{"kind": "spicebot", "strategy": "adaptive"}`. Planurile scrise cât timp „SpiceBot” însemna `adaptive` o spun acum explicit, iar `ticks500.json` pune cele două strategii față în față la 500 de tick-uri (E38). Prototipul cu același nume din `arena/prototypes.py` este forma în care a fost măsurată întâi și ia aceleași decizii.
 
 ### Duelul
 
