@@ -69,6 +69,15 @@ def build_agent(spec: dict[str, Any], strategy: dict[str, Any], rng: random.Rand
         if live and kind == "spicebot":
             return FallbackAgent(agent, BaselineAgent(BaselineConfig.from_strategy(table)))
         return agent
+    if kind == "prototype":
+        # A candidate change to SpiceBot (arena/prototypes.py): SpiceBot's configuration, one decision replaced.
+        from arena.prototypes import build_prototype
+
+        table = strategy_table({**spec, "kind": "spicebot"}, strategy)
+        agent = build_prototype(spec, table)
+        if live:
+            return FallbackAgent(agent, BaselineAgent(BaselineConfig.from_strategy(table)))
+        return agent
     if kind == "opponent":
         registry = all_opponents(ALL_GROUPS)
         name = spec.get("name")

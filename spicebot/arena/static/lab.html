@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spice Arena — Radiografie</title>
+  <style>
+    :root {
+      --bg: #0b0c10; --bg-elev: #12141c; --bg-card: #161923; --border: rgba(255,173,98,0.16);
+      --text: #eef1f6; --muted: #98a2b3; --amber: #ffad62; --amber-dim: rgba(255,173,98,0.14);
+      --cyan: #7bcbd0; --green: #a8d49b; --red: #ff6b6b; --violet: #b9a3f5;
+      --sans: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: radial-gradient(1100px 500px at 10% -10%, rgba(255,173,98,0.08), transparent 60%), var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; min-height: 100vh; }
+    .topbar { position: sticky; top: 0; z-index: 50; background: rgba(11,12,16,0.92); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1280px; margin: 0 auto; padding: 12px 16px; display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .brand { display: flex; gap: 10px; align-items: center; font-weight: 700; }
+    .brand-icon { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--amber), #c96b2b); display: grid; place-items: center; color: #0b0c10; font-size: 18px; }
+    .brand small { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--amber); letter-spacing: .12em; text-transform: uppercase; }
+    a { color: var(--cyan); }
+    select { background: var(--bg-elev); color: var(--text); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 7px 9px; font: 13px var(--mono); max-width: 100%; }
+    main { max-width: 1280px; margin: 0 auto; padding: 20px 16px 70px; }
+    .card { background: var(--bg-card); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 18px; margin-bottom: 18px; box-shadow: 0 16px 40px rgba(0,0,0,0.35); }
+    .card h2 { font-size: 17px; margin-bottom: 4px; }
+    .card p.note { color: var(--muted); font-size: 13px; margin-bottom: 12px; max-width: 78ch; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; }
+    .tile { background: var(--bg-elev); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 12px; }
+    .tile b { display: block; font: 700 22px var(--mono); font-variant-numeric: tabular-nums; }
+    .tile span { color: var(--muted); font-size: 12px; }
+    .wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.06); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    th { color: var(--muted); font: 600 11.5px var(--mono); text-transform: uppercase; letter-spacing: .05em; }
+    th:first-child, td:first-child { text-align: left; white-space: normal; }
+    td.num { font-family: var(--mono); }
+    tr.total td { font-weight: 700; border-top: 1px solid var(--border); }
+    .neg { color: var(--red); } .pos { color: var(--green); }
+    .bars { display: grid; gap: 10px; }
+    .bar-row { display: grid; grid-template-columns: minmax(120px, 230px) 1fr; gap: 12px; align-items: center; font-size: 13px; }
+    .bar-track { display: flex; height: 22px; border-radius: 6px; overflow: hidden; background: var(--bg-elev); }
+    .seg { height: 100%; min-width: 2px; }
+    .seg.auction { background: var(--cyan); } .seg.portfolio { background: var(--amber); } .seg.efficiency { background: var(--violet); }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 12.5px; margin: 10px 0 2px; }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+    ul.plain { list-style: none; display: grid; gap: 6px; font-size: 13px; }
+    ul.plain code { font-family: var(--mono); color: var(--amber); }
+    .empty { color: var(--muted); padding: 30px 0; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="topbar"><div class="topbar-inner">
+    <div class="brand"><div class="brand-icon">◉</div><div>Radiografie<small>campanii verificate pe serverul oficial</small></div></div>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <select id="campaign" aria-label="Campanie"></select>
+      <a href="/">← Arena</a>
+    </div>
+  </div></div>
+  <main id="main"><div class="empty">Se încarcă…</div></main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const num = (v, d = 0) => (v === null || v === undefined || Number.isNaN(v)) ? '—'
+    : Number(v).toLocaleString('ro-RO', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = (v, d = 0) => (v === null || v === undefined) ? '—' : num(100 * v, d) + '%';
+  const ci = (pair, d = 0) => !pair ? '—' : (Number.isNaN(pair[1]) || pair[1] === null ? num(pair[0], d) : `${num(pair[0], d)} ± ${num(pair[1], d)}`);
+  const signed = v => `<span class="${v < 0 ? 'neg' : 'pos'}">${v > 0 ? '+' : ''}${num(v)}</span>`;
+
+  const MEASURES = [
+    ['customers_first', 'Clienți la primul tick', 0], ['paid_auction', 'Plătit la licitație', 0],
+    ['hindsight_customers', 'Retrospectiv: clienți cu cea mai bună pereche', 0],
+    ['hindsight_capture', 'Clienți obținuți / posibili retrospectiv', 0, true],
+    ['profit_per_customer_tick', 'Profit per client și tick', 2], ['efficiency', '... față de maximul teoretic', 0, true],
+    ['price_mean', 'Preț mediu de vânzare', 1], ['unit_cost_delivered', 'Cost net per unitate primită', 2],
+    ['fulfilment', 'Cerere servită', 0, true], ['loss_price', 'Pierdere din preț față de optimul pe tick', 0],
+    ['loss_stock', 'Pierdere din lipsă de stoc', 0], ['waste_share', 'Marfă pierdută la livrare', 1, true],
+    ['rating_last_mean', 'Rating la final', 2], ['first_sale_tick', 'Primul tick cu vânzări', 1],
+    ['end_inventory_value', 'Stoc rămas la final (valoare)', 0], ['end_contract_value', 'Contracte rămase la final (valoare)', 0],
+  ];
+
+  function render(s) {
+    const h = s.health, blocks = Object.entries(s.scenarios).filter(([, b]) => b.games);
+    const all = s.overall;
+    if (!all.games) { $('main').innerHTML = '<div class="empty">Campania nu are niciun joc verificat.</div>'; return; }
+    const rows = [...blocks, ['Toate scenariile', all]];
+    const maxGap = Math.max(1, ...rows.map(([, b]) => ['auction', 'portfolio', 'efficiency'].reduce((t, k) => t + Math.abs(b.decomposition[k][0]), 0)));
+    const prof = all.profile;
+    $('main').innerHTML = `
+      <div class="card">
+        <h2>Campania <span style="color:var(--amber)">${esc(s.campaign)}</span> · intrarea analizată: ${esc(s.focus)}</h2>
+        <p class="note">Un joc este folosit doar dacă reconstituirea lui din jurnalul serverului oficial dă, tick cu tick și la final, exact cifrele serverului și dacă botul analizat a jucat fără termene ratate.</p>
+        <div class="tiles">
+          <div class="tile"><b>${num(h.games_ok)}</b><span>jocuri verificate și folosite</span></div>
+          <div class="tile"><b>${num(h.games_excluded)}</b><span>jocuri lăsate deoparte</span></div>
+          <div class="tile"><b>${num(h.late_ticks || 0)} / ${num(h.ticks || 0)}</b><span>tick-uri întârziate</span></div>
+          <div class="tile"><b>${ci(all.rank, 1)}</b><span>loc mediu</span></div>
+          <div class="tile"><b>${pct(all.top7)}</b><span>jocuri în primii 7</span></div>
+          <div class="tile"><b>${ci(all.vs_best, 2)}</b><span>scor / cel mai bun rival</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Rezultate pe scenarii</h2>
+        <div class="wrap"><table>
+          <tr><th>Scenariu</th><th>Jocuri</th><th>Locul 1</th><th>Primii 3</th><th>Primii 7</th><th>DNQ</th><th>Loc mediu</th><th>Scor / cel mai bun rival</th></tr>
+          ${rows.map(([name, b], i) => `<tr class="${i === rows.length - 1 ? 'total' : ''}"><td>${esc(name)}</td><td class="num">${b.games}</td><td class="num">${pct(b.win)}</td><td class="num">${pct(b.top3)}</td><td class="num">${pct(b.top7)}</td><td class="num">${pct(b.dnq)}</td><td class="num">${ci(b.rank, 2)}</td><td class="num">${ci(b.vs_best, 3)}</td></tr>`).join('')}
+        </table></div>
+      </div>
+      <div class="card">
+        <h2>De unde vine diferența față de cel mai bun rival</h2>
+        <p class="note">Scorul este buget − plătit la licitație + clienți × tick-uri × profit per client și tick. Diferența se împarte deci exact în trei părți, în credite per joc.</p>
+        <div class="bars">
+          ${rows.map(([name, b]) => { const d = b.decomposition; return `<div class="bar-row"><div>${esc(name)}<div class="muted" style="color:var(--muted);font-size:12px;">total ${signed(d.gap[0])}</div></div>
+            <div><div class="bar-track">${['auction', 'portfolio', 'efficiency'].map(k => `<div class="seg ${k}" title="${k}: ${num(d[k][0])}" style="width:${100 * Math.abs(d[k][0]) / maxGap}%"></div>`).join('')}</div>
+            <div style="font:12px var(--mono);color:var(--muted);margin-top:3px;">licitație ${signed(d.auction[0])} · portofoliu ${signed(d.portfolio[0])} · eficiență ${signed(d.efficiency[0])}</div></div></div>`; }).join('')}
+        </div>
+        <div class="legend"><span><i style="background:var(--cyan)"></i>licitație (cât a plătit)</span><span><i style="background:var(--amber)"></i>portofoliu (câți clienți)</span><span><i style="background:var(--violet)"></i>eficiență (profit per client)</span></div>
+      </div>
+      <div class="card">
+        <h2>Profil, toate scenariile</h2>
+        <div class="wrap"><table>
+          <tr><th>Măsură</th><th>${esc(s.focus)}</th><th>Cel mai bun rival</th><th>Primul sfert al rivalilor</th><th>Toți rivalii</th></tr>
+          ${MEASURES.filter(m => prof[m[0]]).map(([key, label, d, isPct]) => { const p = prof[key]; const f = v => isPct ? pct(v, d) : num(v, d);
+            return `<tr><td>${esc(label)}</td><td class="num">${f(p.me)}</td><td class="num">${f(p.winner)}</td><td class="num">${f(p.top)}</td><td class="num">${f(p.field)}</td></tr>`; }).join('')}
+        </table></div>
+        ${all.beaten_by && all.beaten_by.length ? `<p class="note" style="margin-top:12px;">Cine a terminat peste ${esc(s.focus)}: ${all.beaten_by.map(([n, c]) => `${esc(n)} (${c})`).join(', ')}.</p>` : ''}
+      </div>
+      <div class="card">
+        <h2>Jocuri lăsate deoparte și avertismente</h2>
+        ${s.excluded.length ? `<ul class="plain">${s.excluded.map(e => `<li><code>${esc(e.match)}</code> (${esc(e.scenario)}): ${e.why.slice(0, 4).map(esc).join('; ')}</li>`).join('')}</ul>` : '<p class="note">Niciun joc lăsat deoparte.</p>'}
+        ${h.warnings && h.warnings.length ? `<p class="note" style="margin-top:12px;">Avertismente în jocurile folosite (${num(h.games_with_warnings)} jocuri): ${h.warnings.map(esc).join('; ')}.</p>` : ''}
+      </div>`;
+  }
+
+  async function load(id) {
+    $('main').innerHTML = '<div class="empty">Se încarcă…</div>';
+    const r = await fetch('/api/lab/summary?id=' + encodeURIComponent(id));
+    if (!r.ok) { $('main').innerHTML = '<div class="empty">Campania nu a putut fi citită.</div>'; return; }
+    render(await r.json());
+  }
+
+  (async () => {
+    const list = await (await fetch('/api/lab')).json();
+    if (!list.length) { $('main').innerHTML = '<div class="empty">Nicio campanie încă. Pornește una cu <code>python -m arena.lab run --plan arena/plans/competition.json</code>.</div>'; return; }
+    $('campaign').innerHTML = list.map(c => `<option value="${esc(c.id)}">${esc(c.id)} · ${c.games_ok} jocuri · ${esc(c.focus || '')}</option>`).join('');
+    $('campaign').addEventListener('change', e => load(e.target.value));
+    load(list[0].id);
+  })();
+})();
+</script>
+</body>
+</html>

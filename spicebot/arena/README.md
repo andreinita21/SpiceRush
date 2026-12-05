@@ -54,6 +54,48 @@ Un server rulează un singur joc odată, deci campania pornește **mai multe ins
 
 **Resurse (măsurat pe un laptop cu 20 de nuclee și 16 GB):** 5 meciuri a câte 7–8 echipe înseamnă ~2,4 GB pentru serverele Java (limitate la 384 MB heap fiecare) și ~1,6 GB pentru boți, plus un vârf scurt de procesor la pornirea simultană a serverelor. Cu 50 de tick-uri a câte 1 s, cele 5 meciuri au durat 2 min 18 s, fără niciun termen ratat. Cu memorie liberă puțină, coboară numărul de meciuri în paralel; cu câmpuri de 20 de echipe, folosește tick-uri de 1–2 s.
 
+## Laborator: campanie verificată, radiografie, duel, prototipuri
+
+Patru module adăugate peste arenă. Niciunul nu schimbă botul: SpiceBot rulează exact cum îl pornește arena.
+
+| Modul | Ce face | Comandă |
+|---|---|---|
+| `arena/lab.py` | Campanie de meciuri reale în paralel, după un plan de scenarii; fiecare joc este verificat și radiografiat. | `.venv/bin/python -m arena.lab run --plan arena/plans/competition.json --parallel 6` |
+| `arena/xray.py` | Radiografia unui joc: îl reconstituie din jurnalul serverului oficial și îl rejoacă prin motorul nostru de reguli. | folosit de `lab`; `python -m arena.lab report <director> --rexray` reface radiografiile unei campanii jucate |
+| `arena/duel.py` | Două variante ale botului pe exact aceleași jocuri simulate (aceeași hartă, aceiași adversari, aceleași numere aleatoare). | `.venv/bin/python -m arena.duel --b '{"kind":"prototype","name":"prize_auction"}' --ticks 300 --games 60` |
+| `arena/prototypes.py` | Schimbări candidate ale botului, ținute în afara lui până sunt măsurate și aprobate (`kind: "prototype"` în orice listă de echipe). | — |
+
+### Radiografia
+
+Serverul organizatorilor scrie în jurnal fiecare acțiune acceptată (oferte, adjudecări, contracte, anulări, totalurile fiecărui tick), în ordinea în care au luat lock-ul jocului; cu `--logging.level...PricingService=DEBUG` scrie și fiecare schimbare de preț. Este tot ce intră în joc. `xray.py` citește felia de jurnal a unui joc și o rejoacă prin `spicebot.rules.engine`, de unde rezultă, pentru fiecare magazin al fiecărei echipe și fiecare tick: preț, stoc, livrări, marfă pierdută, clienți, cerere, vânzări, rating; iar pentru fiecare echipă fluxurile de bani.
+
+Nimic nu este estimat, și totul este verificat de două ori față de server: totalurile fiecărui tick și clasamentul final (scor, sold, venit, valoarea stocului și a contractelor, pentru fiecare echipă). Un joc a cărui reconstituire diferă de server cu o singură unitate nu intră în medii.
+
+Din reconstituire se calculează, pentru fiecare echipă:
+
+- **descompunerea scorului**: scor = buget − plătit la licitație + profit din operare, iar profitul din operare = clienți × tick-uri × profit per client și tick. Diferența față de cel mai bun rival se împarte deci exact în trei: licitație, portofoliu, eficiență;
+- **pierderi**: față de prețul optim al fiecărui tick, din lipsă de stoc, din costul aprovizionării peste cel mai ieftin furnizor, marfă pierdută la livrare, bani rămași în contracte și în cozi;
+- **licitația retrospectivă** (`hindsight_portfolio`): după joc se știe la ce preț s-a închis fiecare rundă, deci cât ar fi costat fiecare magazin. Se caută perechea de magazine, plătibilă din buget, care ar fi adus cei mai mulți clienți, și se pune lângă ce a cumpărat echipa. Este o limită superioară, nu un plan (un rival depășit ar fi cumpărat altceva), dar arată cât de departe a rămas licitația de ce permiteau prețurile acelui joc.
+
+### De ce o campanie separată de cea din `campaign.py`
+
+Campania arenei pornește meciurile și le însumează. Măsurat pe un MacBook cu 12 nuclee (campania `concurs-a`, 6 meciuri deodată, 20 de echipe fiecare):
+
+- de fiecare dată când pornea un meci (20 de procese de bot lansate în aceeași clipă), tick-urile jocurilor aflate în desfășurare pe celelalte servere veneau cu 250–650 ms întârziere, iar cererile care cădeau în acel moment expirau (`uncertain_writes` la boți). Campania arenei nu vede asta și raportează jocul ca normal;
+- un bot oprit înainte să-și scrie raportul este numărat cu zero termene ratate;
+- fișierul campaniei este scris din mai multe fire deodată; un fir de lucru care moare nu lasă nicio urmă;
+- serverele pornesc cu `java` din PATH (pe acest Mac este JDK 24, iar jar-ul cere 25) și cu JIT-ul și colectorul schimbate față de un server obișnuit.
+
+`lab.py` folosește meciul real al arenei neschimbat (`live.py`) și adaugă: alegerea unui Java care poate rula jar-ul; porniri eșalonate, cu boții sub prioritatea serverelor; o fișă de sănătate per joc (toți boții conectați înainte de licitație, raport de la fiecare bot, termene ratate, tick-uri întârziate, oferte ale botului nostru ajunse după termen); verificarea radiografiei. Ce invalidează un joc îl scoate din medii și apare în raport cu motivul; ce doar îl tulbură (câteva tick-uri întârziate, o cerere expirată la un adversar) rămâne ca avertisment.
+
+Rezultatele ajung în `var/arena/lab/<campanie>/`: `report.md`, `summary.json`, câte un fișier per meci în `matches/` (cu radiografia completă și harta jocului) și jurnalele serverelor. În aplicația arenei, butonul **◉ Radiografie** din bara de sus (`/radiografie`) arată raportul oricărei campanii: rezultatele pe scenarii, descompunerea diferenței față de cel mai bun rival, profilul botului lângă cel al rivalilor și jocurile lăsate deoparte.
+
+Planurile de scenarii sunt în `arena/plans/`: `competition.json` (SpiceBot în formatul din exemplul organizatorilor și în variații ale lui), `config60.json` (aceleași scenarii, cu plafoanele de ofertă la 60%) și `prototype.json` (prototipul, varianta 60/60 și SpiceBot în același meci).
+
+### Duelul
+
+Un meci real nu se poate repeta identic (ordinea magazinelor la licitație o alege serverul). Pentru a compara două variante ale botului este nevoie de aceleași jocuri: `duel.py` joacă fiecare joc de două ori în simulator, o dată cu fiecare variantă pe același loc, și raportează diferența per joc. Tick-ul simulatorului este cel verificat de radiografie față de server; licitația lui este un model ([docs/SIMULATION.md](../docs/SIMULATION.md)), deci un rezultat care contează se confirmă apoi în meciuri reale.
+
 ## Echipele
 
 - **SpiceBot (variantă)**: botul nostru, cu orice comutator din `[strategy.adaptive]` schimbat (butonul *setări*). Poți pune mai multe variante în același meci, de exemplu SpiceBot implicit contra SpiceBot fără rularea contractelor.

@@ -1,0 +1,177 @@
+"""Duel: two versions of our bot on exactly the same simulated games.
+
+    .venv/bin/python -m arena.duel --b '{"kind":"prototype","name":"prize_auction"}' --ticks 300 --games 60
+
+Each game is played twice in the fast simulator (arena/fastsim.py): once with arm A in the focus
+seat and once with arm B, with the same map, the same opponents in the same seats and the same
+random numbers. The difference between the two results is then the effect of the arm alone, and
+it is reported per game (paired), which removes most of the noise of an auction.
+
+The simulator's tick is verified against the official server by the X-ray (arena/xray.py); its
+auction is a model (docs/SIMULATION.md). A result that matters is confirmed in live matches.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+from typing import Any
+
+from arena.core import VAR, base_settings, dumps, merged_params, validate_spec
+from arena.fastsim import expand_roster, play_one
+
+FOCUS = "Focus"
+
+
+def _o(name: str, count: int = 1) -> dict[str, Any]:
+    return {"kind": "opponent", "name": name, "label": name, "count": count}
+
+
+HOLDOUT = ["kelly_bidder", "minimax_regret", "pid_controller", "bandit_pricer", "zone_diversifier", "supply_ladder",
+           "tit_for_tat", "scoreboard_gambler"]
+CHALLENGERS = ["claude_plan", "gemini_plan", "shark", "monopolist", "price_warrior", "supply_baron"]
+DEV = ["lookahead_optimizer", "zone_average_follower", "market_controller", "leader_hunter", "rating_builder"]
+
+#: Line-ups around the focus seat. ``copies`` adds teams that play the unchanged SpiceBot.
+FIELDS: dict[str, list[dict[str, Any]]] = {
+    "strong19": [_o(n) for n in HOLDOUT + CHALLENGERS + DEV],
+    "copies5": [{"kind": "spicebot", "label": "Copie SpiceBot", "count": 5}]
+               + [_o(n) for n in HOLDOUT[:6] + CHALLENGERS + DEV[:2]],
+    "best7": [_o(n) for n in ["kelly_bidder", "claude_plan", "monopolist", "shark", "supply_baron", "price_warrior",
+                              "zone_average_follower"]],
+    # Rivals that pay little at the auction (14-41% of their budget in the 1,800-tick benchmark):
+    # does a higher ceiling of ours overpay when nobody pushes prices up?
+    "frugal19": [_o("claude_plan", 4), _o("gemini_plan", 4), _o("supply_baron", 3), _o("price_warrior", 3),
+                 _o("supply_ladder", 3), _o("rating_builder", 2)],
+}
+
+
+def _game(job: dict[str, Any]) -> dict[str, Any]:
+    out = {}
+    for arm in ("a", "b"):
+        seats = [dict(s) for s in job["seats"]]
+        for s in seats:
+            if s["entry"] == FOCUS:
+                s["spec"] = job[arm]
+        rec = play_one({"index": job["index"], "series": job["index"], "seed": job["seed"], "map_seed": job["seed"],
+                        "seats": seats, "params": job["params"]})
+        if rec.get("error"):
+            out[arm] = {"error": rec["error"]}
+            continue
+        me = next(r for r in rec["rows"] if r["entry"] == FOCUS)
+        best_other = max((r["score"] for r in rec["rows"] if r["entry"] != FOCUS), default=0)
+        out[arm] = {k: me[k] for k in ("rank", "score", "nw", "dnq", "stores", "paid", "customers", "rejected", "errors")}
+        out[arm]["vs_best"] = me["score"] / best_other if best_other else None
+        out[arm]["teams"] = len(rec["rows"])
+        out[arm]["wall_s"] = rec["wall_s"]
+    return {"index": job["index"], "seed": job["seed"], **out}
+
+
+def _ci(values: list[float]) -> tuple[float, float]:
+    if not values:
+        return 0.0, float("nan")
+    mean = statistics.fmean(values)
+    return mean, (1.96 * statistics.stdev(values) / len(values) ** 0.5 if len(values) > 1 else float("nan"))
+
+
+def summarize(games: list[dict[str, Any]]) -> dict[str, Any]:
+    ok = [g for g in games if "error" not in g["a"] and "error" not in g["b"]]
+    out: dict[str, Any] = {"games": len(ok), "failed": len(games) - len(ok)}
+    if not ok:
+        return out
+    for arm in ("a", "b"):
+        rows = [g[arm] for g in ok]
+        n = len(rows)
+        out[arm] = {
+            "win": sum(r["rank"] == 1 for r in rows) / n,
+            "top3": sum(r["rank"] <= 3 for r in rows) / n,
+            "top7": sum(r["rank"] <= 7 for r in rows) / n,
+            "dnq": sum(bool(r["dnq"]) for r in rows) / n,
+            "rank": statistics.fmean(r["rank"] for r in rows),
+            "score": statistics.fmean(r["score"] for r in rows),
+            "vs_best": statistics.fmean(r["vs_best"] for r in rows if r["vs_best"] is not None),
+            "paid": statistics.fmean(r["paid"] for r in rows),
+            "customers": statistics.fmean(r["customers"] for r in rows),
+            "stores": statistics.fmean(r["stores"] for r in rows),
+            "rejected": sum(r["rejected"] for r in rows),
+            "errors": sum(r["errors"] for r in rows),
+        }
+    out["paired"] = {
+        "rank": _ci([g["b"]["rank"] - g["a"]["rank"] for g in ok]),             # negative = B ranks better
+        "score_ratio": _ci([g["b"]["score"] / g["a"]["score"] - 1 for g in ok if g["a"]["score"]]),
+        "customers": _ci([g["b"]["customers"] - g["a"]["customers"] for g in ok]),
+        "b_better": sum(g["b"]["score"] > g["a"]["score"] for g in ok),
+        "a_better": sum(g["b"]["score"] < g["a"]["score"] for g in ok),
+    }
+    return out
+
+
+def render(title: str, s: dict[str, Any]) -> str:
+    if not s.get("games"):
+        return f"{title}: niciun joc reușit ({s.get('failed', 0)} eșuate)"
+    lines = [f"{title}: {s['games']} jocuri pereche" + (f", {s['failed']} eșuate" if s["failed"] else "")]
+    lines.append(f"  {'':3} {'loc1':>5} {'top3':>5} {'top7':>5} {'DNQ':>4} {'loc':>6} {'scor':>10} {'/rival':>7} {'plătit':>8} {'clienți':>8}")
+    for arm in ("a", "b"):
+        r = s[arm]
+        lines.append(f"  {arm.upper():3} {100 * r['win']:4.0f}% {100 * r['top3']:4.0f}% {100 * r['top7']:4.0f}% {100 * r['dnq']:3.0f}% "
+                     f"{r['rank']:6.2f} {r['score']:10.0f} {r['vs_best']:7.3f} {100 * r['paid']:7.1f}% {r['customers']:8.0f}")
+    p = s["paired"]
+    lines.append(f"  B față de A, pe aceleași jocuri: loc {p['rank'][0]:+.2f} ± {p['rank'][1]:.2f}; "
+                 f"scor {100 * p['score_ratio'][0]:+.1f}% ± {100 * p['score_ratio'][1]:.1f}%; "
+                 f"clienți {p['customers'][0]:+.0f} ± {p['customers'][1]:.0f}; "
+                 f"B mai bun în {p['b_better']}, A în {p['a_better']}")
+    return "\n".join(lines)
+
+
+def run(a: dict[str, Any], b: dict[str, Any], field: list[dict[str, Any]], params: dict[str, Any], games: int,
+        seed: str, workers: int) -> list[dict[str, Any]]:
+    strategy = dict(base_settings().strategy)
+    for spec in (a, b, *field):
+        validate_spec(spec, strategy)
+    seats = expand_roster([{"kind": "spicebot", "label": FOCUS}, *field])
+    jobs = [{"index": i, "seed": f"{seed}/g{i}", "seats": seats, "params": params, "a": a, "b": b} for i in range(games)]
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(_game, jobs))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Duel pereche între două variante ale botului, în simulator")
+    ap.add_argument("--a", default='{"kind": "spicebot"}', help="brațul A, ca spec de arenă (JSON)")
+    ap.add_argument("--b", required=True, help="brațul B, ca spec de arenă (JSON)")
+    ap.add_argument("--field", default="strong19", choices=sorted(FIELDS))
+    ap.add_argument("--ticks", type=int, action="append", help="lungimea jocului; repetabil")
+    ap.add_argument("--games", type=int, default=40)
+    ap.add_argument("--map", default="generated", choices=("generated", "default"))
+    ap.add_argument("--auction", default="SEQUENTIAL", choices=("SEQUENTIAL", "ZONE_PARALLEL"))
+    ap.add_argument("--announce", action="store_true", help="lungimea jocului este anunțată boților")
+    ap.add_argument("--param", action="append", default=[], help="alt parametru de joc, cheie=valoare (JSON)")
+    ap.add_argument("--seed", default="duel")
+    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--out", default=None, help="fișier JSON cu fiecare joc")
+    args = ap.parse_args()
+    a, b = json.loads(args.a), json.loads(args.b)
+    extra = {k: json.loads(v) for k, v in (item.split("=", 1) for item in args.param)}
+    report: dict[str, Any] = {"a": a, "b": b, "field": args.field, "results": {}}
+    for ticks in args.ticks or [300]:
+        params = merged_params({"map": args.map, "playingTicks": ticks, "auctionStrategy": args.auction,
+                                "announceLength": args.announce, "auctionRoundDurationSeconds": 2, **extra})
+        started = time.time()
+        games = run(a, b, FIELDS[args.field], params, args.games, f"{args.seed}/{ticks}", args.workers)
+        summary = summarize(games)
+        report["results"][str(ticks)] = {"summary": summary, "games": games, "params": params}
+        print(render(f"{ticks} tick-uri, câmp {args.field}, hartă {args.map}, licitație {args.auction}", summary))
+        print(f"  ({time.time() - started:.0f} s)", flush=True)
+    out = Path(args.out) if args.out else VAR / "duel" / f"{time.strftime('%Y%m%d-%H%M%S')}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(dumps(report), encoding="utf-8")
+    print(f"detalii: {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

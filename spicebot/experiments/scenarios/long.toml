@@ -1,0 +1,28 @@
+# Scenario families for the game length of the organizers' own example request (README, section 3:
+# "500 ms per tick, 1,800 playing ticks (about 15 minutes), and 2-second auction rounds").
+# The development families in config/scenarios.toml stop at 600 ticks (800 in `randomized`).
+#
+#   uv run spicebot benchmark --scenarios experiments/scenarios/long.toml --family long --games 24
+
+[long]
+description = "The README's game length (1,800 ticks) on the organizers' map shape; length not announced."
+map = "organizers"
+playing_ticks = [1800]
+
+[long-announced]
+description = "Same, with the game length announced before the auction."
+map = "organizers"
+playing_ticks = [1800]
+reveal_share = 1.0
+
+[long-clones]
+description = "Same as `long`, with five more teams playing our own strategy."
+map = "organizers"
+playing_ticks = [1800]
+clones = 5
+
+[long-parallel]
+description = "Same as `long`, with all stores of a zone auctioned at once."
+map = "organizers"
+playing_ticks = [1800]
+zone_parallel_share = 1.0

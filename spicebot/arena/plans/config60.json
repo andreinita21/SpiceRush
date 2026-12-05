@@ -1,0 +1,714 @@
+{
+ "focus": "SpiceBot 60/60",
+ "about": "Aceleasi scenarii si acelasi camp ca in competition.json, cu SpiceBot avand plafoanele de oferta la 60% (share_first = share_next = 0.6). Se compara cu campania concurs-a, scenariu cu scenariu.",
+ "scenarios": [
+  {
+   "name": "concurs-1800",
+   "repeats": 5,
+   "params": {
+    "map": "generated",
+    "tickIntervalMs": 500,
+    "auctionRoundDurationSeconds": 2,
+    "playingTicks": 1800
+   },
+   "roster": [
+    {
+     "kind": "spicebot",
+     "label": "SpiceBot 60/60",
+     "set": {
+      "share_first": 0.6,
+      "share_next": 0.6
+     }
+    },
+    {
+     "kind": "opponent",
+     "name": "kelly_bidder",
+     "label": "kelly_bidder",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "minimax_regret",
+     "label": "minimax_regret",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "pid_controller",
+     "label": "pid_controller",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "bandit_pricer",
+     "label": "bandit_pricer",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_diversifier",
+     "label": "zone_diversifier",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_ladder",
+     "label": "supply_ladder",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "tit_for_tat",
+     "label": "tit_for_tat",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "scoreboard_gambler",
+     "label": "scoreboard_gambler",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "claude_plan",
+     "label": "claude_plan",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "gemini_plan",
+     "label": "gemini_plan",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "shark",
+     "label": "shark",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "monopolist",
+     "label": "monopolist",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "price_warrior",
+     "label": "price_warrior",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_baron",
+     "label": "supply_baron",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "lookahead_optimizer",
+     "label": "lookahead_optimizer",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_average_follower",
+     "label": "zone_average_follower",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "market_controller",
+     "label": "market_controller",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "leader_hunter",
+     "label": "leader_hunter",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "rating_builder",
+     "label": "rating_builder",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "concurs-300",
+   "repeats": 6,
+   "params": {
+    "map": "generated",
+    "tickIntervalMs": 500,
+    "auctionRoundDurationSeconds": 2,
+    "playingTicks": 300
+   },
+   "roster": [
+    {
+     "kind": "spicebot",
+     "label": "SpiceBot 60/60",
+     "set": {
+      "share_first": 0.6,
+      "share_next": 0.6
+     }
+    },
+    {
+     "kind": "opponent",
+     "name": "kelly_bidder",
+     "label": "kelly_bidder",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "minimax_regret",
+     "label": "minimax_regret",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "pid_controller",
+     "label": "pid_controller",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "bandit_pricer",
+     "label": "bandit_pricer",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_diversifier",
+     "label": "zone_diversifier",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_ladder",
+     "label": "supply_ladder",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "tit_for_tat",
+     "label": "tit_for_tat",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "scoreboard_gambler",
+     "label": "scoreboard_gambler",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "claude_plan",
+     "label": "claude_plan",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "gemini_plan",
+     "label": "gemini_plan",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "shark",
+     "label": "shark",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "monopolist",
+     "label": "monopolist",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "price_warrior",
+     "label": "price_warrior",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_baron",
+     "label": "supply_baron",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "lookahead_optimizer",
+     "label": "lookahead_optimizer",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_average_follower",
+     "label": "zone_average_follower",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "market_controller",
+     "label": "market_controller",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "leader_hunter",
+     "label": "leader_hunter",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "rating_builder",
+     "label": "rating_builder",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "copii-spicebot-300",
+   "repeats": 4,
+   "params": {
+    "map": "generated",
+    "tickIntervalMs": 500,
+    "auctionRoundDurationSeconds": 2,
+    "playingTicks": 300
+   },
+   "roster": [
+    {
+     "kind": "spicebot",
+     "label": "SpiceBot 60/60",
+     "set": {
+      "share_first": 0.6,
+      "share_next": 0.6
+     }
+    },
+    {
+     "kind": "spicebot",
+     "label": "Copie SpiceBot",
+     "count": 5
+    },
+    {
+     "kind": "opponent",
+     "name": "kelly_bidder",
+     "label": "kelly_bidder",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "minimax_regret",
+     "label": "minimax_regret",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_diversifier",
+     "label": "zone_diversifier",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_ladder",
+     "label": "supply_ladder",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "tit_for_tat",
+     "label": "tit_for_tat",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "scoreboard_gambler",
+     "label": "scoreboard_gambler",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "claude_plan",
+     "label": "claude_plan",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "gemini_plan",
+     "label": "gemini_plan",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "shark",
+     "label": "shark",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "monopolist",
+     "label": "monopolist",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "price_warrior",
+     "label": "price_warrior",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_baron",
+     "label": "supply_baron",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "lookahead_optimizer",
+     "label": "lookahead_optimizer",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_average_follower",
+     "label": "zone_average_follower",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "licitatie-paralela-300",
+   "repeats": 4,
+   "params": {
+    "map": "generated",
+    "tickIntervalMs": 500,
+    "auctionRoundDurationSeconds": 2,
+    "playingTicks": 300,
+    "auctionStrategy": "ZONE_PARALLEL"
+   },
+   "roster": [
+    {
+     "kind": "spicebot",
+     "label": "SpiceBot 60/60",
+     "set": {
+      "share_first": 0.6,
+      "share_next": 0.6
+     }
+    },
+    {
+     "kind": "opponent",
+     "name": "kelly_bidder",
+     "label": "kelly_bidder",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "minimax_regret",
+     "label": "minimax_regret",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "pid_controller",
+     "label": "pid_controller",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "bandit_pricer",
+     "label": "bandit_pricer",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_diversifier",
+     "label": "zone_diversifier",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_ladder",
+     "label": "supply_ladder",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "tit_for_tat",
+     "label": "tit_for_tat",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "scoreboard_gambler",
+     "label": "scoreboard_gambler",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "claude_plan",
+     "label": "claude_plan",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "gemini_plan",
+     "label": "gemini_plan",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "shark",
+     "label": "shark",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "monopolist",
+     "label": "monopolist",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "price_warrior",
+     "label": "price_warrior",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_baron",
+     "label": "supply_baron",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "lookahead_optimizer",
+     "label": "lookahead_optimizer",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_average_follower",
+     "label": "zone_average_follower",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "market_controller",
+     "label": "market_controller",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "leader_hunter",
+     "label": "leader_hunter",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "rating_builder",
+     "label": "rating_builder",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "harta-default-20-echipe-300",
+   "repeats": 4,
+   "params": {
+    "map": "default",
+    "tickIntervalMs": 500,
+    "auctionRoundDurationSeconds": 2,
+    "playingTicks": 300
+   },
+   "roster": [
+    {
+     "kind": "spicebot",
+     "label": "SpiceBot 60/60",
+     "set": {
+      "share_first": 0.6,
+      "share_next": 0.6
+     }
+    },
+    {
+     "kind": "opponent",
+     "name": "kelly_bidder",
+     "label": "kelly_bidder",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "minimax_regret",
+     "label": "minimax_regret",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "pid_controller",
+     "label": "pid_controller",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "bandit_pricer",
+     "label": "bandit_pricer",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_diversifier",
+     "label": "zone_diversifier",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_ladder",
+     "label": "supply_ladder",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "tit_for_tat",
+     "label": "tit_for_tat",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "scoreboard_gambler",
+     "label": "scoreboard_gambler",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "claude_plan",
+     "label": "claude_plan",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "gemini_plan",
+     "label": "gemini_plan",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "shark",
+     "label": "shark",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "monopolist",
+     "label": "monopolist",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "price_warrior",
+     "label": "price_warrior",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_baron",
+     "label": "supply_baron",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "lookahead_optimizer",
+     "label": "lookahead_optimizer",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_average_follower",
+     "label": "zone_average_follower",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "market_controller",
+     "label": "market_controller",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "leader_hunter",
+     "label": "leader_hunter",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "rating_builder",
+     "label": "rating_builder",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "local-8-echipe-50",
+   "repeats": 6,
+   "params": {
+    "map": "default",
+    "tickIntervalMs": 500,
+    "auctionRoundDurationSeconds": 2,
+    "playingTicks": 50
+   },
+   "roster": [
+    {
+     "kind": "spicebot",
+     "label": "SpiceBot 60/60",
+     "set": {
+      "share_first": 0.6,
+      "share_next": 0.6
+     }
+    },
+    {
+     "kind": "opponent",
+     "name": "kelly_bidder",
+     "label": "kelly_bidder",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "claude_plan",
+     "label": "claude_plan",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "monopolist",
+     "label": "monopolist",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "shark",
+     "label": "shark",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_baron",
+     "label": "supply_baron",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "price_warrior",
+     "label": "price_warrior",
+     "count": 1
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_average_follower",
+     "label": "zone_average_follower",
+     "count": 1
+    }
+   ]
+  }
+ ]
+}

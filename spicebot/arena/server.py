@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import threading
 import time
 import traceback
@@ -125,6 +126,21 @@ class Arena:
 ARENA = Arena()
 
 
+def lab_campaigns() -> list[dict[str, Any]]:
+    """Verified campaigns (arena/lab.py) that have a summary, newest first."""
+    items: list[dict[str, Any]] = []
+    for path in (VAR / "lab").glob("*/summary.json"):
+        try:
+            summary = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        health = summary.get("health") or {}
+        items.append({"id": path.parent.name, "mtime": path.stat().st_mtime, "focus": summary.get("focus"),
+                      "games_ok": health.get("games_ok", 0), "games_excluded": health.get("games_excluded", 0)})
+    items.sort(key=lambda i: -i["mtime"])
+    return items
+
+
 class _Server(ThreadingHTTPServer):
     # On Windows SO_REUSEADDR lets a second server bind a port that is already in use, and requests
     # then go to either of them. Refuse instead, and try the next port.
@@ -168,6 +184,16 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, (STATIC / "arena.html").read_bytes(), "text/html; charset=utf-8")
             elif path in ("/ghid", "/ghid.html"):
                 self._send(200, (STATIC / "ghid.html").read_bytes(), "text/html; charset=utf-8")
+            elif path in ("/radiografie", "/lab"):
+                self._send(200, (STATIC / "lab.html").read_bytes(), "text/html; charset=utf-8")
+            elif path == "/api/lab":
+                self._json(lab_campaigns())
+            elif path == "/api/lab/summary":
+                name = parse_qs(url.query).get("id", [""])[0]
+                target = VAR / "lab" / name / "summary.json"
+                if not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or name.startswith(".") or not target.exists():
+                    raise FileNotFoundError(name)
+                self._send(200, target.read_bytes(), "application/json; charset=utf-8")
             elif path == "/api/catalog":
                 self._json(ARENA.catalog())
             elif path == "/api/server":
