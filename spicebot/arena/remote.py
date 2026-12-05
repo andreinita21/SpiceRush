@@ -9,8 +9,13 @@ then open the address it prints (http://127.0.0.1:8790, or the next free port). 
 
 The page takes the server URL, the team's API key and the strategy, checks the key with two reads
 (GET /teams/me and GET /game/state), and starts the real bot (`spicebot run`, profile production)
-as a child process. While the bot plays, the page reads only the bot's own journal and log: it makes
-no request of its own to the server, so it never spends the team's rate budget.
+as a child process. The page follows the bot from its own journal and log.
+
+Data collection (on by default, "Colectează date" on the page): while the bot runs, a sampler reads
+GET /leaderboard and GET /game/state every ``SAMPLE_S`` seconds and GET /game/map once per game, and
+appends them to <run>/snapshots.jsonl: every team's score, cash and revenue, every store's owner and
+rating, the zones and their populations, over the whole game. Two reads every 20 s against a budget
+of about 40 requests per second; reads only, never a write.
 
 The API key stays in this process's memory and in the bot's environment. It is never written to
 disk by this launcher, never sent back to the page, and the bot redacts it from its logs.
@@ -41,6 +46,7 @@ STATIC = ARENA_DIR / "static"
 RUNS = PROJECT / "var" / "remote"
 STRATEGIES = ("enhanced_v2", "enhanced_v3", "adaptive")
 DEFAULT_URL = "https://sap-hackathon-2026.durlea.com"
+SAMPLE_S = 20.0
 
 
 def _clean_url(url: str) -> str:
@@ -71,6 +77,12 @@ class Launcher:
         self.run_dir: Path | None = None
         self.meta: dict[str, Any] = {}
         self.team: str | None = None
+        self._key: str | None = None  # memory only, for the sampler
+        self._url: str | None = None
+        self._sampler: threading.Thread | None = None
+        self._stop_sampling = threading.Event()
+        self.samples = 0
+        self.sample_errors = 0
 
     # ---------------------------------------------------------------- actions
 
@@ -130,13 +142,55 @@ class Launcher:
             self.proc = subprocess.Popen(cmd, cwd=PROJECT, env=env, stdout=out, stderr=subprocess.STDOUT,
                                          start_new_session=True)
             self.meta = {"url": url, "strategy": strategy, "started": time.time(), "pid": self.proc.pid,
-                         "once": bool(body.get("once")), "dir": str(self.run_dir.relative_to(PROJECT))}
+                         "once": bool(body.get("once")), "dir": str(self.run_dir.relative_to(PROJECT)),
+                         "collect": body.get("collect", True) is not False}
             (self.run_dir / "meta.json").write_text(json.dumps(self.meta, indent=1), encoding="utf-8")
+            if self.meta["collect"]:
+                self._key, self._url = key, url
+                self._stop_sampling.clear()
+                self.samples = self.sample_errors = 0
+                self._sampler = threading.Thread(target=self._sample_loop, args=(self.run_dir,), daemon=True)
+                self._sampler.start()
         return self.status()
+
+    def _sample_loop(self, run_dir: Path) -> None:
+        """Read-only snapshots of the game while the bot runs (see the module docstring)."""
+        out = run_dir / "snapshots.jsonl"
+        last_game: Any = object()
+        while not self._stop_sampling.is_set():
+            proc = self.proc
+            if proc is None or proc.poll() is not None or not self._key or not self._url:
+                break
+            rec: dict[str, Any] = {"t": time.time()}
+            try:
+                status, state = _get(self._url, "/game/state", self._key)
+                rec["state_status"] = status
+                if status == 200:
+                    rec["state"] = state.get("data", state) if isinstance(state, dict) else state
+                status, board = _get(self._url, "/leaderboard", self._key)
+                rec["leaderboard_status"] = status
+                if status == 200:
+                    rec["leaderboard"] = board.get("data", board) if isinstance(board, dict) else board
+                game = (rec.get("state") or {}).get("gameName") if isinstance(rec.get("state"), dict) else None
+                if game != last_game and isinstance(rec.get("state"), dict):
+                    status, gmap = _get(self._url, "/game/map", self._key)
+                    rec["map_status"] = status
+                    if status == 200:
+                        rec["map"] = gmap.get("data", gmap) if isinstance(gmap, dict) else gmap
+                    last_game = game
+                self.samples += 1
+            except (OSError, ValueError, urllib.error.URLError) as exc:
+                rec["error"] = type(exc).__name__
+                self.sample_errors += 1
+            with out.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(rec, default=str) + "\n")
+            self._stop_sampling.wait(SAMPLE_S)
 
     def stop(self) -> dict[str, Any]:
         with self.lock:
             proc = self.proc
+        self._stop_sampling.set()
+        self._key = None
         if proc is not None and proc.poll() is None:
             proc.send_signal(signal.SIGINT)  # the bot stops cleanly on Ctrl+C
             try:
@@ -211,6 +265,8 @@ class Launcher:
                 "journal": self._journal(),
                 "log": self._log_tail(),
                 "strategies": list(STRATEGIES),
+                "samples": self.samples,
+                "sample_errors": self.sample_errors,
                 "default_url": DEFAULT_URL,
             }
 

@@ -61,13 +61,14 @@
       <label for="strategy">Strategie</label>
       <select id="strategy"></select>
       <label><input id="once" type="checkbox"> o singură partidă (altfel așteaptă și lobby-ul următor)</label>
+      <label><input id="collect" type="checkbox" checked> colectează date (clasament complet, ratinguri, harta: 2 citiri la 20 s)</label>
       <div class="row">
         <button id="checkBtn">Verifică cheia</button>
         <button id="startBtn" class="primary">Pornește botul</button>
         <button id="stopBtn" class="danger" disabled>Oprește</button>
       </div>
       <div id="check" class="check"></div>
-      <p class="muted">„Verifică” face două citiri (GET /teams/me, GET /game/state). Cât joacă botul, pagina citește doar jurnalul lui și nu trimite nimic serverului.</p>
+      <p class="muted">„Verifică” face două citiri (GET /teams/me, GET /game/state). Pagina urmărește botul din jurnalul lui; colectorul de date face doar citiri, la 20 s.</p>
     </section>
     <section style="margin-top:18px">
       <h2>Rulare</h2>
@@ -119,7 +120,7 @@ async function call(path, body) {
   return j;
 }
 
-function form() { return { url: $('url').value.trim(), key: $('key').value.trim(), strategy: $('strategy').value, once: $('once').checked }; }
+function form() { return { url: $('url').value.trim(), key: $('key').value.trim(), strategy: $('strategy').value, once: $('once').checked, collect: $('collect').checked }; }
 
 $('checkBtn').onclick = async () => {
   const box = $('check'); box.style.display = 'block'; box.textContent = 'verific…';
@@ -170,7 +171,8 @@ async function refresh() {
     <dt>Pornit</dt><dd>${new Date(m.started * 1000).toLocaleTimeString('ro-RO')}</dd>
     <dt>PID</dt><dd>${esc(m.pid)}</dd>
     <dt>Partide</dt><dd>${m.once ? 'una' : 'continuu'}</dd>
-    <dt>Fișiere</dt><dd>${esc(m.dir)}</dd>` : '<dt>—</dt><dd>botul nu a fost pornit</dd>';
+    <dt>Fișiere</dt><dd>${esc(m.dir)}</dd>
+    <dt>Date colectate</dt><dd>${m.collect ? `${s.samples} instantanee${s.sample_errors ? ', ' + s.sample_errors + ' erori' : ''}` : 'oprit'}</dd>` : '<dt>—</dt><dd>botul nu a fost pornit</dd>';
   const j = s.journal || {};
   $('sTick').textContent = j.tick ?? (j.discovered ? j.discovered.phase : '—');
   $('sBal').textContent = fmt(j.balance);
