@@ -1,0 +1,397 @@
+{
+  "focus": "SpiceBot enhanced_v2",
+  "about": "SpiceBot (enhanced_v2, strategia in uz, si adaptive) contra celor 12 boti scrisi dupa planurile modelelor OpenAI (GPT-6.2, GPT-6, gpt-6-astra, gpt-6.1-sol; grupa openai_plans) si 6 provocatori ai arenei: 20 de echipe, 500 de tick-uri, licitatie secventiala si paralela pe harta generata, secventiala pe harta Default.",
+  "scenarios": [
+    {
+      "name": "openai-seq500",
+      "repeats": 3,
+      "params": {
+        "tickIntervalMs": 500,
+        "auctionRoundDurationSeconds": 2,
+        "playingTicks": 500,
+        "map": "generated"
+      },
+      "roster": [
+        {
+          "kind": "spicebot",
+          "strategy": "enhanced_v2",
+          "label": "SpiceBot enhanced_v2"
+        },
+        {
+          "kind": "spicebot",
+          "strategy": "adaptive",
+          "label": "SpiceBot adaptive"
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt62_apex",
+          "label": "gpt62_apex",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt62_sovereign",
+          "label": "gpt62_sovereign",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt62_blackout",
+          "label": "gpt62_blackout",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "astra_merchant",
+          "label": "astra_merchant",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "astra_cap_breaker",
+          "label": "astra_cap_breaker",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "astra_capacity_raider",
+          "label": "astra_capacity_raider",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "sol_compounder",
+          "label": "sol_compounder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "sol_capacity_fortress",
+          "label": "sol_capacity_fortress",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "sol_zone_pincer",
+          "label": "sol_zone_pincer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_atlas",
+          "label": "gpt6_atlas",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_fortress",
+          "label": "gpt6_fortress",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_vampire",
+          "label": "gpt6_vampire",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "claude_plan",
+          "label": "claude_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gemini_plan",
+          "label": "gemini_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "shark",
+          "label": "shark",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "monopolist",
+          "label": "monopolist",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "kelly_bidder",
+          "label": "kelly_bidder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_average_follower",
+          "label": "zone_average_follower",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "openai-par500",
+      "repeats": 3,
+      "params": {
+        "tickIntervalMs": 500,
+        "auctionRoundDurationSeconds": 2,
+        "playingTicks": 500,
+        "map": "generated",
+        "auctionStrategy": "ZONE_PARALLEL"
+      },
+      "roster": [
+        {
+          "kind": "spicebot",
+          "strategy": "enhanced_v2",
+          "label": "SpiceBot enhanced_v2"
+        },
+        {
+          "kind": "spicebot",
+          "strategy": "adaptive",
+          "label": "SpiceBot adaptive"
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt62_apex",
+          "label": "gpt62_apex",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt62_sovereign",
+          "label": "gpt62_sovereign",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt62_blackout",
+          "label": "gpt62_blackout",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "astra_merchant",
+          "label": "astra_merchant",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "astra_cap_breaker",
+          "label": "astra_cap_breaker",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "astra_capacity_raider",
+          "label": "astra_capacity_raider",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "sol_compounder",
+          "label": "sol_compounder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "sol_capacity_fortress",
+          "label": "sol_capacity_fortress",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "sol_zone_pincer",
+          "label": "sol_zone_pincer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_atlas",
+          "label": "gpt6_atlas",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_fortress",
+          "label": "gpt6_fortress",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_vampire",
+          "label": "gpt6_vampire",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "claude_plan",
+          "label": "claude_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gemini_plan",
+          "label": "gemini_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "shark",
+          "label": "shark",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "monopolist",
+          "label": "monopolist",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "kelly_bidder",
+          "label": "kelly_bidder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_average_follower",
+          "label": "zone_average_follower",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "openai-default500",
+      "repeats": 2,
+      "params": {
+        "tickIntervalMs": 500,
+        "auctionRoundDurationSeconds": 2,
+        "playingTicks": 500,
+        "map": "default"
+      },
+      "roster": [
+        {
+          "kind": "spicebot",
+          "strategy": "enhanced_v2",
+          "label": "SpiceBot enhanced_v2"
+        },
+        {
+          "kind": "spicebot",
+          "strategy": "adaptive",
+          "label": "SpiceBot adaptive"
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt62_apex",
+          "label": "gpt62_apex",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt62_sovereign",
+          "label": "gpt62_sovereign",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt62_blackout",
+          "label": "gpt62_blackout",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "astra_merchant",
+          "label": "astra_merchant",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "astra_cap_breaker",
+          "label": "astra_cap_breaker",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "astra_capacity_raider",
+          "label": "astra_capacity_raider",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "sol_compounder",
+          "label": "sol_compounder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "sol_capacity_fortress",
+          "label": "sol_capacity_fortress",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "sol_zone_pincer",
+          "label": "sol_zone_pincer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_atlas",
+          "label": "gpt6_atlas",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_fortress",
+          "label": "gpt6_fortress",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_vampire",
+          "label": "gpt6_vampire",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "claude_plan",
+          "label": "claude_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gemini_plan",
+          "label": "gemini_plan",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "shark",
+          "label": "shark",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "monopolist",
+          "label": "monopolist",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "kelly_bidder",
+          "label": "kelly_bidder",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_average_follower",
+          "label": "zone_average_follower",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

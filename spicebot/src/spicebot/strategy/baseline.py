@@ -61,6 +61,8 @@ class BaselineConfig:
     queue_premium: int = setting(ge=0)
     contention_factor: float = setting(ge=0)
     trim_waste_share: float = setting(gt=0, le=1)
+    evidence_premium: int = setting(ge=0)
+    evidence_memory: int = setting(ge=1)
 
     @classmethod
     def from_strategy(cls, strategy: Mapping[str, Any]) -> BaselineConfig:
@@ -73,6 +75,9 @@ class BaselineAgent:
     def __init__(self, cfg: BaselineConfig) -> None:
         self.cfg = cfg
         self._queued_since: dict[int, int] = {}
+        # supplier id -> last tick one of our contracts was still queued there a tick after it could
+        # first have activated: the evidence that list + queue_premium loses that supplier's queue
+        self._queue_lost: dict[int, int] = {}
 
     # ------------------------------------------------------------------ auction
 
@@ -228,6 +233,8 @@ class BaselineAgent:
             if c.active:
                 self._queued_since.pop(c.id, None)
                 continue
+            if obs.tick >= c.end_tick - c.duration + FIRST_DELIVERY_AFTER_TICKS:  # could have activated a tick ago
+                self._queue_lost[c.supplier_id] = obs.tick
             since = self._queued_since.setdefault(c.id, obs.tick)
             waited_too_long = obs.tick - since >= self.cfg.queue_patience_ticks
             about_to_expire = c.end_tick - obs.tick <= 1  # at end_tick a queued contract is lost entirely
@@ -404,6 +411,18 @@ class BaselineAgent:
                 total += min(plan[1], store.capacity or plan[1])
         return total
 
+    def _premium(self, obs: Observation, supplier_id: int) -> int:
+        """Credits over list price at a contested supplier: ``queue_premium``, or ``evidence_premium``
+        for ``evidence_memory`` ticks after one of our contracts lost that supplier's queue (E41).
+
+        A fixed higher premium wins queues against rivals who pay +2..+7 for capacity (the round-2
+        OpenAI bots) and is wasted against rivals who pay list price; our own queued contract is the
+        evidence of which field we are in. 0 turns the evidence off."""
+        lost = self._queue_lost.get(supplier_id)
+        if self.cfg.evidence_premium > 0 and lost is not None and obs.tick - lost <= self.cfg.evidence_memory:
+            return max(self.cfg.queue_premium, self.cfg.evidence_premium)
+        return self.cfg.queue_premium
+
     def _order(
         self,
         obs: Observation,
@@ -421,7 +440,8 @@ class BaselineAgent:
         Two guards against the rush on cheap suppliers, where a contract that does not fit waits
         in the queue with its money locked: we never hold more than our demand-proportional share
         of a supplier, and at suppliers the market is likely to fill we offer a small premium,
-        which puts us ahead of every list-price request in that queue.
+        which puts us ahead of every list-price request in that queue (a larger one once that
+        queue has been lost, see :meth:`_premium`).
         """
         orders: list[Action] = []
         spent = 0
@@ -437,10 +457,11 @@ class BaselineAgent:
             fair = math.floor(sup.capacity * share * self.cfg.fair_share_factor) - held.get(sup.id, 0)
             chunk = min(left, room, fair)
             offer = sup.price
-            if contested and self.cfg.queue_premium > 0:
+            premium = self._premium(obs, sup.id)
+            if contested and premium > 0:
                 dearer = [s.price for s in ladder[i + 1 :] if s.price > sup.price]
-                ceiling = min(dearer) if dearer else sup.price + self.cfg.queue_premium
-                offer = max(sup.price, min(sup.price + self.cfg.queue_premium, ceiling))
+                ceiling = min(dearer) if dearer else sup.price + premium
+                offer = max(sup.price, min(sup.price + premium, ceiling))
             affordable = (budget - spent) // (offer * duration) if offer > 0 else chunk
             chunk = min(chunk, affordable)
             if chunk < self.cfg.min_order_qty:

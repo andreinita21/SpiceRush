@@ -205,6 +205,29 @@ Pragul de +8% este cel din reguli: cu livrare completă, până acolo ratingul n
 
 Setările de bază ale grupului (`_Challenger`): ofertă la ultimul apel la 1,1 × mediana ultimelor prețuri de închidere, plafon 45% / 25% din cash după o rezervă de 15% și cel mult 35% din valoarea estimată, doar magazine la cel puțin 75% din cel mai bun rămas.
 
+### 2.4b `openai_plans`: boții propuși de modelele OpenAI (E40)
+
+Pe 5 decembrie seara, aceeași cerere (`experiments/prompts/O1.txt`: regulile exacte, ~20 de echipe, ~500 de tick-uri, „botul cel mai puternic, apoi două alternative agresive care bat un sniper atent cu plafon de 60% și un magazin strâns") a fost dată modelelor OpenAI prin contul de ChatGPT al echipei: GPT-6.2 și GPT-6 în ChatGPT (efort de gândire High), `gpt-6-astra` (două rulări) și `gpt-6.1-sol` (două rulări) prin Codex. Răspunsurile întregi: `experiments/results/O1_answers/`. Din cele 18 boți propuși, 12 sunt distincți (rulările aceluiași model au propus de mai multe ori același bot; „Rating Raider" al lui Sol este acoperit de `gpt62_blackout` și `astra_capacity_raider`) și au fost scriși în `src/spicebot/sim/opponents/openai_plans.py`, fiecare cu cifrele planului lui.
+
+| Bot | Model | Ideea | Licitație | Preț | Aprovizionare |
+|---|---|---|---|---|---|
+| `gpt62_apex` | GPT-6.2 | optimizator adaptiv | ultimul apel, 62% / 35% din cash, ≤ 85% din valoare, rezervă 12.000; până la 3 runde conduse în paralel | +4% peste media zonei (dedusă din rating) cât urcă ratingul | 10, apoi 24 de tick-uri, +0..3 |
+| `gpt62_sovereign` | GPT-6.2 | un singur magazin de top, cumpărat peste plafonul unui sniper | salt la 60% din cash-ul celui mai bogat rival + 1, plafon 72% | până la +12% peste medie | 10, apoi 20 de tick-uri |
+| `gpt62_blackout` | GPT-6.2 | magazine ieftine + atac de rating | oferte deschise, pas cu pas, 48% / 35% | 90% din medie 200 de tick-uri, apoi 97–103% | 40 de tick-uri, +3 mereu |
+| `gpt6_atlas` | GPT-6 | portofoliu de valoare | 72% / 48%, ≤ 30% din valoare | 90 / 95 / 98 / 102% din medie după rating | 10, apoi 45 de tick-uri, +3, bucăți de 40% |
+| `gpt6_fortress` | GPT-6 | magazinul-coroană și furnizorii blocați | salt peste 60% al rivalilor, apoi până la 88% | ≤ 104% din medie | +6, 8 apoi 48 de tick-uri |
+| `gpt6_vampire` | GPT-6 | coboară media zonei ca rivalii de lângă pragul de toleranță să piardă rating chiar cu raftul plin | 78% / 45% | **72% din medie până la tick-ul 230**, apoi 99% | 8, apoi 40 de tick-uri |
+| `astra_merchant` | Astra | comerciant prudent | 55% / 20%, oferă **tot plafonul** la ultimul apel | medie × (1,08 − 20g), g = (4,5 − rating)/100 | 50 de tick-uri în tranșe |
+| `astra_cap_breaker` | Astra (ambele rulări) | spărgătorul de plafon | deschide runda cu 60% din cash-ul celui mai bogat rival + 1, plafon 75% | ≤ 107% din medie | 8, apoi 50 |
+| `astra_capacity_raider` | Astra (ambele rulări) | magazin ieftin, furnizori la primă | un magazin, 35% | 88% din medie până la tick-ul 300 | +3 (până la +5), 50 de tick-uri |
+| `sol_compounder` | Sol (ambele rulări) | capital disciplinat | 55% / 20%, ultimul apel la best + 2% | 96 / 106 / 108% din medie | 12, apoi 32 |
+| `sol_capacity_fortress` | Sol (ambele rulări) | capacitate blocată devreme | un magazin, ofertă devreme de 5%, plafon 30% | 98–104% din medie | 80% din cash în contracte de 50 la +1 |
+| `sol_zone_pincer` | Sol | două magazine în aceeași zonă | 40% / 35%, bonus pentru partenerul din zonă | 94% din medie 60 de tick-uri | 20 de tick-uri |
+
+Ce au în comun (`_OpenAIPlan`): media zonei, pe care API-ul nu o dă, este dedusă cum spun planurile, din schimbarea propriului rating (`medie = preț / (1 − (Δrating − 0,004) / 0,05)`, doar pe tick-uri cu raftul plin, rating neplafonat și alt magazin care a vândut în zonă); prețul nu coboară sub cel la care raftul s-ar goli; în urgența anti-DNQ, oferta merge direct la plafonul de urgență (75–100%). Simplificări: „cu 1,5–2 s înainte de închidere" devine oferta de la deschiderea rundei (simulatorul nu are momente intermediare); modelele de probabilitate și ansamblurile de 64 de scenarii descrise de GPT-6.2 nu sunt implementate, doar regulile lor numerice.
+
+**Runda 2** (E40): fiecare model și-a primit boții înapoi cu rezultatele și i-a îmbunătățit; 13 boți noi în aceeași grupă (`*_v2`, `gpt6_hydra`, `astra_portfolio_breaker`). Toate modelele trec la două magazine cu plafon mare pentru al doilea (75–92% din ce rămâne), ofertă spre „prețul pieței" sau tot plafonul, filtru de calitate care se relaxează, fără anularea de rutină a contractelor și atacuri de preț scurte, condiționate. În simulator, în licitația paralelă, `enhanced_v2` coboară pe locul 6,8 (`kelly_bidder` 5,4, `gpt6_atlas_v2` 5,8, `gpt6_hydra` 6,7); în secvențial și pe Default rămâne primul (4,1 și 2,9).
+
 ### 2.5 `holdout`: adversarii de evaluare
 
 | Bot | Specializare (din cod) | Ce arată datele live |

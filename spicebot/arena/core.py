@@ -47,7 +47,7 @@ def base_settings() -> Any:
 
 
 #: Strategies a SpiceBot entry can play (``"strategy"`` in its spec); the first is the shipped one.
-SPICEBOT_STRATEGIES = ("adaptive", "enhanced", "enhanced_v2")
+SPICEBOT_STRATEGIES = ("adaptive", "enhanced", "enhanced_v2", "enhanced_v3", "gemini-carbon", "gemini_carbon")
 
 
 def strategy_table(spec: dict[str, Any], strategy: dict[str, Any]) -> dict[str, Any]:
@@ -116,6 +116,7 @@ def validate_spec(spec: dict[str, Any], strategy: dict[str, Any]) -> None:
 GROUP_LABELS = {
     "challengers": "Provocatori noi (arenă)",
     "opus": "Opus (Claude): adversari independenți",
+    "openai_plans": "Planuri OpenAI (ChatGPT, Codex)",
     "holdout": "Adversari de evaluare (scriși separat)",
     "strategists": "Dezvoltare: modele și adaptare",
     "traders": "Dezvoltare: preț și aprovizionare",
@@ -153,7 +154,7 @@ def _spicebot_switches() -> list[dict[str, Any]]:
 
 
 def _enhanced_switches(section: str = "enhanced") -> list[dict[str, Any]]:
-    """An enhanced strategy (``enhanced`` or ``enhanced_v2``): its own keys, then everything it
+    """An enhanced strategy (``enhanced``, ``enhanced_v2``): its own keys, then everything it
     inherits from the adaptive strategy."""
     own = _switch_docs(section)
     seen = {d["key"] for d in own}
@@ -172,6 +173,12 @@ def catalog() -> dict[str, Any]:
         "spicebot_switches": _spicebot_switches(),
         "enhanced_switches": _enhanced_switches(),
         "enhanced_v2_switches": _enhanced_switches("enhanced_v2"),
+        "enhanced_v3_switches": _switch_docs("enhanced_v3") + [
+            d for d in _enhanced_switches("enhanced_v2") if d["key"] not in {x["key"] for x in _switch_docs("enhanced_v3")}
+        ],
+        "gemini_carbon_switches": _switch_docs("gemini-carbon") + [
+            d for d in _enhanced_switches("enhanced_v2") if d["key"] not in {x["key"] for x in _switch_docs("gemini-carbon")}
+        ],
         "baseline_switches": _switch_docs("baseline"),
         "params": DEFAULT_PARAMS,
         "all_groups": list(ALL_GROUPS),
@@ -309,9 +316,25 @@ def default_map() -> GameMap:
     return GameMap(zones, stores, suppliers)
 
 
+def saved_map(name: str) -> GameMap:
+    """A map kept in arena/maps/<name>.json, e.g. ``sunday40``: the organizers' practice map of
+    5 December 2026 (40 stores, 14 zones, 7 suppliers), taken from that match's export (E42)."""
+    path = ARENA_DIR / "maps" / f"{name}.json"
+    if not path.is_file():
+        raise ValueError(f"hartă necunoscută: {name!r}")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return GameMap(
+        tuple(Zone(z["id"], z["name"], int(z["population"]), tuple(z["stores"])) for z in data["zones"]),
+        tuple(Store(s["id"], s["name"], int(s["capacity"]), None, 3.0) for s in data["stores"]),
+        tuple(Supplier(s["id"], s["name"], int(s["price"]), int(s["capacity"])) for s in data["suppliers"]),
+    )
+
+
 def make_map(p: dict[str, Any], teams: int, seed: str) -> GameMap:
     if p.get("map", "default") == "default":
         return default_map()
+    if p["map"] != "generated":
+        return saved_map(str(p["map"]))
     spec = MapSpec.from_organizers(teams, REPO)
     spec = replace(
         spec,

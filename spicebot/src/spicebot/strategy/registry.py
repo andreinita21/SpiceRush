@@ -14,9 +14,11 @@ from spicebot.strategy.adaptive import AdaptiveAgent, AdaptiveConfig
 from spicebot.strategy.baseline import BaselineAgent, BaselineConfig
 from spicebot.strategy.enhanced import EnhancedAgent, EnhancedConfig
 from spicebot.strategy.enhanced_v2 import EnhancedV2Agent, EnhancedV2Config
+from spicebot.strategy.enhanced_v3 import EnhancedV3Agent, EnhancedV3Config
 from spicebot.strategy.fallback import FallbackAgent
+from spicebot.strategy.gemini_carbon import GeminiCarbonAgent, GeminiCarbonConfig
 
-STRATEGIES = ("baseline", "adaptive", "enhanced", "enhanced_v2")
+STRATEGIES = ("baseline", "adaptive", "enhanced", "enhanced_v2", "enhanced_v3", "gemini-carbon", "gemini_carbon")
 
 
 def make_agent_from(strategy: Mapping[str, Any]) -> Agent:
@@ -36,6 +38,10 @@ def make_agent_from(strategy: Mapping[str, Any]) -> Agent:
         return AdaptiveAgent(AdaptiveConfig.from_strategy(strategy))
     if name == "enhanced_v2":
         return EnhancedV2Agent(EnhancedV2Config.from_strategy(strategy))
+    if name == "enhanced_v3":
+        return EnhancedV3Agent(EnhancedV3Config.from_strategy(strategy))
+    if name in ("gemini-carbon", "gemini_carbon"):
+        return GeminiCarbonAgent(GeminiCarbonConfig.from_strategy(strategy))
     raise ConfigError(f"strategy.name: unknown strategy {name!r} (available: {', '.join(STRATEGIES)})")
 
 
