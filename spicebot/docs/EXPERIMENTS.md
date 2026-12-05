@@ -748,6 +748,63 @@ SPICEBOT_TEST_URL=http://127.0.0.1:8081 uv run python experiments/local_match.py
 - **Ce nu s-a măsurat:** jocuri de 50 și de 1.800 de tick-uri în paralel pe serverul oficial; harta Default; rivali care conduc mai multe runde ale unui lot (E36: 12 din 16 planuri) și premiile `FALLBACK` care urmează; mai mulți `enhanced` în același meci; serverul de producție.
 - **Teste:** 8 teste noi (`tests/unit/test_enhanced_v2.py`), între ele egalitatea cu v1 în secvențial și cu prototipul măsurat; auditul valorilor scrise în cod acoperă și `EnhancedV2Config`.
 
+## E38 — Lungimea anunțată de organizatori: `enhanced_v2` față de `adaptive` la 500 de tick-uri
+
+- **De ce:** pe 5 decembrie am aflat de la organizatori că meciurile de concurs vor avea în jur de 500 de tick-uri. Măsurătorile noastre erau la 50, 150, 300 și 1.800, iar `enhanced_v2` nu jucase niciodată singur într-un meci (în E37 erau trei boți ai noștri în teren). Tipul licitației, numărul de echipe și harta rămân necunoscute.
+- **Simulator, dueluri pe aceleași jocuri** (A = `enhanced_v2`, B = `adaptive`; `experiments/results/E38_duels_500.md`):
+
+| Condiții | Jocuri | Loc mediu v2 / `adaptive` | Scorul lui `adaptive` față de v2 | Clienți v2 / `adaptive` |
+|---|---|---|---|---|
+| Secvențial, hartă generată | 60 | 3,5 / 3,9 | +3,3% ± 6,4% (egal) | 451 / 449 |
+| Paralel, hartă generată | 60 | **2,6 / 4,8** | −13,2% ± 6,8% | 596 / 459 |
+| Secvențial, harta Default cu 20 de echipe | 60 | **1,8 / 3,4** | −13,8% ± 4,6% | 256 / 200 |
+| Paralel, harta Default cu 20 de echipe | 60 | **3,4 / 4,4** | −6,9% ± 3,8% | 224 / 199 |
+| Secvențial, cinci copii SpiceBot în teren | 40 | **4,3 / 9,1** | −19,3% ± 6,3% | 467 / 349 |
+| Paralel, cinci copii SpiceBot în teren | 40 | **3,1 / 10,4** | −35,2% ± 8,5% | 543 / 311 |
+
+  Niciun joc fără magazin, pentru niciuna dintre variante. v2 plătește 73–90% din buget, `adaptive` 53–75%.
+- **Live, pe serverul oficial** (`arena/plans/ticks500.json`; campaniile `t500-local` și `t500-mini`): 32 de meciuri de 500 de tick-uri cu 20 de echipe, în jumătate `enhanced_v2` singur contra a 19 rivali, în cealaltă jumătate `adaptive` singur contra acelorași 19. Toate 32 reconstituite exact, niciunul exclus, 0 tick-uri întârziate din 15.968, 0 acțiuni respinse, 0 termene ratate, 0 căderi pe strategia de rezervă. Fiecare meci: `experiments/results/E38_live_500.md`.
+
+| Format | Meciuri pe variantă | Locurile lui `enhanced_v2` | Locurile lui `adaptive` | Loc mediu | În primii 7 |
+|---|---|---|---|---|---|
+| Secvențial, hartă generată | 6 | 1, 3, 4, 4, 6, 8 | 1, 1, 1, 3, 5, 13 | 4,3 / 4,0 | 5 / 5 |
+| Paralel, hartă generată | 6 | 1, 2, 4, 5, 6, 7 | 1, 3, 3, 13, 16, 19 | **4,2 / 9,2** | **6 / 3** |
+| Secvențial, harta Default | 2 | 2, 4 | 2, 6 | 3,0 / 4,0 | 2 / 2 |
+| Paralel, harta Default | 2 | 3, 4 | 4, 16 | 3,5 / 10,0 | 2 / 1 |
+| **Toate** | 16 | | | **4,0 / 6,7** | **15 / 11** |
+
+  - Clienți la început, pe harta generată: 465 (v2) față de 399; plătit la licitație: 82.500 față de 60.500. Scor față de cel mai bun din meci: 0,81 față de 0,74 pe toate cele 16.
+  - În secvențial pe harta generată cele două sunt la egalitate, ca în simulator; `adaptive` a câștigat 3 din 6 meciuri și a terminat o dată pe 13, v2 a fost între 1 și 8.
+  - În paralel `adaptive` a terminat de trei ori pe locurile 13–19, o dată cu două magazine de câte 86 de clienți; v2 a fost de fiecare dată în primii 7.
+  - Pe harta Default cu 20 de echipe v2 a dat de trei ori circa 79.000–84.000 pe primul magazin (în două dintre meciuri a rămas cu unul singur) și a terminat pe locurile 2–4.
+- **Concluzie:** la 500 de tick-uri `enhanced_v2` nu este mai slab decât `adaptive` în nicio condiție măsurată și este mai bun în licitația paralelă, pe harta cu magazine puține și când în teren sunt boți care licitează la fel ca noi (ceea ce E36 anunță pentru concurs). În licitația secvențială pe o hartă cu magazine destule nu aduce nimic și costă cu 20.000 mai mult, bani care la 500 de tick-uri înseamnă circa 1% din scor.
+- **Ce nu s-a măsurat aici:** rivali care conduc mai multe runde ale unui lot (E36); harta Default pe mai mult de 2 meciuri pe celulă; serverul de producție. Mai mulți `enhanced_v2` în același meci și un teren care plătește puțin: E39. Meciurile live de aici au rulat înaintea reparației din E39; drumul reparat nu a fost atins în ele (0 căderi pe strategia de rezervă).
+
+## E39 — `enhanced_v2` devine strategia folosită; un defect găsit de controlul pe familiile de scenarii
+
+- **Decizia** (aprobată pe 5 decembrie, seara): `strategy.name = "enhanced_v2"` în `config/defaults.toml`, după E38. Revenirea: `SPICEBOT_STRATEGY__NAME=adaptive`, și între runde. În arenă, un spec `{"kind": "spicebot"}` joacă de acum strategia configurată; planurile mai vechi cer explicit `"strategy": "adaptive"`.
+- **Controlul obișnuit înaintea unei schimbări** (ca în E35): turnee pe perechi pe cele 12 familii de dezvoltare și pe cele 12 de evaluare, seed nefolosit (20261210), `current` = `enhanced_v2`, variantă = `adaptive`, câte 360 de jocuri fiecare.
+- **Ce a găsit prima rulare: un defect al meu.** La mutarea prototipului în `src` am numit o metodă nouă `_chances`. Numele exista deja în `adaptive` (câte runde mai are un bot fără magazin) și este folosit de oferta pentru un prim magazin în pericol în ultimele runde. Suprascris, fiecare asemenea ofertă arunca o eroare: în simulator, 669 de erori și jocuri fără magazin în 100% din `eval-crowded`, 37% din `eval-everything` și 13% din `randomized`. Pe serverul real eroarea ar fi dat decizia strategiei de rezervă; în cele 28 de meciuri live jucate până atunci cu strategia din `src` (`v2-c`, `t500-*`, `control-v2`) drumul acesta nu a fost atins niciodată (0 căderi pe rezervă). Prototipul din arenă, cel măsurat în E37, nu avea defectul.
+- **Reparat:** metoda se numește `_owner_chances`; un test nou compară numele metodelor strategiei cu ale claselor pe care se sprijină și cade la orice suprascriere care nu e pe lista celor voite; altul joacă exact cazul primului magazin în pericol.
+- **A doua slăbiciune, scoasă de aceeași rulare:** pe hărțile care nu publică zonele magazinelor decât la deschiderea rundei (`blind`, `blind-mirror`), licitația nu poate judeca „cel mai bun magazin care urmează” și lua ce avea în față cu tot plafonul: locul 10,4 față de 4,4 al lui `adaptive`, cu 94% din buget plătit. Acum, cât timp un magazin nevândut nu are zonele publicate, decide logica din `adaptive` (rezultate identice cu ea). Serverul actual publică zonele (E28).
+- **După reparații** (`experiments/results/E39_dev_families.md`, `E39_eval_families.md`): 0 erori în 1.440 de jocuri.
+
+| | Familiile de dezvoltare, adversarii de dezvoltare (360 de jocuri) | Familiile de evaluare, adversarii de evaluare (360 de jocuri) |
+|---|---|---|
+| Fără magazin (DNQ), `enhanced_v2` / `adaptive` | 0% / 0% | 1% / 1% (ambele doar în `eval-everything`: 7% / 7%) |
+| Primii 7 | 77% / 79% | **75% / 64%** |
+| Loc mediu | 4,9 / 4,5 | **5,5 / 6,9** |
+| Avere netă, în bugete | 20,3 / 19,5 | 20,9 / 19,0 |
+| Plătit la licitație | 74% / 58% | 63% / 54% |
+
+  - Pe lungimi, contra adversarilor de evaluare, loc mediu v2 / `adaptive`: 75 de tick-uri 4,3 / 5,9; 120: 2,7 / 4,1; 240: 7,6 / 9,5; **450: 3,4 / 4,5**.
+  - Contra adversarilor de dezvoltare, care plătesc puțin: 50 de tick-uri 5,6 / 5,3; 150: 3,1 / 2,3; 300: 5,1 / 4,7; 600: 1,9 / 1,8. Aici `adaptive` este mai bun pe harta organizatorilor în licitația secvențială (`organizers`: locul 1,5 față de 3,6), iar v2 în cea paralelă și la penurie (`organizers-parallel`: 1,5 față de 2,2; `scarce`: 1,1 față de 1,4).
+- **Teren care plătește puțin, 500 de tick-uri** (dueluri, `frugal19`, câte 60 de jocuri; E36 anunță rivali cu plafoane mici): secvențial, egal (locul 2,8 față de 2,7); paralel, 1,5 față de 2,1; harta Default cu 20 de echipe, 1,1 față de 2,3 (scorul lui `adaptive`: −19% ± 3%).
+- **Mai mulți `enhanced_v2` în același meci, 500 de tick-uri** (dueluri, cinci copii în teren, câte 40 de jocuri): avantajul dispare, fără să devină dezavantaj: secvențial 5,5 față de 6,7 (scor −3% ± 7%), paralel 7,0 față de 7,7 (scor +7% ± 15%).
+- **Control live cu configurarea livrată** (`control-v2`, înaintea reparației, 6 meciuri de 500 de tick-uri): locurile 1, 1, 1, 2, 1 și 1; toate reconstituite exact, 0 acțiuni respinse, 0 termene ratate, 0 căderi pe rezervă. După reparație (`control-v2b`, 4 meciuri: secvențial și paralel, harta generată și harta Default): locurile 1, 2, 1 și 2, la fel de curate.
+- **Teste:** 1.209 teste unitare trec.
+- **Ce rămâne nemăsurat:** rivali care conduc mai multe runde ale unui lot (E36); serverul de producție. Tabelele B1–B5 din [BENCHMARKS.md](BENCHMARKS.md) descriu `adaptive` cu plafoanele vechi.
+
 ## Neexecutat încă
 
 Repornire chiar înaintea termenului unei runde de licitație, limitele de trafic coborâte cu 20 de echipe conectate (E27 le-a încercat doar cu 4; cu limitele implicite, 20 de echipe au jucat fără nicio respingere în E31), orice rulare pe serverul de producție. Jocurile de sute și mii de tick-uri și licitația contra unor adversari care licitează serios au fost jucate pe serverul real în E31.

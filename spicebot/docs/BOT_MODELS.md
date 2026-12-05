@@ -1,6 +1,6 @@
 # Catalogul modelelor de boți
 
-**Statut:** 5 decembrie 2026. Botul livrat este `adaptive` cu plafoane de ofertă de 60% (`ae27444`). `enhanced` v1 există doar pe mașina lui Răzvan. `enhanced_v2` este în repo ca strategie care se poate alege (`strategy.name = "enhanced_v2"`), **dar nu este strategia folosită**: schimbarea ei cere o decizie.
+**Statut:** 5 decembrie 2026, seara. **Strategia folosită este `enhanced_v2`** (`strategy.name` în `config/defaults.toml`), aleasă după ce organizatorii au anunțat meciuri de circa 500 de tick-uri (E38, E39). Până atunci a fost `adaptive` cu plafoane de ofertă de 60% (`ae27444`), la care se revine cu `SPICEBOT_STRATEGY__NAME=adaptive`. `enhanced` v1 există doar pe mașina lui Răzvan.
 
 Catalogul spune, pentru fiecare model, în ce se specializează, unde câștigă și unde pierde. Are două părți: modelele noastre (ce putem porni la concurs) și modelele rivale din arenă (împotriva cărora am măsurat). Cifrele „live" vin din cele 85 de meciuri verificate pe serverul oficial din `var/arena/lab/` (E29–E35), iar cele pentru `enhanced_v2` din alte 30 (E37): doar jocurile cu `ok = true` și radiografie `verified = true`. Fiecare cifră are lângă ea numărul de jocuri pe care se sprijină.
 
@@ -20,10 +20,12 @@ Locul mediu live (mai mic = mai bine), cu numărul de jocuri în paranteză:
 | Model | secvențial | Default-20 | paralel | 8 echipe / 50 |
 |---|---|---|---|---|
 | `adaptive` cu plafoane 35/25 (până la `ae27444`) | 8,2 (29) | 10,7 (7) | 9,9 (7) | 3,8 (10) |
-| `adaptive` cu plafoane 60/60 (**livrat**) | 4,8 (28) | 5,0 (7) | **12,0 (7)** | 4,0 (10) |
+| `adaptive` cu plafoane 60/60 (livrat până pe 5 decembrie) | 4,8 (28) | 5,0 (7) | **12,0 (7)** | 4,0 (10) |
 | prototipul `prize_auction` (licitația din `enhanced` v1) | 3,5 (10) | 12,7 (3) | 18,3 (3) | 4,2 (4) |
 | `enhanced_v2`, în campaniile E37 (alături de v1 și de `adaptive` în același meci) | 3,6 (10) | – | **4,0 (20)** | – |
 | în aceleași 30 de meciuri: `prize_auction` (v1) / `adaptive` 60/60 | 3,0 / 4,5 (10) | – | 9,2 / 9,7 (20) | – |
+| **la 500 de tick-uri** (E38), singur în meci: `enhanced_v2` | 4,3 (6) | 3,0 (2) secvențial; 3,5 (2) paralel | **4,2 (6)** | – |
+| **la 500 de tick-uri** (E38), singur în meci: `adaptive` 60/60 | 4,0 (6) | 4,0 (2) secvențial; 10,0 (2) paralel | 9,2 (6) | – |
 
 Cifrele prototipului vin din `concurs-b` (E33), unde trei boți ai noștri au jucat în același meci și unde prototipul a fost schimbat în timpul campaniei: 16 jocuri cu versiunea 2 și ultimele 4 cu versiunea 3. Nu spun ce ar face versiunea 3 singură.
 
@@ -36,7 +38,7 @@ Cifrele prototipului vin din `concurs-b` (E33), unde trei boți ai noștri au ju
 - **Dezavantaje:** plafoanele mici pierd magazinele mari, iar magazinul lasă bani pe masă față de `adaptive` (fără rulare a contractelor, fără investiție în rating).
 - **Măsurat live:** nu a jucat singură în campaniile din 5 decembrie. Reperul ei sunt tabelele B1–B5 din [BENCHMARKS.md](BENCHMARKS.md).
 
-### 1.2 `adaptive`: botul livrat
+### 1.2 `adaptive`: botul livrat până pe 5 decembrie (acum varianta la care se poate reveni)
 
 - **Specializare:** magazin foarte bine operat și licitație prudentă, fără DNQ.
 - **Licitație:**
@@ -82,7 +84,7 @@ Cifrele prototipului vin din `concurs-b` (E33), unde trei boți ai noștri au ju
 
 ### 1.4 `enhanced` v2
 
-**Unde este:** `src/spicebot/strategy/enhanced_v2.py`, setările în `[strategy.enhanced_v2]` din `config/defaults.toml`. Se alege cu `SPICEBOT_STRATEGY__NAME=enhanced_v2`; în arenă și în `arena.duel`, cu `{"kind": "spicebot", "strategy": "enhanced_v2"}`. A fost măsurată întâi ca prototip (`arena/prototypes.py`, `enhanced_v2`); strategia ia aceleași decizii (119 din 120 de jocuri pereche identice, E37).
+**Unde este:** `src/spicebot/strategy/enhanced_v2.py`, setările în `[strategy.enhanced_v2]` din `config/defaults.toml`. Este strategia implicită din 5 decembrie; în arenă și în `arena.duel` un spec `{"kind": "spicebot"}` joacă strategia configurată, iar `"strategy": "adaptive"` cere varianta dinainte. A fost măsurată întâi ca prototip (`arena/prototypes.py`, `enhanced_v2`); strategia ia aceleași decizii (119 din 120 de jocuri pereche identice, E37).
 
 - **Specializare:** licitația paralelă (`ZONE_PARALLEL`), formatul în care `adaptive` și v1 sunt cele mai slabe. În licitația secvențială este v1, la credit.
 - **Licitație, o rundă pe rând:** exact v1 (secțiunea 1.3): valoarea = clienții adăugați portofoliului, bugetul împărțit pe cele două locuri, tot restul pentru ultimul. De aici vine al doilea magazin: live, 235–253 de clienți pentru 41.000–46.000, față de 177 de clienți pentru 13.600 la `adaptive` (10 jocuri).
@@ -92,7 +94,8 @@ Cifrele prototipului vin din `concurs-b` (E33), unde trei boți ai noștri au ju
   - magazinele „cam la fel de bune” (85%) sunt același magazin: se ia cel mai ieftin de câștigat;
   - locul se păstrează pentru un lot viitor dacă magazinul nu adaugă cel puțin 90% din cât promite cel mai bun care urmează (al doilea cel mai bun, cât timp ambele locuri sunt libere);
   - plafonul este cel din v1; oferta urcă de la „cât au costat magazinele în licitația aceasta” spre plafon, cu cât magazinul este mai greu de înlocuit;
-  - primul magazin în pericol (DNQ posibil) rămâne la logica din `adaptive`.
+  - primul magazin în pericol (DNQ posibil) rămâne la logica din `adaptive`;
+  - la fel, orice licitație pe o hartă care nu publică dinainte zonele magazinelor (E39).
 - **Magazin:** cel din `adaptive`, neschimbat.
 - **Avantaje (live, 20 de meciuri paralele, 300 de tick-uri, 20 de echipe):**
   - locul mediu 4,0, în primii 7 în 18 din 20, locul 1 de 5 ori; `adaptive`: 9,7 și 8 din 20; v1: 9,2 și 9 din 20;
@@ -100,13 +103,17 @@ Cifrele prototipului vin din `concurs-b` (E33), unde trei boți ai noștri au ju
   - 494 de clienți la început, față de 352 (`adaptive`) și 344 (v1): primul magazin 262 de clienți, al doilea 232; `adaptive`: 191 și 161;
   - niciun joc fără magazin, nicio acțiune respinsă, niciun termen ratat, nicio cădere pe strategia de rezervă în cele 30 de meciuri; toate reconstituite exact;
   - în simulator, față de `adaptive`: locul 2,9 față de 6,9 și +18,5% ± 8,8% scor la 300 de tick-uri (60 de jocuri pereche); la 50 de tick-uri cu 8 echipe, locul 1 în 80 din 80.
+- **La 500 de tick-uri, lungimea anunțată de organizatori (E38), singur în meci:** locul mediu 4,0 în 16 meciuri live și în primii 7 în 15; `adaptive`, în alte 16 meciuri contra acelorași rivali: 6,7 și 11. Diferența vine din paralel (4,2 față de 9,2) și de pe harta Default; în secvențial pe harta generată sunt la egalitate (4,3 față de 4,0). În simulator, cu cinci copii SpiceBot în teren, locul 4,3 față de 9,1 în secvențial și 3,1 față de 10,4 în paralel.
+- **Controlul pe cele 24 de familii de scenarii (E39, simulator, 720 de jocuri pe variantă):** 0 erori, DNQ ca la `adaptive` (0% și 1%). Contra adversarilor de evaluare: locul 5,5 față de 6,9, mai bun la toate lungimile (la 450 de tick-uri: 3,4 față de 4,5). Contra adversarilor de dezvoltare, care plătesc puțin: 4,9 față de 4,5, mai slab în secvențial pe harta organizatorilor (3,6 față de 1,5) și la egalitate la 600 de tick-uri.
 - **Dezavantaje și ce nu știm:**
-  - **cheltuiește aproape tot:** 89.700 din 100.000 în paralel (primul magazin 50.200, al doilea 39.500), cu 10.000–13.000 peste a doua ofertă. Într-un joc lung nu contează; într-unul scurt, da, și nu a jucat live la 50 de tick-uri;
+  - **cheltuiește aproape tot:** 89.700 din 100.000 în paralel (primul magazin 50.200, al doilea 39.500), cu 10.000–13.000 peste a doua ofertă. Într-un joc lung nu contează (la 500 de tick-uri, cei 20.000 în plus sunt circa 1% din scor); într-unul scurt, da, și nu a jucat live la 50 de tick-uri. Pe harta Default cu 20 de echipe a dat de trei ori circa 80.000 pe un singur magazin;
   - **plătește la fel de mult și când greșește evaluarea:** în 6 din cele 40 de cumpărări a luat un magazin sub 150 de clienți, cu circa 45.000;
   - **nu a fost încercat contra unor boți care conduc mai multe runde deodată**, cum propun 12 din 16 planuri (secțiunea 3). Acolo serverul dă des runda celui de-al doilea ofertant (`FALLBACK`), iar v2 nu pune oferte de rezervă devreme;
   - în secvențial nu aduce nimic peste v1: forma de început, care cobora oferta spre prețul pieței, nu a schimbat nimic în simulator și a pierdut live magazinul dorit de amândoi în fața lui v1 (v1 înainte în 4 din 6 meciuri), așa că a fost scoasă;
   - jocuri lungi în paralel: doar simulator, și doar forma de început (1.800 de tick-uri, 20 de jocuri: +8% ± 16%, neconcludent);
-  - toate meciurile live au avut trei boți ai noștri în teren și aceiași 17 rivali.
+  - **un defect găsit și reparat în ziua trecerii (E39):** un nume de metodă luat din greșeală de la `adaptive` făcea ca oferta pentru un prim magazin în pericol să arunce o eroare. Meciurile live nu atinseseră cazul; l-a scos controlul pe familiile de scenarii. Codul are o zi;
+  - **când și alții licitează ca el, avantajul dispare:** în simulator, cu cinci alți `enhanced_v2` în teren, este la egalitate cu `adaptive` (secvențial: locul 5,5 față de 6,7, scor −3% ± 7%; paralel: 7,0 față de 7,7, scor +7% ± 15%). Nu devine mai slab, dar nici nu mai domină;
+  - meciurile live din E37 au avut trei boți ai noștri în teren; în E38 a jucat singur, contra acelorași 19 rivali.
 
 ## 2. Modelele rivale din arenă
 
