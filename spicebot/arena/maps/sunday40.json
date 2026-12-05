@@ -1,6 +1,6 @@
 {
  "name": "Sunday40",
- "source": "organizers' practice game 'practice fixed' (game 7, map id 1), 5 December 2026: db/zones.csv, db/stores.csv, db/zone_stores.csv, db/suppliers.csv of the match export",
+ "source": "practice game 'practice fixed' on the unofficial server the teams run among themselves (not the organizers' server; whether Sunday's competition uses this map is unknown) (game 7, map id 1), 5 December 2026: db/zones.csv, db/stores.csv, db/zone_stores.csv, db/suppliers.csv of the match export",
  "zones": [
   {
    "id": 1,

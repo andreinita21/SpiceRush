@@ -1,6 +1,6 @@
 # E43: exportul meciului „practice fixed” (jocul 12, harta Sunday40), 6 decembrie 2026, 01:06
 
-Tabele produse de `experiments/match_export/*.py` din arhiva organizatorilor (nepăstrată în repo). Noi: **Byte M3 Pro** = `enhanced_v2` (locul 7) și **Byte M3 Pro 2** = `adaptive` (locul 15), în același meci.
+Tabele produse de `experiments/match_export/*.py` din exportul meciului, primit de la cei care țin serverul neoficial de antrenament al echipelor (nu de la organizatori; arhiva nu e în repo). Noi: **Byte M3 Pro** = `enhanced_v2` (locul 7) și **Byte M3 Pro 2** = `adaptive` (locul 15), în același meci.
 
 ## Echipe și magazine
 ```

@@ -1,6 +1,6 @@
 # E42: exportul meciului de antrenament „practice fixed” (jocul 7, harta Sunday40), 5 decembrie 2026
 
-Tabele produse de `experiments/match_export/*.py` din arhiva organizatorilor (nepăstrată în repo). Noi: **Byte M3 Pro**, strategia `enhanced_v2`.
+Tabele produse de `experiments/match_export/*.py` din exportul meciului, primit de la cei care țin serverul neoficial de antrenament al echipelor (nu de la organizatori; arhiva nu e în repo). Noi: **Byte M3 Pro**, strategia `enhanced_v2`.
 
 ## Echipe și magazine
 ```

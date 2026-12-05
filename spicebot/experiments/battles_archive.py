@@ -88,8 +88,10 @@ def index() -> None:
                 f"{', '.join(f'{o['store']} ({o['high']:,})' for o in ours) or '-'} | {g['discovered'].get('teams')} |"
             )
     text = [
-        "# Battles: istoricul meciurilor jucate pe serverul organizatorilor",
+        "# Battles: istoricul meciurilor de antrenament jucate pe serverul neoficial al echipelor",
         "",
+        "Serverul (`sap-hackathon-2026.durlea.com`) NU este al organizatorilor: este un server ținut de echipe între ele, "
+        "ca să se compare înaintea concursului. Harta, setările și rivalii sunt cei aleși acolo, nu neapărat cei de la concurs. "
         "Fiecare folder este o rulare a botului pornită din `arena/remote.py`: raportul (`report.md`), jurnalul botului "
         "(`journal/*.jsonl`: fiecare eveniment, ofertă, acțiune și răspuns), logul (`bot.out`) și, unde lansatorul a "
         "colectat date, instantaneele jocului (`snapshots.jsonl`: clasament complet și starea tuturor magazinelor la 20 s). "

@@ -49,6 +49,8 @@ STRATEGIES = ("enhanced_v2", "enhanced_v3", "adaptive")
 #: Arena opponents that can be run on the real server too (through arena/live_runner.py): the bots
 #: written from the plans of OpenAI models (E40) and the arena's challengers.
 OPPONENTS = tuple(all_opponents(("openai_plans", "challengers")))
+#: The unofficial practice server the teams run among themselves (not the organizers' server,
+#: whose URL and keys arrive on Sunday morning). Any other URL can be typed on the page.
 DEFAULT_URL = "https://sap-hackathon-2026.durlea.com"
 SAMPLE_S = 20.0
 DEFAULT_STRATEGY = "enhanced_v2"  # --strategy changes it for one launcher (two launchers, two bots)

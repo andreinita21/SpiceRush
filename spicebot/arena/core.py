@@ -313,7 +313,7 @@ def default_map() -> GameMap:
 
 
 def saved_map(name: str) -> GameMap:
-    """A map kept in arena/maps/<name>.json, e.g. ``sunday40``: the organizers' practice map of
+    """A map kept in arena/maps/<name>.json, e.g. ``sunday40``: the map of the teams' unofficial practice server on
     5 December 2026 (40 stores, 14 zones, 7 suppliers), taken from that match's export (E42)."""
     path = ARENA_DIR / "maps" / f"{name}.json"
     if not path.is_file():

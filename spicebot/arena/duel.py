@@ -57,7 +57,7 @@ FIELDS: dict[str, list[dict[str, Any]]] = {
                                 "sol_capacity_fortress_v2", "sol_zone_pincer_v2", "gpt6_atlas", "sol_zone_pincer",
                                 "astra_merchant", "gpt6_vampire", "kelly_bidder"]]
                + [{"kind": "spicebot", "strategy": "adaptive", "label": "SpiceBot adaptive"}],
-    # Rivals like the leaders of the organizers' practice game of 5 December (E42): they price well
+    # Rivals like the leaders of the practice game of 5 December on the teams' unofficial server (E42): they price well
     # below the profit price from the first ticks, keep the 18-credit suppliers 90% full and roll
     # long contracts.
     "pricewar19": [_o("price_warrior", 4), _o("supply_baron", 3), _o("gpt6_vampire", 2), _o("gpt62_blackout_v2", 2),
