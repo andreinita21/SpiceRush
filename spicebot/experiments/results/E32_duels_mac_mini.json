@@ -1,0 +1,2125 @@
+{
+ "D2_prize_1800": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "prototype",
+   "name": "prize_auction"
+  },
+  "field": "strong19",
+  "results": {
+   "1800": {
+    "summary": {
+     "games": 30,
+     "failed": 0,
+     "a": {
+      "win": 0.16666666666666666,
+      "top3": 0.43333333333333335,
+      "top7": 0.6333333333333333,
+      "dnq": 0.0,
+      "rank": 5.6,
+      "score": 7530107.2,
+      "vs_best": 0.7899727719845416,
+      "paid": 0.33783633333333335,
+      "customers": 394.5944444444445,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.3,
+      "top3": 0.7,
+      "top7": 0.9,
+      "dnq": 0.0,
+      "rank": 3.433333333333333,
+      "score": 8702942.0,
+      "vs_best": 0.9104446556826395,
+      "paid": 0.7445183333333333,
+      "customers": 501.7222222222223,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -2.1666666666666665,
+       1.4861197901418786
+      ],
+      "score_ratio": [
+       0.20723414225540387,
+       0.11226699520626472
+      ],
+      "customers": [
+       107.12777777777778,
+       38.9949613049008
+      ],
+      "b_better": 24,
+      "a_better": 6
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 1800,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "D2_prize_300": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "prototype",
+   "name": "prize_auction"
+  },
+  "field": "strong19",
+  "results": {
+   "300": {
+    "summary": {
+     "games": 80,
+     "failed": 0,
+     "a": {
+      "win": 0.1875,
+      "top3": 0.35,
+      "top7": 0.6125,
+      "dnq": 0.0,
+      "rank": 7.3375,
+      "score": 1234468.0,
+      "vs_best": 0.7778026527892767,
+      "paid": 0.326916875,
+      "customers": 372.6625,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.375,
+      "top3": 0.7125,
+      "top7": 0.9,
+      "dnq": 0.0,
+      "rank": 3.3375,
+      "score": 1464536.875,
+      "vs_best": 0.9322041201399927,
+      "paid": 0.7589716249999999,
+      "customers": 477.9270833333333,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -4.0,
+       1.428264060966354
+      ],
+      "score_ratio": [
+       0.2720365520674945,
+       0.09261147952050304
+      ],
+      "customers": [
+       105.26458333333332,
+       31.65499431706939
+      ],
+      "b_better": 60,
+      "a_better": 20
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 300,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "D3_surf_1800": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "prototype",
+   "name": "cap_surf"
+  },
+  "field": "strong19",
+  "results": {
+   "1800": {
+    "summary": {
+     "games": 30,
+     "failed": 0,
+     "a": {
+      "win": 0.16666666666666666,
+      "top3": 0.43333333333333335,
+      "top7": 0.6333333333333333,
+      "dnq": 0.0,
+      "rank": 5.6,
+      "score": 7530107.2,
+      "vs_best": 0.7899727719845416,
+      "paid": 0.33783633333333335,
+      "customers": 394.5944444444445,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.13333333333333333,
+      "top3": 0.36666666666666664,
+      "top7": 0.7,
+      "dnq": 0.0,
+      "rank": 5.666666666666667,
+      "score": 7535369.733333333,
+      "vs_best": 0.7848465910672157,
+      "paid": 0.33783633333333335,
+      "customers": 394.5944444444445,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       0.06666666666666667,
+       0.45003369818483113
+      ],
+      "score_ratio": [
+       0.006134776344582941,
+       0.021638036660439064
+      ],
+      "customers": [
+       0.0,
+       0.0
+      ],
+      "b_better": 15,
+      "a_better": 14
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 1800,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "D4_both_1800": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "prototype",
+   "name": "prize_surf"
+  },
+  "field": "strong19",
+  "results": {
+   "1800": {
+    "summary": {
+     "games": 30,
+     "failed": 0,
+     "a": {
+      "win": 0.16666666666666666,
+      "top3": 0.43333333333333335,
+      "top7": 0.6333333333333333,
+      "dnq": 0.0,
+      "rank": 5.6,
+      "score": 7530107.2,
+      "vs_best": 0.7899727719845416,
+      "paid": 0.33783633333333335,
+      "customers": 394.5944444444445,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.26666666666666666,
+      "top3": 0.7,
+      "top7": 0.9,
+      "dnq": 0.0,
+      "rank": 3.1666666666666665,
+      "score": 8726432.9,
+      "vs_best": 0.9159844375419763,
+      "paid": 0.7445183333333333,
+      "customers": 501.7222222222223,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -2.433333333333333,
+       1.4819542032520432
+      ],
+      "score_ratio": [
+       0.21635471867888,
+       0.11951587560400657
+      ],
+      "customers": [
+       107.12777777777778,
+       38.9949613049008
+      ],
+      "b_better": 23,
+      "a_better": 7
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 1800,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "D5_prize_300_copies": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "prototype",
+   "name": "prize_auction"
+  },
+  "field": "copies5",
+  "results": {
+   "300": {
+    "summary": {
+     "games": 60,
+     "failed": 0,
+     "a": {
+      "win": 0.016666666666666666,
+      "top3": 0.06666666666666667,
+      "top7": 0.3,
+      "dnq": 0.0,
+      "rank": 11.55,
+      "score": 1061169.8666666667,
+      "vs_best": 0.6226100803354607,
+      "paid": 0.28019316666666666,
+      "customers": 312.8,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.26666666666666666,
+      "top3": 0.5833333333333334,
+      "top7": 0.95,
+      "dnq": 0.0,
+      "rank": 3.566666666666667,
+      "score": 1485362.2666666666,
+      "vs_best": 0.891173025086593,
+      "paid": 0.754605,
+      "customers": 476.46388888888885,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -7.983333333333333,
+       1.682635675755688
+      ],
+      "score_ratio": [
+       0.4974035918277501,
+       0.115534922666976
+      ],
+      "customers": [
+       163.6638888888889,
+       30.501422862673557
+      ],
+      "b_better": 51,
+      "a_better": 9
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 300,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "D6_prize_50_local": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "prototype",
+   "name": "prize_auction"
+  },
+  "field": "best7",
+  "results": {
+   "50": {
+    "summary": {
+     "games": 80,
+     "failed": 0,
+     "a": {
+      "win": 0.225,
+      "top3": 0.6375,
+      "top7": 1.0,
+      "dnq": 0.0,
+      "rank": 2.875,
+      "score": 222794.4,
+      "vs_best": 0.8966346456591664,
+      "paid": 0.267511875,
+      "customers": 322.7604166666667,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.3375,
+      "top3": 0.7625,
+      "top7": 1.0,
+      "dnq": 0.0,
+      "rank": 2.5375,
+      "score": 228759.3375,
+      "vs_best": 0.935939869163561,
+      "paid": 0.89160675,
+      "customers": 567.9895833333333,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -0.3375,
+       0.4677145855586543
+      ],
+      "score_ratio": [
+       0.04814530961807718,
+       0.050623528809304784
+      ],
+      "customers": [
+       245.22916666666666,
+       30.500371524650348
+      ],
+      "b_better": 44,
+      "a_better": 36
+     }
+    },
+    "params": {
+     "map": "default",
+     "playingTicks": 50,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "D7_both_300": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "prototype",
+   "name": "prize_surf"
+  },
+  "field": "strong19",
+  "results": {
+   "300": {
+    "summary": {
+     "games": 60,
+     "failed": 0,
+     "a": {
+      "win": 0.18333333333333332,
+      "top3": 0.35,
+      "top7": 0.6166666666666667,
+      "dnq": 0.0,
+      "rank": 7.316666666666666,
+      "score": 1220645.9666666666,
+      "vs_best": 0.7768285296051857,
+      "paid": 0.32122883333333335,
+      "customers": 368.2472222222222,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.43333333333333335,
+      "top3": 0.7333333333333333,
+      "top7": 0.9666666666666667,
+      "dnq": 0.0,
+      "rank": 2.95,
+      "score": 1491795.4833333334,
+      "vs_best": 0.9570500269424637,
+      "paid": 0.7733369999999999,
+      "customers": 487.96666666666664,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -4.366666666666666,
+       1.5514174941177548
+      ],
+      "score_ratio": [
+       0.3119225277460735,
+       0.10712249029685897
+      ],
+      "customers": [
+       119.71944444444445,
+       34.76964939907189
+      ],
+      "b_better": 48,
+      "a_better": 12
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 300,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "E1_spend60_50_local": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "field": "best7",
+  "results": {
+   "50": {
+    "summary": {
+     "games": 80,
+     "failed": 0,
+     "a": {
+      "win": 0.2,
+      "top3": 0.575,
+      "top7": 1.0,
+      "dnq": 0.0,
+      "rank": 3.1,
+      "score": 218140.0375,
+      "vs_best": 0.8528566948380346,
+      "paid": 0.267245,
+      "customers": 312.53125,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.2,
+      "top3": 0.6625,
+      "top7": 1.0,
+      "dnq": 0.0,
+      "rank": 2.9875,
+      "score": 222800.3875,
+      "vs_best": 0.8770208568125994,
+      "paid": 0.5155725,
+      "customers": 378.76041666666663,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -0.1125,
+       0.367334561918351
+      ],
+      "score_ratio": [
+       0.03115731897326455,
+       0.03919804185749485
+      ],
+      "customers": [
+       66.22916666666666,
+       20.99016092906529
+      ],
+      "b_better": 29,
+      "a_better": 50
+     }
+    },
+    "params": {
+     "map": "default",
+     "playingTicks": 50,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "E2_spend60_150": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "field": "strong19",
+  "results": {
+   "150": {
+    "summary": {
+     "games": 60,
+     "failed": 0,
+     "a": {
+      "win": 0.16666666666666666,
+      "top3": 0.36666666666666664,
+      "top7": 0.6333333333333333,
+      "dnq": 0.0,
+      "rank": 6.783333333333333,
+      "score": 651855.7333333333,
+      "vs_best": 0.8156887682006012,
+      "paid": 0.35405216666666667,
+      "customers": 377.9472222222222,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.2833333333333333,
+      "top3": 0.55,
+      "top7": 0.8166666666666667,
+      "dnq": 0.0,
+      "rank": 4.333333333333333,
+      "score": 702648.9,
+      "vs_best": 0.8811913804473306,
+      "paid": 0.6219993333333333,
+      "customers": 430.5861111111111,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -2.45,
+       1.3172199538344613
+      ],
+      "score_ratio": [
+       0.10945356425847504,
+       0.05668581647505677
+      ],
+      "customers": [
+       52.63888888888889,
+       20.321975326213696
+      ],
+      "b_better": 29,
+      "a_better": 31
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 150,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "E3_spend60_300": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "field": "strong19",
+  "results": {
+   "300": {
+    "summary": {
+     "games": 80,
+     "failed": 0,
+     "a": {
+      "win": 0.15,
+      "top3": 0.375,
+      "top7": 0.6125,
+      "dnq": 0.0,
+      "rank": 7.025,
+      "score": 1232110.25,
+      "vs_best": 0.7883376005863282,
+      "paid": 0.3502005,
+      "customers": 373.95416666666665,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.2875,
+      "top3": 0.6375,
+      "top7": 0.8625,
+      "dnq": 0.0,
+      "rank": 3.975,
+      "score": 1442927.4375,
+      "vs_best": 0.9170824346906293,
+      "paid": 0.6319836249999999,
+      "customers": 458.7020833333333,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -3.05,
+       1.0032322194167953
+      ],
+      "score_ratio": [
+       0.20018635008329802,
+       0.0566560711778625
+      ],
+      "customers": [
+       84.74791666666667,
+       21.523206853274846
+      ],
+      "b_better": 59,
+      "a_better": 21
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 300,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "E4_prize_vs_spend60_1800": {
+  "a": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "b": {
+   "kind": "prototype",
+   "name": "prize_auction"
+  },
+  "field": "strong19",
+  "results": {
+   "1800": {
+    "summary": {
+     "games": 30,
+     "failed": 0,
+     "a": {
+      "win": 0.26666666666666666,
+      "top3": 0.7,
+      "top7": 0.9666666666666667,
+      "dnq": 0.0,
+      "rank": 2.933333333333333,
+      "score": 8543137.5,
+      "vs_best": 0.8958274148039364,
+      "paid": 0.6359856666666667,
+      "customers": 439.6777777777778,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.4666666666666667,
+      "top3": 0.8666666666666667,
+      "top7": 1.0,
+      "dnq": 0.0,
+      "rank": 1.9666666666666666,
+      "score": 9229092.6,
+      "vs_best": 0.9784936639698004,
+      "paid": 0.7600183333333334,
+      "customers": 498.72222222222223,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -0.9666666666666667,
+       0.7062713706799572
+      ],
+      "score_ratio": [
+       0.09415104548035108,
+       0.07545354750494655
+      ],
+      "customers": [
+       59.044444444444444,
+       32.844960391739725
+      ],
+      "b_better": 20,
+      "a_better": 10
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 1800,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "E5_prize_vs_spend60_300": {
+  "a": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "b": {
+   "kind": "prototype",
+   "name": "prize_auction"
+  },
+  "field": "strong19",
+  "results": {
+   "300": {
+    "summary": {
+     "games": 80,
+     "failed": 0,
+     "a": {
+      "win": 0.2875,
+      "top3": 0.6375,
+      "top7": 0.8625,
+      "dnq": 0.0,
+      "rank": 3.975,
+      "score": 1442927.4375,
+      "vs_best": 0.9170824346906293,
+      "paid": 0.6319836249999999,
+      "customers": 458.7020833333333,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.3375,
+      "top3": 0.7125,
+      "top7": 0.9375,
+      "dnq": 0.0,
+      "rank": 3.2125,
+      "score": 1443676.075,
+      "vs_best": 0.9235488682325137,
+      "paid": 0.74395525,
+      "customers": 470.7979166666667,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -0.7625,
+       1.0004070674644951
+      ],
+      "score_ratio": [
+       0.04386423466049237,
+       0.0578601818079769
+      ],
+      "customers": [
+       12.095833333333337,
+       26.049562954556794
+      ],
+      "b_better": 42,
+      "a_better": 38
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 300,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "E6_spend60_300_copies": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "field": "copies5",
+  "results": {
+   "300": {
+    "summary": {
+     "games": 60,
+     "failed": 0,
+     "a": {
+      "win": 0.08333333333333333,
+      "top3": 0.18333333333333332,
+      "top7": 0.38333333333333336,
+      "dnq": 0.0,
+      "rank": 10.583333333333334,
+      "score": 1135263.75,
+      "vs_best": 0.6731842543597363,
+      "paid": 0.29255000000000003,
+      "customers": 334.5944444444445,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.18333333333333332,
+      "top3": 0.36666666666666664,
+      "top7": 0.6333333333333333,
+      "dnq": 0.0,
+      "rank": 5.683333333333334,
+      "score": 1375423.3,
+      "vs_best": 0.8148336432007589,
+      "paid": 0.5819991666666666,
+      "customers": 423.55,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -4.9,
+       1.990600670212031
+      ],
+      "score_ratio": [
+       0.3126437770123643,
+       0.11939132398015191
+      ],
+      "customers": [
+       88.95555555555555,
+       36.444948582200496
+      ],
+      "b_better": 40,
+      "a_better": 20
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 300,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "E7_spend60_50_gen": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "field": "strong19",
+  "results": {
+   "50": {
+    "summary": {
+     "games": 60,
+     "failed": 0,
+     "a": {
+      "win": 0.31666666666666665,
+      "top3": 0.7166666666666667,
+      "top7": 0.9,
+      "dnq": 0.0,
+      "rank": 3.183333333333333,
+      "score": 233180.61666666667,
+      "vs_best": 0.9269766008390646,
+      "paid": 0.33684216666666666,
+      "customers": 354.9166666666667,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.5,
+      "top3": 0.7666666666666667,
+      "top7": 0.8666666666666667,
+      "dnq": 0.0,
+      "rank": 2.9833333333333334,
+      "score": 240628.95,
+      "vs_best": 0.9706172396652595,
+      "paid": 0.6102038333333333,
+      "customers": 431.85833333333335,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -0.2,
+       0.7046889284469469
+      ],
+      "score_ratio": [
+       0.04184510306771046,
+       0.03963468959519535
+      ],
+      "customers": [
+       76.94166666666666,
+       21.559440483095344
+      ],
+      "b_better": 34,
+      "a_better": 26
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 50,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "E8_spend60_300_parallel": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "field": "strong19",
+  "results": {
+   "300": {
+    "summary": {
+     "games": 60,
+     "failed": 0,
+     "a": {
+      "win": 0.03333333333333333,
+      "top3": 0.18333333333333332,
+      "top7": 0.38333333333333336,
+      "dnq": 0.0,
+      "rank": 10.166666666666666,
+      "score": 1044902.6833333333,
+      "vs_best": 0.5663179944942054,
+      "paid": 0.336706,
+      "customers": 309.4527777777778,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.1,
+      "top3": 0.4,
+      "top7": 0.7833333333333333,
+      "dnq": 0.0,
+      "rank": 5.45,
+      "score": 1376160.6666666667,
+      "vs_best": 0.760808508649107,
+      "paid": 0.6533823333333333,
+      "customers": 432.26944444444445,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -4.716666666666667,
+       1.3333239858429402
+      ],
+      "score_ratio": [
+       0.4011667926643169,
+       0.12139969808915135
+      ],
+      "customers": [
+       122.81666666666666,
+       31.259137396562146
+      ],
+      "b_better": 49,
+      "a_better": 11
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 300,
+     "auctionStrategy": "ZONE_PARALLEL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "E9_spend60_300_default20": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "field": "strong19",
+  "results": {
+   "300": {
+    "summary": {
+     "games": 60,
+     "failed": 0,
+     "a": {
+      "win": 0.0,
+      "top3": 0.05,
+      "top7": 0.26666666666666666,
+      "dnq": 0.0,
+      "rank": 11.1,
+      "score": 425406.45,
+      "vs_best": 0.5504588321666104,
+      "paid": 0.4501171666666667,
+      "customers": 120.33333333333333,
+      "stores": 1.0333333333333334,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.08333333333333333,
+      "top3": 0.5333333333333333,
+      "top7": 0.8833333333333333,
+      "dnq": 0.0,
+      "rank": 4.033333333333333,
+      "score": 632193.95,
+      "vs_best": 0.8437464190425132,
+      "paid": 0.6602651666666667,
+      "customers": 195.375,
+      "stores": 1.5,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -7.066666666666666,
+       1.4863287700929515
+      ],
+      "score_ratio": [
+       0.5945487272916307,
+       0.12807405084900814
+      ],
+      "customers": [
+       75.04166666666667,
+       15.14917008669968
+      ],
+      "b_better": 46,
+      "a_better": 14
+     }
+    },
+    "params": {
+     "map": "default",
+     "playingTicks": 300,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "F1_fair2_1800": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "spicebot",
+   "set": {
+    "fair_share_factor": 2.0
+   }
+  },
+  "field": "strong19",
+  "results": {
+   "1800": {
+    "summary": {
+     "games": 30,
+     "failed": 0,
+     "a": {
+      "win": 0.1,
+      "top3": 0.3,
+      "top7": 0.7,
+      "dnq": 0.0,
+      "rank": 6.633333333333334,
+      "score": 7127536.9,
+      "vs_best": 0.7238735312844702,
+      "paid": 0.32982666666666666,
+      "customers": 359.2611111111111,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.13333333333333333,
+      "top3": 0.3,
+      "top7": 0.8,
+      "dnq": 0.0,
+      "rank": 6.2,
+      "score": 7177431.166666667,
+      "vs_best": 0.720942143008314,
+      "paid": 0.32982666666666666,
+      "customers": 359.2611111111111,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -0.43333333333333335,
+       0.5119974257598121
+      ],
+      "score_ratio": [
+       0.011531000655679136,
+       0.018295562629557432
+      ],
+      "customers": [
+       0.0,
+       0.0
+      ],
+      "b_better": 16,
+      "a_better": 14
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 1800,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "F5_spend50_1800": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.5,
+    "share_next": 0.5
+   }
+  },
+  "field": "strong19",
+  "results": {
+   "1800": {
+    "summary": {
+     "games": 30,
+     "failed": 0,
+     "a": {
+      "win": 0.1,
+      "top3": 0.3,
+      "top7": 0.7,
+      "dnq": 0.0,
+      "rank": 6.633333333333334,
+      "score": 7127536.9,
+      "vs_best": 0.7238735312844702,
+      "paid": 0.32982666666666666,
+      "customers": 359.2611111111111,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.23333333333333334,
+      "top3": 0.6333333333333333,
+      "top7": 0.8666666666666667,
+      "dnq": 0.0,
+      "rank": 4.333333333333333,
+      "score": 8178305.1,
+      "vs_best": 0.8394993369320688,
+      "paid": 0.543817,
+      "customers": 436.0944444444445,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -2.3,
+       1.3394294891190948
+      ],
+      "score_ratio": [
+       0.1877097876633981,
+       0.10000328692692868
+      ],
+      "customers": [
+       76.83333333333333,
+       36.71173546452645
+      ],
+      "b_better": 21,
+      "a_better": 9
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 1800,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "F6_spend70_1800": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.7,
+    "share_next": 0.7
+   }
+  },
+  "field": "strong19",
+  "results": {
+   "1800": {
+    "summary": {
+     "games": 30,
+     "failed": 0,
+     "a": {
+      "win": 0.1,
+      "top3": 0.3,
+      "top7": 0.7,
+      "dnq": 0.0,
+      "rank": 6.633333333333334,
+      "score": 7127536.9,
+      "vs_best": 0.7238735312844702,
+      "paid": 0.32982666666666666,
+      "customers": 359.2611111111111,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.3,
+      "top3": 0.6333333333333333,
+      "top7": 0.9,
+      "dnq": 0.0,
+      "rank": 3.8666666666666667,
+      "score": 8277193.533333333,
+      "vs_best": 0.8523061227828439,
+      "paid": 0.6892936666666666,
+      "customers": 440.0222222222222,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -2.7666666666666666,
+       1.551817838975949
+      ],
+      "score_ratio": [
+       0.2225568138173983,
+       0.11640732158773702
+      ],
+      "customers": [
+       80.7611111111111,
+       33.70233251768187
+      ],
+      "b_better": 21,
+      "a_better": 9
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 1800,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "G1_spend60_300_frugal": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "field": "frugal19",
+  "results": {
+   "300": {
+    "summary": {
+     "games": 60,
+     "failed": 0,
+     "a": {
+      "win": 0.38333333333333336,
+      "top3": 0.7333333333333333,
+      "top7": 0.95,
+      "dnq": 0.0,
+      "rank": 3.0,
+      "score": 1791530.45,
+      "vs_best": 0.9234625804450892,
+      "paid": 0.3441528333333333,
+      "customers": 556.3222222222223,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.4666666666666667,
+      "top3": 0.8,
+      "top7": 0.95,
+      "dnq": 0.0,
+      "rank": 2.55,
+      "score": 1877120.7166666666,
+      "vs_best": 0.9709361632351843,
+      "paid": 0.539897,
+      "customers": 598.025,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -0.45,
+       0.3825426972956578
+      ],
+      "score_ratio": [
+       0.0620828370026629,
+       0.04154028629843231
+      ],
+      "customers": [
+       41.70277777777778,
+       25.19847116601768
+      ],
+      "b_better": 27,
+      "a_better": 32
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 300,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "G3_spend60_50_frugal": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "field": "frugal19",
+  "results": {
+   "50": {
+    "summary": {
+     "games": 60,
+     "failed": 0,
+     "a": {
+      "win": 0.65,
+      "top3": 0.9666666666666667,
+      "top7": 1.0,
+      "dnq": 0.0,
+      "rank": 1.55,
+      "score": 323369.55,
+      "vs_best": 1.1325400487071873,
+      "paid": 0.3270091666666667,
+      "customers": 577.213888888889,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.6,
+      "top3": 0.9833333333333333,
+      "top7": 1.0,
+      "dnq": 0.0,
+      "rank": 1.55,
+      "score": 316049.13333333336,
+      "vs_best": 1.1140361298112675,
+      "paid": 0.5354113333333334,
+      "customers": 627.2,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       0.0,
+       0.24651789680736708
+      ],
+      "score_ratio": [
+       -0.011843918449334375,
+       0.032508332686336565
+      ],
+      "customers": [
+       49.98611111111111,
+       27.40234453992555
+      ],
+      "b_better": 16,
+      "a_better": 43
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 50,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "H1_prize3_vs_spend60_300": {
+  "a": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "b": {
+   "kind": "prototype",
+   "name": "prize_auction"
+  },
+  "field": "strong19",
+  "results": {
+   "300": {
+    "summary": {
+     "games": 80,
+     "failed": 0,
+     "a": {
+      "win": 0.3375,
+      "top3": 0.6375,
+      "top7": 0.825,
+      "dnq": 0.0,
+      "rank": 4.3625,
+      "score": 1418557.3875,
+      "vs_best": 0.8987828910879738,
+      "paid": 0.620504125,
+      "customers": 449.0041666666667,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.4,
+      "top3": 0.75,
+      "top7": 0.9125,
+      "dnq": 0.0,
+      "rank": 2.9375,
+      "score": 1495452.075,
+      "vs_best": 0.9537838354494648,
+      "paid": 0.7874153749999999,
+      "customers": 492.41875,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -1.425,
+       1.1307691512495917
+      ],
+      "score_ratio": [
+       0.10677140597336039,
+       0.07389968565682391
+      ],
+      "customers": [
+       43.41458333333333,
+       26.50547550336621
+      ],
+      "b_better": 43,
+      "a_better": 37
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 300,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "H2_prize3_vs_spend60_default20": {
+  "a": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "b": {
+   "kind": "prototype",
+   "name": "prize_auction"
+  },
+  "field": "strong19",
+  "results": {
+   "300": {
+    "summary": {
+     "games": 60,
+     "failed": 0,
+     "a": {
+      "win": 0.26666666666666666,
+      "top3": 0.7166666666666667,
+      "top7": 0.9666666666666667,
+      "dnq": 0.0,
+      "rank": 3.0833333333333335,
+      "score": 656312.8166666667,
+      "vs_best": 0.9240864433991056,
+      "paid": 0.6904113333333334,
+      "customers": 203.5,
+      "stores": 1.5,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.5166666666666667,
+      "top3": 0.85,
+      "top7": 0.9833333333333333,
+      "dnq": 0.0,
+      "rank": 2.183333333333333,
+      "score": 724277.8,
+      "vs_best": 1.0311796541564022,
+      "paid": 0.8404153333333333,
+      "customers": 242.0277777777778,
+      "stores": 1.6666666666666667,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -0.9,
+       0.48571801356400707
+      ],
+      "score_ratio": [
+       0.11794902486863972,
+       0.04811361164584013
+      ],
+      "customers": [
+       38.527777777777786,
+       12.236696437986096
+      ],
+      "b_better": 28,
+      "a_better": 12
+     }
+    },
+    "params": {
+     "map": "default",
+     "playingTicks": 300,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "H3_prize3_vs_spend60_parallel": {
+  "a": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "b": {
+   "kind": "prototype",
+   "name": "prize_auction"
+  },
+  "field": "strong19",
+  "results": {
+   "300": {
+    "summary": {
+     "games": 40,
+     "failed": 0,
+     "a": {
+      "win": 0.275,
+      "top3": 0.45,
+      "top7": 0.725,
+      "dnq": 0.0,
+      "rank": 5.225,
+      "score": 1453855.45,
+      "vs_best": 0.8324172750635629,
+      "paid": 0.6073525,
+      "customers": 455.2541666666667,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.275,
+      "top3": 0.45,
+      "top7": 0.725,
+      "dnq": 0.0,
+      "rank": 5.225,
+      "score": 1453855.45,
+      "vs_best": 0.8324172750635629,
+      "paid": 0.6073525,
+      "customers": 455.2541666666667,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       0.0,
+       0.0
+      ],
+      "score_ratio": [
+       0.0,
+       0.0
+      ],
+      "customers": [
+       0.0,
+       0.0
+      ],
+      "b_better": 0,
+      "a_better": 0
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 300,
+     "auctionStrategy": "ZONE_PARALLEL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "H4_prize3_vs_spend60_1800": {
+  "a": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "b": {
+   "kind": "prototype",
+   "name": "prize_auction"
+  },
+  "field": "strong19",
+  "results": {
+   "1800": {
+    "summary": {
+     "games": 30,
+     "failed": 0,
+     "a": {
+      "win": 0.36666666666666664,
+      "top3": 0.7,
+      "top7": 0.9333333333333333,
+      "dnq": 0.0,
+      "rank": 2.7,
+      "score": 9041329.233333332,
+      "vs_best": 0.9516462687615992,
+      "paid": 0.614804,
+      "customers": 480.1333333333333,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.36666666666666664,
+      "top3": 0.7333333333333333,
+      "top7": 1.0,
+      "dnq": 0.0,
+      "rank": 2.6666666666666665,
+      "score": 9147341.966666667,
+      "vs_best": 0.9459361290198309,
+      "paid": 0.7310353333333333,
+      "customers": 500.11111111111114,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -0.03333333333333333,
+       0.6677062698786413
+      ],
+      "score_ratio": [
+       0.024981809063262216,
+       0.07189143134835986
+      ],
+      "customers": [
+       19.977777777777767,
+       34.27192676614406
+      ],
+      "b_better": 13,
+      "a_better": 17
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 1800,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "H5_prize3_50_local": {
+  "a": {
+   "kind": "spicebot"
+  },
+  "b": {
+   "kind": "prototype",
+   "name": "prize_auction"
+  },
+  "field": "best7",
+  "results": {
+   "50": {
+    "summary": {
+     "games": 80,
+     "failed": 0,
+     "a": {
+      "win": 0.225,
+      "top3": 0.6125,
+      "top7": 1.0,
+      "dnq": 0.0,
+      "rank": 2.975,
+      "score": 218886.1625,
+      "vs_best": 0.8784353528486012,
+      "paid": 0.28195237500000003,
+      "customers": 318.6354166666667,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.3875,
+      "top3": 0.75,
+      "top7": 1.0,
+      "dnq": 0.0,
+      "rank": 2.4625,
+      "score": 231522.0625,
+      "vs_best": 0.9662996011348731,
+      "paid": 0.8968888749999999,
+      "customers": 579.8125,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -0.5125,
+       0.5287745535490646
+      ],
+      "score_ratio": [
+       0.0849457831640518,
+       0.05721814538830173
+      ],
+      "customers": [
+       261.17708333333337,
+       32.89015847492282
+      ],
+      "b_better": 47,
+      "a_better": 33
+     }
+    },
+    "params": {
+     "map": "default",
+     "playingTicks": 50,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "H6_prize3_vs_spend60_frugal": {
+  "a": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "b": {
+   "kind": "prototype",
+   "name": "prize_auction"
+  },
+  "field": "frugal19",
+  "results": {
+   "300": {
+    "summary": {
+     "games": 60,
+     "failed": 0,
+     "a": {
+      "win": 0.5166666666666667,
+      "top3": 0.7666666666666667,
+      "top7": 0.9666666666666667,
+      "dnq": 0.0,
+      "rank": 2.4833333333333334,
+      "score": 1933225.3666666667,
+      "vs_best": 1.0310839447320141,
+      "paid": 0.537983,
+      "customers": 621.4555555555556,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.5833333333333334,
+      "top3": 0.85,
+      "top7": 0.9833333333333333,
+      "dnq": 0.0,
+      "rank": 1.9666666666666666,
+      "score": 1936018.6833333333,
+      "vs_best": 1.0123584806511414,
+      "paid": 0.7581089999999999,
+      "customers": 658.5555555555555,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -0.5166666666666667,
+       0.649710577314971
+      ],
+      "score_ratio": [
+       0.06675358318843762,
+       0.09132702471592083
+      ],
+      "customers": [
+       37.1,
+       52.22631213792463
+      ],
+      "b_better": 28,
+      "a_better": 32
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 300,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "H7_prize3_vs_spend60_copies": {
+  "a": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "b": {
+   "kind": "prototype",
+   "name": "prize_auction"
+  },
+  "field": "copies5",
+  "results": {
+   "300": {
+    "summary": {
+     "games": 60,
+     "failed": 0,
+     "a": {
+      "win": 0.06666666666666667,
+      "top3": 0.2833333333333333,
+      "top7": 0.7,
+      "dnq": 0.0,
+      "rank": 6.033333333333333,
+      "score": 1338894.8833333333,
+      "vs_best": 0.7827641741240972,
+      "paid": 0.5847741666666667,
+      "customers": 413.7583333333333,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.3333333333333333,
+      "top3": 0.6,
+      "top7": 0.85,
+      "dnq": 0.0,
+      "rank": 3.7666666666666666,
+      "score": 1499617.55,
+      "vs_best": 0.9012672240621888,
+      "paid": 0.7442154999999999,
+      "customers": 483.6777777777778,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       -2.2666666666666666,
+       1.1438789658492026
+      ],
+      "score_ratio": [
+       0.15187097021560986,
+       0.06448555937876141
+      ],
+      "customers": [
+       69.91944444444445,
+       28.85123222613759
+      ],
+      "b_better": 43,
+      "a_better": 17
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 300,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "Q_quality_0.5_300": {
+  "a": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "b": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6,
+    "min_quality": 0.5
+   }
+  },
+  "field": "strong19",
+  "results": {
+   "300": {
+    "summary": {
+     "games": 45,
+     "failed": 0,
+     "a": {
+      "win": 0.3111111111111111,
+      "top3": 0.6444444444444445,
+      "top7": 0.8444444444444444,
+      "dnq": 0.0,
+      "rank": 3.977777777777778,
+      "score": 1418257.3111111112,
+      "vs_best": 0.9021485729193346,
+      "paid": 0.61931,
+      "customers": 444.91481481481486,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.06666666666666667,
+      "top3": 0.13333333333333333,
+      "top7": 0.4666666666666667,
+      "dnq": 0.0,
+      "rank": 9.044444444444444,
+      "score": 1119420.7777777778,
+      "vs_best": 0.7203810337802643,
+      "paid": 0.522162888888889,
+      "customers": 337.82962962962966,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       5.066666666666666,
+       1.7590435417630177
+      ],
+      "score_ratio": [
+       -0.18957443354048853,
+       0.061279084310910996
+      ],
+      "customers": [
+       -107.0851851851852,
+       30.344464590205618
+      ],
+      "b_better": 9,
+      "a_better": 36
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 300,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ },
+ "Q_quality_0.7_300": {
+  "a": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6
+   }
+  },
+  "b": {
+   "kind": "spicebot",
+   "set": {
+    "share_first": 0.6,
+    "share_next": 0.6,
+    "min_quality": 0.7
+   }
+  },
+  "field": "strong19",
+  "results": {
+   "300": {
+    "summary": {
+     "games": 45,
+     "failed": 0,
+     "a": {
+      "win": 0.3111111111111111,
+      "top3": 0.6444444444444445,
+      "top7": 0.8444444444444444,
+      "dnq": 0.0,
+      "rank": 3.977777777777778,
+      "score": 1418257.3111111112,
+      "vs_best": 0.9021485729193346,
+      "paid": 0.61931,
+      "customers": 444.91481481481486,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "b": {
+      "win": 0.35555555555555557,
+      "top3": 0.5333333333333333,
+      "top7": 0.8222222222222222,
+      "dnq": 0.0,
+      "rank": 4.222222222222222,
+      "score": 1396895.9555555556,
+      "vs_best": 0.8843522072001085,
+      "paid": 0.6209524444444444,
+      "customers": 433.0,
+      "stores": 2.0,
+      "rejected": 0,
+      "errors": 0
+     },
+     "paired": {
+      "rank": [
+       0.24444444444444444,
+       0.9094667003317635
+      ],
+      "score_ratio": [
+       0.0015903097900778743,
+       0.050846471495934305
+      ],
+      "customers": [
+       -11.91481481481482,
+       23.038416399814643
+      ],
+      "b_better": 12,
+      "a_better": 17
+     }
+    },
+    "params": {
+     "map": "generated",
+     "playingTicks": 300,
+     "auctionStrategy": "SEQUENTIAL",
+     "announceLength": false
+    }
+   }
+  }
+ }
+}

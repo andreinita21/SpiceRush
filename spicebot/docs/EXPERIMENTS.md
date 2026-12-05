@@ -538,6 +538,158 @@ SPICEBOT_TEST_URL=http://127.0.0.1:8081 uv run python experiments/local_match.py
   - Boții de referință din meciurile locale nu licitează serios, deci alegerea magazinelor nu a fost pusă la încercare acolo.
 - **De reținut:** organizatorii au schimbat serverul între kickoff și concurs. Înaintea fiecărei runde: `git fetch upstream` și citite diferențele ([PRODUCTION_CHECKLIST.md](PRODUCTION_CHECKLIST.md)).
 
+## E29 — Ce simulare seamănă cel mai mult cu concursul; campania paralelă a arenei, pusă la încercare
+
+- **Întrebarea:** pe branch-ul `arena` (coleg, 5 decembrie) există o aplicație care joacă meciuri 1:1 pe serverul organizatorilor, cu fiecare bot ca proces separat, și o „campanie” care rulează mai multe asemenea meciuri deodată. Care dintre ce avem este cel mai aproape de un test dur, ca la concurs?
+- **Ce am comparat:**
+
+| | Simulatorul nostru (`spicebot benchmark`, „turneu rapid” în arenă) | `experiments/local_match.py` | Meciul real al arenei (`arena/live.py`) |
+|---|---|---|---|
+| Regulile jocului | portul nostru al serverului | serverul organizatorilor | serverul organizatorilor |
+| Botul nostru | doar logica de decizie | punctul real de intrare (HTTP, SSE, ceas) | runtime-ul real (HTTP, SSE, ceas) |
+| Adversari | 36, în același proces | botul de referință al organizatorilor | aceiași 36, fiecare ca proces separat, prin același runtime |
+| Licitația | model pe ferestre de polling; toate ofertele din ultima clipă ajung la timp | reală, dar fără adversari care licitează serios | reală: concurență, cooldown, termene |
+| Jocuri identice pentru două variante | da | nu | nu (ordinea magazinelor o alege serverul) |
+| Viteză | un joc de 1.800 de tick-uri în 22 s pe un nucleu | timp real | timp real |
+
+- **Alegerea:** meciul real al arenei este cel mai apropiat de concurs și devine banca de probă. Boții de referință din `local_match.py` nu sunt adversari (în E26 termină cu 100.000 sau DNQ). Simulatorul rămâne instrumentul pentru comparații pe perechi, acum cu tick-ul verificat pe meciuri reale întregi (E30).
+- **Campania arenei, așa cum este scrisă** (`arena/campaign.py`), pe MacBook-ul cu 12 nuclee: 5 meciuri × 7–8 echipe la tick de 1 s și 4 meciuri × 20 de echipe la 500 ms s-au încheiat fără termene ratate, cu tick-uri regulate (la 500 ms: mediana 500–503 ms, cel mai lung 705 ms). Problemele au apărut la jocuri lungi cu meciuri care pornesc pe parcurs (campania `concurs-a`, 6 meciuri deodată, 20 de echipe fiecare, jocuri de 1.800 de tick-uri):
+  - când pornea un meci pe alt server (20 de procese de bot lansate în aceeași clipă), tick-urile jocurilor aflate în desfășurare veneau la 750–1.230 ms în loc de 500. În cele două jocuri verificate linie cu linie (16 tick-uri întârziate), 15 cad la 1–2 secunde după ce campania a pornit un alt meci, iar unul este ultimul tick al jocului, când serverul arhivează rezultatele. În total: 65 de tick-uri din 23.700, toate în cele zece jocuri de 1.800 de tick-uri (între 1 și 14 pe joc);
+  - în acele momente cererile unor boți au expirat (`uncertain_writes`): la adversari în 9 jocuri, iar într-un joc la botul nostru (4 scrieri), joc pe care l-am scos din medii;
+  - campania arenei nu verifică nimic din toate acestea, numără cu zero termene ratate un bot oprit înainte să-și scrie raportul, scrie același fișier din mai multe fire și pornește serverele cu `java` din PATH (aici JDK 24, iar jar-ul cere 25: serverul se oprește la pornire cu `UnsupportedClassVersionError`) și cu JIT-ul și colectorul schimbate.
+- **Ce am făcut:** `arena/lab.py`, o campanie peste același meci real: alege un Java care poate rula jar-ul, pornește boții eșalonat și sub prioritatea serverelor, ține o fișă de sănătate per joc și folosește un joc doar dacă reconstituirea lui dă exact cifrele serverului (E30). Detalii în [arena/README.md](../arena/README.md).
+- **Limitări:** după modificare, tick-urile întârziate nu au fost încă numărate pe o campanie la fel de lungă (prima campanie cu pornirile eșalonate este `concurs-b`, E33). Pe o mașină cu mai puțină memorie, efectul descris este probabil mai mare.
+
+## E30 — Radiografia: fiecare meci real reconstituit din jurnalul serverului
+
+- **Ce face:** serverul organizatorilor scrie în jurnal fiecare ofertă, adjudecare, contract și anulare și totalurile fiecărui tick; pornit cu `--logging.level.com.hackathon.retail.service.PricingService=DEBUG`, scrie și fiecare schimbare de preț. Liniile apar în ordinea în care acțiunile au luat lock-ul jocului. `arena/xray.py` rejoacă jocul din aceste linii prin `rules/engine.py` și obține, pentru fiecare magazin al fiecărei echipe și fiecare tick: preț, stoc, livrări, clienți, cerere, vânzări, rating.
+- **Verificare:** totalurile fiecărui tick (livrat, activat, expirat, vândut, venit) și rândurile finale ale fiecărei echipe (scor, sold, venit, valoarea stocului, valoarea contractelor) trebuie să fie identice cu ale serverului.
+- **Rezultat:** în campania `concurs-a`, **34 de jocuri din 34 reconstituite exact**: 23.700 de tick-uri, 608 rânduri finale de echipă, hărți de 24 și de 60 de magazine, 8 și 20 de echipe, licitație secvențială și paralelă, jocuri de 50, 300 și 1.800 de tick-uri. Până acum motorul era verificat pe un singur joc de 40 de tick-uri cu acțiuni scrise de mână (E2).
+- **Ce nu acoperă:** licitația simulatorului (`sim/auction.py`) nu este verificată de radiografie; ea reconstituie licitația reală, nu o compară cu modelul.
+
+## E31 — Campania `concurs-a`: unde pierde SpiceBot, pe serverul real
+
+- **Ce am rulat:** 34 de meciuri reale (`arena/plans/competition.json`), șase deodată, SpiceBot nemodificat contra adversarilor de evaluare, provocatorilor arenei și celor mai buni cinci adversari de dezvoltare. Șapte scenarii: formatul din exemplul organizatorilor (README, secțiunea 3: 1.800 de tick-uri la 500 ms, runde de licitație de 2 s) cu lungimea neanunțată și anunțată, 300 de tick-uri, cinci copii ale SpiceBot în câmp, licitație paralelă, harta Default cu 20 de echipe, presetarea locală (8 echipe, 50 de tick-uri). 33 de jocuri folosite, unul scos (E29).
+- **Rezultat** (raport: `experiments/results/E31_concurs-a_report.md`):
+
+| Scenariu | Jocuri | Locurile SpiceBot | Primii 7 |
+|---|---|---|---|
+| 1.800 de tick-uri | 5 | 4, 12, 3, 3, 8 | 60% |
+| 1.800, lungime anunțată | 4 | 11, 4, 6, 2 | 75% |
+| 300 de tick-uri | 6 | 9, 2, 2, 1, 19, 2 | 67% |
+| 300, cu cinci copii ale SpiceBot | 4 | 11, 1, 1, 19 | 50% |
+| 300, licitație paralelă | 4 | 8, 9, 16, 3 | 25% |
+| 300, harta Default cu 20 de echipe | 4 | 12, 13, 8, 6 | 25% |
+| 50, presetarea locală (8 echipe) | 6 | 8, 1, 3, 5, 1, 4 | 83% |
+| **Toate** | 33 | loc mediu 6,6 ± 1,8 | **58%**; locul 1 în 15% |
+
+- **De unde vine diferența față de cel mai bun rival** (medie pe joc; suma celor trei este diferența): −887 de mii de credite = +21 de mii din licitație (SpiceBot plătește mai puțin) **− 836 de mii din portofoliu** (mai puțini clienți) − 72 de mii din eficiență. Portofoliul explică 94%.
+- **Operarea este la nivelul celor mai buni:** profit per client și tick 10,07 față de 9,91 la cel mai bun rival; preț mediu 40,0 față de 40,0; cost per unitate primită 22,19 față de 22,23 (23,01 media rivalilor); cerere servită 100%; primul tick cu vânzări 2.
+- **Licitația nu este:**
+  - clienți la primul tick: 330, față de 460 la cel mai bun rival;
+  - plătit la licitație: 35 de mii, față de 56 de mii;
+  - într-o licitație de 60 de magazine SpiceBot face în medie **3 oferte**, iar prima vine după ce au trecut **61–73% din runde** (pragul de calitate de 0,85 față de cel mai bun magazin rămas îl ține pe margine);
+  - ofertele sunt sub ce plătește piața, din cauza plafonului (35% din numerar pentru primul magazin, 25% din rest pentru al doilea, ambele înmulțite cu calitatea magazinului): în `concurs-a-m005` a oferit 18.989 pentru un magazin cu 405 clienți, vândut cu 32.263; în `concurs-a-m006` a rămas cu un singur magazin (97 de clienți, 34.020) și 66 de mii necheltuite, după o singură ofertă pentru al doilea: 10.657, la un magazin vândut cu 37.422;
+  - cu copii ale lui în câmp, ofertele sunt identice la credit și câștigă cea sosită prima (`concurs-a-m004`: trei oferte refuzate cu `BID_TOO_LOW` la exact suma cu care a câștigat o copie: 31.100, 15.592 și 30.025);
+  - **retrospectiv** (cea mai bună pereche de magazine plătibilă din buget, la prețurile la care s-a închis fiecare rundă): 717 clienți posibili, obținuți 330, adică 46%; cel mai bun rival obține 64% din ce îi era posibil. Corelația dintre această cotă și locul final al SpiceBot: −0,68.
+- **Jocurile lungi au în plus o pierdere de preț:** în `concurs-a-m001`, un magazin ajuns la ratingul maxim a vândut la 35–36 de la tick-ul 300 până după tick-ul 1.200, lângă patru rivali cu preț mediu între 37 și 41. Botul află prețul rivalilor din mișcarea propriului rating; la plafon ratingul nu se mai mișcă și rămâne în vigoare ultima estimare, luată cât toți tăiau prețurile ca să urce.
+- **Nicio ofertă a SpiceBot nu a ajuns după termen** (136 de oferte: 95 acceptate, 39 `BID_TOO_LOW`, 2 `STORE_LIMIT_REACHED`). În cele 33 de jocuri folosite: 0 acțiuni respinse, 0 termene ratate, 0 erori de strategie. În jocul scos din medii (`concurs-a-m016`), în timpul unei întârzieri a serverului: două schimbări de preț fără răspuns (`ReadTimeout`), patru scrieri incerte și un contract respins pentru sold insuficient.
+- **Limitări:** 4–6 jocuri pe scenariu, deci intervalele sunt largi (loc mediu ± 3 până la ± 8 pe scenariu); adversarii sunt tot ai noștri; jocurile nu sunt perechi. Descompunerea și licitația retrospectivă sunt exacte pentru fiecare joc în parte; ce s-ar fi întâmplat dacă SpiceBot licita altfel se măsoară în E32.
+
+## E32 — Cât costă plafonul de ofertă: dueluri pe aceleași jocuri
+
+- **De ce ar conta:** un client aduce circa 10 credite pe tick: 3.000 într-un joc de 300 de tick-uri, 18.000 într-unul de 1.800. Tot bugetul (100.000) valorează cât 5–30 de clienți, iar scorurile finale sunt de 1–2 milioane la 300 de tick-uri și de 3–11 milioane la 1.800. Banii rămași după licitație nu mai cumpără nimic; clienții pierduți sunt pierduți tot jocul. Plafoanele de 35% și 25% au fost calibrate pe jocuri de 50–600 de tick-uri contra adversarilor de dezvoltare (E19).
+- **Ce am măsurat** (pe Mac mini, 10 nuclee): fiecare joc jucat de două ori în simulator, o dată cu fiecare variantă pe același loc (`arena/duel.py`); câmp de 19 adversari (8 de evaluare, 6 provocatori, 5 de dezvoltare), hartă generată pentru 20 de echipe, dacă nu se spune altfel. Rezultate: `experiments/results/E32_duels_mac_mini.json`, `E32_S1_long_1800_variants.md`.
+- **Varianta de configurare** (`share_first = 0.6`, `share_next = 0.6`; nimic altceva schimbat) față de SpiceBot:
+
+| Condiții | Jocuri pereche | Loc mediu | Primii 7 | Scor |
+|---|---|---|---|---|
+| 50 de tick-uri, harta Default, 8 echipe | 80 | 3,10 → 2,99 | 100% → 100% | +3,1% ± 3,9% |
+| 50 de tick-uri | 60 | 3,18 → 2,98 | 90% → 87% | +4,2% ± 4,0% |
+| 150 | 60 | 6,78 → 4,33 | 63% → 82% | +10,9% ± 5,7% |
+| 300 | 80 | 7,03 → 3,98 | 61% → 86% | +20,0% ± 5,7% |
+| 300, cinci copii ale SpiceBot în câmp | 60 | 10,58 → 5,68 | 38% → 63% | +31,3% ± 11,9% |
+| 300, licitație paralelă | 60 | 10,17 → 5,45 | 38% → 78% | +40,1% ± 12,1% |
+| 300, harta Default cu 20 de echipe | 60 | 11,10 → 4,03 | 27% → 88% | +59,5% ± 12,8% |
+| 1.800 (`spicebot benchmark`, 21 de echipe) | 48 | 6,8 → 3,5 | 62% → 94% | +14,2 ± 4,1 bugete |
+
+  La 1.800 de tick-uri, în serii de trei runde clasate ca la concurs: locul 1 în 50% din serii față de 12%, primii 3 în 81% față de 44%. Fără DNQ în vreo variantă. Cu plafoane de 90% rezultatul este mai slab decât cu 60% (+9,6 ± 5,0 bugete): primul magazin ia prea mult și al doilea rămâne slab.
+- **Prototipul de licitație** (`arena/prototypes.py`, `prize_auction`: evaluează fiecare magazin după clienții pe care îi adaugă după ce rivalii își umplu locurile, țintește magazinele din vârful celor încă disponibile și oferă 40–70% din numerar cât are două locuri libere și până la tot restul pentru ultimul loc, sub plafonul de valoare al SpiceBot):
+
+| Condiții | Jocuri pereche | Față de SpiceBot: loc mediu | Primii 7 | Scor |
+|---|---|---|---|---|
+| 50 de tick-uri, harta Default, 8 echipe | 80 | 2,88 → 2,54 | 100% → 100% | +4,8% ± 5,1% |
+| 300 | 80 | 7,34 → 3,34 | 61% → 90% | +27,2% ± 9,3% |
+| 300, cinci copii ale SpiceBot în câmp | 60 | 11,55 → 3,57 | 30% → 95% | +49,7% ± 11,6% |
+| 1.800 | 30 | 5,60 → 3,43 | 63% → 90% | +20,7% ± 11,2% |
+
+  Față de varianta de configurare, pe aceleași jocuri: +4,4% ± 5,8% la 300 de tick-uri (nedistins de zero), +9,4% ± 7,5% la 1.800 (loc mediu 2,93 → 1,97).
+- **Ce nu a adus nimic:** prețul căutat prin încercări la plafonul de rating (`cap_surf`): +0,6% ± 2,2% la 1.800 de tick-uri. Urcă prețul mediu la plafon cu 2–4 credite, dar curba profitului e plată acolo, iar câteva tick-uri sub plafon anulează câștigul. Cazul din E31 (preț 35 lângă rivali la 39–40) există, dar este rar în simulator. `rating_weight = 0` este mult mai slab la 1.800 de tick-uri (−13,1 ± 3,7 bugete), `rating_weight = 1` este la fel ca valoarea actuală, 0,5.
+- **Limitări:** licitația simulatorului este un model; adversarii sunt ai noștri, iar opt dintre ei (cei de evaluare) cheltuiesc 54–82% din buget, deci un câmp real mai zgârcit sau mai agresiv poate muta optimul; jocurile de 1.800 de tick-uri sunt puține (30–48 de perechi). La data măsurătorilor niciuna dintre variante nu era activă în bot; varianta de configurare a fost adoptată apoi (E35), prototipul nu.
+
+## E33 — Cap la cap pe serverul real: prototipul, varianta 60/60 și SpiceBot în același meci (`concurs-b`)
+
+- **Ce am rulat:** 20 de meciuri reale (`arena/plans/prototype.json`), cu trei boți ai noștri în fiecare: prototipul de licitație, SpiceBot cu plafoanele la 60% și SpiceBot nemodificat, contra a 17 adversari (5 în presetarea locală). Este și prima campanie cu pornirile eșalonate din `lab.py`.
+- **Sănătatea campaniei:** 20 de jocuri din 20 reconstituite exact și folosite; 2 tick-uri întârziate din 10.980 în toată campania (în cele patru jocuri lungi: 1, 1, 0 și 0, față de 1–14, cu mediana 6, în cele zece jocuri lungi din `concurs-a`); scrieri incerte într-un singur joc, la doi adversari.
+- **Locurile celor trei:**
+
+| Scenariu | Prototip | SpiceBot 60/60 | SpiceBot |
+|---|---|---|---|
+| 300 de tick-uri (6 jocuri) | 1, 2, 12, 1, 1, 2 | 10, 4, 4, 5, 9, 3 | 18, 9, 20, 9, 14, 4 |
+| 1.800 de tick-uri (4) | 1, 4, 9, 2 | 8, 12, 13, 6 | 9, 15, 7, 12 |
+| 300, harta Default cu 20 de echipe (3) | 17, 4, 17 | 10, 7, 7 | 7, 14, 15 |
+| 300, licitație paralelă (3) | 17, 19, 19 | 18, 16, 7 | 3, 13, 17 |
+| 50, presetarea locală, 8 echipe (4) | 1, 2, 8, 6 | 4, 8, 7, 7 | 2, 4, 6, 4 |
+
+- **Ce confirmă:** la licitația secvențială cu destule magazine, ordinea din simulator se păstrează pe serverul real: prototipul a terminat înaintea SpiceBot în 11 din 14 jocuri (300, 1.800 și 50 de tick-uri), cu 516 clienți la 300 de tick-uri față de 407 ai variantei 60/60 și 292 ai SpiceBot.
+- **Ce a scos la iveală:**
+  - pe harta cu magazine puține, prototipul a plătit 97.000 pentru un singur magazin în toate cele trei jocuri: regula lui „tot numerarul când primul magazin e în pericol” plătea tot, nu cât era nevoie. Reparat (v3): în acest caz decide protecția SpiceBot, cu plafoane de 60%. În simulator, pe această hartă, v3 față de varianta 60/60: +11,8% ± 4,8% (60 de jocuri pereche);
+  - la licitația paralelă prototipul folosește logica SpiceBot, iar trei boți cu aceeași logică în același meci își iau magazinele unul altuia; niciunul nu iese bine. Licitația paralelă rămâne punctul slab (în `concurs-a`, SpiceBot singur: 8, 9, 16, 3);
+  - la 50 de tick-uri varianta 60/60 a ieșit sub SpiceBot în toate cele patru jocuri (cu trei boți ai noștri din opt echipe). În simulator, singură în câmp, este neutră la această lungime (E32).
+- **Limitări:** cu trei boți ai noștri în același meci, cifrele nu spun ce ar face fiecare singur (SpiceBot singur avea locul mediu 5,8 la 300 de tick-uri în `concurs-a`; aici, 12,3). Prototipul a fost schimbat în timpul campaniei: 16 jocuri cu v2 și ultimele 4 cu v3, deci campania nu măsoară v3. Raport: `experiments/results/E33_concurs-b_report.md`.
+
+## E34 — Varianta de configurare, singură în meci, pe serverul real (`concurs-c`)
+
+- **Ce am rulat:** scenariile și câmpul din E31, cu SpiceBot având doar `share_first = 0.6` și `share_next = 0.6` (`arena/plans/config60.json`): 29 de meciuri reale, 15 pe MacBook (șase deodată) și 14 pe Mac mini (patru deodată; Arch Linux aarch64, 10 nuclee, Temurin 25).
+- **Sănătatea campaniei:** 29 de jocuri din 29 reconstituite exact și folosite, pe ambele mașini; 2 tick-uri întârziate din 14.671 (în cele cinci jocuri lungi: 1, 1, 0, 0, 0); nicio scriere incertă, niciun termen ratat la botul nostru.
+- **Locuri, lângă cele ale SpiceBot nemodificat din E31** (aceleași scenarii și același câmp, alte jocuri):
+
+| Scenariu | SpiceBot (E31) | SpiceBot cu plafoane de 60% |
+|---|---|---|
+| 1.800 de tick-uri | 4, 12, 3, 3, 8 | 3, 1, 1, 4, 2 |
+| 300 de tick-uri | 9, 2, 2, 1, 19, 2 | 4, 1, 7, 4, 3, 1 |
+| 300, cu cinci copii ale SpiceBot | 11, 1, 1, 19 | 13, 1, 3, 4 |
+| 300, licitație paralelă | 8, 9, 16, 3 | 7, 5, 15, 16 |
+| 300, harta Default cu 20 de echipe | 12, 13, 8, 6 | 1, 3, 5, 2 |
+| 50, presetarea locală (8 echipe) | 8, 1, 3, 5, 1, 4 | 3, 1, 1, 5, 1, 3 |
+| **Toate** (29 și 29 de jocuri) | loc mediu 6,7; locul 1 în 17%; primii 3 în 41%; **primii 7 în 55%**; scor 0,76 din al celui mai bun rival | loc mediu 4,1; locul 1 în 31%; primii 3 în 59%; **primii 7 în 90%**; scor 0,91 |
+
+- **Ce se vede în radiografie:** clienți la primul tick 410 față de 330; plătit la licitație 60 de mii față de 36 de mii; cota din clienții posibili retrospectiv urcă de la 55% la 70% în jocurile lungi și de la 34% la 59% pe harta Default cu 20 de echipe. Niciun DNQ.
+- **Ce nu se confirmă:** la licitația paralelă nu apare niciun câștig pe serverul real (patru jocuri de fiecare parte), deși în simulator varianta aduce +40%. Modelul licitației paralele din simulator trebuie luat cu rezervă, iar licitația paralelă rămâne formatul în care botul este la mijlocul clasamentului.
+- **Limitări:** jocurile nu sunt perechi și sunt 4–6 pe scenariu, deci diferențele pe un singur scenariu pot fi întâmplare; direcția este aceeași în cinci scenarii din șase și coincide cu duelurile pe perechi din E32. Adversarii sunt ai noștri.
+- **Stare:** aprobată și făcută pe 5 decembrie: `share_first = 0.6` și `share_next = 0.6` în `[strategy.adaptive]` din `config/defaults.toml` (E35). Strategia de bază, care este și rezerva la orice eroare, rămâne la 0,35 și 0,25. Rapoarte: `experiments/results/E34_concurs-c_report.md`, `E34_concurs-c-mini_report.md`.
+
+## E35 — Plafoanele de 60% devin valoarea folosită: verificări după schimbare
+
+- **Ce s-a schimbat** (aprobat pe 5 decembrie): `share_first = 0.6` și `share_next = 0.6` în `[strategy.adaptive]` din `config/defaults.toml`. Niciun fișier de cod al botului nu s-a schimbat. Strategia de bază rămâne la 0,35 și 0,25. Un test adaptat: cel care folosea `share_first` ca exemplu de cheie moștenită din tabela de bază.
+- **Turnee pe perechi, pe un seed nefolosit până acum (20261209):** `current` = plafoanele noi, `vechi` = 35% și 25%, pe aceleași jocuri. Fișiere: `experiments/results/E35_dev_families_new_ceilings.md`, `E35_eval_families.md`.
+
+| | Familiile de dezvoltare, adversarii de dezvoltare (360 de jocuri) | Familiile de evaluare, adversarii de evaluare (360 de jocuri) |
+|---|---|---|
+| Fără magazin (DNQ), nou / vechi | 0% / 0% (în `scarce-mirror`: 0% / 3%) | 0% / 0% (în `eval-everything`: 3% / 3%) |
+| Primii 7 | 79% / 80% | **67% / 49%** |
+| Loc mediu | 4,5 / 4,6 | **6,6 / 9,5** |
+| Avere netă, în bugete (diferență pe perechi) | 18,0 / 16,0 (+2,1 ± 2,2) | 23,1 / 20,0 (+3,1 ± 1,5) |
+| Serii de trei runde: în primii 7 / cu un DNQ | 84% și 0% / 84% și 1% | 80% și 1% / 53% și 1% |
+| Plătit la licitație | 59% / 39% din buget | 52% / 33% |
+
+- **Unde ajută:** contra adversarilor de evaluare aproape peste tot (`eval-poor`: loc mediu 5,8 față de 13,7; `eval-dear-goods`: 4,7 față de 13,2; `eval-tight-supply`: 4,5 față de 9,0; `eval-large-field`: 9,3 față de 14,1; `eval-slow-bids`: 4,1 față de 8,8) și la penurie contra celor de dezvoltare (`scarce`: 2,0 față de 3,5, locul 1 în 53% din jocuri față de 13%).
+- **Unde costă:** `blind` (un server care nu publică zonele magazinelor; nu este cazul serverului actual, E28): loc mediu 3,4 față de 2,3. `organizers-parallel` contra adversarilor de dezvoltare: 2,2 față de 1,5. `eval-three-slots`: 7,7 față de 7,0. Contra adversarilor de dezvoltare, care plătesc puțin, rezultatul de ansamblu este neutru.
+- **Riscul de DNQ nu a crescut** în niciuna dintre cele 24 de familii: 0 jocuri din 360 pe familiile de dezvoltare, un joc din 360 pe cele de evaluare, la fel ca înainte.
+- **Control pe serverul real, cu configurarea livrată** (`control-60`: 3 meciuri, 20 de echipe, 300 de tick-uri, adversarii din E31): locurile 4, 1 și 4; oferte câștigătoare de 41–56 de mii pentru primul magazin (vechiul plafon era de circa 31 de mii), 64–70 de mii plătiți în total; 0 acțiuni respinse, 0 termene ratate, toate trei jocurile reconstituite exact. Raport: `experiments/results/E35_control_live_report.md`.
+- **Teste:** toate testele unitare trec; auditul valorilor scrise în cod este neschimbat (schimbarea este în configurare).
+- **Ce nu s-a făcut:** tabelele B1–B5 din [BENCHMARKS.md](BENCHMARKS.md) nu au fost regenerate și descriu strategia cu plafoanele vechi; nimic nu a rulat pe serverul de producție. Revenirea, dacă e nevoie între runde: `SPICEBOT_STRATEGY__ADAPTIVE__SHARE_FIRST=0.35` și `SPICEBOT_STRATEGY__ADAPTIVE__SHARE_NEXT=0.25` ([PRODUCTION_CHECKLIST.md](PRODUCTION_CHECKLIST.md)).
+
 ## Neexecutat încă
 
-Limitele de trafic cu 20 de echipe conectate deodată (E27 le-a încercat doar cu 4), ratinguri la limite, jocuri de sute sau mii de tick-uri pe serverul real, repornire chiar înaintea termenului unei runde de licitație, licitație pe serverul real împotriva unor adversari care licitează serios (deci nici protecția primului magazin, nici limita după soldul rivalilor nu au fost văzute lucrând acolo), orice rulare pe serverul de producție.
+Repornire chiar înaintea termenului unei runde de licitație, limitele de trafic coborâte cu 20 de echipe conectate (E27 le-a încercat doar cu 4; cu limitele implicite, 20 de echipe au jucat fără nicio respingere în E31), orice rulare pe serverul de producție. Jocurile de sute și mii de tick-uri și licitația contra unor adversari care licitează serios au fost jucate pe serverul real în E31.
