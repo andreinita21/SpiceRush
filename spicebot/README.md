@@ -15,6 +15,8 @@ Tot ce produce echipa stă în acest director. Restul repository-ului (`README.m
 
 **Botul joacă un meci complet, nesupravegheat**, de la lobby la scorul final, și își revine singur după o repornire în orice fază (E10, E14).
 
+**5 decembrie:** botul a jucat 86 de meciuri pe serverul organizatorilor contra adversarilor de evaluare și a provocatorilor arenei, fiecare joc reconstituit și verificat față de server ([arena/README.md](arena/README.md); [EXPERIMENTS.md](docs/EXPERIMENTS.md), E29–E35). Diferența față de cel mai bun rival venea aproape toată din licitație, așa că plafoanele de ofertă ale strategiei au urcat de la 35% și 25% la 60% din numerar: pe serverul real, în primii 7 în 90% din jocuri față de 55%. Tabelele de mai jos și [BENCHMARKS.md](docs/BENCHMARKS.md) (B1–B5) sunt măsurate cu plafoanele vechi.
+
 ### Rezultate în simulator
 
 Pe scenariile și adversarii cu care a fost construită strategia (B1: 720 de jocuri, 12 familii de scenarii, 22 de tipuri de adversari):

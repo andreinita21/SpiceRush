@@ -187,6 +187,16 @@ contention_factor = 1.5      # a supplier counts as contested while cheaper capa
 # overrides it) plus the additions below. Each switch can be turned off to measure its effect.
 [strategy.adaptive]
 # --- auction: which stores, and how much ---
+# Ceilings of a bid, as shares of spendable cash. The baseline's 0.35 and 0.25 were calibrated on
+# games of 50-600 ticks against the development opponents. A customer brings about 10 credits per
+# tick, so over a game of hundreds of ticks the whole budget is worth a handful of customers, and
+# cash kept back at the auction buys nothing afterwards: with those ceilings the bot lost the large
+# stores by small margins (E31: 94% of its gap to the best rival was customers, not operations).
+# Only the ceiling moves; the bid itself is still a step above what rivals have been paying.
+# Measured in docs/EXPERIMENTS.md: E32 (paired duels: neutral at 50 ticks, +20% score at 300,
+# rank 6.8 -> 3.5 at 1,800) and E34 (official server: top 7 in 90% of games against 55%).
+share_first = 0.6            # (overrides the baseline's 0.35) ceiling for a first store when stores are plentiful
+share_next = 0.6             # (overrides the baseline's 0.25) ceiling for every further store
 min_quality = 0.85           # (overrides the baseline's 0.6) bid only on stores this close to the best one still obtainable ...
 quality_slack_full = 1.3     # ... as long as this many stores are still to come per slot still wanted (ours and rivals'); at 1 store per slot any store will do (1 = rule off)
 quality_relax_share = 0.06   # over this last share of the rounds the quality threshold falls to zero, so that no slot stays empty (0 = never)

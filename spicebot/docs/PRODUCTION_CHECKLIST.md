@@ -72,6 +72,7 @@ O variabilă de mediu în `.env` sau un `--set` la pornire. O cheie scrisă gre�
 | opresc cu totul protecția primului magazin (revine la plafonul vechi, 70–77% din numerar) | `SPICEBOT_STRATEGY__ADAPTIVE__FIRST_STORE_PROTECTION=false` |
 | botul să nu-și limiteze ofertele după soldurile rivalilor din clasament | `SPICEBOT_STRATEGY__ADAPTIVE__CAP_AT_RIVAL_CASH=false` |
 | opresc plafonul de valoare de la licitație (de exemplu dacă pierdem magazine pe oferte mici într-un joc despre care știm că e lung) | `SPICEBOT_STRATEGY__ADAPTIVE__VALUE_BID_SHARE=0` |
+| revin la plafoanele de ofertă dinainte de 5 decembrie (35% și 25% din numerar; de exemplu dacă rundele se dovedesc de 50 de tick-uri și vrem să păstrăm bani) | `SPICEBOT_STRATEGY__ADAPTIVE__SHARE_FIRST=0.35` și `SPICEBOT_STRATEGY__ADAPTIVE__SHARE_NEXT=0.25` |
 | văd mai mult în log | `SPICEBOT_RUNTIME__LOG_LEVEL=DEBUG` |
 
 Efectul oricărei schimbări se poate măsura înainte, în simulator, pe aceleași jocuri:

@@ -127,7 +127,13 @@ def test_adaptive_table_is_laid_over_the_baseline_table() -> None:
     agent = make_agent_from(table)
     assert isinstance(agent, AdaptiveAgent) and agent.name == "adaptive"
     assert agent.cfg.min_quality == 0.25, "a baseline key repeated in [strategy.adaptive] wins"
-    assert agent.cfg.share_first == STRATEGY["baseline"]["share_first"], "the rest is inherited"
+    assert "must_win_share" not in STRATEGY["adaptive"], (
+        "this check needs a key the adaptive table leaves alone"
+    )
+    assert agent.cfg.must_win_share == STRATEGY["baseline"]["must_win_share"], "the rest is inherited"
+    # The two bid ceilings are repeated in [strategy.adaptive] since E34; the baseline keeps its own.
+    assert agent.cfg.share_first == STRATEGY["adaptive"]["share_first"] != STRATEGY["baseline"]["share_first"]
+    assert agent.cfg.share_next == STRATEGY["adaptive"]["share_next"] != STRATEGY["baseline"]["share_next"]
 
 
 def test_benchmark_variants_can_switch_strategy_and_change_its_keys() -> None:
