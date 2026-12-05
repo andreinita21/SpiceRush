@@ -38,7 +38,8 @@ price curve or price line, no portfolio enumeration; whole futures are simulated
   rival bid, plus all it can spend: `value(b) = F(b) × W(b) + (1 − F(b)) × L`, with `W` the mean rollout
   after winning at `b` and `L` after losing. Alpha bids the best candidate, or nothing if no bid beats
   losing. In a ZONE_PARALLEL auction only one bid fits in the final slice, so it bids on the round with
-  the largest gain. It always keeps 4% of the budget.
+  the largest gain. It always keeps 4% of the budget. Without a store once fewer than two stores per
+  storeless team are left, it stops trusting the rollouts' hope of a late bargain and always bids.
 
 ### Running the stores: model-predictive control
 
@@ -60,4 +61,50 @@ price curve or price line, no portfolio enumeration; whole futures are simulated
 
 ### How it was tuned
 
-_(filled in when frozen)_
+Paired runs at 500 ticks with Panther, Geno and Apex seated in the development field, plus *auction
+labs*: the same line-up at 50 ticks, where the auction plays exactly as at 500 (the length is not known
+then) and the portfolio (customers at the start of play) measures it in a tenth of the time. The model
+of the field was also tuned offline, on the 359 closed rounds of six recorded games, by its prequential
+log score (each round predicted by the fit on the rounds before it).
+
+| Change | Effect |
+|---|---|
+| First draft spent everything at auction and could not stock its shelves | score 0 → a 4% reserve and a cash value that charges each halving of the starting stock money |
+| Shelf and contracted units priced as paid for (sunk) | waste 3.0% → 0.2%, but a poverty trap: prices at the floor, five of 32 games bankrupt |
+| Below cost only for a surplus; new supply limited by cash in the MPC; contracts under six ticks no longer rolled | rank 7.0 → 2.3 and 25 → 38 budgets (500 ticks, same seeds) |
+| Rating worth after the horizon ignored (persistence 0) | −2.2 ± 0.9 budgets |
+| Field model: bids shrinking with filled slots, then two kinds of rivals | portfolio 1.55 → 1.61 (auction lab) |
+| Field model: no shrinking, wider spreads, older rounds decaying 0.85× | prequential log score −1.96 → −1.13; portfolio 1.61 → 1.67; sequential 1.47 → 1.64 |
+| Recalibration of the chance to win | same portfolio, 0.08 budgets less paid |
+| Rollout stores trusted at 80% / 60% | portfolio 1.59 / 1.39: worse |
+| Base-policy markup 0.9–1.4, choosiness 0.7–0.95, efficiency 1.0, reserve 8%, cover 4%, cash flow ×3 | within the noise |
+
+### Measurement (frozen, before any game against SpiceBot)
+
+20 teams, 500 ticks, the four Opus bots seated among 16 development opponents; fresh seeds `fz_gen`,
+`fz_def`. Average rank (win share, top-3 share, budgets of score, portfolio):
+
+| Format | `opus-alpha` | `opus-panther` | `opus-apex` | `opus-geno` |
+|---|---|---|---|---|
+| Generated map, sequential (24) | 3.1 (0.33, 0.62, 31.2, 1.49) | **2.5** (0.21, 0.88, 33.4, 1.68) | 3.0 | 3.7 |
+| Generated map, parallel (24) | 3.1 (0.33, 0.75, 39.0, 1.90) | **2.4** (0.38, 0.79, 40.1, 1.95) | 3.5 | 3.3 |
+| Default map (24) | 3.7 (0.12, 0.62, 11.8, 1.63) | 2.9 | **2.3** | 4.1 |
+
+Alpha wins most often on generated maps (a third of the games) but finishes outside the top seven more
+often than Panther: its auction is the riskier one.
+
+Five copies of Alpha in one field (32 games, 160 seats): average rank 4.7, no seat without a store
+(one in 100 before the no-store safety net). Robustness (60 games over the organizers, parallel, blind,
+scarce and misbelief families at 50–600 ticks, Alpha alone among the development field): no error, no
+rejected action, no game without a store; ranks 1.0–4.0 on the organizers families, 2.3–6.3 blind.
+About 4 ms a decision (the shop's simulation was made three times faster before freezing: fewer
+coarse prices, the next-tick search skipped when the shelf covers the plan, the formulas inlined).
+
+### Known weaknesses
+
+- **Its auction is behind Panther's**: in the Opus field it ends with fewer customers (portfolio
+  1.46–1.67 against Panther's 1.72–1.86). The model of the field still under-predicts what good stores
+  fetch late, when the remaining bidders are patient ones, so its second store is too often a leftover.
+- **Misbelief at 50 ticks** (11.3) and **scarce maps at 300 ticks** (7.5): the rollouts assume 500 ticks
+  and the documented rules.
+- The slowest Opus bot: about 4 ms a decision, 2–3 s for a 500-tick game (the others take under 1 ms).

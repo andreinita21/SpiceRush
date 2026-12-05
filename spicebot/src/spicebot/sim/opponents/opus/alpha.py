@@ -6,11 +6,13 @@ development opponents, the other Opus bots and copies of itself.
 Buying (the auction): a rollout algorithm
   * **A model of the field, fitted by maximum likelihood.** A rival bids a share of its cash that
     grows with the store's quality (less while it still has two slots to fill), with log-normal
-    noise, and takes part in a round with some probability. The five numbers of that model are
-    fitted online over a grid from every closed round: who won, at what price, and the cash and
-    open slots every rival had when the round opened (a rival winner gives the likelihood of its
-    price and of every other rival bidding less; a round Alpha won says every rival bid less than
-    its price; a round without bids says nobody took part).
+    noise, and takes part in a round with some probability; some rivals are selective (little for an
+    ordinary store, a lot for a good one, at any stage). The model is fitted online over a grid from
+    every closed round, older rounds weighing less, with the cash and open slots every rival had when
+    the round opened: the likelihood is that of the best rival bid (a rival winner gives the density
+    of its price and every other rival bidding less; a round Alpha won says every rival bid less than
+    its price; a round without bids says nobody took part). Alpha's chance of winning is then
+    recalibrated by where past prices fell in the model's own distributions.
   * **Rollouts of the rest of the auction.** At the final call (bids there are sealed) Alpha plays
     the rest of the auction many times: the stores still to come in a random order (in a
     ZONE_PARALLEL auction the batch order follows the zone ids and is known), rivals bidding by the
@@ -50,7 +52,7 @@ from spicebot.core.model import (
     SubmitContract,
     SupplierInfo,
 )
-from spicebot.rules.formulas import customers_for, demand_fraction, demand_pool, fulfillment_delta, jround
+from spicebot.rules.formulas import customers_for, demand_fraction
 from spicebot.sim.opponents.base import BaseOpponent
 from spicebot.sim.opponents.opus.kit import (
     Horizon,
@@ -330,6 +332,7 @@ class OpusAlpha(BaseOpponent):
     choosy = 0.85  # ... on a store at least this share as good as the k-th best left
     split = 0.6  # base policy: with two slots open, at most this share of cash on one store
     reserve_share = 0.04  # cash never spent at the auction (share of the starting budget)
+    danger_ratio = 2.0  # without a store, always bid once fewer stores than this per storeless team are left
     stock_ticks = 8.0  # ticks of supply the cash should pay for when play starts
     doubling_ticks = 2.0  # below that, the shop grows from its revenue: ticks lost per halving
 
@@ -337,7 +340,7 @@ class OpusAlpha(BaseOpponent):
     mpc_ticks = 20  # horizon of the price simulation
     tail_cap = 150.0  # ticks after the horizon the customers left there are valued for
     persistence = 0.8  # share of that value that is trusted
-    price_steps = 24  # candidate plan prices
+    price_steps = 16  # candidate prices on the coarse grid of every search
     min_margin = 0.03  # new supply is never planned below cost plus this margin
     sunk_floor = 0.7  # units already paid for may go as low as this share of the cheapest list price
     cover = 0.08  # supply above the planned demand
@@ -686,13 +689,24 @@ class OpusAlpha(BaseOpponent):
                 win_total[i] += self._continue(setup, order, won, cash - b, slots - 1, mine_won)
         n = float(self.paths)
         lose = lose_total / n
-        best_value, best_bid = lose, None
+        # Without a store while few are left, the rollouts' hope of a late bargain is not trusted:
+        # some bid is placed (several patient bidders like this one would otherwise all wait).
+        best_value, best_bid = (-math.inf, None) if self._danger(obs) else (lose, None)
         for b, w in zip(bids, win_total, strict=True):
             p = win_chance(b)
             value = p * (w / n) + (1.0 - p) * lose
             if value > best_value:
                 best_value, best_bid = value, b
         return best_bid, best_value - lose
+
+    def _danger(self, obs: Observation) -> bool:
+        if obs.my_store_ids or obs.auction is None:
+            return False
+        left = sum(1 for sid in obs.stores if sid not in obs.auctioned_store_ids)
+        storeless = sum(
+            1 for _, slots, _ in teams_with_slots(obs) if slots == obs.auction.max_stores_per_team
+        )
+        return left <= self.danger_ratio * (storeless + 1)
 
     def _path_order(self, setup: _Setup, others: list[int]) -> list[int]:
         if setup.batches is None:
@@ -915,24 +929,37 @@ class OpusAlpha(BaseOpponent):
         d = p.demand_per_customer
         k, wm = p.demand_elasticity_k, obs.wholesale_mean
         lo, hi = p.min_rating, p.max_rating
-        rival_fd = (
-            (1.0 - p.fulfillment_target) * p.fulfillment_reward_scale if p.fulfillment_target < 1 else 0.0
-        )
+        target, reward, penalty = p.fulfillment_target, p.fulfillment_reward_scale, p.stockout_penalty_scale
+        scale = p.rating_delta_scale
+        rival_fd = (1.0 - target) * reward if target < 1 else 0.0
+        floor_ = math.floor
         rho = rating
+        pops = [r.population for r in rows]
         sums = [r.rival_rating for r in rows]
         counts = [len(r.rival_ids) for r in rows]
         rprice = [self._rival_price.get(r.zone_id, book.default_rival) for r in rows]
+        zones = range(len(rows))
         stock = 0.0 if fresh else float(book.stock)
         total = 0.0
         for t in range(book.ticks):
             price = first if t == 0 else plan
             frac = demand_fraction(price, k, wm)
             custs, wants = [], []
-            for i, row in enumerate(rows):
-                c = customers_for(row.population, rho, rho + sums[i], counts[i] + 1)
-                pool = demand_pool(c, d)
+            for i in zones:
+                # customers_for, demand_pool and the willing demand, inlined (the same rounding).
+                both = rho + sums[i]
+                x = pops[i] * rho / both if both > 0 else None
+                c = (
+                    (floor_(x) + (1 if x - floor_(x) >= 0.5 else 0))
+                    if x is not None
+                    else pops[i] // (counts[i] + 1)
+                )
+                x = c * d
+                pool = floor_(x) + (1 if x - floor_(x) >= 0.5 else 0)
+                x = pool * frac
+                w = floor_(x) + (1 if x - floor_(x) >= 0.5 else 0)
                 custs.append(c)
-                wants.append(min(jround(pool * frac), pool))
+                wants.append(w if w < pool else pool)
             willing = sum(wants)
             shelf = 0.0 if fresh else min(book.capacity, stock + book.deliveries[t])
             if fresh or t > 0:
@@ -943,28 +970,32 @@ class OpusAlpha(BaseOpponent):
                 sold = min(shelf, float(willing))
             total += sold * price - bought * book.cost
             stock = shelf + bought - sold
-            change = fulfillment_delta(willing, int(sold), p)
+            if willing > 0:  # fulfillment_delta, with the integer units the server sells
+                done = int(sold) / willing
+                change = (done - target) * reward if done >= target else -(target - done) * penalty
+            else:
+                change = 0.0
             if sold > 0:
                 part = sold / willing if willing else 0.0
-                for i, row in enumerate(rows):
+                for i in zones:
                     if not counts[i]:
                         continue
                     mine = wants[i] * part
                     if mine <= 0:
                         continue
                     pr = rprice[i]
-                    theirs = max(0.0, (row.population - custs[i]) * d * (1.0 - pr / res))
+                    theirs = max(0.0, (pops[i] - custs[i]) * d * (1.0 - pr / res))
                     avg = (mine * price + theirs * pr) / (mine + theirs)
                     if avg > 0:
-                        change += (mine / sold) * ((avg - price) / avg) * p.rating_delta_scale
-                        step = rival_fd + p.rating_delta_scale * (avg - pr) / avg
+                        change += (mine / sold) * ((avg - price) / avg) * scale
+                        step = rival_fd + scale * (avg - pr) / avg
                         sums[i] = min(counts[i] * hi, max(counts[i] * lo, sums[i] + counts[i] * step))
             rho = min(hi, max(lo, rho + change))
         total += stock * book.end_value
         if book.tail > 0:
             end = 0.0
-            for i, row in enumerate(rows):
-                end += customers_for(row.population, rho, rho + sums[i], counts[i] + 1)
+            for i in zones:
+                end += customers_for(pops[i], rho, rho + sums[i], counts[i] + 1)
             total += book.tail * end * book.peak
         return total
 
@@ -997,6 +1028,9 @@ class OpusAlpha(BaseOpponent):
         plan = self._search(
             lambda pr: self._simulate(obs, rows, rating, pr, pr, book, fresh=False), floor, hi
         )
+        shelf = min(book.capacity, book.stock + book.deliveries[0])
+        if floor == lo and willing_units(rows, plan, obs) <= shelf:
+            return plan, supply  # the shelf covers the plan: nothing to decide for the next tick alone
         first = self._search(
             lambda pr: self._simulate(obs, rows, rating, pr, plan, book, fresh=False), floor, max(hi, plan)
         )

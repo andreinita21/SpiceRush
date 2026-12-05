@@ -227,3 +227,18 @@ def test_rivals_infer_price_from_the_zone_average() -> None:
     world.step()
     bot._learn_prices(observe(world, "A", auction=RULES))
     assert bot._rival_price[1] == pytest.approx(50, abs=3)
+
+
+def test_without_a_store_it_stops_waiting_once_few_stores_are_left() -> None:
+    world = random_world(4, teams=4, owned=False)
+    ids = sorted(world.stores)
+    for team, sid in zip(("T1", "T2", "T3"), ids, strict=False):
+        world.stores[sid].owner = team
+    bot = alpha()
+    held = tuple((sid, 1_000) for sid in ids[:3])
+    assert not bot._danger(auction_obs(world, "T0", closed=held))
+    late = held + tuple((sid, 0) for sid in ids[3:-2])  # two stores left, we are the only one without
+    assert bot._danger(auction_obs(world, "T0", closed=late))
+    rnd = round_for(world, ids[-2])
+    obs = auction_obs(world, "T0", closed=late, open_rounds=(rnd,))
+    assert bot.auction_bid(obs, rnd, final=True) is not None
