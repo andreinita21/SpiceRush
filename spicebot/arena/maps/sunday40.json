@@ -1,0 +1,404 @@
+{
+ "name": "Sunday40",
+ "source": "organizers' practice game 'practice fixed' (game 7, map id 1), 5 December 2026: db/zones.csv, db/stores.csv, db/zone_stores.csv, db/suppliers.csv of the match export",
+ "zones": [
+  {
+   "id": 1,
+   "name": "Tribe 01",
+   "population": 453,
+   "stores": [
+    2,
+    23,
+    26,
+    39
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Tribe 02",
+   "population": 549,
+   "stores": [
+    2,
+    11,
+    25,
+    29
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Tribe 03",
+   "population": 505,
+   "stores": [
+    1,
+    22,
+    26,
+    29
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Tribe 04",
+   "population": 402,
+   "stores": [
+    8,
+    32,
+    35
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Tribe 05",
+   "population": 428,
+   "stores": [
+    5,
+    7,
+    12,
+    38
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Tribe 06",
+   "population": 597,
+   "stores": [
+    6,
+    15,
+    31,
+    40
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Tribe 07",
+   "population": 469,
+   "stores": [
+    19,
+    22,
+    34,
+    37
+   ]
+  },
+  {
+   "id": 8,
+   "name": "Tribe 08",
+   "population": 664,
+   "stores": [
+    12,
+    14,
+    34,
+    36
+   ]
+  },
+  {
+   "id": 9,
+   "name": "Tribe 09",
+   "population": 506,
+   "stores": [
+    11,
+    16,
+    17,
+    28
+   ]
+  },
+  {
+   "id": 10,
+   "name": "Tribe 10",
+   "population": 382,
+   "stores": [
+    4,
+    20,
+    21
+   ]
+  },
+  {
+   "id": 11,
+   "name": "Tribe 11",
+   "population": 470,
+   "stores": [
+    3,
+    9,
+    24,
+    27
+   ]
+  },
+  {
+   "id": 12,
+   "name": "Tribe 12",
+   "population": 424,
+   "stores": [
+    4,
+    9,
+    30,
+    33
+   ]
+  },
+  {
+   "id": 13,
+   "name": "Tribe 13",
+   "population": 371,
+   "stores": [
+    7,
+    10,
+    13,
+    36
+   ]
+  },
+  {
+   "id": 14,
+   "name": "Tribe 14",
+   "population": 481,
+   "stores": [
+    15,
+    18,
+    25,
+    35
+   ]
+  }
+ ],
+ "stores": [
+  {
+   "id": 1,
+   "name": "Outpost 01",
+   "capacity": 520
+  },
+  {
+   "id": 2,
+   "name": "Outpost 02",
+   "capacity": 570
+  },
+  {
+   "id": 3,
+   "name": "Outpost 03",
+   "capacity": 500
+  },
+  {
+   "id": 4,
+   "name": "Outpost 04",
+   "capacity": 440
+  },
+  {
+   "id": 5,
+   "name": "Outpost 05",
+   "capacity": 430
+  },
+  {
+   "id": 6,
+   "name": "Outpost 06",
+   "capacity": 590
+  },
+  {
+   "id": 7,
+   "name": "Outpost 07",
+   "capacity": 420
+  },
+  {
+   "id": 8,
+   "name": "Outpost 08",
+   "capacity": 400
+  },
+  {
+   "id": 9,
+   "name": "Outpost 09",
+   "capacity": 490
+  },
+  {
+   "id": 10,
+   "name": "Outpost 10",
+   "capacity": 360
+  },
+  {
+   "id": 11,
+   "name": "Outpost 11",
+   "capacity": 580
+  },
+  {
+   "id": 12,
+   "name": "Outpost 12",
+   "capacity": 660
+  },
+  {
+   "id": 13,
+   "name": "Outpost 13",
+   "capacity": 370
+  },
+  {
+   "id": 14,
+   "name": "Outpost 14",
+   "capacity": 650
+  },
+  {
+   "id": 15,
+   "name": "Outpost 15",
+   "capacity": 610
+  },
+  {
+   "id": 16,
+   "name": "Outpost 16",
+   "capacity": 520
+  },
+  {
+   "id": 17,
+   "name": "Outpost 17",
+   "capacity": 510
+  },
+  {
+   "id": 18,
+   "name": "Outpost 18",
+   "capacity": 470
+  },
+  {
+   "id": 19,
+   "name": "Outpost 19",
+   "capacity": 500
+  },
+  {
+   "id": 20,
+   "name": "Outpost 20",
+   "capacity": 410
+  },
+  {
+   "id": 21,
+   "name": "Outpost 21",
+   "capacity": 400
+  },
+  {
+   "id": 22,
+   "name": "Outpost 22",
+   "capacity": 530
+  },
+  {
+   "id": 23,
+   "name": "Outpost 23",
+   "capacity": 460
+  },
+  {
+   "id": 24,
+   "name": "Outpost 24",
+   "capacity": 500
+  },
+  {
+   "id": 25,
+   "name": "Outpost 25",
+   "capacity": 580
+  },
+  {
+   "id": 26,
+   "name": "Outpost 26",
+   "capacity": 520
+  },
+  {
+   "id": 27,
+   "name": "Outpost 27",
+   "capacity": 480
+  },
+  {
+   "id": 28,
+   "name": "Outpost 28",
+   "capacity": 510
+  },
+  {
+   "id": 29,
+   "name": "Outpost 29",
+   "capacity": 550
+  },
+  {
+   "id": 30,
+   "name": "Outpost 30",
+   "capacity": 430
+  },
+  {
+   "id": 31,
+   "name": "Outpost 31",
+   "capacity": 600
+  },
+  {
+   "id": 32,
+   "name": "Outpost 32",
+   "capacity": 400
+  },
+  {
+   "id": 33,
+   "name": "Outpost 33",
+   "capacity": 450
+  },
+  {
+   "id": 34,
+   "name": "Outpost 34",
+   "capacity": 670
+  },
+  {
+   "id": 35,
+   "name": "Outpost 35",
+   "capacity": 470
+  },
+  {
+   "id": 36,
+   "name": "Outpost 36",
+   "capacity": 680
+  },
+  {
+   "id": 37,
+   "name": "Outpost 37",
+   "capacity": 460
+  },
+  {
+   "id": 38,
+   "name": "Outpost 38",
+   "capacity": 440
+  },
+  {
+   "id": 39,
+   "name": "Outpost 39",
+   "capacity": 460
+  },
+  {
+   "id": 40,
+   "name": "Outpost 40",
+   "capacity": 640
+  }
+ ],
+ "suppliers": [
+  {
+   "id": 1,
+   "name": "Drill 01",
+   "price": 21,
+   "capacity": 1881
+  },
+  {
+   "id": 2,
+   "name": "Drill 02",
+   "price": 18,
+   "capacity": 1490
+  },
+  {
+   "id": 3,
+   "name": "Drill 03",
+   "price": 18,
+   "capacity": 1589
+  },
+  {
+   "id": 4,
+   "name": "Drill 04",
+   "price": 24,
+   "capacity": 1710
+  },
+  {
+   "id": 5,
+   "name": "Drill 05",
+   "price": 21,
+   "capacity": 1896
+  },
+  {
+   "id": 6,
+   "name": "Drill 06",
+   "price": 21,
+   "capacity": 2127
+  },
+  {
+   "id": 7,
+   "name": "Drill 07",
+   "price": 21,
+   "capacity": 1873
+  }
+ ]
+}

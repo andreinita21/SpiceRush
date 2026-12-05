@@ -875,6 +875,42 @@ SPICEBOT_TEST_URL=http://127.0.0.1:8081 uv run python experiments/local_match.py
 - **Concluzie:** prima pe bază de dovezi păstrează câștigul primei mari acolo unde rivalii se bat pe furnizori și nu costă nimic unde nu se bat. Nu atinge partea de portofoliu (clienții), care rămâne cea mai mare din diferență și pentru care nicio variantă de licitație încercată nu s-a confirmat.
 - **Limite:** simulatorul modelează licitația (docs/SIMULATION.md), dar coada furnizorilor este cea a serverului (verificată de radiografie); cele cinci copii din terenul `v2copies5` nu au prima nouă (nu s-a măsurat un teren în care toți o au); boții din runda 2 sunt planuri implementate de noi.
 
+## E42 — Primul meci pe serverul organizatorilor: `enhanced_v2` pe locul 5 din 20, și de ce
+
+- **Ce:** în noaptea de 5 spre 6 decembrie, `enhanced_v2` a jucat ca „Byte M3 Pro" un meci de antrenament pe serverul organizatorilor (`https://sap-hackathon-2026.durlea.com`, jocul 7 „practice fixed", pornit din `arena/remote.py`): 20 de echipe, licitație secvențială de 40 de runde a câte 10 s, 500 de tick-uri de 2 s. Organizatorii au dat exportul complet al meciului (toate ofertele, contractele, vânzările, prețurile și ratingurile, tick cu tick). Tabelele: `experiments/results/E42_practice_game7.md`, făcute cu `experiments/match_export/*.py`. Arhiva nu este în repo.
+- **Harta se numește „Sunday40"**: 40 de magazine, 14 zone (populație 371–664, câte 3–4 magazine pe zonă), 7 furnizori (doi la 18, patru la 21, unul la 24; capacitate 12.566 pe tick). Numele sugerează harta de duminică; este acum în arenă (`arena/maps/sunday40.json`, `--map sunday40` la dueluri).
+- **Rezultat:** locul 5, 1.743.864 (câștigătorul, Nutmeg House: 2.530.504). 0 acțiuni respinse, 0 termene ratate. Pe parcurs: locul 17–18 până la tick-ul 100, 12 la 200, 8 la 300, 6 la 400.
+- **De unde vine diferența de 787.000 față de locul 1** (scor = buget − licitație + profit; profit = clienți × profit per client):
+
+| | Byte M3 Pro | Nutmeg House | Clove House | Ioan 1 | Stefan 1 |
+|---|---|---|---|---|---|
+| Plătit la licitație | 87.259 | 75.128 | 92.690 | 53.548 | 94.884 |
+| Clienți la ratinguri egale | 390 | 474 | 364 | 432 | 400 |
+| Unități vândute | 124.914 | 176.680 | 152.822 | 159.390 | 151.681 |
+| Preț mediu de vânzare | 35,2 | 33,1 | 33,2 | 33,7 | 32,8 |
+| Cost net pe unitate livrată | **21,35** | 18,93 | 18,83 | 20,42 | 19,68 |
+| Rating la final | **4,16** | 5,00 | 5,00 | 4,93 | 5,00 |
+| Scor la tick-ul 100 | **159.000** | 386.000 | 318.000 | 297.000 | 268.000 |
+
+  1. **Pornirea (primele ~100 de tick-uri) este cea mai mare pierdere.** După licitație am rămas cu 12.741. Până la tick-ul 60 botul a semnat aproape numai contracte de 3–4 tick-uri (194 de contracte, cu 1–4 anulări pe tick), din care se livrează 42–65% din tick-urile plătite: marfa a costat de 1,4–1,5 ori prețul de listă, iar magazinul mic (Outpost 37) a stat închis în tick-urile 3–15, pentru că tot bugetul mergea la magazinul mare. Câștig pe tick în 0–60: ~1.000, față de 2.400–3.500 la primii patru. Stefan 1 a pornit cu mai puțin cash decât noi (5.116) și avea 268.000 la tick-ul 100: a început cu preț mare și puține unități (52 → 38 în 20 de tick-uri), pe contracte de 5, apoi 10–18 tick-uri. Din tick-ul 150 câștigăm cât locul 4 (3.700–4.400 pe tick).
+  2. **Furnizorii.** Cei doi furnizori de 18 sunt plini în proporție de 90% din tick-ul 3 și rămân așa (contractele active nu pot fi dislocate, iar toți le rulează). Am luat de la ei 66% din marfă (la 19), restul de la 21–22; liderii iau 80–100% de la 18. Supracostul nostru peste oferta plătită este 6,6% (durate scurte și anulări), al lor 1,6–2,2%. La volumul nostru, 2,4 credite pe unitate înseamnă ~300.000.
+  3. **Rating și preț.** Liderii vând la 31–34 de la început (sub prețul de profit de ~40) și ajung toți la rating 5,00 între tick-urile 300 și 400. Noi am ținut 30–34 până la tick-ul 200, apoi am urcat la 37–41; ratingul nostru a rămas la 4,1–4,2, iar vânzările magazinului mare au scăzut de la 215 la 150 pe tick. Zona noastră mare (T08, 664 de locuitori) o împărțim cu Stefan 1 și Andreea, amândoi la 5,00.
+  4. **Licitația** contează puțin aici: am plătit 87.259 pentru 390 de clienți; Nutmeg 75.128 pentru 474, Ioan 1 53.548 pentru 432. Multe magazine de o zonă s-au vândut cu 1–9.000 (Cardamom House: două magazine cu 4.246, locul 14 cu 1.296.789).
+- **Ce ar fi schimbat `enhanced_v3`** (prima pe bază de dovezi, E41), în simulator, pe harta Sunday40, contra unui teren care joacă precum liderii de aici (`pricewar19`: `price_warrior` ×4, `supply_baron` ×3, `gpt6_vampire` ×2, `gpt62_blackout_v2` ×2, `astra_capacity_raider` ×2, `kelly_bidder` ×2, `gpt6_atlas_v2` ×2, `sol_compounder_v2` ×2), dueluri pereche față de `enhanced_v2`, 500 de tick-uri:
+
+| Variantă | Loc B − A | Scor | B mai bun / A mai bun |
+|---|---|---|---|
+| **`enhanced_v3`** (40 de jocuri, `e42-dev`) | **−1,35 ± 0,42** (3,30 → 1,95) | **+14,2% ± 1,7%** | **40 / 0** |
+| `min_duration` 5 | +0,05 ± 0,24 | 0,0% ± 1,6% | 20 / 20 |
+| `min_duration` 8 | −0,10 ± 0,40 | +1,4% ± 2,2% | 21 / 19 |
+| **`enhanced_v3`**, confirmare (60 de jocuri, `e42-confirm`) | **−0,92 ± 0,31** (2,70 → 1,78) | **+13,4% ± 1,7%** | **60 / 0** |
+| `enhanced_v3`, terenul `openai2` pe Sunday40 (40) | −1,93 ± 0,71 (3,35 → 1,43) | +24,3% ± 4,1% | 39 / 1 |
+| `enhanced_v3`, terenul `strong19` pe Sunday40 (40) | +0,07 ± 0,13 (1,18 → 1,25) | **−1,9% ± 0,7%** | 9 / 31 |
+| `seed_share` 0,08 (mai mult cash păstrat la licitație; 40) | −0,35 ± 0,46 | +2,3% ± 5,0% | 23 / 17 |
+
+- **Concluzii:** (a) pe harta Sunday40, prima pe bază de dovezi este cea mai mare îmbunătățire măsurată până acum (+13% până la +24% scor acolo unde furnizorii ieftini sunt disputați, cum au fost în meciul real; −1,9% unde nu sunt); (b) durata minimă a contractelor și cash-ul păstrat la licitație nu schimbă nimic măsurabil în simulator; (c) pornirea lentă de la punctul 1 este o problemă reală a magazinului, văzută pe server, pentru care nu avem încă nici reproducere în simulator, nici reparație: alegerea duratei (`AdaptiveAgent._duration`) prețuiește unitățile la prețul de rezervă, deci când cash-ul e puțin ia mereu cel mai scurt contract care cumpără toate unitățile.
+- **Limite:** un singur meci real; rivalii din simulator sunt ai noștri, nu cei de pe server (acolo jumătate din teren sunt boți „House" cu același comportament); simulatorul iese din pornirea lentă mai repede decât serverul (contracte de 9–27 de tick-uri în tick-urile 31–60, față de 3–4 pe server), deci subestimează pierderea de la punctul 1 și nu poate încă măsura o reparație pentru ea.
+
 ## Neexecutat încă
 
 Repornire chiar înaintea termenului unei runde de licitație, limitele de trafic coborâte cu 20 de echipe conectate (E27 le-a încercat doar cu 4; cu limitele implicite, 20 de echipe au jucat fără nicio respingere în E31), orice rulare pe serverul de producție. Jocurile de sute și mii de tick-uri și licitația contra unor adversari care licitează serios au fost jucate pe serverul real în E31.
