@@ -65,14 +65,16 @@ class CapSurfPricing(_Prototype):
     that price is not tried again for ``surf_hold`` ticks."""
 
     name = "cap_surf"
-    description = "SpiceBot, but at the rating ceiling it raises the price step by step until the rating gives"
+    description = (
+        "SpiceBot, but at the rating ceiling it raises the price step by step until the rating gives"
+    )
 
     surf_step = 1
     surf_hold = 25
 
     def __init__(self, cfg: AdaptiveConfig, **knobs: float) -> None:
         super().__init__(cfg, **knobs)
-        self._surf: dict[int, tuple[int, int]] = {}      # store -> (tick decided, price)
+        self._surf: dict[int, tuple[int, int]] = {}  # store -> (tick decided, price)
         self._surf_limit: dict[int, tuple[int, int]] = {}  # store -> (price that cost rating, tick it did)
 
     def _best_for_rating(self, obs, store_id, pools, stock, unit_cost, plan, rivals, value):  # type: ignore[no-untyped-def]
@@ -115,7 +117,9 @@ class PrizeAuction(_Prototype):
     """SpiceBot with the auction replaced by full-budget bidding on the best customer bases."""
 
     name = "prize_auction"
-    description = "SpiceBot's shop, but an auction that spends the whole budget on the stores that add most customers"
+    description = (
+        "SpiceBot's shop, but an auction that spends the whole budget on the stores that add most customers"
+    )
 
     #: Cash kept per store for its first contracts, as a share of the starting budget. Sales refill
     #: it within a few ticks (the X-ray shows first sales on tick 2 with 2% of the budget).
@@ -156,18 +160,25 @@ class PrizeAuction(_Prototype):
         that bring most customers, one at a time, each purchase making its zone-mates less
         attractive: the way a field of sensible bidders spreads over a map."""
         candidates = [
-            sid for sid, s in obs.stores.items()
+            sid
+            for sid, s in obs.stores.items()
             if s.owner is None and sid not in obs.auctioned_store_ids and s.zone_ids
         ]
-        owners = {z.id: sum(1 for sid in z.store_ids if sid in obs.stores and obs.stores[sid].owner is not None)
-                  for z in obs.zones.values()}
+        owners = {
+            z.id: sum(1 for sid in z.store_ids if sid in obs.stores and obs.stores[sid].owner is not None)
+            for z in obs.zones.values()
+        }
         entered: set[int] = set()
         for _ in range(min(self._rival_open_slots(obs), len(candidates))):
             best, best_value = None, 0.0
             for sid in candidates:
                 if sid in entered:
                     continue
-                value = sum(obs.zones[z].population / (1 + owners[z]) for z in obs.stores[sid].zone_ids or () if z in obs.zones)
+                value = sum(
+                    obs.zones[z].population / (1 + owners[z])
+                    for z in obs.stores[sid].zone_ids or ()
+                    if z in obs.zones
+                )
                 if value > best_value:
                     best, best_value = sid, value
             if best is None:
@@ -186,8 +197,10 @@ class PrizeAuction(_Prototype):
             zone = obs.zones[zid]
             ours = sum(1 for sid in zone.store_ids if sid in mine)
             others = sum(
-                1 for sid in zone.store_ids
-                if sid not in mine and sid in obs.stores
+                1
+                for sid in zone.store_ids
+                if sid not in mine
+                and sid in obs.stores
                 and (obs.stores[sid].owner not in (None, obs.me) or sid in rival_entries)
             )
             total += zone.population * ours / (ours + others) * (self.contested_worth if others else 1.0)
@@ -198,7 +211,9 @@ class PrizeAuction(_Prototype):
         rivals were expected to buy it. Covers a second store in a zone we are already in and a
         store bought to keep a rival out."""
         mine = set(obs.my_store_ids)
-        return self._portfolio(obs, mine | {store_id}, entries - {store_id}) - self._portfolio(obs, mine, entries)
+        return self._portfolio(obs, mine | {store_id}, entries - {store_id}) - self._portfolio(
+            obs, mine, entries
+        )
 
     # ------------------------------------------------------------------ the auction
 
@@ -208,8 +223,12 @@ class PrizeAuction(_Prototype):
             return None
         store = obs.stores.get(rnd.store_id) if rnd.store_id is not None else None
         owned = len(obs.my_store_ids)
-        if (len(obs.open_rounds) > 1 or store is None or not store.zone_ids
-                or (owned == 0 and self._first_store_at_risk(obs))):
+        if (
+            len(obs.open_rounds) > 1
+            or store is None
+            or not store.zone_ids
+            or (owned == 0 and self._first_store_at_risk(obs))
+        ):
             # Batches, unknown maps, and a first store that must not be missed: SpiceBot's own
             # logic, which prices such a bid from what stores have just sold for instead of
             # paying everything (live match `concurs-b`: 97,000 for one store of 113 customers).
@@ -225,8 +244,11 @@ class PrizeAuction(_Prototype):
         if value <= 0:
             return None
         future = sorted(
-            (self._adds(obs, sid, entries) for sid, s in obs.stores.items()
-             if sid != store.id and s.owner is None and sid not in obs.auctioned_store_ids and s.zone_ids),
+            (
+                self._adds(obs, sid, entries)
+                for sid, s in obs.stores.items()
+                if sid != store.id and s.owner is None and sid not in obs.auctioned_store_ids and s.zone_ids
+            ),
             reverse=True,
         )
         seed = math.floor(self.seed_share * rules.starting_balance)
@@ -250,9 +272,13 @@ class PrizeAuction(_Prototype):
             # binds only where a store earns little against the budget: short games, tiny markets).
             worth = self._worth(obs, rnd)
             amount = limit if worth is None else min(limit, worth)
-        elif (free >= 2 and self.bargain_share > 0 and future
-              and value >= self.bargain_quality * future[len(future) // 2]
-              and rnd.high_bid <= self.bargain_share * obs.balance):
+        elif (
+            free >= 2
+            and self.bargain_share > 0
+            and future
+            and value >= self.bargain_quality * future[len(future) // 2]
+            and rnd.high_bid <= self.bargain_share * obs.balance
+        ):
             amount = min(math.floor(self.bargain_share * obs.balance), spendable)
             amount = max(amount, rnd.high_bid + max(1, round(self.cfg.raise_fraction * amount)))
             amount = min(amount, math.floor(2 * self.bargain_share * obs.balance), spendable)
@@ -264,6 +290,255 @@ class PrizeAuction(_Prototype):
         return amount
 
 
+class EnhancedV2(PrizeAuction):
+    """`enhanced` v2: version 1, with its own logic where several rounds are open together.
+
+    One round at a time (sequential auction) it is version 1 to the credit: its two-slot budget
+    is what gives the second store its money (live, 5 December: a second store of 258 customers
+    for 38,000, where SpiceBot's had 189 for 15,500).
+
+    Rounds open together (zone-parallel auction) are what version 1 hands to SpiceBot's own
+    logic, and where SpiceBot is weakest (live rank 12.0). Here one bid per batch goes to the
+    store that adds most customers, where:
+    - a zone-mate that nobody has bid on by the final call is expected to stay unsold (how often
+      that holds is learned during the auction), and a rival that leads more rounds than it has
+      slots is not expected to own them all;
+    - stores about as good count as the same store, and the one cheapest to win is taken;
+    - a slot is kept for a later batch unless this store is as good as what is still to come;
+    - the ceiling is version 1's, and the bid moves between what stores have cost in this auction
+      and that ceiling, by how hard the store is to replace.
+
+    Tried and dropped: the same shading of the bid in the sequential auction. In the simulator
+    it changed nothing (five duels within noise); live, in the same matches as version 1, it lost
+    the store both wanted to the bot that bid its whole ceiling (v1 ahead in 4 of 6 games).
+    """
+
+    name = "enhanced_v2"
+    description = "enhanced v1, with its own logic for rounds open together (zone-parallel auction)"
+
+    #: The price to beat: this far above the dearest of the last ``market_memory`` stores sold,
+    #: and this far above the bid visible at the final call. Replayed on the 518 rounds for good
+    #: stores of the live games, 1.1 times the dearest of five wins 88% of them at 45,000 on
+    #: average; the whole ceiling wins 95% at 60,000.
+    market_markup = 1.1
+    market_memory = 5
+    visible_markup = 1.05
+    #: Before any store has been sold there is nothing to go by: this share of the ceiling.
+    blind_share = 0.75
+    #: Chance that a store nobody has bid on at the final call is sold all the same, before this
+    #: auction has shown its own figure (weighed as ``late_sale_weight`` rounds).
+    late_sale_prior = 0.35
+    late_sale_weight = 4.0
+    #: In a batch, a store is worth a slot if it adds this share of what the best store still to
+    #: come is expected to add (the second best while two slots are free).
+    parallel_bar = 0.9
+
+    def __init__(self, cfg: AdaptiveConfig, **knobs: float) -> None:
+        super().__init__(cfg, **knobs)
+        self._v2_closed = 0
+        self._final_seen: dict[int, int] = {}  # store id -> bid visible at its final call
+        self._unbid_seen = 0  # rounds with no bid at the final call ...
+        self._unbid_sold = 0  # ... that a rival won all the same
+        self._late_prices: list[int] = []  # what those cost
+        self._batch_choice: tuple[frozenset[int], int | None, int] | None = None
+
+    # ------------------------------------------------------------------ what the auction has shown
+
+    def _watch(self, obs: Observation, *, final: bool) -> None:
+        if obs.rounds_closed < self._v2_closed:  # a new auction
+            self._final_seen, self._unbid_seen, self._unbid_sold = {}, 0, 0
+            self._late_prices, self._batch_choice = [], None
+        self._v2_closed = obs.rounds_closed
+        for sid in [s for s in self._final_seen if s in obs.auctioned_store_ids]:
+            visible = self._final_seen.pop(sid)
+            store = obs.stores.get(sid)
+            if visible > 0 or store is None or store.owner == obs.me:
+                continue
+            self._unbid_seen += 1
+            if store.owner is not None:
+                self._unbid_sold += 1
+                price = obs.closing_prices.get(sid, 0)
+                if price > 0:
+                    self._late_prices.append(price)
+        if final:
+            for r in obs.open_rounds:
+                if r.store_id is not None and r.store_id not in self._final_seen:
+                    self._final_seen[r.store_id] = 0 if r.leader in (None, obs.me) else r.high_bid
+
+    def _late_sale(self) -> float:
+        weight = self.late_sale_weight
+        return (self.late_sale_prior * weight + self._unbid_sold) / (weight + self._unbid_seen)
+
+    def _price_to_beat(self, obs: Observation, rnd: RoundInfo, limit: int) -> int:
+        """What it takes to win this round, as far as this auction has shown: above the bid in
+        view and above what stores have just sold for."""
+        step = max(1, round(self.cfg.raise_fraction * limit))
+        need = max(rnd.high_bid + step, math.ceil(self.visible_markup * rnd.high_bid))
+        sold = [b for b in obs.closing_bids if b > 0][-self.market_memory :]
+        if sold:
+            need = max(need, math.ceil(self.market_markup * max(sold)))
+        else:
+            need = max(need, math.floor(self.blind_share * limit))
+        return min(need, limit)
+
+    def _shaded(self, need: int, limit: int, alike: int) -> int:
+        """Between the price to beat and the ceiling: the ceiling when nothing as good is still to
+        come, the price to beat when ``plenty`` are (losing then costs one round)."""
+        urgency = 1.0 - min(1.0, alike / self.plenty)
+        return math.floor(need + (limit - need) * urgency)
+
+    # ------------------------------------------------------------------ the auction
+
+    def auction_bid(self, obs: Observation, rnd: RoundInfo, *, final: bool) -> int | None:
+        rules = obs.auction
+        if rules is None:
+            return None
+        self._watch(obs, final=final)
+        if len(obs.open_rounds) <= 1:
+            return super().auction_bid(obs, rnd, final=final)  # one round at a time: version 1, unchanged
+        store = obs.stores.get(rnd.store_id) if rnd.store_id is not None else None
+        owned = len(obs.my_store_ids)
+        if store is None or not store.zone_ids or (owned == 0 and self._first_store_at_risk(obs)):
+            # Unknown maps, and a first store that must not be missed: SpiceBot's own logic.
+            return AdaptiveAgent.auction_bid(self, obs, rnd, final=final)
+        if not final or rnd.leader == obs.me:
+            return None
+        free = rules.max_stores_per_team - owned
+        if free <= 0:
+            return None
+        return self._batch_bid(obs, rnd, free)
+
+    def _ceiling(self, obs: Observation, value: float, future: Sequence[float], free: int) -> tuple[int, int]:
+        """(ceiling, stores about as good still to come), as version 1 sets them."""
+        assert obs.auction is not None
+        seed = math.floor(self.seed_share * obs.auction.starting_balance)
+        owned = len(obs.my_store_ids)
+        spendable = max(0, obs.balance - seed * (owned + 1))
+        alike = sum(1 for v in future if v >= self.similar * value)
+        if free == 1:
+            ease = min(1.0, alike / self.plenty)
+            limit = math.floor(spendable * (1.0 - (1.0 - self.patient_share) * ease))
+        else:
+            partner = future[0] if future else 0.0
+            share = value / (value + partner) if partner > 0 else self.split_high
+            limit = math.floor(spendable * max(self.split_low, min(self.split_high, share)))
+        return limit, alike
+
+    # ------------------------------------------------------------------ rounds open together
+
+    def _expected(self, obs: Observation, mine: set[int], chance: Mapping[int, float]) -> float:
+        """Customers of ``mine`` when each other store has the given chance of a rival owner."""
+        total = 0.0
+        zones = {z for sid in mine for z in (obs.stores[sid].zone_ids or ()) if z in obs.zones}
+        for zid in zones:
+            zone = obs.zones[zid]
+            ours = sum(1 for sid in zone.store_ids if sid in mine)
+            others = 0.0
+            for sid in zone.store_ids:
+                if sid in mine or sid not in obs.stores:
+                    continue
+                owner = obs.stores[sid].owner
+                others += 1.0 if owner not in (None, obs.me) else chance.get(sid, 0.0)
+            shared = 1.0 - (1.0 - self.contested_worth) * min(1.0, others)
+            total += zone.population * ours / (ours + others) * shared
+        return total
+
+    def _batch_bid(self, obs: Observation, rnd: RoundInfo, free: int) -> int | None:
+        key = frozenset(r.round_id for r in obs.open_rounds)
+        if self._batch_choice is None or self._batch_choice[0] != key:
+            self._batch_choice = (key, *self._choose_in_batch(obs, free))
+        _, round_id, amount = self._batch_choice
+        return amount if round_id == rnd.round_id and amount > rnd.high_bid else None
+
+    def _choose_in_batch(self, obs: Observation, free: int) -> tuple[int | None, int]:
+        """(round, amount) of the one bid this batch gets, or (None, 0)."""
+        rules = obs.auction
+        assert rules is not None
+        open_ids = {r.store_id for r in obs.open_rounds if r.store_id is not None}
+        late = self._late_sale()
+        # A rival can win no more rounds than it has free slots; the server then gives the others
+        # to the next bidder if there is one, so a round it leads beyond its slots is about as
+        # likely to find an owner as a round nobody leads.
+        owned_by: dict[str, int] = {}
+        for s in obs.stores.values():
+            if s.owner is not None:
+                owned_by[s.owner] = owned_by.get(s.owner, 0) + 1
+        leads: dict[str, int] = {}
+        for r in obs.open_rounds:
+            if r.store_id is not None and r.leader not in (None, obs.me):
+                leads[r.leader] = leads.get(r.leader, 0) + 1
+        chance: dict[int, float] = {}
+        taken = 0.0
+        for r in obs.open_rounds:
+            if r.store_id is None:
+                continue
+            if r.leader in (None, obs.me):
+                chance[r.store_id] = late
+                continue
+            room = max(0, rules.max_stores_per_team - owned_by.get(r.leader, 0))
+            wins = min(1.0, room / leads[r.leader])
+            chance[r.store_id] = wins + (1.0 - wins) * late
+            taken += wins
+        to_come = [
+            sid
+            for sid, s in obs.stores.items()
+            if s.owner is None and sid not in obs.auctioned_store_ids and sid not in open_ids and s.zone_ids
+        ]
+        slots = max(0.0, self._rival_open_slots(obs) - taken)
+        fill = min(1.0, slots / max(1, len(to_come)))
+        for sid in to_come:
+            chance[sid] = fill
+        mine = set(obs.my_store_ids)
+        base = self._expected(obs, mine, chance)
+
+        def adds(sid: int) -> float:
+            return self._expected(obs, mine | {sid}, chance) - base
+
+        future = sorted((adds(sid) for sid in to_come), reverse=True)
+        # A slot is kept for later unless this store is about as good as the best still to come:
+        # what a later batch turns out to be worth is seen at its own final call, as now.
+        bar = self.parallel_bar * (future[free - 1] if len(future) >= free else 0.0)
+        seed = math.floor(self.seed_share * rules.starting_balance)
+        spendable = max(0, obs.balance - seed * (len(mine) + 1))
+        offers: list[tuple[float, int, int, int]] = []  # (customers added, price to beat, round, amount)
+        for r in obs.open_rounds:
+            store = obs.stores.get(r.store_id) if r.store_id is not None else None
+            if store is None or not store.zone_ids or r.leader == obs.me:
+                continue
+            value = adds(store.id)
+            if value <= 0 or value < bar:
+                continue
+            limit, alike = self._ceiling(obs, value, future, free)
+            worth = self._worth(obs, r)
+            if worth is not None:
+                limit = min(limit, worth)
+            if r.leader is None:
+                # Nobody in view. Others may still come in the last moment, as we do: above what
+                # such stores have cost here, or a small opening sum when none has been seen.
+                opening = math.floor(self.bargain_share * obs.balance)
+                need = max(
+                    rules.min_bid,
+                    opening,
+                    math.ceil(self.market_markup * max(self._late_prices[-self.market_memory :], default=0)),
+                )
+                need = min(need, limit)
+            else:
+                need = self._price_to_beat(obs, r, limit)
+            amount = self._within_rival_cash(
+                obs, int(min(self._shaded(need, limit, alike), rules.max_bid, obs.balance, spendable))
+            )
+            if amount >= rules.min_bid and amount > r.high_bid:
+                offers.append((value, need, r.round_id, amount))
+        if not offers:
+            return None, 0
+        best = max(o[0] for o in offers)
+        # Stores about as good are the same store: take the one that is cheapest to win.
+        value, need, round_id, amount = min(
+            (o for o in offers if o[0] >= self.similar * best), key=lambda o: (o[1], -o[0])
+        )
+        return round_id, amount
+
+
 class PrizeAndSurf(CapSurfPricing, PrizeAuction):
     """Both changes together."""
 
@@ -272,7 +547,7 @@ class PrizeAndSurf(CapSurfPricing, PrizeAuction):
 
 
 PROTOTYPES: Mapping[str, type[AdaptiveAgent]] = {
-    cls.name: cls for cls in (PrizeAuction, CapSurfPricing, PrizeAndSurf)
+    cls.name: cls for cls in (PrizeAuction, CapSurfPricing, PrizeAndSurf, EnhancedV2)
 }
 
 

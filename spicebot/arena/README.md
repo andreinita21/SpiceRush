@@ -90,7 +90,9 @@ Campania arenei pornește meciurile și le însumează. Măsurat pe un MacBook c
 
 Rezultatele ajung în `var/arena/lab/<campanie>/`: `report.md`, `summary.json`, câte un fișier per meci în `matches/` (cu radiografia completă și harta jocului) și jurnalele serverelor. În aplicația arenei, butonul **◉ Radiografie** din bara de sus (`/radiografie`) arată raportul oricărei campanii: rezultatele pe scenarii, descompunerea diferenței față de cel mai bun rival, profilul botului lângă cel al rivalilor și jocurile lăsate deoparte.
 
-Planurile de scenarii sunt în `arena/plans/`: `competition.json` (SpiceBot în formatul din exemplul organizatorilor și în variații ale lui), `config60.json` (aceleași scenarii, cu plafoanele de ofertă la 60%) și `prototype.json` (prototipul, varianta 60/60 și SpiceBot în același meci).
+Planurile de scenarii sunt în `arena/plans/`: `competition.json` (SpiceBot în formatul din exemplul organizatorilor și în variații ale lui), `config60.json` (aceleași scenarii, cu plafoanele de ofertă la 60%) `prototype.json` (prototipul, varianta 60/60 și SpiceBot în același meci) și `enhanced_v2.json` (`enhanced_v2`, `prize_auction` și SpiceBot în același meci, în licitație paralelă și secvențială; E37).
+
+O strategie a botului alta decât cea implicită se cere într-un spec cu `"strategy"`: `{"kind": "spicebot", "strategy": "enhanced_v2"}`. Prototipul cu același nume din `arena/prototypes.py` este forma în care a fost măsurată întâi și ia aceleași decizii.
 
 ### Duelul
 

@@ -265,3 +265,27 @@ demand_memory = 800          # sales readings kept for the demand curve; older o
 initial_markup = 0.6         # until then: cautious price = cost + this share of the believed best markup
 initial_supply_share = 0.6   # before the first sale: order this share of the believed demand
 sold_out_step = 0.08         # a shelf that emptied while demand is still unmeasured raises its price by this fraction
+
+# enhanced_v2 = the adaptive strategy (it reads [strategy.baseline] and [strategy.adaptive] too; a
+# key repeated here overrides them) with an auction that buys customers. Not the strategy in use:
+# chosen with strategy.name = "enhanced_v2" (SPICEBOT_STRATEGY__NAME=enhanced_v2). What it does and
+# what was measured: docs/BOT_MODELS.md, docs/EXPERIMENTS.md (E33, E37).
+[strategy.enhanced_v2]
+# --- how much: the two-slot budget (one round at a time and in batches) ---
+seed_share = 0.03            # cash kept per store for its first contracts, as a share of the starting budget (sales refill it within a few ticks)
+split_low = 0.40             # with two free slots a store gets at least this share of what can be spent ...
+split_high = 0.70            # ... and at most this share, by how good it is against the best store still to come
+similar = 0.85               # a store counts as "about as good" if it adds at least this share of the customers
+patient_share = 0.6          # the last slot gets everything, but only this share while `plenty` stores about as good are still to come
+plenty = 4                   # that many alternatives make losing a round cheap
+contested_worth = 0.8        # a customer shared with rivals is worth this much of one we have alone (rivals who price for rating pull the zone's price down)
+bargain_share = 0.04         # a clearly above-average store about to close almost unbid is taken for this share of the cash at most (0 = never)
+bargain_quality = 1.15       # "clearly above average": this multiple of the median store still to come
+# --- rounds open together (zone-parallel auction) ---
+parallel_bar = 0.9           # in a batch, a store is worth a slot if it adds this share of what the best store still to come is expected to add
+late_sale_prior = 0.35       # chance that a store nobody has bid on at the final call is sold all the same, before the auction has shown its own figure ...
+late_sale_weight = 4.0       # ... which counts as this many observed rounds
+market_markup = 1.1          # the price to beat: this far above the dearest of the last `market_memory` stores sold ...
+market_memory = 5
+visible_markup = 1.05        # ... and this far above the bid visible at the final call
+blind_share = 0.75           # before any store has been sold, this share of the ceiling

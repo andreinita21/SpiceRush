@@ -12,9 +12,10 @@ from spicebot.config import ConfigError, Settings
 from spicebot.core.model import Agent
 from spicebot.strategy.adaptive import AdaptiveAgent, AdaptiveConfig
 from spicebot.strategy.baseline import BaselineAgent, BaselineConfig
+from spicebot.strategy.enhanced_v2 import EnhancedV2Agent, EnhancedV2Config
 from spicebot.strategy.fallback import FallbackAgent
 
-STRATEGIES = ("baseline", "adaptive")
+STRATEGIES = ("baseline", "adaptive", "enhanced_v2")
 
 
 def make_agent_from(strategy: Mapping[str, Any]) -> Agent:
@@ -30,6 +31,8 @@ def make_agent_from(strategy: Mapping[str, Any]) -> Agent:
         return BaselineAgent(BaselineConfig.from_strategy(strategy))
     if name == "adaptive":
         return AdaptiveAgent(AdaptiveConfig.from_strategy(strategy))
+    if name == "enhanced_v2":
+        return EnhancedV2Agent(EnhancedV2Config.from_strategy(strategy))
     raise ConfigError(f"strategy.name: unknown strategy {name!r} (available: {', '.join(STRATEGIES)})")
 
 

@@ -32,8 +32,8 @@ from spicebot.strategy.fallback import FallbackAgent
 from spicebot.strategy.registry import make_agent_from
 
 ARENA_DIR = Path(__file__).resolve().parent
-PROJECT = ARENA_DIR.parent          # spicebot/
-REPO = PROJECT.parent               # SpiceRush/
+PROJECT = ARENA_DIR.parent  # spicebot/
+REPO = PROJECT.parent  # SpiceRush/
 VAR = PROJECT / "var" / "arena"
 DEFAULT_MAP_DIR = REPO / "game-server" / "src" / "main" / "resources" / "config"
 
@@ -49,7 +49,7 @@ def base_settings() -> Any:
 def strategy_table(spec: dict[str, Any], strategy: dict[str, Any]) -> dict[str, Any]:
     """The ``[strategy]`` table for a SpiceBot or baseline spec, with the spec's changes applied."""
     kind = spec.get("kind")
-    name = "adaptive" if kind == "spicebot" else "baseline"
+    name = spec.get("strategy", "adaptive") if kind == "spicebot" else "baseline"
     table = copy.deepcopy(dict(strategy))
     section = dict(table.get(name, {}))
     for key, value in (spec.get("set") or {}).items():
@@ -59,7 +59,9 @@ def strategy_table(spec: dict[str, Any], strategy: dict[str, Any]) -> dict[str, 
     return table
 
 
-def build_agent(spec: dict[str, Any], strategy: dict[str, Any], rng: random.Random, *, live: bool = False) -> Agent:
+def build_agent(
+    spec: dict[str, Any], strategy: dict[str, Any], rng: random.Random, *, live: bool = False
+) -> Agent:
     """An agent for ``spec``. ``live`` wraps it so that a failure is answered by the baseline,
     as the real bot does (`spicebot run`)."""
     kind = spec.get("kind")
@@ -85,7 +87,10 @@ def build_agent(spec: dict[str, Any], strategy: dict[str, Any], rng: random.Rand
             raise ValueError(f"necunoscut: adversarul {name!r}")
         agent = registry[name](rng)
         if live:
-            return FallbackAgent(agent, BaselineAgent(BaselineConfig.from_strategy(strategy_table({"kind": "baseline"}, strategy))))
+            return FallbackAgent(
+                agent,
+                BaselineAgent(BaselineConfig.from_strategy(strategy_table({"kind": "baseline"}, strategy))),
+            )
         return agent
     raise ValueError(f"tip de bot necunoscut: {kind!r}")
 
@@ -131,8 +136,7 @@ def catalog() -> dict[str, Any]:
     groups = []
     for group in ARENA_GROUPS + HELD_OUT_GROUPS + GROUPS:
         bots = [
-            {"name": name, "description": cls.description}
-            for name, cls in all_opponents((group,)).items()
+            {"name": name, "description": cls.description} for name, cls in all_opponents((group,)).items()
         ]
         groups.append({"group": group, "label": GROUP_LABELS.get(group, group), "bots": bots})
     return {
@@ -168,8 +172,8 @@ DEFAULT_PARAMS: dict[str, Any] = {
     "minRating": 0.5,
     "maxRating": 5.0,
     "announceLength": False,
-    "map": "default",          # default | generated
-    "storesPerPlayer": 3.0,    # generated maps only
+    "map": "default",  # default | generated
+    "storesPerPlayer": 3.0,  # generated maps only
     "populationPerPlayer": 335.0,
     "supplierCount": 7,
     "basePriceFactor": 1.0,
@@ -261,13 +265,16 @@ def default_map() -> GameMap:
     zones_raw = _yaml_items(DEFAULT_MAP_DIR / "zones.yaml", "zones")
     sups_raw = _yaml_items(DEFAULT_MAP_DIR / "suppliers.yaml", "suppliers")
     store_id = {s["name"]: i + 1 for i, s in enumerate(stores_raw)}
-    stores = tuple(Store(i + 1, s["name"], int(s["shelfCapacity"]), None, 3.0) for i, s in enumerate(stores_raw))
+    stores = tuple(
+        Store(i + 1, s["name"], int(s["shelfCapacity"]), None, 3.0) for i, s in enumerate(stores_raw)
+    )
     zones = tuple(
         Zone(i + 1, z["name"], int(z["population"]), tuple(sorted(store_id[n] for n in z.get("stores", []))))
         for i, z in enumerate(zones_raw)
     )
     suppliers = tuple(
-        Supplier(i + 1, s["name"], int(s["pricePerUnit"]), int(s["capacityPerTick"])) for i, s in enumerate(sups_raw)
+        Supplier(i + 1, s["name"], int(s["pricePerUnit"]), int(s["capacityPerTick"]))
+        for i, s in enumerate(sups_raw)
     )
     return GameMap(zones, stores, suppliers)
 
@@ -301,7 +308,9 @@ def map_for_upload(game_map: GameMap) -> dict[str, Any]:
     names = {s.id: s.name.replace(" ", "") for s in game_map.stores}
     return {
         "stores": {names[s.id]: s.capacity for s in game_map.stores},
-        "zones": {z.name.replace(" ", ""): (z.population, [names[i] for i in z.store_ids]) for z in game_map.zones},
+        "zones": {
+            z.name.replace(" ", ""): (z.population, [names[i] for i in z.store_ids]) for z in game_map.zones
+        },
         "suppliers": {s.name.replace(" ", ""): (s.price, s.capacity) for s in game_map.suppliers},
     }
 
