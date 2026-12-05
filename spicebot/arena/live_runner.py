@@ -26,9 +26,12 @@ from spicebot.runtime.bot import LiveBot
 
 def main() -> int:
     spec = json.loads(sys.argv[1])
+    # The remote launcher (arena/remote.py) runs an arena opponent on a real server through this
+    # runner: it asks for a text log, a journal for every kind of bot, and the one-bot-per-key lock.
     overrides: dict[str, dict[str, object]] = {
-        "lifecycle": {"forever": False},
-        "runtime": {"log_format": "json", "log_level": os.environ.get("ARENA_LOG_LEVEL", "INFO")},
+        "lifecycle": {"forever": os.environ.get("ARENA_FOREVER") == "1"},
+        "runtime": {"log_format": os.environ.get("ARENA_LOG_FORMAT", "json"),
+                    "log_level": os.environ.get("ARENA_LOG_LEVEL", "INFO")},
     }
     settings = load_settings(os.environ.get("SPICEBOT_PROFILE", "development"), overrides=overrides, require_server=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
@@ -38,7 +41,17 @@ def main() -> int:
         secrets=settings.secrets(),
         log_file=settings.var_dir / "logs" / f"bot-{stamp}.log",
     )
-    journal = Journal(settings.var_dir / "journal" / f"{stamp}.jsonl", redactor) if spec.get("kind") == "spicebot" else None
+    keep_journal = spec.get("kind") == "spicebot" or os.environ.get("ARENA_JOURNAL") == "1"
+    journal = Journal(settings.var_dir / "journal" / f"{stamp}.jsonl", redactor) if keep_journal else None
+    if os.environ.get("ARENA_INSTANCE_LOCK") == "1":
+        from spicebot.runtime.instance_lock import AlreadyRunning, InstanceLock
+
+        lock = InstanceLock(settings.server.base_url, settings.server.api_key or "")
+        try:
+            lock.acquire()
+        except AlreadyRunning as exc:
+            print(f"{exc}. Two bots on one key steal each other's event stream; stop the other one first.")
+            return 2
     agent = build_agent(spec, dict(settings.strategy), random.Random(os.environ.get("SPICEBOT_API_KEY", "")), live=True)
     bot = LiveBot(settings, agent, journal=journal)
     counters = asyncio.run(bot.run())

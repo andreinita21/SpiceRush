@@ -153,7 +153,8 @@ async function refresh() {
   try { s = await call('/api/status'); } catch { return; }
   if (!initialised) {
     $('url').value = s.meta.url || s.default_url;
-    $('strategy').innerHTML = s.strategies.map(n => `<option value="${n}">${n}${n === s.default_strategy ? ' (implicit aici)' : ''}</option>`).join('');
+    const opt = n => `<option value="${n}">${n}${n === s.default_strategy ? ' (implicit aici)' : ''}</option>`;
+    $('strategy').innerHTML = `<optgroup label="SpiceBot">${s.strategies.map(opt).join('')}</optgroup><optgroup label="Adversari din arenă (OpenAI, provocatori)">${(s.opponents || []).map(opt).join('')}</optgroup>`;
     $('strategy').value = s.meta.strategy || s.default_strategy;
     document.title = `SpiceBot · ${s.default_strategy} · server real`;
     document.querySelector('header h1').textContent = `SpiceBot · ${s.default_strategy} · server real`;

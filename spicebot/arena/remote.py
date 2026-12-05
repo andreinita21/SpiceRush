@@ -41,10 +41,14 @@ from pathlib import Path
 from typing import Any
 
 from arena.core import ARENA_DIR, PROJECT
+from spicebot.sim.opponents import all_opponents
 
 STATIC = ARENA_DIR / "static"
 RUNS = PROJECT / "var" / "remote"
 STRATEGIES = ("enhanced_v2", "enhanced_v3", "adaptive")
+#: Arena opponents that can be run on the real server too (through arena/live_runner.py): the bots
+#: written from the plans of OpenAI models (E40) and the arena's challengers.
+OPPONENTS = tuple(all_opponents(("openai_plans", "challengers")))
 DEFAULT_URL = "https://sap-hackathon-2026.durlea.com"
 SAMPLE_S = 20.0
 DEFAULT_STRATEGY = "enhanced_v2"  # --strategy changes it for one launcher (two launchers, two bots)
@@ -121,7 +125,7 @@ class Launcher:
         strategy = body.get("strategy") or DEFAULT_STRATEGY
         if not key:
             raise ValueError("lipsește cheia API")
-        if strategy not in STRATEGIES:
+        if strategy not in STRATEGIES and strategy not in OPPONENTS:
             raise ValueError(f"strategie necunoscută: {strategy}")
         with self.lock:
             if self.proc is not None and self.proc.poll() is None:
@@ -139,9 +143,16 @@ class Launcher:
                 "SPICEBOT_RUNTIME__LOG_FORMAT": "text",
                 "PYTHONUNBUFFERED": "1",
             }
-            cmd = [sys.executable, "-m", "spicebot.cli", "run"]
-            if body.get("once"):
-                cmd.append("--once")
+            if strategy in OPPONENTS:
+                # An arena opponent with the real runtime, as in the arena's live matches.
+                del env["SPICEBOT_STRATEGY__NAME"]
+                env.update({"ARENA_LOG_FORMAT": "text", "ARENA_JOURNAL": "1", "ARENA_INSTANCE_LOCK": "1",
+                            "ARENA_FOREVER": "0" if body.get("once") else "1"})
+                cmd = [sys.executable, "-m", "arena.live_runner", json.dumps({"kind": "opponent", "name": strategy})]
+            else:
+                cmd = [sys.executable, "-m", "spicebot.cli", "run"]
+                if body.get("once"):
+                    cmd.append("--once")
             out = open(self.run_dir / "bot.out", "wb")  # noqa: SIM115 - the child keeps it open
             self.proc = subprocess.Popen(cmd, cwd=PROJECT, env=env, stdout=out, stderr=subprocess.STDOUT,
                                          start_new_session=True)
@@ -269,6 +280,7 @@ class Launcher:
                 "journal": self._journal(),
                 "log": self._log_tail(),
                 "strategies": list(STRATEGIES),
+                "opponents": list(OPPONENTS),
                 "default_strategy": DEFAULT_STRATEGY,
                 "samples": self.samples,
                 "sample_errors": self.sample_errors,
@@ -323,7 +335,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Run SpiceBot against a real server from a local page")
     ap.add_argument("--port", type=int, default=8790)
     ap.add_argument("--no-browser", action="store_true")
-    ap.add_argument("--strategy", default=DEFAULT_STRATEGY, choices=STRATEGIES,
+    ap.add_argument("--strategy", default=DEFAULT_STRATEGY, choices=STRATEGIES + OPPONENTS,
                     help="strategy preselected on this launcher's page (one launcher runs one bot)")
     args = ap.parse_args()
     DEFAULT_STRATEGY = args.strategy
