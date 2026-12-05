@@ -50,9 +50,11 @@ def test_enhanced_parameters_have_no_default_in_code_and_unknown_keys_fail() -> 
         enhanced(prize_split_high=1.5)
 
 
-def test_the_shipped_strategy_is_still_adaptive_and_enhanced_is_chosen_by_name() -> None:
-    assert STRATEGY["name"] == "adaptive"
-    assert type(make_agent_from(STRATEGY)) is AdaptiveAgent
+def test_the_shipped_strategy_is_enhanced_v2_and_the_others_are_chosen_by_name() -> None:
+    # Since 5 December 2026 (docs/EXPERIMENTS.md, E39); until then it was "adaptive".
+    assert STRATEGY["name"] == "enhanced_v2"
+    assert type(make_agent_from(STRATEGY)).__name__ == "EnhancedV2Agent"
+    assert type(make_agent_from({**STRATEGY, "name": "adaptive"})) is AdaptiveAgent
     assert type(make_agent_from({**STRATEGY, "name": "enhanced"})) is EnhancedAgent
     live = make_agent(make_settings({"strategy": {"name": "enhanced"}}, profile="simulation"))
     assert isinstance(live, FallbackAgent) and live.name == "enhanced"

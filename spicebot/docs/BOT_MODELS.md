@@ -84,7 +84,7 @@ Cifrele prototipului vin din `concurs-b` (E33), unde trei boți ai noștri au ju
 
 ### 1.4 `enhanced` v2
 
-**Unde este:** `src/spicebot/strategy/enhanced_v2.py`, setările în `[strategy.enhanced_v2]` din `config/defaults.toml`. Este strategia implicită din 5 decembrie; în arenă și în `arena.duel` un spec `{"kind": "spicebot"}` joacă strategia configurată, iar `"strategy": "adaptive"` cere varianta dinainte. A fost măsurată întâi ca prototip (`arena/prototypes.py`, `enhanced_v2`); strategia ia aceleași decizii (119 din 120 de jocuri pereche identice, E37).
+**Unde este:** `src/spicebot/strategy/enhanced_v2.py`, setările în `[strategy.enhanced_v2]` din `config/defaults.toml`. Este strategia implicită a botului din 5 decembrie. În arenă și în `arena.duel` se cere cu `{"kind": "spicebot", "strategy": "enhanced_v2"}`; un spec fără `"strategy"` joacă acolo tot `adaptive`. A fost măsurată întâi ca prototip (`arena/prototypes.py`, `enhanced_v2`); strategia ia aceleași decizii (119 din 120 de jocuri pereche identice, E37).
 
 - **Specializare:** licitația paralelă (`ZONE_PARALLEL`), formatul în care `adaptive` și v1 sunt cele mai slabe. În licitația secvențială este v1, la credit.
 - **Licitație, o rundă pe rând:** exact v1 (secțiunea 1.3): valoarea = clienții adăugați portofoliului, bugetul împărțit pe cele două locuri, tot restul pentru ultimul. De aici vine al doilea magazin: live, 235–253 de clienți pentru 41.000–46.000, față de 177 de clienți pentru 13.600 la `adaptive` (10 jocuri).
