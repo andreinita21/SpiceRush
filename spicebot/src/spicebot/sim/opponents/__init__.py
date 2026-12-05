@@ -25,7 +25,9 @@ from spicebot.sim.opponents.base import BaseOpponent
 
 GROUPS = ("bidders", "traders", "strategists")
 HELD_OUT_GROUPS = ("holdout",)
-ALL_GROUPS = GROUPS + HELD_OUT_GROUPS
+#: Written for the team's arena after the strategy was frozen; never part of the benchmarks.
+ARENA_GROUPS = ("challengers",)
+ALL_GROUPS = GROUPS + HELD_OUT_GROUPS + ARENA_GROUPS
 
 
 def all_opponents(groups: Sequence[str] = GROUPS) -> dict[str, type[BaseOpponent]]:

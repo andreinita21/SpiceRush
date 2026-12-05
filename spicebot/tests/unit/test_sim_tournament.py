@@ -15,7 +15,7 @@ from spicebot.cli import _pick_opponents
 from spicebot.config import ConfigError
 from spicebot.sim import tournament
 from spicebot.sim.auction import SEQUENTIAL, ZONE_PARALLEL
-from spicebot.sim.opponents import ALL_GROUPS, GROUPS, HELD_OUT_GROUPS, all_opponents
+from spicebot.sim.opponents import ALL_GROUPS, ARENA_GROUPS, GROUPS, HELD_OUT_GROUPS, all_opponents
 from spicebot.sim.opponents.base import BaseOpponent
 from spicebot.sim.scenarios import (
     Family,
@@ -107,8 +107,10 @@ def test_a_scenario_file_can_be_given_by_path(tmp_path: Path) -> None:
 
 def test_held_out_opponents_are_never_part_of_the_default_field() -> None:
     development, held_out = all_opponents(), all_opponents(HELD_OUT_GROUPS)
+    arena = all_opponents(ARENA_GROUPS)
     assert len(development) >= 20 and not set(development) & set(held_out)
-    assert set(all_opponents(ALL_GROUPS)) == set(development) | set(held_out), "names are unique overall"
+    assert not set(arena) & (set(development) | set(held_out)), "arena challengers stay out of both sets"
+    assert set(all_opponents(ALL_GROUPS)) == set(development) | set(held_out) | set(arena), "names are unique overall"
     groups, names = _pick_opponents(None)
     assert tuple(groups) == GROUPS and names == sorted(development)
     with pytest.raises(ValueError, match="unknown opponent group"):

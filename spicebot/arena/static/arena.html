@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spice Arena — SpiceBot vs. oricine</title>
+  <style>
+    :root {
+      --bg: #0b0c10; --bg-elev: #12141c; --bg-card: #161923; --border: rgba(255,173,98,0.16);
+      --text: #eef1f6; --muted: #98a2b3; --amber: #ffad62; --amber-dim: rgba(255,173,98,0.14);
+      --cyan: #7bcbd0; --cyan-dim: rgba(123,203,208,0.14); --green: #a8d49b; --green-dim: rgba(168,212,155,0.14);
+      --red: #ff6b6b; --red-dim: rgba(255,107,107,0.14); --violet: #b9a3f5; --violet-dim: rgba(185,163,245,0.14);
+      --sans: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: radial-gradient(1100px 500px at 10% -10%, rgba(255,173,98,0.08), transparent 60%), var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; min-height: 100vh; }
+    .topbar { position: sticky; top: 0; z-index: 50; background: rgba(11,12,16,0.9); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1480px; margin: 0 auto; padding: 12px 20px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .brand { display: flex; gap: 10px; align-items: center; font-weight: 700; }
+    .brand-icon { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--amber), #c96b2b); display: grid; place-items: center; color: #0b0c10; font-size: 18px; }
+    .brand small { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--amber); letter-spacing: .12em; text-transform: uppercase; }
+    .tabs { display: flex; gap: 6px; background: rgba(255,255,255,0.03); padding: 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.07); }
+    .tab { appearance: none; border: 0; background: transparent; color: var(--muted); font: 600 13.5px var(--sans); padding: 8px 13px; border-radius: 9px; cursor: pointer; }
+    .tab.active { background: var(--amber); color: #0b0c10; }
+    .srv { display: flex; gap: 8px; align-items: center; font-size: 12.5px; flex-wrap: wrap; }
+    main { max-width: 1480px; margin: 0 auto; padding: 22px 20px 70px; }
+    .layout { display: grid; grid-template-columns: 470px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+    .card { background: var(--bg-card); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 18px; margin-bottom: 18px; box-shadow: 0 16px 40px rgba(0,0,0,0.35); }
+    .card h2 { font-size: 17px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .card h3 { font-size: 14px; margin: 14px 0 8px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font: 600 11.5px var(--mono); white-space: nowrap; }
+    .b-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255,173,98,0.3); }
+    .b-cyan { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(123,203,208,0.3); }
+    .b-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(168,212,155,0.3); }
+    .b-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,107,107,0.3); }
+    .b-violet { background: var(--violet-dim); color: var(--violet); border: 1px solid rgba(185,163,245,0.35); }
+    .btn { appearance: none; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: var(--text); font: 600 13px var(--sans); padding: 7px 12px; border-radius: 9px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+    .btn:hover { border-color: var(--amber); background: rgba(255,255,255,0.09); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: var(--amber); color: #0b0c10; border-color: var(--amber); }
+    .btn-primary:hover { background: #ffc085; }
+    .btn-danger { border-color: rgba(255,107,107,0.5); color: var(--red); }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .mono { font-family: var(--mono); }
+    input[type=number], input[type=text], select { background: var(--bg-elev); color: var(--text); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 6px 8px; font: 13px var(--mono); width: 100%; }
+    input[type=checkbox] { accent-color: var(--amber); width: 16px; height: 16px; }
+    label.f { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    details summary { cursor: pointer; color: var(--cyan); font-size: 13px; margin: 10px 0 6px; }
+    .roster { display: flex; flex-direction: column; gap: 8px; }
+    .rrow { background: var(--bg-elev); border: 1px solid rgba(255,255,255,0.07); border-radius: 11px; padding: 9px 10px; }
+    .rrow.spice { border-color: rgba(185,163,245,0.45); }
+    .rrow-top { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; align-items: center; }
+    .rrow input[type=text] { padding: 4px 7px; }
+    .stepper { display: flex; align-items: center; gap: 4px; font-family: var(--mono); }
+    .stepper button { width: 24px; height: 24px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: var(--text); cursor: pointer; }
+    .chg { margin-top: 6px; font: 11.5px var(--mono); color: var(--violet); }
+    .switches { margin-top: 8px; max-height: 330px; overflow: auto; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 8px; display: grid; gap: 6px; }
+    .sw { display: grid; grid-template-columns: 1fr 110px; gap: 8px; align-items: center; font-size: 12px; }
+    .sw .k { font-family: var(--mono); color: var(--text); }
+    .sw .d { color: var(--muted); font-size: 11px; }
+    .sw.changed .k { color: var(--violet); }
+    .catalog { max-height: 340px; overflow: auto; display: grid; gap: 6px; margin-top: 8px; }
+    .cbot { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; background: var(--bg-elev); border-radius: 9px; padding: 7px 9px; border: 1px solid rgba(255,255,255,0.06); }
+    .cbot .n { font: 600 12.5px var(--mono); }
+    .cbot .d { font-size: 11.5px; color: var(--muted); }
+    .progress { height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .progress > div { height: 100%; width: 100%; background: linear-gradient(90deg, var(--amber), var(--cyan)); transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+    .tbl-wrap { overflow-x: auto; border: 1px solid rgba(255,255,255,0.07); border-radius: 11px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; font: 600 11px var(--mono); text-transform: uppercase; color: var(--muted); background: var(--bg-elev); padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.08); cursor: pointer; white-space: nowrap; }
+    td { padding: 7px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); white-space: nowrap; }
+    td.n { font-family: var(--mono); text-align: right; }
+    tr.spice td { background: rgba(185,163,245,0.08); }
+    tr.spice td:first-child, #liveTable tr.spice td:nth-child(2) { color: var(--violet); font-weight: 700; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .kpi { background: var(--bg-elev); border: 1px solid rgba(255,255,255,0.07); border-radius: 11px; padding: 10px 12px; }
+    .kpi .l { font: 11px var(--mono); color: var(--muted); text-transform: uppercase; }
+    .kpi .v { font: 700 19px var(--mono); margin-top: 2px; }
+    .log { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 10px; font: 11.5px var(--mono); color: var(--muted); max-height: 220px; overflow: auto; white-space: pre-wrap; }
+    .note { font-size: 12.5px; color: var(--muted); background: rgba(123,203,208,0.06); border: 1px solid rgba(123,203,208,0.25); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+    .note strong { color: var(--text); }
+    .warn { font-size: 12.5px; color: var(--amber); background: var(--amber-dim); border: 1px solid rgba(255,173,98,0.35); border-radius: 10px; padding: 8px 12px; margin-top: 10px; }
+    .err { font-size: 12.5px; color: var(--red); background: var(--red-dim); border: 1px solid rgba(255,107,107,0.4); border-radius: 10px; padding: 8px 12px; margin-top: 10px; white-space: pre-wrap; }
+    .hidden { display: none !important; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; font: 11.5px var(--mono); margin-top: 6px; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .hist-item { display: flex; justify-content: space-between; gap: 10px; align-items: center; background: var(--bg-elev); border-radius: 9px; padding: 8px 11px; border: 1px solid rgba(255,255,255,0.06); cursor: pointer; }
+    .hist-item:hover { border-color: var(--amber); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><div class="brand-icon">⚔</div><div><small>HackITall 2026 · arena</small>SPICE ARENA</div></div>
+      <nav class="tabs">
+        <button class="tab active" data-mode="sim">⚡ Turneu rapid</button>
+        <button class="tab" data-mode="live">🎯 Meci real 1:1</button>
+        <button class="tab" data-mode="campaign">🧪 Campanie paralelă</button>
+        <button class="tab" data-mode="history">📚 Istoric</button>
+      </nav>
+      <div class="srv">
+        <span class="muted">Server de joc oficial:</span>
+        <span class="badge b-red" id="srvBadge">oprit</span>
+        <button class="btn btn-sm" id="srvStart">Pornește</button>
+        <button class="btn btn-sm btn-danger" id="srvStop">Oprește</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="layout" id="workspace">
+      <!-- ============ LEFT: configuration ============ -->
+      <div>
+        <div class="card">
+          <h2>Echipe <span class="badge b-amber" id="teamCount">0 echipe</span></h2>
+          <div class="row" style="margin-bottom:10px;">
+            <span class="muted">Presetări:</span>
+            <button class="btn btn-sm" data-preset="plans">SpiceBot vs planuri</button>
+            <button class="btn btn-sm" data-preset="strong">Câmp puternic (20)</button>
+            <button class="btn btn-sm" data-preset="crowded">Piață aglomerată</button>
+            <button class="btn btn-sm" data-preset="variants">Variante SpiceBot</button>
+            <button class="btn btn-sm" data-preset="mirror">Oglindă</button>
+          </div>
+          <div class="roster" id="roster"></div>
+          <h3>Adaugă</h3>
+          <div class="row">
+            <button class="btn btn-sm" id="addSpice" style="border-color:rgba(185,163,245,0.5);color:var(--violet);">+ SpiceBot (variantă)</button>
+            <button class="btn btn-sm" id="addBaseline">+ Strategia de bază</button>
+            <select id="groupSel" style="width:auto;flex:1;"></select>
+          </div>
+          <div class="catalog" id="catalog"></div>
+        </div>
+
+        <div class="card camp-only">
+          <h2>Setup-uri de adversari <span class="badge b-amber" id="setupCount">0 alese</span></h2>
+          <div class="note" style="margin-bottom:10px;">Fiecare setup devine un meci separat, pe propriul server oficial. În fiecare meci joacă <strong>echipele SpiceBot / bază din lista „Echipe”</strong> plus adversarii setup-ului. Adversarii din „Echipe” pot fi salvați ca setup nou.</div>
+          <div id="setupList" style="display:grid; gap:6px;"></div>
+          <div class="row" style="margin-top:10px;">
+            <input type="text" id="newSetupName" placeholder="nume pentru setup-ul nou" style="flex:1; width:auto;" />
+            <button class="btn btn-sm" id="addSetup">+ Setup din adversarii din „Echipe”</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Setările jocului
+            <span class="row">
+              <button class="btn btn-sm" data-pp="local">Local implicit</button>
+              <button class="btn btn-sm" data-pp="long">Joc lung</button>
+              <button class="btn btn-sm" data-pp="misbelief">Parametri schimbați</button>
+            </span>
+          </h2>
+          <div class="grid2">
+            <label class="f">Harta
+              <select id="p_map"><option value="default">Default (24 magazine, 8 zone)</option><option value="generated">Generată, scalată la nr. de echipe</option></select>
+            </label>
+            <label class="f">Tick-uri de joc (playingTicks)<input type="number" id="p_playingTicks" min="5" max="2000" /></label>
+            <label class="f">Licitație<select id="p_auctionStrategy"><option>SEQUENTIAL</option><option>ZONE_PARALLEL</option></select></label>
+            <label class="f">Magazine max. / echipă<input type="number" id="p_auctionMaxStoresPerTeam" min="1" max="5" /></label>
+            <label class="f">Cash inițial<input type="number" id="p_startingBalance" min="1000" step="1000" /></label>
+            <label class="f">Rundă de licitație (s)<input type="number" id="p_auctionRoundDurationSeconds" min="1" max="30" /></label>
+            <label class="f live-only">Interval tick (ms, real)<input type="number" id="p_tickIntervalMs" min="500" step="100" /></label>
+            <label class="f" style="align-self:end;"><span class="row"><input type="checkbox" id="p_announceLength" /> Lungimea jocului anunțată botilor</span></label>
+          </div>
+          <div class="grid3 gen-only" style="margin-top:10px;">
+            <label class="f">Magazine / echipă<input type="number" id="p_storesPerPlayer" step="0.1" min="0.5" /></label>
+            <label class="f">Populație / echipă<input type="number" id="p_populationPerPlayer" step="10" /></label>
+            <label class="f">Furnizori<input type="number" id="p_supplierCount" min="1" max="15" /></label>
+            <label class="f">Prețuri marfă (×)<input type="number" id="p_basePriceFactor" step="0.1" min="0.1" /></label>
+          </div>
+          <details>
+            <summary>Parametri economici ascunși (botii cred valorile implicite)</summary>
+            <div class="grid3">
+              <label class="f">Penalizare anulare %<input type="number" id="p_contractCancelPenaltyPercent" min="0" max="100" /></label>
+              <label class="f">Fracție durată max.<input type="number" id="p_maxContractDurationFraction" step="0.01" min="0.01" max="1" /></label>
+              <label class="f">Cerere / client<input type="number" id="p_demandPerCustomer" step="0.1" /></label>
+              <label class="f">k elasticitate<input type="number" id="p_demandElasticityK" step="0.1" /></label>
+              <label class="f">Țintă onorare<input type="number" id="p_fulfillmentTarget" step="0.05" /></label>
+              <label class="f">Rating inițial<input type="number" id="p_initialRating" step="0.1" /></label>
+              <label class="f">Recompensă onorare<input type="number" id="p_fulfillmentRewardScale" step="0.005" /></label>
+              <label class="f">Penalizare stockout<input type="number" id="p_stockoutPenaltyScale" step="0.005" /></label>
+              <label class="f">Scară preț rating<input type="number" id="p_ratingDeltaScale" step="0.005" /></label>
+            </div>
+          </details>
+          <div class="camp-only" style="margin-top:12px;">
+            <div class="grid2">
+              <label class="f">Meciuri în paralel (servere)<input type="number" id="c_parallel" min="1" max="8" value="5" /></label>
+              <label class="f">Repetări per setup<input type="number" id="c_repeats" min="1" max="20" value="1" /></label>
+              <label class="f">Runde per meci (serie)<input type="number" id="c_rounds" min="1" max="5" value="3" /></label>
+              <label class="f">Memorie / server (MB)<input type="number" id="c_heap" min="256" max="2048" step="64" value="384" /></label>
+            </div>
+            <div class="muted" id="campEstimate" style="margin-top:6px;"></div>
+          </div>
+          <div class="sim-only" style="margin-top:12px;">
+            <div class="grid3">
+              <label class="f">Jocuri<input type="number" id="s_games" min="1" max="5000" value="60" /></label>
+              <label class="f">Jocuri / serie<input type="number" id="s_series" min="1" max="10" value="3" /></label>
+              <label class="f">Seed (gol = nou)<input type="text" id="s_seed" placeholder="aleator" /></label>
+            </div>
+          </div>
+          <div class="live-only" style="margin-top:12px;">
+            <div class="grid2">
+              <label class="f">Runde (serie ca la concurs)<input type="number" id="l_rounds" min="1" max="5" value="1" /></label>
+              <div class="muted" id="liveEstimate" style="align-self:end;"></div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:14px;">
+            <button class="btn btn-primary" id="runBtn">▶ Pornește</button>
+            <button class="btn btn-danger" id="stopBtn">■ Oprește</button>
+            <span class="muted" id="runHint"></span>
+          </div>
+          <div id="configErr"></div>
+        </div>
+      </div>
+
+      <!-- ============ RIGHT: results ============ -->
+      <div>
+        <div class="note sim-only">
+          <strong>Turneu rapid:</strong> sute de jocuri în motorul SpiceBot, validat tick cu tick față de serverul oficial (0 diferențe în 40 de tick-uri). Fără latență de rețea și limite de trafic; licitația e tăiată în ferestre de polling. Bun pentru <strong>statistică</strong>: medii, intervale, serii de 3 runde clasate ca la concurs.
+        </div>
+        <div class="note live-only">
+          <strong>Meci real 1:1:</strong> serverul oficial al organizatorilor (același cod ca la concurs), rulat local; fiecare bot e un <strong>proces separat</strong> care vorbește doar prin API (HTTP + SSE), cu runtime-ul real al SpiceBot. Arena joacă rolul organizatorului. Durează cât un meci real.
+        </div>
+
+        <!-- SIM RESULTS -->
+        <div class="note camp-only">
+          <strong>Campanie paralelă:</strong> mai multe meciuri 1:1 deodată, fiecare pe <strong>propria instanță a serverului oficial</strong> (port separat, bază de date separată), cu boți ca procese separate. Se măsoară cum iese SpiceBot contra fiecărui setup și în total. Repetările reduc zgomotul: un singur meci depinde mult de ordinea magazinelor la licitație.
+        </div>
+        <div class="card camp-only" id="campCard">
+          <h2>Rezultate campanie <span class="badge b-cyan" id="campStatus">—</span></h2>
+          <div class="progress"><div id="campProg"></div></div>
+          <div class="kpis" id="campKpis"></div>
+          <h3>SpiceBot, pe toate meciurile</h3>
+          <div class="tbl-wrap"><table id="campEntries"></table></div>
+          <h3>SpiceBot, pe fiecare setup</h3>
+          <div class="tbl-wrap"><table id="campSetups"></table></div>
+          <h3>Cine a terminat peste SpiceBot</h3>
+          <div id="campBeaten" class="muted"></div>
+          <h3>Meciurile</h3>
+          <div id="campMatches" style="display:grid; gap:8px;"></div>
+          <h3>Jurnal</h3>
+          <div class="log" id="campLog"></div>
+          <div id="campErr"></div>
+        </div>
+
+        <div class="card sim-only" id="simCard">
+          <h2>Rezultate turneu <span class="badge b-cyan" id="simStatus">—</span></h2>
+          <div class="progress"><div id="simProg"></div></div>
+          <div class="kpis" id="simKpis"></div>
+          <div class="tbl-wrap"><table id="simTable"></table></div>
+          <h3>Rang mediu (mai mic = mai bine) și averea netă / buget</h3>
+          <svg id="simChart" width="100%" height="10" style="display:block;"></svg>
+          <h3>Serii de <span id="seriesLen">3</span> runde, clasate ca la concurs</h3>
+          <div class="muted" style="margin-bottom:6px;">Întâi echipele fără DNQ în nicio rundă, apoi după scorul total.</div>
+          <div class="tbl-wrap"><table id="seriesTable"></table></div>
+          <details><summary>Jocurile, unul câte unul</summary><div id="gamesList" class="muted"></div></details>
+          <div id="simErr"></div>
+        </div>
+
+        <!-- LIVE RESULTS -->
+        <div class="card live-only" id="liveCard">
+          <h2>Meci real <span class="badge b-cyan" id="liveStatus">—</span></h2>
+          <div class="kpis" id="liveKpis"></div>
+          <div class="tbl-wrap"><table id="liveTable"></table></div>
+          <h3>Averea netă pe tick (runda curentă)</h3>
+          <svg id="liveChart" width="100%" height="260" style="display:block;"></svg>
+          <div class="legend" id="liveLegend"></div>
+          <h3>Jurnal</h3>
+          <div class="log" id="liveLog"></div>
+          <div id="liveRounds"></div>
+          <div id="liveErr"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="historyView" class="hidden">
+      <div class="card">
+        <h2>Istoric <button class="btn btn-sm" id="histRefresh">↻ Reîncarcă</button></h2>
+        <div class="muted" style="margin-bottom:10px;">Rapoartele sunt salvate în <span class="mono">spicebot/var/arena/</span>. Click pe unul ca să-l deschizi.</div>
+        <div id="histList" style="display:grid; gap:6px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const pct = v => `${Math.round((v || 0) * 100)}%`;
+  const num = (v, d = 0) => Number(v || 0).toLocaleString('ro-RO', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const COLORS = ['#b9a3f5', '#ffad62', '#7bcbd0', '#a8d49b', '#ff6b6b', '#f5d76e', '#6ea8f5', '#f59ad1', '#9ef5c4', '#d1a36e', '#c0c0c0', '#8e7cf5', '#f58e5a', '#5ad1f5', '#c5f55a', '#f55a8e'];
+
+  let CATALOG = null;
+  let mode = 'sim';
+  let roster = [];
+  let params = {};
+  let viewing = null;   // a report loaded from history (read-only)
+
+  async function api(path, body) {
+    const opt = body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+    const r = await fetch(path, opt);
+    const data = await r.json().catch(() => null);
+    if (!r.ok) throw new Error((data && data.error) || `HTTP ${r.status}`);
+    return data;
+  }
+
+  /* ---------------------------------------------------------------- mode */
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.mode === m));
+    $('workspace').classList.toggle('hidden', m === 'history');
+    $('historyView').classList.toggle('hidden', m !== 'history');
+    document.querySelectorAll('.sim-only').forEach(e => e.classList.toggle('hidden', m !== 'sim'));
+    document.querySelectorAll('.live-only').forEach(e => e.classList.toggle('hidden', m !== 'live'));
+    document.querySelectorAll('.camp-only').forEach(e => e.classList.toggle('hidden', m !== 'campaign'));
+    if (m === 'campaign') { document.querySelectorAll('#p_tickIntervalMs').forEach(e => e.closest('label').classList.remove('hidden')); renderSetups(); }
+    if (m === 'history') loadHistory();
+    updateEstimate();
+  }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { setMode(t.dataset.mode); history.replaceState(null, '', '#' + t.dataset.mode); poll(); }));
+
+  /* ---------------------------------------------------------------- roster */
+  function botDesc(name) {
+    for (const g of CATALOG.groups) for (const b of g.bots) if (b.name === name) return b.description;
+    return '';
+  }
+  function defaultsFor(kind) {
+    const list = kind === 'spicebot' ? CATALOG.spicebot_switches : CATALOG.baseline_switches;
+    return Object.fromEntries(list.map(s => [s.key, s.value]));
+  }
+  function addEntry(entry) { roster.push({ count: 1, set: {}, ...entry, _open: false }); renderRoster(); }
+
+  function renderRoster() {
+    const total = roster.reduce((a, e) => a + (e.count || 1), 0);
+    $('teamCount').textContent = `${total} echipe`;
+    $('teamCount').className = 'badge ' + (total > 30 && mode === 'live' ? 'b-red' : 'b-amber');
+    $('roster').innerHTML = roster.map((e, i) => {
+      const isSpice = e.kind === 'spicebot' || e.kind === 'baseline';
+      const changed = Object.keys(e.set || {});
+      const tag = e.kind === 'spicebot' ? '<span class="badge b-violet">SpiceBot</span>' : e.kind === 'baseline' ? '<span class="badge b-cyan">bază</span>' : `<span class="badge b-amber" title="${esc(botDesc(e.name))}">${esc(e.name)}</span>`;
+      let sw = '';
+      if (isSpice && e._open) {
+        const list = e.kind === 'spicebot' ? CATALOG.spicebot_switches : CATALOG.baseline_switches;
+        sw = `<div class="switches">${list.map(s => {
+          const cur = (s.key in e.set) ? e.set[s.key] : s.value;
+          const ch = s.key in e.set;
+          const input = typeof s.value === 'boolean'
+            ? `<input type="checkbox" data-i="${i}" data-k="${s.key}" data-t="bool" ${cur ? 'checked' : ''}/>`
+            : `<input type="text" data-i="${i}" data-k="${s.key}" data-t="${typeof s.value}" value="${esc(cur)}"/>`;
+          return `<div class="sw ${ch ? 'changed' : ''}"><div><div class="k">${s.key}${ch ? ` <span class="muted">(implicit ${esc(s.value)})</span>` : ''}</div><div class="d">${esc(s.doc)}</div></div>${input}</div>`;
+        }).join('')}</div>`;
+      }
+      return `<div class="rrow ${e.kind === 'spicebot' ? 'spice' : ''}">
+        <div class="rrow-top">
+          <input type="text" value="${esc(e.label)}" data-label="${i}" />
+          ${tag}
+          <div class="stepper"><button data-dec="${i}">−</button><span>${e.count}</span><button data-inc="${i}">+</button></div>
+          <div class="row" style="gap:4px;">
+            ${isSpice ? `<button class="btn btn-sm" data-open="${i}">${e._open ? 'ascunde' : 'setări'}</button>` : ''}
+            <button class="btn btn-sm btn-danger" data-del="${i}">×</button>
+          </div>
+        </div>
+        ${changed.length ? `<div class="chg">${changed.map(k => `${k}=${esc(JSON.stringify(e.set[k]))}`).join(' · ')}</div>` : ''}
+        ${sw}
+      </div>`;
+    }).join('') || '<div class="muted">Nicio echipă. Folosește o presetare sau adaugă boți de mai jos.</div>';
+
+    $('roster').querySelectorAll('[data-label]').forEach(el => el.addEventListener('change', () => { roster[+el.dataset.label].label = el.value.trim() || 'bot'; save(); }));
+    $('roster').querySelectorAll('[data-inc]').forEach(el => el.addEventListener('click', () => { roster[+el.dataset.inc].count++; renderRoster(); }));
+    $('roster').querySelectorAll('[data-dec]').forEach(el => el.addEventListener('click', () => { const e = roster[+el.dataset.dec]; e.count = Math.max(1, e.count - 1); renderRoster(); }));
+    $('roster').querySelectorAll('[data-del]').forEach(el => el.addEventListener('click', () => { roster.splice(+el.dataset.del, 1); renderRoster(); }));
+    $('roster').querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => { const e = roster[+el.dataset.open]; e._open = !e._open; renderRoster(); }));
+    $('roster').querySelectorAll('.switches input').forEach(el => el.addEventListener('change', () => {
+      const e = roster[+el.dataset.i], k = el.dataset.k, t = el.dataset.t;
+      const def = defaultsFor(e.kind)[k];
+      let v;
+      if (t === 'bool') v = el.checked;
+      else if (t === 'number') { v = Number(el.value); if (Number.isNaN(v)) { el.value = def; return; } }
+      else v = el.value;
+      if (v === def) delete e.set[k]; else e.set[k] = v;
+      renderRoster();
+    }));
+    save(); updateEstimate();
+  }
+
+  function renderCatalog() {
+    const g = CATALOG.groups.find(x => x.group === $('groupSel').value) || CATALOG.groups[0];
+    $('catalog').innerHTML = g.bots.map(b => `<div class="cbot"><div><div class="n">${esc(b.name)}</div><div class="d">${esc(b.description)}</div></div><button class="btn btn-sm" data-add="${esc(b.name)}">+</button></div>`).join('');
+    $('catalog').querySelectorAll('[data-add]').forEach(el => el.addEventListener('click', () => addEntry({ kind: 'opponent', name: el.dataset.add, label: el.dataset.add })));
+  }
+
+  const PRESETS = {
+    plans: () => [
+      { kind: 'spicebot', label: 'SpiceBot' },
+      { kind: 'opponent', name: 'claude_plan', label: 'Planul Claude' },
+      { kind: 'opponent', name: 'gemini_plan', label: 'Planul Gemini' },
+      { kind: 'opponent', name: 'reference_fixed', label: 'Botul de referință (reparat)', count: 3 },
+      { kind: 'opponent', name: 'monopolist', label: 'Monopolist' },
+      { kind: 'opponent', name: 'shark', label: 'Shark' },
+    ],
+    strong: () => [
+      { kind: 'spicebot', label: 'SpiceBot' },
+      ...['kelly_bidder', 'minimax_regret', 'zone_diversifier', 'supply_ladder', 'scoreboard_gambler', 'tit_for_tat', 'bandit_pricer', 'pid_controller',
+          'monopolist', 'gemini_plan', 'shark', 'price_warrior', 'supply_baron', 'lookahead_optimizer', 'zone_average_follower',
+          'monte_carlo_planner', 'market_controller', 'leader_hunter', 'bayesian_estimator'].map(n => ({ kind: 'opponent', name: n, label: n })),
+    ],
+    crowded: () => [
+      { kind: 'spicebot', label: 'SpiceBot' },
+      { kind: 'opponent', name: 'shark', label: 'Shark', count: 6 },
+      { kind: 'opponent', name: 'kelly_bidder', label: 'Kelly', count: 6 },
+      { kind: 'opponent', name: 'scoreboard_gambler', label: 'Gambler', count: 5 },
+      { kind: 'opponent', name: 'monopolist', label: 'Monopolist', count: 4 },
+    ],
+    variants: () => [
+      { kind: 'spicebot', label: 'SpiceBot' },
+      { kind: 'spicebot', label: 'SpiceBot fără rulare', set: { roll_contracts: false } },
+      { kind: 'spicebot', label: 'SpiceBot fără preț pt. rating', set: { rating_weight: 0 } },
+      { kind: 'spicebot', label: 'SpiceBot plafon 0.5', set: { value_bid_share: 0.5 } },
+      { kind: 'baseline', label: 'Strategia de bază' },
+      { kind: 'opponent', name: 'kelly_bidder', label: 'kelly_bidder', count: 2 },
+      { kind: 'opponent', name: 'monopolist', label: 'monopolist', count: 2 },
+      { kind: 'opponent', name: 'gemini_plan', label: 'gemini_plan', count: 2 },
+      { kind: 'opponent', name: 'minimax_regret', label: 'minimax_regret', count: 2 },
+    ],
+    mirror: () => [
+      { kind: 'spicebot', label: 'SpiceBot' },
+      { kind: 'spicebot', label: 'Copie SpiceBot', count: 7 },
+    ],
+  };
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    roster = PRESETS[b.dataset.preset]().map(e => ({ count: 1, set: {}, ...e, _open: false }));
+    renderRoster();
+  }));
+  $('addSpice').addEventListener('click', () => addEntry({ kind: 'spicebot', label: `SpiceBot v${roster.filter(e => e.kind === 'spicebot').length + 1}`, _open: true }));
+  $('addBaseline').addEventListener('click', () => addEntry({ kind: 'baseline', label: 'Strategia de bază' }));
+
+  /* ---------------------------------------------------------------- params */
+  const PARAM_KEYS = ['map', 'playingTicks', 'auctionStrategy', 'auctionMaxStoresPerTeam', 'startingBalance', 'auctionRoundDurationSeconds', 'tickIntervalMs', 'announceLength',
+    'storesPerPlayer', 'populationPerPlayer', 'supplierCount', 'basePriceFactor', 'contractCancelPenaltyPercent', 'maxContractDurationFraction', 'demandPerCustomer',
+    'demandElasticityK', 'fulfillmentTarget', 'initialRating', 'fulfillmentRewardScale', 'stockoutPenaltyScale', 'ratingDeltaScale'];
+  function writeParams() {
+    for (const k of PARAM_KEYS) {
+      const el = $('p_' + k); if (!el) continue;
+      if (el.type === 'checkbox') el.checked = !!params[k]; else el.value = params[k];
+    }
+    document.querySelectorAll('.gen-only').forEach(e => e.classList.toggle('hidden', params.map !== 'generated'));
+  }
+  function readParams() {
+    for (const k of PARAM_KEYS) {
+      const el = $('p_' + k); if (!el) continue;
+      if (el.type === 'checkbox') params[k] = el.checked;
+      else if (el.tagName === 'SELECT') params[k] = el.value;
+      else params[k] = Number(el.value);
+    }
+    document.querySelectorAll('.gen-only').forEach(e => e.classList.toggle('hidden', params.map !== 'generated'));
+    save(); updateEstimate();
+  }
+  PARAM_KEYS.forEach(k => { const el = $('p_' + k); if (el) el.addEventListener('change', readParams); });
+  const PP = {
+    local: () => ({ ...CATALOG.params }),
+    long: () => ({ ...CATALOG.params, playingTicks: 300 }),
+    misbelief: () => ({ ...CATALOG.params, demandElasticityK: 2.0, demandPerCustomer: 1.1, contractCancelPenaltyPercent: 35 }),
+  };
+  document.querySelectorAll('[data-pp]').forEach(b => b.addEventListener('click', () => { params = PP[b.dataset.pp](); writeParams(); readParams(); }));
+
+  function updateEstimate() {
+    if (!CATALOG) return;
+    const teams = roster.reduce((a, e) => a + (e.count || 1), 0);
+    const stores = params.map === 'default' ? 24 : Math.round(teams * (params.storesPerPlayer || 3));
+    const sec = stores * ((params.auctionRoundDurationSeconds || 2) + 0.4) + (params.playingTicks || 50) * (params.tickIntervalMs || 500) / 1000 + 10;
+    const rounds = Number($('l_rounds').value || 1);
+    $('liveEstimate').textContent = `≈ ${Math.ceil(sec * rounds / 60)} min (${stores} runde de licitație + ${params.playingTicks} tick-uri, × ${rounds})`;
+    const warn = [];
+    if (params.map === 'default' && teams > 12) warn.push(`Harta Default are 24 de magazine: cu ${teams} echipe și max. ${params.auctionMaxStoresPerTeam}/echipă unele rămân fără magazin (DNQ).`);
+    if (mode === 'live' && teams > 30) warn.push('Meciul real acceptă cel mult 30 de echipe.');
+    if (mode === 'live' && params.tickIntervalMs < 1000 && teams > 12) warn.push('Cu multe procese pe același laptop, tick-uri sub 1.000 ms pot face boții să rateze ferestre de decizie.');
+    $('runHint').textContent = '';
+    $('configErr').innerHTML = warn.map(w => `<div class="warn">${esc(w)}</div>`).join('');
+  }
+  $('l_rounds').addEventListener('change', updateEstimate);
+
+  function save() {
+    localStorage.setItem('arena', JSON.stringify({ roster: roster.map(({ _open, ...e }) => e), params, games: $('s_games').value, series: $('s_series').value, rounds: $('l_rounds').value }));
+  }
+
+  /* ---------------------------------------------------------------- run */
+  const cleanRoster = () => roster.map(({ _open, ...e }) => e);
+  $('runBtn').addEventListener('click', async () => {
+    readParams();
+    $('configErr').innerHTML = '';
+    viewing = null;
+    try {
+      if (mode === 'campaign') {
+        const base = cleanRoster().filter(e => e.kind === 'spicebot' || e.kind === 'baseline');
+        if (!base.length) throw new Error('Adaugă cel puțin o echipă SpiceBot în „Echipe”.');
+        const chosen = SETUPS.filter(x => x.on).map(x => ({ name: x.name, roster: [...base, ...x.roster] }));
+        await api('/api/campaign/start', { setups: chosen, params, parallel: +$('c_parallel').value, repeats: +$('c_repeats').value, rounds: +$('c_rounds').value, heap_mb: +$('c_heap').value });
+      } else if (mode === 'sim') {
+        await api('/api/sim/start', { roster: cleanRoster(), params, games: +$('s_games').value, series_len: +$('s_series').value, seed: $('s_seed').value || undefined });
+      } else {
+        await api('/api/live/start', { roster: cleanRoster(), params, rounds: +$('l_rounds').value });
+      }
+      poll();
+    } catch (e) { $('configErr').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  });
+  $('stopBtn').addEventListener('click', () => api(mode === 'sim' ? '/api/sim/stop' : mode === 'campaign' ? '/api/campaign/stop' : '/api/live/stop', {}).catch(() => {}));
+
+  /* ---------------------------------------------------------------- server */
+  async function refreshServer() {
+    try {
+      const s = await api('/api/server');
+      const b = $('srvBadge');
+      if (s.starting) { b.textContent = 'pornește…'; b.className = 'badge b-amber'; }
+      else if (s.running) { b.textContent = s.managed ? 'pornit (de arenă)' : 'pornit'; b.className = 'badge b-green'; }
+      else { b.textContent = s.jar ? 'oprit' : 'lipsește jar-ul'; b.className = 'badge b-red'; }
+      b.title = s.error || s.url;
+      $('srvStop').disabled = !s.managed;
+    } catch (_) { /* arena backend down */ }
+  }
+  $('srvStart').addEventListener('click', () => api('/api/server/start', {}).then(refreshServer));
+  $('srvStop').addEventListener('click', () => api('/api/server/stop', {}).then(refreshServer));
+
+  /* ---------------------------------------------------------------- sim results */
+  function isSpiceEntry(label, rosterList) {
+    const e = (rosterList || []).find(x => (x.label || x.name) === label);
+    return e && (e.kind === 'spicebot' || e.kind === 'baseline');
+  }
+  let simSort = { key: 'rank', dir: 1 };
+  function renderSim(st) {
+    if (!st) { $('simStatus').textContent = 'niciun turneu'; return; }
+    const s = st.summary;
+    const lbl = { running: 'rulează', done: 'gata', error: 'eroare', cancelled: 'oprit' }[st.status] || st.status;
+    $('simStatus').textContent = `${lbl} · ${st.done}/${st.games} jocuri · ${st.elapsed_s} s${viewing ? ' · din istoric' : ''}`;
+    $('simStatus').className = 'badge ' + (st.status === 'done' ? 'b-green' : st.status === 'error' ? 'b-red' : 'b-cyan');
+    $('simProg').style.transform = `scaleX(${st.done / st.games})`;
+    $('simErr').innerHTML = st.error ? `<div class="err">${esc(st.error)}</div>` : (s && s.games_failed ? `<div class="err">${s.games_failed} jocuri au eșuat (vezi lista de jocuri)</div>` : '');
+    if (!s) return;
+    const spice = s.entries.find(e => isSpiceEntry(e.entry, st.roster) && (st.roster.find(r => (r.label || r.name) === e.entry) || {}).kind === 'spicebot') || null;
+    const p = st.params || {};
+    $('simKpis').innerHTML = [
+      ['Echipe / joc', s.teams], ['Jocuri reușite', s.games_ok], ['Hartă', s.map ? `${s.map.stores} mag. · ${s.map.zones} zone` : '—'],
+      ['Tick-uri', p.playingTicks], ['SpiceBot: rang mediu', spice ? num(spice.rank, 1) : '—'], ['SpiceBot: top 7', spice ? pct(spice.top7) : '—'],
+    ].map(([l, v]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${esc(v)}</div></div>`).join('');
+
+    const cols = [
+      ['entry', 'Bot'], ['games', 'Jocuri'], ['rank', 'Rang'], ['win', 'Loc 1'], ['top3', 'Top 3'], ['top7', 'Top 7'], ['dnq', 'DNQ'],
+      ['nw', 'Avere/buget'], ['nw_worst', 'Cel mai slab'], ['stores', 'Magazine'], ['paid', 'Plătit'], ['waste', 'Risipă'], ['rejected', 'Respinse/joc'], ['errors', 'Erori'],
+    ];
+    const rows = [...s.entries].sort((a, b) => {
+      const k = simSort.key; const va = a[k], vb = b[k];
+      return (typeof va === 'string' ? va.localeCompare(vb) : va - vb) * simSort.dir;
+    });
+    const f = (k, v, e) => {
+      if (['win', 'top3', 'top7', 'dnq', 'paid', 'waste'].includes(k)) return pct(v);
+      if (k === 'nw') return `${num(v, 2)} <span class="muted">±${num(e.nw_ci, 2)}</span>`;
+      if (['rank', 'nw_worst', 'stores', 'rejected'].includes(k)) return num(v, k === 'rank' || k === 'stores' || k === 'rejected' ? 1 : 2);
+      return esc(v);
+    };
+    $('simTable').innerHTML = `<tr>${cols.map(([k, t]) => `<th data-k="${k}">${t}${simSort.key === k ? (simSort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr>` +
+      rows.map(e => `<tr class="${isSpiceEntry(e.entry, st.roster) ? 'spice' : ''}">${cols.map(([k]) => `<td class="${k === 'entry' ? '' : 'n'}">${f(k, e[k], e)}</td>`).join('')}</tr>`).join('');
+    $('simTable').querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
+      simSort = { key: th.dataset.k, dir: simSort.key === th.dataset.k ? -simSort.dir : (['entry', 'rank', 'dnq', 'waste', 'rejected', 'errors', 'paid'].includes(th.dataset.k) ? 1 : -1) };
+      renderSim(st);
+    }));
+    drawSimChart(s.entries, st.roster);
+
+    $('seriesLen').textContent = s.series_len;
+    $('seriesTable').innerHTML = s.series.length
+      ? `<tr><th>Bot</th><th>Serii</th><th>Rang mediu</th><th>Câștigate</th><th>Top 7</th><th>Cu un DNQ</th></tr>` +
+        s.series.map(r => `<tr class="${isSpiceEntry(r.entry, st.roster) ? 'spice' : ''}"><td>${esc(r.entry)}</td><td class="n">${r.series}</td><td class="n">${num(r.rank, 1)}</td><td class="n">${pct(r.win)}</td><td class="n">${pct(r.top7)}</td><td class="n">${pct(r.with_dnq)}</td></tr>`).join('')
+      : `<tr><td class="muted">Nicio serie completă încă (o serie = ${s.series_len} jocuri).</td></tr>`;
+
+    $('gamesList').innerHTML = s.games.slice(0, 200).map(g => g.error
+      ? `<div class="err">Joc ${g.index}: ${esc(g.error)}</div>`
+      : `<div style="margin:6px 0;"><span class="mono">#${g.index} (seria ${g.series})</span> · ${g.rows.slice(0, 8).map(r => `${r.rank}. ${esc(r.team)} ${num(r.nw, 2)}×${r.dnq ? ' <span class="badge b-red">DNQ</span>' : ''}`).join(' · ')}</div>`).join('');
+  }
+
+  function drawSimChart(entries, rosterList) {
+    const svg = $('simChart');
+    const W = 900, rowH = 24, padL = 210, padR = 90, H = entries.length * rowH + 30;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', Math.min(560, H));
+    const maxRank = Math.max(...entries.map(e => e.rank), 1);
+    const maxNw = Math.max(...entries.map(e => e.nw_best), 0.1);
+    const mid = padL + (W - padL - padR) * 0.42;
+    const rankW = mid - padL - 10, nwW = W - padR - mid - 10;
+    let out = `<text x="${padL}" y="14" fill="#98a2b3" font-size="11" font-family="Consolas">rang mediu</text><text x="${mid + 10}" y="14" fill="#98a2b3" font-size="11" font-family="Consolas">avere netă / buget (slab · median · bun)</text>`;
+    [...entries].sort((a, b) => a.rank - b.rank).forEach((e, i) => {
+      const y = 24 + i * rowH; const sp = isSpiceEntry(e.entry, rosterList);
+      const c = sp ? '#b9a3f5' : '#ffad62';
+      const rw = Math.max(2, rankW * e.rank / maxRank);
+      const x = v => mid + 10 + nwW * v / maxNw;
+      out += `<text x="${padL - 8}" y="${y + 14}" fill="${sp ? '#b9a3f5' : '#eef1f6'}" font-size="12" text-anchor="end" font-family="Segoe UI">${esc(e.entry)}</text>
+        <rect x="${padL}" y="${y + 4}" width="${rw}" height="14" rx="3" fill="${c}" opacity="0.85"/>
+        <text x="${padL + rw + 4}" y="${y + 15}" fill="#98a2b3" font-size="10.5" font-family="Consolas">${num(e.rank, 1)}</text>
+        <line x1="${x(e.nw_worst)}" y1="${y + 11}" x2="${x(e.nw_best)}" y2="${y + 11}" stroke="${c}" stroke-width="1.5" opacity="0.6"/>
+        <circle cx="${x(e.nw_median)}" cy="${y + 11}" r="4.5" fill="${c}"/>
+        <rect x="${x(e.nw) - 1}" y="${y + 4}" width="2" height="14" fill="#eef1f6"/>
+        <text x="${W - padR + 6}" y="${y + 15}" fill="#98a2b3" font-size="10.5" font-family="Consolas">${num(e.nw, 2)}×</text>`;
+    });
+    svg.innerHTML = out;
+  }
+
+  /* ---------------------------------------------------------------- live results */
+  function renderLive(st) {
+    if (!st) { $('liveStatus').textContent = 'niciun meci'; return; }
+    const lbl = { starting: 'pregătire', server: 'pornește serverul', lobby: 'lobby', auction: 'licitație', playing: 'joc', done: 'gata', error: 'eroare', stopped: 'oprit' }[st.status] || st.status;
+    $('liveStatus').textContent = `${lbl}${viewing ? ' · din istoric' : ''}`;
+    $('liveStatus').className = 'badge ' + (st.status === 'done' ? 'b-green' : st.status === 'error' ? 'b-red' : 'b-cyan');
+    const p = st.params || {};
+    $('liveKpis').innerHTML = [
+      ['Runda', `${st.round}/${st.rounds}`], ['Faza', st.phase], ['Tick', `${st.tick}/${p.playingTicks || '?'}`],
+      ['Hartă', st.map ? `${st.map.stores ?? 24} mag.` : '—'], ['Timp', `${Math.round(st.elapsed_s)} s`], ['Joc (server)', st.game_id ?? '—'],
+    ].map(([l, v]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${esc(v)}</div></div>`).join('');
+
+    const spiceTeams = new Set((st.seats || []).filter(s => isSpiceEntry(s.entry, st.roster)).map(s => s.name));
+    const live = st.standings || [];
+    $('liveTable').innerHTML = `<tr><th>#</th><th>Echipă</th><th>Bot</th><th>Avere netă</th><th>Cash</th><th>Venit</th><th>Magazine</th><th>Clasif.</th><th>SSE</th></tr>` +
+      (live.length ? live.map((r, i) => `<tr class="${spiceTeams.has(r.team) ? 'spice' : ''}"><td class="n">${i + 1}</td><td>${esc(r.display)}</td><td class="muted">${esc(r.entry)}</td><td class="n">${num(r.score)}</td><td class="n">${num(r.balance)}</td><td class="n">${num(r.revenue)}</td><td class="n">${r.stores}</td><td>${r.classification ? `<span class="badge b-red">${esc(r.classification)}</span>` : ''}</td><td>${r.connected ? '🟢' : '⚪'}</td></tr>`).join('')
+        : `<tr><td colspan="9" class="muted">Așteaptă începerea meciului…</td></tr>`);
+    drawLiveChart(st, spiceTeams);
+    $('liveLog').textContent = (st.log || []).join('\n');
+    $('liveLog').scrollTop = 1e9;
+    $('liveErr').innerHTML = st.error ? `<div class="err">${esc(st.error)}</div>` : '';
+
+    let html = '';
+    (st.round_results || []).forEach(rr => {
+      html += `<h3>Runda ${rr.round} — rezultat final (jocul ${rr.game_id})</h3><div class="tbl-wrap"><table><tr><th>Loc</th><th>Echipă</th><th>Bot</th><th>Scor</th><th>Cash</th><th>Stoc</th><th>Rambursări</th><th>Magazine</th><th>Respinse</th><th>Termene ratate</th></tr>` +
+        rr.standings.map(r => { const sm = (rr.summaries || {})[r.team] || {}; return `<tr class="${spiceTeams.has(r.team) ? 'spice' : ''}"><td class="n">${r.rank}</td><td>${esc(r.display)}</td><td class="muted">${esc(r.entry)}</td><td class="n">${num(r.score)}</td><td class="n">${num(r.balance)}</td><td class="n">${num(r.inventory)}</td><td class="n">${num(r.refunds)}</td><td class="n">${r.stores}${r.stores ? '' : ' <span class="badge b-red">DNQ</span>'}</td><td class="n">${sm.actions_rejected ?? '—'}</td><td class="n">${sm.deadlines_missed ?? '—'}</td></tr>`; }).join('') + '</table></div>';
+    });
+    if (st.combined && st.combined.standings) {
+      const byName = Object.fromEntries((st.seats || []).map(s => [s.name, s]));
+      html += `<h3>Clasament combinat (calculat de server: întâi clasificarea, apoi totalul)</h3><div class="tbl-wrap"><table><tr><th>Loc</th><th>Echipă</th>${st.combined.rounds.map((_, i) => `<th>R${i + 1}</th>`).join('')}<th>Total</th><th>Clasif.</th></tr>` +
+        st.combined.standings.filter(r => byName[r.teamName]).map((r, i) => `<tr class="${spiceTeams.has(r.teamName) ? 'spice' : ''}"><td class="n">${i + 1}</td><td>${esc(byName[r.teamName].team)}</td>${r.roundScores.map(x => `<td class="n">${x.score == null ? '—' : num(x.score)}${x.classificationStatus ? ` <span class="badge b-red">${esc(x.classificationStatus)}</span>` : ''}</td>`).join('')}<td class="n">${num(r.overallScore)}</td><td>${r.classificationStatus ? `<span class="badge b-red">${esc(r.classificationStatus)}</span>` : ''}</td></tr>`).join('') + '</table></div>';
+    }
+    $('liveRounds').innerHTML = html;
+  }
+
+  function drawLiveChart(st, spiceTeams) {
+    const svg = $('liveChart');
+    const W = 900, H = 260, padL = 64, padR = 12, padT = 10, padB = 24;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    let hist = st.history || {};
+    if (!Object.keys(hist).length && st.round_results && st.round_results.length) hist = st.round_results[st.round_results.length - 1].history || {};
+    const teams = Object.keys(hist);
+    if (!teams.length) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" fill="#98a2b3" text-anchor="middle" font-size="13">Graficul apare în faza PLAYING</text>`; $('liveLegend').innerHTML = ''; return; }
+    const pts = teams.flatMap(t => hist[t]);
+    const maxT = Math.max(...pts.map(p => p[0]), (st.params || {}).playingTicks || 1);
+    const ys = pts.map(p => p[1]);
+    const minY = Math.min(...ys) * 0.97, maxY = Math.max(...ys) * 1.03 || 1;
+    const x = t => padL + (W - padL - padR) * t / maxT;
+    const y = v => padT + (H - padT - padB) * (1 - (v - minY) / (maxY - minY || 1));
+    let out = [0, 0.25, 0.5, 0.75, 1].map(f => { const v = minY + (maxY - minY) * f; return `<line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,0.07)"/><text x="4" y="${y(v) + 4}" fill="#98a2b3" font-size="10" font-family="Consolas">${num(v / 1000, 0)}k</text>`; }).join('');
+    const byName = Object.fromEntries((st.seats || []).map(s => [s.name, s]));
+    teams.forEach((t, i) => {
+      const c = spiceTeams.has(t) ? '#b9a3f5' : COLORS[(i + 1) % COLORS.length];
+      const d = hist[t].map((p, j) => `${j ? 'L' : 'M'}${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(' ');
+      out += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${spiceTeams.has(t) ? 3 : 1.6}" opacity="${spiceTeams.has(t) ? 1 : 0.85}"/>`;
+    });
+    out += `<text x="${padL}" y="${H - 6}" fill="#98a2b3" font-size="10" font-family="Consolas">tick 0</text><text x="${W - padR - 50}" y="${H - 6}" fill="#98a2b3" font-size="10" font-family="Consolas">tick ${maxT}</text>`;
+    svg.innerHTML = out;
+    $('liveLegend').innerHTML = teams.map((t, i) => `<span><i style="background:${spiceTeams.has(t) ? '#b9a3f5' : COLORS[(i + 1) % COLORS.length]}"></i>${esc((byName[t] || {}).team || t)}</span>`).join('');
+  }
+
+  /* ---------------------------------------------------------------- campaign */
+  const o = (n, c = 1) => ({ kind: 'opponent', name: n, label: n, count: c });
+  const DEFAULT_SETUPS = [
+    { name: 'Planurile (Claude, Gemini, referință)', on: true, roster: [o('claude_plan'), o('gemini_plan'), o('reference_fixed', 3), o('monopolist')] },
+    { name: 'Toți provocatorii', on: true, roster: [o('claude_plan'), o('gemini_plan'), o('shark'), o('monopolist'), o('price_warrior'), o('supply_baron')] },
+    { name: 'Monopoliști', on: true, roster: [o('monopolist', 4), o('kelly_bidder', 2)] },
+    { name: 'Licitatori agresivi', on: true, roster: [o('shark', 3), o('kelly_bidder', 2), o('scoreboard_gambler', 2)] },
+    { name: 'Războiul prețurilor', on: true, roster: [o('price_warrior', 3), o('tit_for_tat', 2), o('supply_baron', 2)] },
+    { name: 'Adversarii de evaluare (8)', on: false, roster: ['kelly_bidder', 'minimax_regret', 'pid_controller', 'bandit_pricer', 'zone_diversifier', 'supply_ladder', 'tit_for_tat', 'scoreboard_gambler'].map(n => o(n)) },
+    { name: 'Câmp de concurs (19 adversari)', on: false, roster: ['kelly_bidder', 'minimax_regret', 'zone_diversifier', 'supply_ladder', 'scoreboard_gambler', 'tit_for_tat', 'monopolist', 'gemini_plan', 'claude_plan', 'shark', 'price_warrior', 'supply_baron', 'lookahead_optimizer', 'zone_average_follower', 'market_controller', 'leader_hunter', 'reference_fixed', 'reference_naive', 'rating_builder'].map(n => o(n)) },
+    { name: 'Piață aglomerată (mai multe echipe decât magazine)', on: false, roster: [o('shark', 8), o('kelly_bidder', 8), o('monopolist', 8), o('scoreboard_gambler', 5)] },
+  ];
+  let SETUPS = JSON.parse(localStorage.getItem('arenaSetups') || 'null') || DEFAULT_SETUPS;
+  const saveSetups = () => localStorage.setItem('arenaSetups', JSON.stringify(SETUPS));
+
+  function renderSetups() {
+    const base = roster.filter(e => e.kind === 'spicebot' || e.kind === 'baseline').reduce((a, e) => a + (e.count || 1), 0);
+    $('setupList').innerHTML = SETUPS.map((st, i) => {
+      const teams = base + st.roster.reduce((a, e) => a + (e.count || 1), 0);
+      return `<div class="cbot"><label style="display:grid; grid-template-columns:18px 1fr; gap:10px; align-items:start; cursor:pointer;"><input type="checkbox" data-on="${i}" ${st.on ? 'checked' : ''} style="margin-top:3px;"/>
+        <span><span class="n">${esc(st.name)}</span> <span class="badge ${teams > 30 ? 'b-red' : 'b-cyan'}">${teams} echipe</span><br/><span class="d">${st.roster.map(e => `${esc(e.name)}${e.count > 1 ? ` ×${e.count}` : ''}`).join(', ')}</span></span></label>
+        <button class="btn btn-sm btn-danger" data-delsetup="${i}">×</button></div>`;
+    }).join('') + `<div class="row"><button class="btn btn-sm" id="resetSetups">↺ Setup-urile implicite</button></div>`;
+    $('setupList').querySelectorAll('[data-on]').forEach(el => el.addEventListener('change', () => { SETUPS[+el.dataset.on].on = el.checked; saveSetups(); renderSetups(); }));
+    $('setupList').querySelectorAll('[data-delsetup]').forEach(el => el.addEventListener('click', () => { SETUPS.splice(+el.dataset.delsetup, 1); saveSetups(); renderSetups(); }));
+    $('resetSetups').addEventListener('click', () => { SETUPS = JSON.parse(JSON.stringify(DEFAULT_SETUPS)); saveSetups(); renderSetups(); });
+    const n = SETUPS.filter(x => x.on).length;
+    $('setupCount').textContent = `${n} alese`;
+    const par = +$('c_parallel').value || 1, reps = +$('c_repeats').value || 1, rounds = +$('c_rounds').value || 1;
+    const stores = params.map === 'default' ? 24 : 30;
+    const perMatch = rounds * (stores * ((params.auctionRoundDurationSeconds || 2) + 0.4) + (params.playingTicks || 50) * (params.tickIntervalMs || 1000) / 1000 + 15);
+    const waves = Math.ceil(n * reps / par);
+    $('campEstimate').textContent = `${n * reps} meciuri × ${rounds} runde, câte ${par} deodată → ≈ ${Math.ceil(waves * perMatch / 60 + 1)} min. RAM estimat: ≈ ${(par * 0.45 + par * 8 * 0.05).toFixed(1)} GB.`;
+  }
+  $('addSetup').addEventListener('click', () => {
+    const opp = cleanRoster().filter(e => e.kind === 'opponent');
+    if (!opp.length) { $('configErr').innerHTML = '<div class="err">Adaugă întâi adversari în „Echipe”.</div>'; return; }
+    SETUPS.push({ name: $('newSetupName').value.trim() || `Setup ${SETUPS.length + 1}`, on: true, roster: opp });
+    $('newSetupName').value = ''; saveSetups(); renderSetups();
+  });
+  ['c_parallel', 'c_repeats', 'c_rounds'].forEach(id => $(id).addEventListener('change', renderSetups));
+
+  function renderCampaign(st) {
+    if (!st) { $('campStatus').textContent = 'nicio campanie'; return; }
+    const lbl = { starting: 'pregătire', servers: 'pornesc serverele', running: 'rulează', done: 'gata', error: 'eroare', stopped: 'oprită' }[st.status] || st.status;
+    const sm = st.summary || {};
+    $('campStatus').textContent = `${lbl} · ${sm.matches_done || 0}/${sm.matches_total || 0} meciuri · ${Math.round(st.elapsed_s)} s${viewing ? ' · din istoric' : ''}`;
+    $('campStatus').className = 'badge ' + (st.status === 'done' ? 'b-green' : st.status === 'error' ? 'b-red' : 'b-cyan');
+    $('campProg').style.transform = `scaleX(${(sm.matches_done || 0) / Math.max(1, sm.matches_total || 1)})`;
+    const up = (st.servers || []).filter(x => x.running).length;
+    const p = st.params || {};
+    $('campKpis').innerHTML = [
+      ['Servere active', `${up}/${(st.servers || []).length}`], ['Meciuri gata', `${sm.matches_done || 0}/${sm.matches_total || 0}`],
+      ['Runde / meci', st.rounds], ['Tick-uri', `${p.playingTicks} × ${p.tickIntervalMs} ms`],
+    ].map(([l, v]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${esc(v)}</div></div>`).join('');
+    const head = `<tr><th>{k}</th><th>Meciuri</th><th>Loc 1</th><th>Top 3</th><th>Loc mediu</th><th>Percentilă</th><th>Față de cel mai bun rival</th><th>DNQ</th><th>Termene ratate</th><th>Respinse</th></tr>`;
+    const row = (name, r) => `<tr class="spice"><td>${esc(name)}</td><td class="n">${r.matches}</td><td class="n">${pct(r.win)}</td><td class="n">${pct(r.top3)}</td><td class="n">${num(r.rank, 1)}</td><td class="n">${pct(r.percentile)}</td><td class="n">${r.vs_best_rival == null ? '—' : `${num(r.vs_best_rival * 100, 0)}%`}</td><td class="n">${pct(r.dnq)}</td><td class="n">${r.deadlines_missed}</td><td class="n">${r.actions_rejected}</td></tr>`;
+    $('campEntries').innerHTML = head.replace('{k}', 'Variantă') + ((sm.entries || []).map(r => row(r.entry, r)).join('') || '<tr><td colspan="10" class="muted">Încă niciun meci terminat.</td></tr>');
+    $('campSetups').innerHTML = head.replace('{k}', 'Setup') + ((sm.setups || []).map(r => row(r.setup, r)).join('') || '<tr><td colspan="10" class="muted">—</td></tr>');
+    $('campBeaten').innerHTML = (sm.beaten_by || []).length ? sm.beaten_by.map(([n, c]) => `<span class="badge b-amber" style="margin:2px;">${esc(n)} × ${c}</span>`).join(' ') : 'nimeni încă';
+    $('campMatches').innerHTML = (st.matches || []).map(m => {
+      const r = m.result;
+      let body = '';
+      if (m.live) body = `<div class="muted">runda ${m.live.round}/${m.live.rounds} · ${esc(m.live.phase)} · tick ${m.live.tick} · ${m.live.elapsed_s} s · ${(m.live.top || []).map(t => `${esc(t.display)} ${num(t.score)}`).join(' · ')}</div>`;
+      else if (r && r.table && r.table.length) body = `<div class="tbl-wrap" style="margin-top:6px;"><table><tr><th>Loc</th><th>Echipă</th>${(r.table[0].rounds || []).map((_, i) => `<th>R${i + 1}</th>`).join('')}<th>Total</th><th>Clasif.</th></tr>${r.table.map(t => `<tr class="${t.kind === 'spicebot' ? 'spice' : ''}"><td class="n">${t.rank}</td><td>${esc(t.team)}</td>${(t.rounds || []).map(x => `<td class="n">${x == null ? '—' : num(x)}</td>`).join('')}<td class="n">${num(t.total)}</td><td>${t.classification ? `<span class="badge b-red">${esc(t.classification)}</span>` : ''}</td></tr>`).join('')}</table></div>`;
+      else if (r && r.error) body = `<div class="err">${esc(r.error)}</div>`;
+      const sp = r && r.spice && r.spice[0];
+      return `<details class="rrow" ${m.live ? 'open' : ''}><summary style="margin:0; color:var(--text);"><span class="mono">${esc(m.key)}</span> · <strong>${esc(m.name)}</strong> #${m.repeat} · <span class="badge b-cyan">${esc(m.status)}</span>${m.port ? ` <span class="muted">port ${m.port}</span>` : ''}${sp ? ` · SpiceBot <strong>locul ${sp.rank}/${r.teams}</strong>` : ''}${r && r.winner ? ` · câștigă ${esc(r.winner)}` : ''}</summary>${body}</details>`;
+    }).join('');
+    $('campLog').textContent = (st.log || []).join('\n'); $('campLog').scrollTop = 1e9;
+    $('campErr').innerHTML = st.error ? `<div class="err">${esc(st.error)}</div>` : '';
+  }
+
+  /* ---------------------------------------------------------------- polling */
+  let pollTimer = null;
+  async function poll() {
+    clearTimeout(pollTimer);
+    if (viewing) return;
+    try {
+      if (mode === 'sim') { const st = await api('/api/sim'); renderSim(st); if (st && st.status === 'running') { pollTimer = setTimeout(poll, 700); return; } }
+      else if (mode === 'campaign') { const st = await api('/api/campaign'); renderCampaign(st); if (st && !['done', 'error', 'stopped'].includes(st.status)) { pollTimer = setTimeout(poll, 1500); return; } }
+      else if (mode === 'live') { const st = await api('/api/live'); renderLive(st); if (st && !['done', 'error', 'stopped'].includes(st.status)) { pollTimer = setTimeout(poll, 800); return; } }
+    } catch (_) { /* ignore */ }
+    pollTimer = setTimeout(poll, 3000);
+  }
+
+  /* ---------------------------------------------------------------- history */
+  async function loadHistory() {
+    const items = await api('/api/history').catch(() => []);
+    $('histList').innerHTML = items.length ? items.map(i => `<div class="hist-item" data-file="${esc(i.file)}" data-mode="${i.mode}"><span><span class="badge ${i.mode === 'sim' ? 'b-cyan' : i.mode === 'campaign' ? 'b-green' : 'b-violet'}">${i.mode === 'sim' ? 'turneu' : i.mode === 'campaign' ? 'campanie' : 'meci real'}</span> <span class="mono">${esc(i.id)}</span></span><span class="muted">${new Date(i.mtime * 1000).toLocaleString('ro-RO')}</span></div>`).join('') : '<div class="muted">Nimic încă.</div>';
+    $('histList').querySelectorAll('.hist-item').forEach(el => el.addEventListener('click', async () => {
+      const rep = await api('/api/report?file=' + encodeURIComponent(el.dataset.file));
+      setMode(el.dataset.mode);
+      viewing = rep;
+      if (el.dataset.mode === 'sim') renderSim(rep); else if (el.dataset.mode === 'campaign') renderCampaign(rep); else renderLive(rep);
+    }));
+  }
+  $('histRefresh').addEventListener('click', loadHistory);
+
+  /* ---------------------------------------------------------------- boot */
+  (async function boot() {
+    CATALOG = await api('/api/catalog');
+    $('groupSel').innerHTML = CATALOG.groups.map(g => `<option value="${g.group}">${esc(g.label)} (${g.bots.length})</option>`).join('');
+    $('groupSel').addEventListener('change', renderCatalog);
+    renderCatalog();
+    const saved = JSON.parse(localStorage.getItem('arena') || 'null');
+    params = { ...CATALOG.params, ...(saved && saved.params ? saved.params : {}) };
+    roster = (saved && saved.roster && saved.roster.length ? saved.roster : PRESETS.plans()).map(e => ({ count: 1, set: {}, ...e, _open: false }));
+    if (saved) { if (saved.games) $('s_games').value = saved.games; if (saved.series) $('s_series').value = saved.series; if (saved.rounds) $('l_rounds').value = saved.rounds; }
+    writeParams();
+    renderRoster();
+    const wanted = location.hash.slice(1);
+    setMode(['sim', 'live', 'campaign', 'history'].includes(wanted) ? wanted : 'sim');
+    refreshServer(); setInterval(refreshServer, 3000);
+    poll();
+    api('/api/campaign').then(st => { if (st && !['done', 'error', 'stopped'].includes(st.status)) { setMode('campaign'); poll(); } }).catch(() => {});
+    // a live match still running when the page is reloaded
+    api('/api/live').then(st => { if (st && !['done', 'error', 'stopped'].includes(st.status)) { setMode('live'); poll(); } }).catch(() => {});
+  })();
+  </script>
+</body>
+</html>
