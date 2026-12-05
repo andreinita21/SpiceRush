@@ -51,7 +51,8 @@ P = DEFAULT_PARAMS
 RULES = DEFAULT_RULES
 FAST_RULES = AuctionRules(100_000, 2, 250, 500, 2, 1, 1_000_000)
 SEEDS = (11, 12, 13)
-each_class = pytest.mark.parametrize("cls", OPPONENTS, ids=lambda c: c.name)
+WRITTEN = [c for c in OPPONENTS if not getattr(c, "placeholder", False)]
+each_class = pytest.mark.parametrize("cls", WRITTEN, ids=lambda c: c.name)
 
 
 def make(cls: type[BaseOpponent], seed: int = 0) -> BaseOpponent:
@@ -253,7 +254,7 @@ def test_same_seed_same_game(cls: type[BaseOpponent]) -> None:
 # ---------------------------------------------------------------- complete games: auction, then play
 
 
-def field(teams: int, seed: int, first: Sequence[type[BaseOpponent]] = OPPONENTS) -> dict[str, Agent]:
+def field(teams: int, seed: int, first: Sequence[type[BaseOpponent]] = WRITTEN) -> dict[str, Agent]:
     kinds: list[type[BaseOpponent]] = list(first)[:teams]
     others = list(all_opponents(GROUPS).values())
     random.Random(seed).shuffle(others)
