@@ -104,12 +104,12 @@ Un meci real nu se poate repeta identic (ordinea magazinelor la licitație o ale
 - **SpiceBot enhanced**: aceeași aplicație a botului, cu strategia `enhanced` (`src/spicebot/strategy/enhanced.py`): magazinul (prețuri, contracte, rating) e cel al SpiceBot, licitația este `prize_auction` (adusă din prototip în bot), plus zone sigure și departajarea ofertelor egale, fiecare cu cheia ei în `[strategy.enhanced]`. În specificații: `{"kind": "spicebot", "strategy": "enhanced"}`; rezultatele apar ca la orice variantă SpiceBot. Botul livrat rămâne `adaptive`; un bot pornește cu enhanced doar cu `SPICEBOT_STRATEGY__NAME=enhanced`.
 - **SpiceBot enhanced v2**: strategia `enhanced_v2` a lui Fable (`src/spicebot/strategy/enhanced_v2.py`): aceeași licitație `prize_auction`, plus logica ei pentru licitația paralelă pe zone. Butonul *+ SpiceBot enhanced v2*, cheile din `[strategy.enhanced_v2]`; în specificații `{"kind": "spicebot", "strategy": "enhanced_v2"}`.
 - **Strategia de bază**: varianta de rezervă a botului.
-- **Adversari** (36), pe grupe:
+- **Adversari** (42), pe grupe:
   - *Provocatori noi* (`src/spicebot/sim/opponents/challengers.py`, scriși pentru arenă): `claude_plan`, `gemini_plan` (planurile din ghid, jucate exact ca în text), `shark`, `monopolist`, `price_warrior`, `supply_baron`.
-  - *Opus (Claude)* (`src/spicebot/sim/opponents/opus/`, [docs/OPUS_BOTS.md](../docs/OPUS_BOTS.md)): `opus-apex`, `opus-panther` și `opus-geno`, scriși fără strategiile SpiceBot, ca rivali de forța lor. Câmpuri doar de adversari și variante pereche: `python -m arena.opus_lab`.
+  - *Opus (Claude)* (`src/spicebot/sim/opponents/opus/`, [docs/OPUS_BOTS.md](../docs/OPUS_BOTS.md)): `opus-apex`, `opus-panther`, `opus-geno`, `opus-alpha` (planificatorul), `opus-beta` (bayesianul) și `opus-gamma` (teoreticianul jocurilor), scriși fără strategiile SpiceBot, ca rivali de forța lor. Câmpuri doar de adversari și variante pereche: `python -m arena.opus_lab`.
   - *Adversari de evaluare* (8), scriși separat de strategie.
   - *Adversari de dezvoltare* (22), cu care a fost calibrată strategia.
-- **Presetări**: SpiceBot vs planuri, câmp puternic de 20, piață aglomerată, variante SpiceBot, SpiceBot vs enhanced (câmp de 20), SpiceBot vs enhanced vs v2 (câmp de 20), oglindă.
+- **Presetări**: SpiceBot vs planuri, câmp puternic de 20, piață aglomerată, variante SpiceBot, SpiceBot vs enhanced (câmp de 20), SpiceBot vs enhanced vs v2 (câmp de 20), SpiceBot vs Opus (cele trei strategii SpiceBot și cei șase boți Opus, câmp de 20), oglindă.
 
 ## Setările jocului
 

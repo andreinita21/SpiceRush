@@ -314,7 +314,7 @@ class _Book:
 class OpusAlpha(BaseOpponent):
     name = "opus-alpha"
     description = (
-        "The planner: fits a model of the field to every closed round, plays out the rest of the "
+        "Opus planner: fits a model of the field to every closed round, plays out the rest of the "
         "auction in rollouts to pick its sealed bid, and prices by simulating the rating war ahead"
     )
 

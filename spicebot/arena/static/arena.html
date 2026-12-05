@@ -131,6 +131,7 @@
             <button class="btn btn-sm" data-preset="variants">Variante SpiceBot</button>
             <button class="btn btn-sm" data-preset="enhanced" title="SpiceBot livrat contra SpiceBot enhanced (licitația care transformă banii în clienți), într-un câmp puternic de 18">SpiceBot vs enhanced</button>
             <button class="btn btn-sm" data-preset="enhanced3" title="SpiceBot livrat, enhanced (v1) și enhanced v2 în același meci, contra a 17 adversari puternici (20 de echipe)">SpiceBot vs enhanced vs v2</button>
+            <button class="btn btn-sm" data-preset="opus" title="Cele trei strategii SpiceBot (adaptive, enhanced, enhanced v2) și cei șase boți Opus, contra a 11 adversari puternici (20 de echipe)">SpiceBot vs Opus (20)</button>
             <button class="btn btn-sm" data-preset="mirror">Oglindă</button>
           </div>
           <div class="roster" id="roster"></div>
@@ -455,6 +456,14 @@
       ...['kelly_bidder', 'minimax_regret', 'zone_diversifier', 'supply_ladder', 'scoreboard_gambler', 'tit_for_tat', 'pid_controller',
           'monopolist', 'gemini_plan', 'claude_plan', 'shark', 'price_warrior', 'supply_baron', 'lookahead_optimizer', 'zone_average_follower',
           'market_controller', 'leader_hunter'].map(n => ({ kind: 'opponent', name: n, label: n })),
+    ],
+    opus: () => [
+      { kind: 'spicebot', label: 'SpiceBot' },
+      { kind: 'spicebot', strategy: 'enhanced', label: 'SpiceBot enhanced' },
+      { kind: 'spicebot', strategy: 'enhanced_v2', label: 'SpiceBot enhanced v2' },
+      ...['opus-apex', 'opus-panther', 'opus-geno', 'opus-alpha', 'opus-beta', 'opus-gamma',
+          'kelly_bidder', 'minimax_regret', 'zone_diversifier', 'supply_ladder', 'scoreboard_gambler', 'tit_for_tat',
+          'monopolist', 'gemini_plan', 'claude_plan', 'shark', 'lookahead_optimizer'].map(n => ({ kind: 'opponent', name: n, label: n })),
     ],
     mirror: () => [
       { kind: 'spicebot', label: 'SpiceBot' },

@@ -332,7 +332,10 @@ class _PriceTrack:
 
 class OpusBeta(BaseOpponent):
     name = "opus-beta"
-    description = "The Bayesian: a posterior over every rival's bidding type and price response, and the best reply to it"
+    description = (
+        "Opus Bayesian: a posterior over every rival's bidding type and price response, and the best "
+        "reply to it"
+    )
 
     prior_ticks = 500  # game length assumed while it is unknown
     # ---- auction beliefs
