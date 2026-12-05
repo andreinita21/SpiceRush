@@ -14,7 +14,7 @@ from sim_harness import auction_observation, round_for
 from spicebot.core.model import AuctionRules
 from spicebot.rules.engine import Store, Supplier, World, Zone
 from spicebot.rules.formulas import GameParams
-from spicebot.strategy.adaptive import AdaptiveConfig
+from spicebot.strategy.adaptive import AdaptiveAgent, AdaptiveConfig
 from spicebot.strategy.enhanced_v2 import EnhancedV2Agent, EnhancedV2Config
 from spicebot.strategy.registry import make_agent_from
 
@@ -188,3 +188,45 @@ def test_the_strategy_bids_what_the_prototype_bids() -> None:
                 assert [new.auction_bid(obs, r, final=final) for r in rounds] == [
                     old.auction_bid(obs, r, final=final) for r in rounds
                 ], (later, leaders, final)
+
+
+def test_no_method_of_the_strategies_it_builds_on_is_replaced_by_accident() -> None:
+    """A helper that takes the name of a method of the adaptive or baseline strategy changes what
+    their code calls (5 December: a new ``_chances`` made every bid for a first store at risk
+    raise). Every override has to be listed here on purpose."""
+    meant = {"__init__", "_choose_bid"}
+    for cls, parents in ((EnhancedV2Agent, (AdaptiveAgent,)), (EnhancedV2, (PrizeAuction, AdaptiveAgent))):
+        inherited = {name for parent in parents for klass in parent.__mro__ for name in vars(klass)}
+        own = {
+            name for name, value in vars(cls).items() if callable(value) or isinstance(value, staticmethod)
+        }
+        allowed = meant | ({"auction_bid"} if cls is EnhancedV2 else set())
+        assert own & inherited <= allowed, sorted((own & inherited) - allowed)
+
+
+def test_a_first_store_at_risk_in_the_last_rounds_gets_the_adaptive_bid_without_an_error() -> None:
+    # Three teams, two stores left, we have none: the adaptive logic prices the bid from what the
+    # last stores sold for (its ``_price_to_win``).
+    w = lone_stores(dict.fromkeys(range(1, 5), 1000), owners={1: "A", 2: "B"})
+    obs = auction_observation(
+        w, "C", rules=RULES, rounds_closed=2, auctioned=(1, 2), closing_bids=(30_000, 40_000)
+    )
+    rnd = round_for(w, 3)
+    plain = AdaptiveAgent(AdaptiveConfig.from_strategy(STRATEGY))
+    for agent in (strategy(), v2()):
+        assert agent._first_store_at_risk(obs)
+        for final in (False, True):
+            assert agent.auction_bid(obs, rnd, final=final) == plain.auction_bid(obs, rnd, final=final)
+
+
+def test_where_zones_are_published_only_as_rounds_open_the_adaptive_logic_decides() -> None:
+    w = lone_stores(dict.fromkeys(range(1, 15), 1000), owners={1: "A", 2: "B", 3: "A"})
+    obs = auction_observation(
+        w, "C", rules=RULES, rounds_closed=3, auctioned=(1, 2, 3), closing_bids=(20_000,)
+    )
+    hidden = {sid: dataclasses.replace(s, zone_ids=None) if sid > 4 else s for sid, s in obs.stores.items()}
+    blind = dataclasses.replace(obs, stores=hidden)
+    rnd = round_for(w, 4)
+    plain = AdaptiveAgent(AdaptiveConfig.from_strategy(STRATEGY))
+    for agent in (strategy(), v2()):
+        assert agent.auction_bid(blind, rnd, final=True) == plain.auction_bid(blind, rnd, final=True)

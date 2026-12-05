@@ -198,6 +198,17 @@ class EnhancedV2Agent(AdaptiveAgent):
         urgency = 1.0 - min(1.0, alike / self.cfg.plenty)
         return math.floor(need + (limit - need) * urgency)
 
+    @staticmethod
+    def _map_known(obs: Observation) -> bool:
+        """Whether the zones of every store still to be sold are published. Where a store's zones
+        are learned only when its round opens, "the best store still to come" cannot be judged,
+        and this auction would take whatever is in front of it at the full ceiling."""
+        return all(
+            s.zone_ids
+            for sid, s in obs.stores.items()
+            if s.owner is None and sid not in obs.auctioned_store_ids
+        )
+
     def _spendable(self, obs: Observation) -> int:
         """Cash but seed money: a little per store for its first contracts, which sales refill
         within a few ticks."""
@@ -228,9 +239,10 @@ class EnhancedV2Agent(AdaptiveAgent):
         self._watch(obs, final=final)
         store = obs.stores.get(rnd.store_id) if rnd.store_id is not None else None
         owned = len(obs.my_store_ids)
-        if store is None or not store.zone_ids or (owned == 0 and self._first_store_at_risk(obs)):
+        if store is None or not self._map_known(obs) or (owned == 0 and self._first_store_at_risk(obs)):
             # Unknown maps, and a first store that must not be missed: the adaptive logic, which
-            # prices such a bid from what stores have just sold for instead of paying everything.
+            # estimates the stores it has not seen and prices such a bid from what stores have
+            # just sold for instead of paying everything.
             return super()._choose_bid(obs, rnd, final=final)
         if not final or rnd.leader == obs.me:
             return None
@@ -312,7 +324,7 @@ class EnhancedV2Agent(AdaptiveAgent):
         _, round_id, amount = self._batch_choice
         return amount if round_id == rnd.round_id and amount > rnd.high_bid else None
 
-    def _chances(self, obs: Observation) -> tuple[dict[int, float], list[int]]:
+    def _owner_chances(self, obs: Observation) -> tuple[dict[int, float], list[int]]:
         """(store id -> chance of a rival owner, stores of later batches) at the final call."""
         rules = obs.auction
         assert rules is not None
@@ -356,7 +368,7 @@ class EnhancedV2Agent(AdaptiveAgent):
         """(round, amount) of the one bid this batch gets, or (None, 0)."""
         rules = obs.auction
         assert rules is not None
-        chance, to_come = self._chances(obs)
+        chance, to_come = self._owner_chances(obs)
         mine = set(obs.my_store_ids)
         base = self._expected(obs, mine, chance)
 

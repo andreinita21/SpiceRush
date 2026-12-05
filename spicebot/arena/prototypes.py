@@ -394,12 +394,21 @@ class EnhancedV2(PrizeAuction):
         if rules is None:
             return None
         self._watch(obs, final=final)
+        map_known = all(
+            s.zone_ids
+            for sid, s in obs.stores.items()
+            if s.owner is None and sid not in obs.auctioned_store_ids
+        )
+        if not map_known:
+            # Zones published only as rounds open: SpiceBot's own logic, which estimates the stores
+            # it has not seen (version 1 takes whatever is in front of it at its full ceiling).
+            return AdaptiveAgent.auction_bid(self, obs, rnd, final=final)
         if len(obs.open_rounds) <= 1:
             return super().auction_bid(obs, rnd, final=final)  # one round at a time: version 1, unchanged
         store = obs.stores.get(rnd.store_id) if rnd.store_id is not None else None
         owned = len(obs.my_store_ids)
-        if store is None or not store.zone_ids or (owned == 0 and self._first_store_at_risk(obs)):
-            # Unknown maps, and a first store that must not be missed: SpiceBot's own logic.
+        if store is None or (owned == 0 and self._first_store_at_risk(obs)):
+            # A first store that must not be missed: SpiceBot's own logic.
             return AdaptiveAgent.auction_bid(self, obs, rnd, final=final)
         if not final or rnd.leader == obs.me:
             return None
