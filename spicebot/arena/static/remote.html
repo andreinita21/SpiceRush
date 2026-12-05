@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpiceBot · server real</title>
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --line:#272c36; --text:#e6e8ee; --muted:#98a2b3; --violet:#b9a3f5; --green:#5fd49a; --red:#ff7a7a; --amber:#f5c46b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; gap:12px; padding:14px 22px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  .pill { font-size:12px; padding:3px 10px; border-radius:99px; border:1px solid var(--line); color:var(--muted); }
+  .pill.on { color:var(--green); border-color:rgba(95,212,154,.45); }
+  .pill.off { color:var(--muted); }
+  .pill.err { color:var(--red); border-color:rgba(255,122,122,.45); }
+  main { display:grid; grid-template-columns: 360px 1fr; gap:18px; padding:18px 22px; max-width:1400px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  h2 { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:0 0 12px; font-weight:600; }
+  label { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; }
+  input[type=text], input[type=password], select { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--line); background:#0f1218; color:var(--text); font:inherit; }
+  .row { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  button { padding:8px 14px; border-radius:7px; border:1px solid var(--line); background:#20242d; color:var(--text); font:inherit; cursor:pointer; }
+  button:hover { border-color:#3a4150; }
+  button.primary { background:var(--violet); color:#14101f; border-color:var(--violet); font-weight:600; }
+  button.danger { color:var(--red); border-color:rgba(255,122,122,.45); }
+  button:disabled { opacity:.45; cursor:default; }
+  .check { font-size:13px; margin-top:12px; padding:10px; border-radius:7px; background:#11141a; border:1px solid var(--line); white-space:pre-wrap; display:none; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:13px; }
+  .kv dt { color:var(--muted); } .kv dd { margin:0; font-variant-numeric:tabular-nums; }
+  .stats { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-bottom:16px; }
+  .stat { background:#11141a; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .stat .v { font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .stat .l { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+  th, td { text-align:left; padding:5px 6px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; font-size:12px; }
+  tr.me td { color:var(--violet); font-weight:600; }
+  pre { margin:0; max-height:280px; overflow:auto; font:12px/1.4 ui-monospace, Menlo, Consolas, monospace; color:#c9cfdb; background:#0c0e12; border:1px solid var(--line); border-radius:8px; padding:10px; white-space:pre-wrap; }
+  svg { width:100%; height:120px; display:block; }
+  .muted { color:var(--muted); font-size:12px; }
+  .ok { color:var(--green); } .bad { color:var(--red); }
+  @media (max-width: 900px) { main { grid-template-columns:1fr; } .stats { grid-template-columns:repeat(2,1fr);} .grid2{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<header>
+  <h1>SpiceBot · server real</h1>
+  <span id="state" class="pill off">oprit</span>
+  <span id="where" class="muted"></span>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Lansare</h2>
+      <label for="url">Server</label>
+      <input id="url" type="text" spellcheck="false">
+      <label for="key">Cheie API</label>
+      <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="se păstrează doar în memorie">
+      <label for="strategy">Strategie</label>
+      <select id="strategy"></select>
+      <label><input id="once" type="checkbox"> o singură partidă (altfel așteaptă și lobby-ul următor)</label>
+      <div class="row">
+        <button id="checkBtn">Verifică cheia</button>
+        <button id="startBtn" class="primary">Pornește botul</button>
+        <button id="stopBtn" class="danger" disabled>Oprește</button>
+      </div>
+      <div id="check" class="check"></div>
+      <p class="muted">„Verifică” face două citiri (GET /teams/me, GET /game/state). Cât joacă botul, pagina citește doar jurnalul lui și nu trimite nimic serverului.</p>
+    </section>
+    <section style="margin-top:18px">
+      <h2>Rulare</h2>
+      <dl class="kv" id="meta"><dt>—</dt><dd></dd></dl>
+    </section>
+  </div>
+  <div>
+    <section>
+      <div class="stats">
+        <div class="stat"><div class="l">Tick</div><div class="v" id="sTick">—</div></div>
+        <div class="stat"><div class="l">Sold</div><div class="v" id="sBal">—</div></div>
+        <div class="stat"><div class="l">Oferte acceptate / refuzate</div><div class="v" id="sBids">—</div></div>
+        <div class="stat"><div class="l">Loc final</div><div class="v" id="sRank">—</div></div>
+      </div>
+      <svg id="chart" viewBox="0 0 800 120" preserveAspectRatio="none"></svg>
+      <div class="muted" id="chartNote">soldul pe tick</div>
+    </section>
+    <div class="grid2" style="margin-top:18px">
+      <section>
+        <h2>Clasament (primii 5, din ultimul tick)</h2>
+        <table id="standings"><tr><th>#</th><th>Echipă</th><th>Scor</th></tr></table>
+        <h2 style="margin-top:16px">Partide terminate</h2>
+        <table id="finished"><tr><th>Joc</th><th>Loc</th><th>Scor</th><th>Câștigător</th></tr></table>
+      </section>
+      <section>
+        <h2>Licitație</h2>
+        <div class="muted" id="auctionNote"></div>
+        <table id="won"><tr><th>Magazin câștigat</th><th>Preț</th></tr></table>
+        <h2 style="margin-top:16px">Ultimele oferte</h2>
+        <table id="bids"><tr><th>Magazin</th><th>Ofertă</th><th>Vizibil</th><th></th></tr></table>
+      </section>
+    </div>
+    <section style="margin-top:18px">
+      <h2>Jurnalul botului</h2>
+      <pre id="log">—</pre>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => n == null ? '—' : Number(n).toLocaleString('ro-RO');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let initialised = false, team = null;
+
+async function call(path, body) {
+  const r = await fetch(path, body ? { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) } : {});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+function form() { return { url: $('url').value.trim(), key: $('key').value.trim(), strategy: $('strategy').value, once: $('once').checked }; }
+
+$('checkBtn').onclick = async () => {
+  const box = $('check'); box.style.display = 'block'; box.textContent = 'verific…';
+  try {
+    const r = await call('/api/check', form());
+    if (r.error) { box.innerHTML = `<span class="bad">${esc(r.error)}</span>`; return; }
+    team = r.team;
+    box.innerHTML = `<span class="ok">Cheia merge.</span>\nEchipa: <b>${esc(r.team)}</b>${r.display ? ' (' + esc(r.display) + ')' : ''}\nFaza jocului: ${esc(r.phase ?? '?')}, tick ${esc(r.tick ?? '?')}\nMagazine: ${esc(r.stores ?? '?')}, echipe în lobby: ${esc(r.teams ?? '?')}`;
+  } catch (e) { box.innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+};
+$('startBtn').onclick = async () => {
+  try { await call('/api/start', form()); refresh(); }
+  catch (e) { const box = $('check'); box.style.display = 'block'; box.innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+};
+$('stopBtn').onclick = async () => { $('stopBtn').disabled = true; await call('/api/stop', {}); refresh(); };
+
+function chart(points) {
+  const svg = $('chart');
+  if (!points || points.length < 2) { svg.innerHTML = ''; return; }
+  const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(0, ...ys), y1 = Math.max(...ys) || 1;
+  const X = x => (x - x0) / Math.max(1, x1 - x0) * 790 + 5, Y = y => 115 - (y - y0) / Math.max(1, y1 - y0) * 105;
+  const d = points.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(' ');
+  svg.innerHTML = `<path d="${d}" fill="none" stroke="#b9a3f5" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  $('chartNote').textContent = `soldul pe tick: ${fmt(ys[0])} la tick ${x0}, ${fmt(ys[ys.length - 1])} la tick ${x1}`;
+}
+
+async function refresh() {
+  let s;
+  try { s = await call('/api/status'); } catch { return; }
+  if (!initialised) {
+    $('url').value = s.meta.url || s.default_url;
+    $('strategy').innerHTML = s.strategies.map(n => `<option value="${n}">${n}${n === 'enhanced_v2' ? ' (implicit)' : ''}</option>`).join('');
+    if (s.meta.strategy) $('strategy').value = s.meta.strategy;
+    initialised = true;
+  }
+  team = s.team || team;
+  const st = $('state');
+  if (s.running) { st.className = 'pill on'; st.textContent = 'rulează · ' + (s.meta.strategy || ''); }
+  else if (s.exit_code != null && s.exit_code !== 0) { st.className = 'pill err'; st.textContent = 'oprit · cod ' + s.exit_code; }
+  else { st.className = 'pill off'; st.textContent = s.meta.started ? 'oprit' : 'nepornit'; }
+  $('where').textContent = s.meta.url ? s.meta.url : '';
+  $('startBtn').disabled = s.running; $('stopBtn').disabled = !s.running;
+  const m = s.meta;
+  $('meta').innerHTML = m.started ? `
+    <dt>Strategie</dt><dd>${esc(m.strategy)}</dd>
+    <dt>Echipa</dt><dd>${esc(team ?? '— (apasă Verifică)')}</dd>
+    <dt>Pornit</dt><dd>${new Date(m.started * 1000).toLocaleTimeString('ro-RO')}</dd>
+    <dt>PID</dt><dd>${esc(m.pid)}</dd>
+    <dt>Partide</dt><dd>${m.once ? 'una' : 'continuu'}</dd>
+    <dt>Fișiere</dt><dd>${esc(m.dir)}</dd>` : '<dt>—</dt><dd>botul nu a fost pornit</dd>';
+  const j = s.journal || {};
+  $('sTick').textContent = j.tick ?? (j.discovered ? j.discovered.phase : '—');
+  $('sBal').textContent = fmt(j.balance);
+  $('sBids').textContent = `${j.bids_accepted ?? 0} / ${j.bids_refused ?? 0}`;
+  const last = (j.finished || []).slice(-1)[0];
+  $('sRank').textContent = last ? `${last.rank} / ${last.teams}` : '—';
+  chart(j.ticks);
+  $('standings').innerHTML = '<tr><th>#</th><th>Echipă</th><th>Scor</th></tr>' + (j.standings || []).map((r, i) =>
+    `<tr class="${r[0] === team ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r[0])}</td><td>${fmt(r[1])}</td></tr>`).join('');
+  $('finished').innerHTML = '<tr><th>Joc</th><th>Loc</th><th>Scor</th><th>Câștigător</th></tr>' + (j.finished || []).map(f =>
+    `<tr><td>${esc(f.game)}</td><td>${esc(f.rank)} / ${esc(f.teams)}${f.classification ? ' ' + esc(f.classification) : ''}</td><td>${fmt(f.score)}</td><td>${esc(f.top && f.top[0] ? f.top[0][0] : '')}</td></tr>`).join('');
+  $('auctionNote').textContent = j.discovered ? `${j.discovered.stores} magazine, ${j.discovered.zones} zone, ${j.discovered.teams} echipe · runde văzute ${j.auction_rounds ?? 0}, închise ${j.auction_closed ?? 0}` : 'încă nu s-a conectat';
+  $('won').innerHTML = '<tr><th>Magazin câștigat</th><th>Preț</th></tr>' + ((j.rounds_won || []).map(w => `<tr class="me"><td>${esc(w.store)}</td><td>${fmt(w.price)}</td></tr>`).join('') || '<tr><td class="muted" colspan="2">' + (team ? 'niciunul încă' : 'apasă Verifică ca să știu numele echipei') + '</td></tr>');
+  $('bids').innerHTML = '<tr><th>Magazin</th><th>Ofertă</th><th>Vizibil</th><th></th></tr>' + (j.bids || []).slice().reverse().map(b =>
+    `<tr><td>${esc(b.store)}</td><td>${fmt(b.amount)}</td><td>${fmt(b.high_bid)}</td><td class="${b.accepted ? 'ok' : 'bad'}">${b.accepted ? 'acceptată' : esc(b.code || 'refuzată')}</td></tr>`).join('');
+  const log = $('log'), atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+  log.textContent = (s.log || []).join('\n') || '—';
+  if (atBottom) log.scrollTop = log.scrollHeight;
+}
+refresh(); setInterval(refresh, 2000);
+</script>
+</body>
+</html>
