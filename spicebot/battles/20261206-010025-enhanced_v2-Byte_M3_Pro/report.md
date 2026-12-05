@@ -114,3 +114,29 @@ Sold: 13,438 la tick 1, 1,815,210 la tick 499.
 Acțiuni: {'price:ok': 177, 'order:ok': 229, 'cancel:ok': 204}
 
 Scrieri respinse (în afară de oferte): 1
+
+## Partida 2 (în desfășurare)
+
+Hartă: None magazine, None zone, None echipe.
+
+### Licitația
+
+Runde: 0; vândute 0 (din care 0 FALLBACK), nevândute 0. Preț de închidere: median None, între None și None.
+
+
+| Echipă | magazine | plătit |
+|---|---|---|
+
+| Magazin | Preț | Câștigător | Adjudecare | Actualizări văzute |
+|---|---|---|---|---|
+
+### Ofertele noastre
+
+| Magazin | Ofertă | Vizibil | Final | Rezultat |
+|---|---|---|---|---|
+
+Acțiuni: {}
+
+Scrieri respinse (în afară de oferte): 0
+
+Contoarele botului la oprire: {'decisions': 536, 'decision_ms_max': 14.17, 'actions_sent': 610, 'actions_rejected': 0, 'actions_skipped': 0, 'deadlines_missed': 0, 'uncertain_writes': 0, 'agent_errors': 0, 'strategy_fallbacks': 0, 'bids_accepted': 2, 'bids_refused': 7, 'resyncs': 5, 'games_finished': 1}

@@ -21,7 +21,8 @@ for c in con:
     mix[teams[c["TEAM_ID"]]][c["SUPPLIER_ID"]] += int(c["QUANTITY_PER_TICK"]) * deliveries
 print("Ponderea unitatilor livrate pe furnizor (pret de lista):")
 print("echipa               " + " ".join(f"{sup[s][0][-2:]}({sup[s][1]})" for s in sorted(sup, key=int)))
-order = ["Nutmeg House", "Clove House", "Ioan 1", "Stefan 1", "Byte M3 Pro", "Sumac House", "Andreea (Andrei era ocupat)", "Fennel House", "Ioan 2", "Anise House", "Octabot", "Cardamom House", "Mace House"]
+ME = sys.argv[2] if len(sys.argv) > 2 else "Byte M3 Pro"
+order = sys.argv[3].split(",") if len(sys.argv) > 3 else ["Nutmeg House", "Clove House", "Ioan 1", "Stefan 1", "Byte M3 Pro", "Sumac House", "Andreea (Andrei era ocupat)", "Fennel House", "Ioan 2", "Anise House", "Octabot", "Cardamom House", "Mace House"]
 for t in order:
     tot = sum(mix[t].values()) or 1
     print(f"{t[:20]:20s} " + " ".join(f"{100*mix[t][s]/tot:5.0f}%" for s in sorted(sup, key=int)))
@@ -38,7 +39,7 @@ for t in sorted(ticks):
         row = ticks[t]
         print(f" t{t:3d} " + " ".join(f"{sup[s][0][-2:]}:{row[s].get('usedCapacity', row[s].get('used', '?'))}/{sup[s][2]}" for s in sorted(sup, key=int) if s in row))
 # our contracts
-me = [c for c in con if teams[c["TEAM_ID"]] == "Byte M3 Pro"]
+me = [c for c in con if teams[c["TEAM_ID"]] == ME]
 print(f"\nContractele noastre: {len(me)}")
 by = collections.Counter(); queued = 0; late = 0
 for c in me:

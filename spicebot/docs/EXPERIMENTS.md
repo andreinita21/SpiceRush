@@ -911,6 +911,31 @@ SPICEBOT_TEST_URL=http://127.0.0.1:8081 uv run python experiments/local_match.py
 - **Concluzii:** (a) pe harta Sunday40, prima pe bază de dovezi este cea mai mare îmbunătățire măsurată până acum (+13% până la +24% scor acolo unde furnizorii ieftini sunt disputați, cum au fost în meciul real; −1,9% unde nu sunt); (b) durata minimă a contractelor și cash-ul păstrat la licitație nu schimbă nimic măsurabil în simulator; (c) pornirea lentă de la punctul 1 este o problemă reală a magazinului, văzută pe server, pentru care nu avem încă nici reproducere în simulator, nici reparație: alegerea duratei (`AdaptiveAgent._duration`) prețuiește unitățile la prețul de rezervă, deci când cash-ul e puțin ia mereu cel mai scurt contract care cumpără toate unitățile.
 - **Limite:** un singur meci real; rivalii din simulator sunt ai noștri, nu cei de pe server (acolo jumătate din teren sunt boți „House" cu același comportament); simulatorul iese din pornirea lentă mai repede decât serverul (contracte de 9–27 de tick-uri în tick-urile 31–60, față de 3–4 pe server), deci subestimează pierderea de la punctul 1 și nu poate încă măsura o reparație pentru ea.
 
+## E43 — Al doilea export: `enhanced_v2` și `adaptive` în același meci (jocul 12)
+
+- **Ce:** meciul de antrenament de la 01:06 din 6 decembrie, pe aceeași hartă Sunday40: `enhanced_v2` ca „Byte M3 Pro" (locul 7 din 20, 1.839.688) și `adaptive` ca „Byte M3 Pro 2" (locul 15, 1.062.186). Câștigător: Diana 2, 2.771.469. Exportul organizatorilor analizat cu aceleași scripturi (`experiments/results/E43_practice_game12.md`; rulările sunt în `battles/`).
+- **Tabelul:**
+
+| | `enhanced_v2` | `adaptive` | Diana 2 (1) | Andrei 70% (2) | Stefan 1 (6) |
+|---|---|---|---|---|---|
+| Plătit la licitație | 57.006 | 20.060 | 90.161 | 48.255 | 93.243 |
+| Clienți la ratinguri egale | 371 | 223 | 432 | 449 | 381 |
+| Unități vândute pe client | 338 | 333 | **453** | 355 | 370 |
+| Preț mediu | 35,0 | 34,0 | 33,4 | 33,8 | 33,6 |
+| Cost net pe unitate livrată | 20,68 | 20,71 | 19,34 | 19,43 | 19,79 |
+| Rating final (medie) | **3,99** | 4,30 | 5,00 | 4,70 | 5,00 |
+| Profit pe client | 4.845 | 4.400 | 6.388 | 5.111 | 5.106 |
+
+- **Ce confirmă față de E42:**
+  1. **`adaptive` pierde la licitație, a treia oară la fel:** două magazine mici (223 de clienți, al 18-lea portofoliu), 80.000 necheltuiți. A coborât de pe locul 6 (tick 30) pe 15 (tick 100) și a rămas acolo. Operarea lui este cât a lui `enhanced_v2` pe client.
+  2. **Costul mărfii:** 20,7 la noi, 19,0–19,8 la cei cu rating 5. Luăm 62% de la furnizorii de 18 (la 19); Diana 2 și Diana 3 iau 99–100% de acolo, tot la 19: îi ocupă din primele tick-uri și îi rulează. 33 de contracte ale lui `enhanced_v2` s-au activat cu întârziere și 3 niciodată, adică exact semnalul pe care îl folosește `enhanced_v3`.
+  3. **Ratingul:** al nostru urcă la 3,6 până la tick-ul 150 (preț 28–32, ca rivalii), apoi botul urcă prețul treptat (34 la tick-ul 200, 37 la 300, 40–42 la final) și ratingul se oprește la 3,7–4,6. Liderii țin 31–34 până ating 5,00 și abia atunci urcă la 39–40. Cauza din cod: valoarea ratingului în preț scade liniar cu tick-urile rămase (`_rating_value`), înmulțită cu `rating_weight = 0,5`.
+- **Ce e diferit față de E42:** pornirea a fost sănătoasă (43.000 după licitație; contracte de 5–6, apoi 11 și 50 de tick-uri; locul 5 la tick-urile 100–150). Am pierdut locuri în a doua jumătate: câștigăm 4.400–4.600 pe tick după tick-ul 300, Stefan 1 4.600–5.000, Diana 2 7.800–8.800.
+- **De ce a câștigat Diana 2 atât de clar:** pe lângă rating 5 și marfă la 19,34, cinci echipe din teren s-au prăbușit la rating 0,5 (Q Jumper, Echipa 13, Rival Leader, Sniper, Echipa 14: servesc 70–77% din cerere), iar clienții lor au trecut la vecinii de zonă. Magazinul ei mare (Outpost 12) împarte zonele cu trei dintre ele. Aceleași echipe au avut ratinguri de 0,5–2,4 și în jocul 7.
+- **Ponderea ratingului, în simulator** (Sunday40, terenul `pricewar19`, față de `enhanced_v3`, 30 de jocuri pereche, sămânța `e43-dev`): `rating_weight` 1,0: scor −4,4% ± 1,4% (mai bun în 4, mai slab în 26); 2,0: −22,5% ± 3,1% (0 / 30); 0: −19,3% ± 3,3% (0 / 30). **Valoarea de acum, 0,5, este cea mai bună dintre cele încercate**, deci simulatorul nu susține un preț mai mic pentru rating. Împotriva lui Stefan 1, care are rating 5, diferența noastră de profit pe client (261) este cât diferența de cost al mărfii (0,89 × 338 unități), deci nici exportul nu arată o pierdere netă din politica de preț.
+- **Concluzii:** (a) `adaptive` nu trebuie jucat pe harta asta; (b) singura schimbare măsurată care atacă o pierdere văzută în ambele exporturi rămâne prima pe bază de dovezi (`enhanced_v3`); (c) ratingul mai mic al nostru este real, dar nu am o variantă de preț care să câștige în simulator; (d) echipele care se prăbușesc sunt aceleași de la un meci la altul, ceea ce licitația noastră nu folosește.
+- **Limite:** două meciuri reale; în simulator rivalii sunt ai noștri și nu se prăbușesc; `enhanced_v3` nu a jucat încă pe serverul organizatorilor.
+
 ## Neexecutat încă
 
 Repornire chiar înaintea termenului unei runde de licitație, limitele de trafic coborâte cu 20 de echipe conectate (E27 le-a încercat doar cu 4; cu limitele implicite, 20 de echipe au jucat fără nicio respingere în E31), orice rulare pe serverul de producție. Jocurile de sute și mii de tick-uri și licitația contra unor adversari care licitează serios au fost jucate pe serverul real în E31.

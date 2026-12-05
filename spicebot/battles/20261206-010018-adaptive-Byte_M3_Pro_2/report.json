@@ -3470,6 +3470,41 @@
     "cancel:ok": 116
    },
    "counters": null
+  },
+  {
+   "discovered": {},
+   "rounds": 0,
+   "sold": 0,
+   "unsold": 0,
+   "fallbacks": 0,
+   "price_median": null,
+   "price_max": null,
+   "price_min": null,
+   "auction": [],
+   "buyers": [],
+   "spent": [],
+   "ours": [],
+   "bids": [],
+   "balance": [],
+   "standings_over_time": [],
+   "finished": null,
+   "rejected_writes": [],
+   "actions": {},
+   "counters": {
+    "decisions": 538,
+    "decision_ms_max": 12.93,
+    "actions_sent": 422,
+    "actions_rejected": 0,
+    "actions_skipped": 0,
+    "deadlines_missed": 0,
+    "uncertain_writes": 0,
+    "agent_errors": 0,
+    "strategy_fallbacks": 0,
+    "bids_accepted": 5,
+    "bids_refused": 2,
+    "resyncs": 5,
+    "games_finished": 1
+   }
   }
  ]
 }

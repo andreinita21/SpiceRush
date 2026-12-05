@@ -17,7 +17,7 @@ T = collections.defaultdict(dict)
 for r in rows("stores_by_tick.csv"):
     T[r["store_id"]][int(r["tick"])] = r
 def f(x, d=0): return float(x) if x not in ("", None) else d
-ME = "Byte M3 Pro"
+ME = sys.argv[2] if len(sys.argv) > 2 else "Byte M3 Pro"
 mine = [s for s, o in owner.items() if o == ME]
 marks = [2, 5, 10, 20, 35, 50, 75, 100, 150, 200, 250, 300, 350, 400, 450, 499]
 for sid in mine:

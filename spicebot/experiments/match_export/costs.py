@@ -34,12 +34,13 @@ for c in rows("db/contracts.csv"):
         if c["STATUS"] == "CANCELLED": a["refund"] += int(0.8 * q * p * d)
         else: a["queued_lost"] += q * p * d
 print("echipa               platit brut   rambursat  livrate   lista/u  oferta/u  cost net/u livrat  supracost  pierdute(waste)  la coada  bani pierduti coada")
-for t in ["Nutmeg House", "Clove House", "Ioan 1", "Stefan 1", "Byte M3 Pro", "Sumac House", "Andreea (Andrei era ocupat)", "Fennel House", "Ioan 2", "Octabot"]:
+ORDER = sys.argv[2].split(",") if len(sys.argv) > 2 else ["Nutmeg House", "Clove House", "Ioan 1", "Stefan 1", "Byte M3 Pro", "Sumac House", "Andreea (Andrei era ocupat)", "Fennel House", "Ioan 2", "Octabot"]
+for t in ORDER:
     a = A[t]; d = a["delivered"] or 1
     net = a["paid"] - a["refund"]
     print(f"{t[:20]:20s} {a['paid']:10,d} {a['refund']:10,d} {d:8,d}  {a['list']/d:7.2f}  {a['offer']/d:7.2f}  {net/d:10.2f}       {net/d/(a['offer']/d)-1:6.1%}   {d-sold[t]-endstock[t]:8,d} ({(d-sold[t]-endstock[t])/d:5.1%})  {a['queued_n']:4d}  {a['queued_lost']:8,d}")
 print("\nDurata contractelor pe perioade (mediana; livrari efective / durata):")
-for t in ["Byte M3 Pro", "Nutmeg House", "Ioan 1", "Stefan 1"]:
+for t in ORDER[:6]:
     line = f"{t[:14]:14s}"
     for a, b in ((0, 10), (11, 30), (31, 60), (61, 150), (151, 300), (301, 500)):
         x = [(d, dl) for s, d, dl in durs[t] if a <= s <= b]
@@ -50,4 +51,4 @@ print("\nSoldul nostru si al lui Nutmeg/Ioan 1 la inceput:")
 T = collections.defaultdict(dict)
 for r in rows("teams_by_tick.csv"): T[r["team"]][int(r["tick"])] = r
 for t in (0, 1, 2, 3, 5, 8, 10, 15, 20, 30, 40, 60, 100):
-    print(f" t{t:3d} " + "  ".join(f"{n[:8]}: {int(float(T[n][t]['balance'])):>7,d}" for n in ("Byte M3 Pro", "Nutmeg House", "Ioan 1", "Clove House", "Stefan 1") if t in T[n]))
+    print(f" t{t:3d} " + "  ".join(f"{n[:8]}: {int(float(T[n][t]['balance'])):>7,d}" for n in ORDER[:6] if t in T[n]))
