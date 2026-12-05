@@ -106,6 +106,7 @@ Un meci real nu se poate repeta identic (ordinea magazinelor la licitație o ale
 - **Strategia de bază**: varianta de rezervă a botului.
 - **Adversari** (36), pe grupe:
   - *Provocatori noi* (`src/spicebot/sim/opponents/challengers.py`, scriși pentru arenă): `claude_plan`, `gemini_plan` (planurile din ghid, jucate exact ca în text), `shark`, `monopolist`, `price_warrior`, `supply_baron`.
+  - *Opus (Claude)* (`src/spicebot/sim/opponents/opus/`, [docs/OPUS_BOTS.md](../docs/OPUS_BOTS.md)): `opus-apex`, `opus-panther` și `opus-geno`, scriși fără strategiile SpiceBot, ca rivali de forța lor. Câmpuri doar de adversari și variante pereche: `python -m arena.opus_lab`.
   - *Adversari de evaluare* (8), scriși separat de strategie.
   - *Adversari de dezvoltare* (22), cu care a fost calibrată strategia.
 - **Presetări**: SpiceBot vs planuri, câmp puternic de 20, piață aglomerată, variante SpiceBot, SpiceBot vs enhanced (câmp de 20), SpiceBot vs enhanced vs v2 (câmp de 20), oglindă.

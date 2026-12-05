@@ -26,7 +26,8 @@ from spicebot.sim.opponents.base import BaseOpponent
 GROUPS = ("bidders", "traders", "strategists")
 HELD_OUT_GROUPS = ("holdout",)
 #: Written for the team's arena after the strategy was frozen; never part of the benchmarks.
-ARENA_GROUPS = ("challengers",)
+#: ``opus`` holds the rivals Claude (Opus) wrote independently of SpiceBot's strategies.
+ARENA_GROUPS = ("challengers", "opus")
 ALL_GROUPS = GROUPS + HELD_OUT_GROUPS + ARENA_GROUPS
 
 
