@@ -47,6 +47,7 @@ RUNS = PROJECT / "var" / "remote"
 STRATEGIES = ("enhanced_v2", "enhanced_v3", "adaptive")
 DEFAULT_URL = "https://sap-hackathon-2026.durlea.com"
 SAMPLE_S = 20.0
+DEFAULT_STRATEGY = "enhanced_v2"  # --strategy changes it for one launcher (two launchers, two bots)
 
 
 def _clean_url(url: str) -> str:
@@ -114,7 +115,7 @@ class Launcher:
 
     def start(self, body: dict[str, Any]) -> dict[str, Any]:
         url, key = _clean_url(body.get("url", "")), (body.get("key") or "").strip()
-        strategy = body.get("strategy") or "enhanced_v2"
+        strategy = body.get("strategy") or DEFAULT_STRATEGY
         if not key:
             raise ValueError("lipsește cheia API")
         if strategy not in STRATEGIES:
@@ -265,6 +266,7 @@ class Launcher:
                 "journal": self._journal(),
                 "log": self._log_tail(),
                 "strategies": list(STRATEGIES),
+                "default_strategy": DEFAULT_STRATEGY,
                 "samples": self.samples,
                 "sample_errors": self.sample_errors,
                 "default_url": DEFAULT_URL,
@@ -314,10 +316,14 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> int:
+    global DEFAULT_STRATEGY
     ap = argparse.ArgumentParser(description="Run SpiceBot against a real server from a local page")
     ap.add_argument("--port", type=int, default=8790)
     ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--strategy", default=DEFAULT_STRATEGY, choices=STRATEGIES,
+                    help="strategy preselected on this launcher's page (one launcher runs one bot)")
     args = ap.parse_args()
+    DEFAULT_STRATEGY = args.strategy
     for port in range(args.port, args.port + 20):
         try:
             server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
@@ -328,7 +334,7 @@ def main() -> int:
         print("niciun port liber", file=sys.stderr)
         return 1
     url = f"http://127.0.0.1:{server.server_address[1]}"
-    print(f"SpiceBot remote: {url}", flush=True)
+    print(f"SpiceBot remote ({DEFAULT_STRATEGY}): {url}", flush=True)
     if not args.no_browser:
         threading.Timer(0.5, webbrowser.open, (url,)).start()
     try:

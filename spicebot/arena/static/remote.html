@@ -153,8 +153,10 @@ async function refresh() {
   try { s = await call('/api/status'); } catch { return; }
   if (!initialised) {
     $('url').value = s.meta.url || s.default_url;
-    $('strategy').innerHTML = s.strategies.map(n => `<option value="${n}">${n}${n === 'enhanced_v2' ? ' (implicit)' : ''}</option>`).join('');
-    if (s.meta.strategy) $('strategy').value = s.meta.strategy;
+    $('strategy').innerHTML = s.strategies.map(n => `<option value="${n}">${n}${n === s.default_strategy ? ' (implicit aici)' : ''}</option>`).join('');
+    $('strategy').value = s.meta.strategy || s.default_strategy;
+    document.title = `SpiceBot · ${s.default_strategy} · server real`;
+    document.querySelector('header h1').textContent = `SpiceBot · ${s.default_strategy} · server real`;
     initialised = true;
   }
   team = s.team || team;
