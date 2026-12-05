@@ -1,0 +1,144 @@
+Follow-up on the Spice Rush bot designs you gave earlier (same game, same rules as before: ~20 teams, ~500 ticks, 100,000 starting cash, first-price auction with last-moment sniping, net worth ranking, DNQ is catastrophic).
+
+Your plan was turned into these bots, implemented as written:
+- `gpt62_apex` = your "APEX": last-call snipe at max(best + 2% of cap, 1.15 x median of the last 5 closing prices); caps 62% / 35% of cash and 85% of estimated value; reserve 8 ticks of supply + 12,000; up to 3 simultaneous leads in parallel; price ceiling x zone average 1.00 (rating<3), 1.04 (<4.5), 1.06 (<4.9), 1.08; contracts 10 then 24 ticks, premium up to +3 when the supplier is >80% used; stock target 0.25 tick of sales.
+- `gpt62_sovereign` = your "SOVEREIGN": opens each round (when storeless) with a jump to 60% of the richest rival's cash + 1, cap 72% and 92% of value, only stores >= 90% of the best still to come; second store <= 22%; price ceiling 0.95 / 1.04 / 1.08 / 1.12 by rating (2.5 / 2.8 / 3.0); contracts 10 then 20 ticks, <= 65% of cash per tick on new contracts.
+- `gpt62_blackout` = your "BLACKOUT": open incremental bids (+0.5%), caps 48% / 35% and 75% of value, reserve 20,000; price 0.90 x zone average until tick 200 or rating 4.9, then 0.97 / 1.03; floor cost + 5; contracts 10 then 40 ticks at list +3 always; stock target 0.4 tick.
+
+Shared implementation of every bot (one Python class per bot):
+- It sees only what the real API shows: zones with populations and store lists, stores with owner and rating (every tick), its own stores' stock and price, its own contracts, suppliers (list price, capacity, used capacity), every team's cash/score/revenue each tick, open auction rounds (store, current best bid, leader), closing price of each finished round. Rival prices, stock and contracts are hidden.
+- The zone-average price is inferred as you suggested: avg = myPrice / (1 - (dRating - 0.004) / 0.05) on ticks where our shelf was not empty, the rating was not clamped and a price term was present; EWMA 0.25. A price ceiling only applies in zones with a rival store.
+- Store value V = expected customers (population split over owned + likely-to-be-sold stores) x profit per customer at the optimal price x game length. The bid limit is min(cap % of cash, value share x V, cash - working-capital reserve); in parallel auctions the cash committed in other rounds we lead is also subtracted.
+- Auction calls: the bot is asked when a round opens or its best bid changes ("early"), and once at the final call (rivals cannot react). "1.5-2 s before closing" was implemented as the early call.
+- Anti-DNQ: with no store and few lots left (thresholds from your plan), the bot bids its emergency cap at once, both early and at the final call.
+- Price never goes below the price that exactly empties the shelf, nor below effective cost + floor; empty shelf = closed price; last tick sells to the inventory value.
+- Supply: orders cover expected sales at the chosen price plus a stock target, split across the cheapest suppliers in chunks, rolled (replacement signed 2 ticks before the end, old contract cancelled 1 tick before), queued contracts cancelled after 2 ticks.
+
+
+The other OpenAI-designed bots in the field (from other runs) are gpt62_*, gpt6_*, astra_*, sol_*; claude_plan, gemini_plan, shark, monopolist, kelly_bidder and zone_average_follower are other archetypes.
+
+RESULTS. Simulator verified tick-by-tick against the real server; 20 teams, 500 ticks, 40 games per table, seats and maps vary between games. Rank 1 is best; net worth is in multiples of the starting budget.
+
+Mixed field (all 12 OpenAI bots + 6 archetypes + the 2 team bots), generated map (about 60 stores, 18 zones), SEQUENTIAL auction:
+
+| Bot | avg rank | wins | top 7 | DNQ | net worth / budget (mean ± 95% CI) | worst game | stores | paid at auction |
+|---|---|---|---|---|---|---|---|---|
+| SpiceBot enhanced_v2 | 3.7 | 30% | 95% | 0% | 26.43 ± 1.96 | 16.86 | 2.00 | 74% |
+| sol_zone_pincer | 6.5 | 5% | 65% | 0% | 21.54 ± 1.90 | 7.91 | 1.88 | 52% |
+| gpt6_atlas | 7.0 | 12% | 60% | 0% | 21.83 ± 3.12 | 0.06 | 1.65 | 75% |
+| SpiceBot adaptive | 7.2 | 8% | 57% | 0% | 20.42 ± 1.56 | 11.24 | 2.00 | 48% |
+| gpt6_vampire | 7.7 | 2% | 48% | 0% | 19.52 ± 1.75 | 6.11 | 1.50 | 69% |
+| monopolist | 7.7 | 5% | 55% | 0% | 20.05 ± 2.29 | 2.01 | 1.80 | 58% |
+| kelly_bidder | 7.8 | 2% | 45% | 0% | 19.84 ± 1.72 | 11.88 | 2.00 | 14% |
+| astra_merchant | 8.0 | 10% | 45% | 0% | 19.86 ± 2.15 | 9.30 | 1.38 | 59% |
+| claude_plan | 8.5 | 8% | 57% | 0% | 20.37 ± 2.23 | 8.09 | 1.80 | 33% |
+| zone_average_follower | 9.1 | 2% | 35% | 0% | 18.15 ± 1.90 | 8.50 | 2.00 | 31% |
+| **gpt62_apex (yours)** | 11.6 | 5% | 30% | 0% | 14.58 ± 2.62 | 3.80 | 1.30 | 71% |
+| **gpt62_sovereign (yours)** | 12.0 | 2% | 18% | 0% | 14.22 ± 1.99 | 0.15 | 1.18 | 73% |
+| **gpt62_blackout (yours)** | 12.5 | 5% | 20% | 0% | 14.03 ± 2.48 | 3.98 | 1.35 | 38% |
+| shark | 12.9 | 2% | 18% | 0% | 14.13 ± 2.09 | 3.20 | 1.02 | 48% |
+| gpt6_fortress | 13.4 | 0% | 2% | 0% | 13.16 ± 1.22 | 0.17 | 1.00 | 80% |
+| gemini_plan | 14.0 | 0% | 15% | 0% | 11.69 ± 1.89 | 2.47 | 1.27 | 59% |
+| astra_cap_breaker | 14.1 | 0% | 18% | 0% | 10.06 ± 2.75 | 0.02 | 1.15 | 77% |
+| sol_compounder | 14.8 | 0% | 12% | 0% | 10.89 ± 1.58 | 2.80 | 1.05 | 68% |
+| sol_capacity_fortress | 14.9 | 0% | 5% | 0% | 11.74 ± 1.29 | 7.03 | 1.00 | 5% |
+| astra_capacity_raider | 16.6 | 0% | 0% | 0% | 9.39 ± 0.99 | 4.26 | 1.00 | 25% |
+
+Mixed field (all 12 OpenAI bots + 6 archetypes + the 2 team bots), generated map, ZONE_PARALLEL auction:
+
+| Bot | avg rank | wins | top 7 | DNQ | net worth / budget (mean ± 95% CI) | worst game | stores | paid at auction |
+|---|---|---|---|---|---|---|---|---|
+| SpiceBot enhanced_v2 | 2.9 | 55% | 90% | 0% | 31.01 ± 2.89 | 13.28 | 2.00 | 85% |
+| gpt6_atlas | 5.7 | 12% | 70% | 0% | 22.09 ± 2.01 | 6.69 | 1.70 | 72% |
+| astra_merchant | 6.5 | 2% | 70% | 0% | 21.71 ± 2.29 | 6.03 | 1.62 | 62% |
+| kelly_bidder | 7.0 | 8% | 62% | 0% | 21.52 ± 2.13 | 11.37 | 2.00 | 23% |
+| gpt6_vampire | 8.9 | 2% | 45% | 0% | 17.48 ± 2.44 | 0.00 | 1.68 | 70% |
+| SpiceBot adaptive | 8.9 | 0% | 48% | 0% | 18.13 ± 1.67 | 9.57 | 2.00 | 51% |
+| sol_zone_pincer | 9.4 | 5% | 38% | 0% | 17.81 ± 2.49 | 0.00 | 1.88 | 50% |
+| zone_average_follower | 9.5 | 2% | 35% | 0% | 17.82 ± 1.78 | 7.86 | 2.00 | 37% |
+| **gpt62_sovereign (yours)** | 9.8 | 5% | 30% | 0% | 16.93 ± 2.53 | 0.00 | 1.35 | 72% |
+| **gpt62_apex (yours)** | 9.8 | 5% | 45% | 0% | 15.98 ± 2.64 | 0.00 | 1.65 | 69% |
+| shark | 10.8 | 0% | 22% | 0% | 15.28 ± 1.80 | 4.57 | 1.50 | 62% |
+| **gpt62_blackout (yours)** | 11.2 | 0% | 30% | 0% | 14.12 ± 2.35 | 0.00 | 1.60 | 34% |
+| claude_plan | 11.4 | 2% | 25% | 2% | 15.25 ± 2.50 | 1.00 | 1.80 | 23% |
+| monopolist | 11.7 | 0% | 28% | 0% | 14.27 ± 1.91 | 2.70 | 1.73 | 45% |
+| gemini_plan | 12.4 | 0% | 22% | 0% | 13.57 ± 1.89 | 3.77 | 1.65 | 18% |
+| astra_cap_breaker | 12.8 | 0% | 18% | 0% | 12.32 ± 2.53 | 0.02 | 1.18 | 72% |
+| gpt6_fortress | 14.7 | 0% | 0% | 0% | 11.13 ± 1.43 | 0.14 | 1.00 | 82% |
+| astra_capacity_raider | 15.4 | 0% | 5% | 0% | 10.24 ± 1.74 | 3.81 | 1.00 | 22% |
+| sol_capacity_fortress | 15.4 | 0% | 5% | 0% | 10.19 ± 1.36 | 0.00 | 1.02 | 9% |
+| sol_compounder | 15.7 | 0% | 12% | 0% | 8.93 ± 2.02 | 0.00 | 1.25 | 60% |
+
+Mixed field (all 12 OpenAI bots + 6 archetypes + the 2 team bots), Default map (24 stores, 8 zones, so stores are scarce for 20 teams), SEQUENTIAL auction:
+
+| Bot | avg rank | wins | top 7 | DNQ | net worth / budget (mean ± 95% CI) | worst game | stores | paid at auction |
+|---|---|---|---|---|---|---|---|---|
+| SpiceBot enhanced_v2 | 2.2 | 40% | 100% | 0% | 12.18 ± 0.81 | 7.53 | 2.00 | 79% |
+| SpiceBot adaptive | 2.7 | 28% | 100% | 0% | 10.77 ± 0.44 | 7.96 | 1.95 | 56% |
+| kelly_bidder | 5.8 | 10% | 72% | 0% | 9.01 ± 0.84 | 3.37 | 1.65 | 86% |
+| zone_average_follower | 6.1 | 0% | 78% | 0% | 8.45 ± 0.61 | 4.97 | 1.90 | 71% |
+| gpt6_vampire | 7.1 | 0% | 70% | 0% | 7.63 ± 0.45 | 2.78 | 1.00 | 77% |
+| gpt6_atlas | 7.6 | 12% | 45% | 0% | 8.47 ± 1.15 | 0.06 | 1.27 | 78% |
+| gpt6_fortress | 7.7 | 0% | 70% | 0% | 7.15 ± 0.55 | 0.07 | 1.00 | 88% |
+| **gpt62_apex (yours)** | 10.8 | 0% | 25% | 0% | 6.26 ± 0.60 | 2.72 | 1.00 | 84% |
+| shark | 11.5 | 2% | 22% | 2% | 5.85 ± 0.79 | 1.00 | 1.12 | 57% |
+| monopolist | 11.8 | 5% | 30% | 0% | 5.90 ± 0.90 | 1.22 | 1.30 | 70% |
+| **gpt62_sovereign (yours)** | 11.9 | 0% | 18% | 0% | 5.80 ± 0.46 | 3.59 | 1.00 | 82% |
+| gemini_plan | 12.1 | 0% | 15% | 0% | 5.53 ± 0.53 | 1.60 | 1.00 | 73% |
+| astra_merchant | 12.2 | 0% | 10% | 0% | 5.73 ± 0.41 | 2.50 | 1.00 | 75% |
+| **gpt62_blackout (yours)** | 12.3 | 0% | 8% | 0% | 5.55 ± 0.47 | 2.22 | 1.00 | 85% |
+| sol_capacity_fortress | 12.6 | 0% | 2% | 0% | 5.41 ± 0.28 | 3.31 | 1.00 | 75% |
+| sol_zone_pincer | 12.8 | 0% | 12% | 0% | 5.54 ± 0.47 | 3.11 | 1.05 | 75% |
+| sol_compounder | 14.1 | 0% | 0% | 0% | 5.05 ± 0.28 | 2.79 | 1.00 | 75% |
+| astra_capacity_raider | 15.2 | 0% | 0% | 0% | 4.34 ± 0.44 | 0.05 | 1.00 | 57% |
+| claude_plan | 15.4 | 2% | 15% | 50% | 3.74 ± 1.03 | 1.00 | 0.62 | 18% |
+| astra_cap_breaker | 17.8 | 0% | 8% | 0% | 0.98 ± 0.79 | 0.02 | 1.00 | 94% |
+
+Hostile field (3 copies each of gpt62_sovereign, astra_cap_breaker, gpt6_fortress, gpt6_vampire; 2 each of gpt62_blackout, sol_zone_pincer, gpt6_atlas; + the 2 team bots), generated map (about 60 stores, 18 zones), SEQUENTIAL auction:
+
+| Bot | avg rank | wins | top 7 | DNQ | net worth / budget (mean ± 95% CI) | worst game | stores | paid at auction |
+|---|---|---|---|---|---|---|---|---|
+| SpiceBot enhanced_v2 | 2.2 | 50% | 100% | 0% | 30.01 ± 2.20 | 17.67 | 2.00 | 68% |
+| SpiceBot adaptive | 3.9 | 12% | 95% | 0% | 24.96 ± 2.10 | 14.42 | 2.00 | 46% |
+| sol_zone_pincer | 6.5 | 9% | 70% | 0% | 19.31 ± 1.89 | 0.01 | 1.64 | 56% |
+| gpt6_vampire | 8.6 | 4% | 44% | 0% | 16.14 ± 1.57 | 0.22 | 1.35 | 64% |
+| gpt6_atlas | 9.5 | 2% | 36% | 0% | 15.45 ± 2.08 | 0.01 | 1.27 | 69% |
+| **gpt62_blackout (yours)** | 9.6 | 1% | 38% | 0% | 14.61 ± 1.68 | 0.15 | 1.35 | 26% |
+| gpt6_fortress | 11.9 | 0% | 19% | 0% | 10.41 ± 1.34 | 0.01 | 1.00 | 80% |
+| **gpt62_sovereign (yours)** | 13.4 | 0% | 7% | 0% | 8.25 ± 0.98 | 0.07 | 1.02 | 82% |
+| astra_cap_breaker | 17.1 | 0% | 2% | 0% | 3.15 ± 1.03 | 0.02 | 1.00 | 90% |
+
+Hostile field (3 copies each of gpt62_sovereign, astra_cap_breaker, gpt6_fortress, gpt6_vampire; 2 each of gpt62_blackout, sol_zone_pincer, gpt6_atlas; + the 2 team bots), generated map, ZONE_PARALLEL auction:
+
+| Bot | avg rank | wins | top 7 | DNQ | net worth / budget (mean ± 95% CI) | worst game | stores | paid at auction |
+|---|---|---|---|---|---|---|---|---|
+| SpiceBot enhanced_v2 | 1.6 | 60% | 100% | 0% | 39.80 ± 3.44 | 19.15 | 2.00 | 80% |
+| SpiceBot adaptive | 5.5 | 5% | 82% | 0% | 23.11 ± 3.13 | 7.70 | 2.00 | 45% |
+| gpt6_vampire | 7.7 | 3% | 59% | 0% | 16.71 ± 1.82 | 0.00 | 1.62 | 64% |
+| gpt6_atlas | 8.4 | 4% | 48% | 2% | 15.02 ± 2.00 | 1.00 | 1.55 | 68% |
+| sol_zone_pincer | 9.2 | 6% | 42% | 0% | 15.38 ± 2.18 | 0.00 | 1.77 | 49% |
+| **gpt62_blackout (yours)** | 10.7 | 0% | 25% | 0% | 12.15 ± 1.48 | 0.00 | 1.52 | 26% |
+| **gpt62_sovereign (yours)** | 12.7 | 1% | 17% | 0% | 8.96 ± 1.16 | 0.00 | 1.22 | 81% |
+| gpt6_fortress | 13.4 | 0% | 11% | 0% | 7.38 ± 0.99 | 0.06 | 1.00 | 83% |
+| astra_cap_breaker | 14.9 | 1% | 9% | 0% | 6.42 ± 1.29 | 0.00 | 1.11 | 80% |
+
+Hostile field (3 copies each of gpt62_sovereign, astra_cap_breaker, gpt6_fortress, gpt6_vampire; 2 each of gpt62_blackout, sol_zone_pincer, gpt6_atlas; + the 2 team bots), Default map (24 stores, 8 zones, so stores are scarce for 20 teams), SEQUENTIAL auction:
+
+| Bot | avg rank | wins | top 7 | DNQ | net worth / budget (mean ± 95% CI) | worst game | stores | paid at auction |
+|---|---|---|---|---|---|---|---|---|
+| SpiceBot adaptive | 2.0 | 38% | 100% | 0% | 11.02 ± 0.49 | 8.13 | 2.00 | 40% |
+| SpiceBot enhanced_v2 | 2.5 | 42% | 95% | 0% | 11.01 ± 0.79 | 4.86 | 1.93 | 64% |
+| gpt6_atlas | 8.2 | 5% | 51% | 0% | 6.67 ± 0.69 | 0.01 | 1.21 | 82% |
+| gpt6_vampire | 9.3 | 1% | 37% | 0% | 6.08 ± 0.32 | 2.91 | 1.07 | 78% |
+| gpt6_fortress | 9.6 | 0% | 48% | 0% | 5.60 ± 0.49 | 0.01 | 1.00 | 85% |
+| **gpt62_blackout (yours)** | 10.4 | 1% | 24% | 0% | 5.40 ± 0.34 | 2.57 | 1.02 | 82% |
+| sol_zone_pincer | 10.8 | 2% | 20% | 0% | 5.44 ± 0.39 | 2.40 | 1.07 | 76% |
+| **gpt62_sovereign (yours)** | 11.4 | 0% | 20% | 0% | 5.16 ± 0.25 | 1.96 | 1.00 | 85% |
+| astra_cap_breaker | 18.6 | 0% | 0% | 0% | 0.05 ± 0.03 | 0.02 | 1.00 | 98% |
+
+Your task now, as the same strategist: improve YOUR three bots so that they beat the winner of these games (the team's own bot, entered as "SpiceBot enhanced_v2"; "SpiceBot adaptive" is its earlier version). You see the same tables any team would see after test games; nothing else about that bot is disclosed.
+
+1. For each of your bots, a short diagnosis (2-3 sentences): why did it finish where it did? Use the numbers (rank, net worth / budget, stores, share of budget paid at auction).
+2. For each of your bots, an improved version: keep or change the idea, and give every rule with concrete numbers (auction caps and timing, valuation, anti-DNQ, price rule vs the inferred zone average and rating, supply, endgame). Prefer changes expressible with the knobs above; if you add a new rule, write it as exact pseudo-code that only uses the observable data listed.
+3. Optionally, one new bot of yours if you think a different idea would beat the winner.
+4. End with one JSON array, one object per improved (or new) bot, with keys: name, based_on, cash_share_first, cash_share_next, value_share, reserve_ticks, reserve_floor, bid_timing (last_call_snipe | early_jump | incremental | full_cap_at_last_call), early_jump_rule, snipe_step_pct, closing_markup, min_quality, max_leads_parallel, anti_dnq, price_ceiling_by_rating (list of [rating_below, multiple_of_zone_average]), attack_phase (null or {multiple, until_tick, until_rating}), cost_floor_add, startup_duration, steady_duration, premium, chunk_share, stock_target_ticks, new_rules (pseudo-code or null).

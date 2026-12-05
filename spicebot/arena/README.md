@@ -104,8 +104,9 @@ Un meci real nu se poate repeta identic (ordinea magazinelor la licitație o ale
 - **SpiceBot enhanced**: aceeași aplicație a botului, cu strategia `enhanced` (`src/spicebot/strategy/enhanced.py`): magazinul (prețuri, contracte, rating) e cel al SpiceBot, licitația este `prize_auction` (adusă din prototip în bot), plus zone sigure și departajarea ofertelor egale, fiecare cu cheia ei în `[strategy.enhanced]`. În specificații: `{"kind": "spicebot", "strategy": "enhanced"}`; rezultatele apar ca la orice variantă SpiceBot. Botul livrat rămâne `adaptive`; un bot pornește cu enhanced doar cu `SPICEBOT_STRATEGY__NAME=enhanced`.
 - **SpiceBot enhanced v2**: strategia `enhanced_v2` a lui Fable (`src/spicebot/strategy/enhanced_v2.py`): aceeași licitație `prize_auction`, plus logica ei pentru licitația paralelă pe zone. Butonul *+ SpiceBot enhanced v2*, cheile din `[strategy.enhanced_v2]`; în specificații `{"kind": "spicebot", "strategy": "enhanced_v2"}`.
 - **Strategia de bază**: varianta de rezervă a botului.
-- **Adversari** (36), pe grupe:
+- **Adversari** (48), pe grupe:
   - *Provocatori noi* (`src/spicebot/sim/opponents/challengers.py`, scriși pentru arenă): `claude_plan`, `gemini_plan` (planurile din ghid, jucate exact ca în text), `shark`, `monopolist`, `price_warrior`, `supply_baron`.
+  - *Planuri OpenAI* (12, `src/spicebot/sim/opponents/openai_plans.py`): boții propuși de GPT-6.2, GPT-6, `gpt-6-astra` și `gpt-6.1-sol` pentru concurs, jucați cu cifrele lor ([BOT_MODELS.md](../docs/BOT_MODELS.md), secțiunea 2.4b; E40). Presetarea *SpiceBot vs OpenAI* (20 de echipe), setup-urile de campanie *Planurile OpenAI (12)* și *OpenAI: spărgătorii de plafon*, planul live `plans/openai.json` și turneul din simulator `python -m arena.openai_tournament [--field hostile]`.
   - *Adversari de evaluare* (8), scriși separat de strategie.
   - *Adversari de dezvoltare* (22), cu care a fost calibrată strategia.
 - **Presetări**: SpiceBot vs planuri, câmp puternic de 20, piață aglomerată, variante SpiceBot, SpiceBot vs enhanced (câmp de 20), SpiceBot vs enhanced vs v2 (câmp de 20), oglindă.

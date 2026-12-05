@@ -805,6 +805,42 @@ SPICEBOT_TEST_URL=http://127.0.0.1:8081 uv run python experiments/local_match.py
 - **Teste:** 1.209 teste unitare trec.
 - **Ce rămâne nemăsurat:** rivali care conduc mai multe runde ale unui lot (E36); serverul de producție. Tabelele B1–B5 din [BENCHMARKS.md](BENCHMARKS.md) descriu `adaptive` cu plafoanele vechi.
 
+## E40 — Arena OpenAI: boții propuși de modelele OpenAI, contra SpiceBot
+
+- **De ce:** E36 a arătat ce planuri dau modelele, dar doar două planuri (Claude, Gemini) jucau în arenă. Echipele vor folosi și modele OpenAI; vrem să vedem cum ar juca botul lor și ce idei ne pot bate.
+- **Cum (runda 1):** cererea `experiments/prompts/O1.txt` (regulile exacte, ~20 de echipe, ~500 de tick-uri, „botul cel mai puternic, apoi două alternative agresive care bat un sniper atent cu plafon de 60% și un magazin strâns") dată prin contul de ChatGPT al echipei: GPT-6.2 și GPT-6 în ChatGPT (efort High, prin Claude in Chrome), `gpt-6-astra` și `gpt-6.1-sol` prin Codex (câte două rulări, efort High pentru Astra). Răspunsurile: `experiments/results/O1_answers/`. Cei 12 boți distincți: `src/spicebot/sim/opponents/openai_plans.py`, grupa de arenă `openai_plans` ([BOT_MODELS.md](BOT_MODELS.md), 2.4b). Branch `openai-arena`; botul nu a fost atins.
+- **Ce propun modelele împotriva unui bot ca al nostru:** trei modele, independent, ajung la **spargerea plafonului** (oferta deschisă la 60% din cash-ul celui mai bogat rival + 1: SOVEREIGN, Cap Breaker, Fortress) și la **atacul pe media zonei** (prețuri cu 10–28% sub medie, ca rivalii care stau chiar sub pragul de toleranță să piardă rating cu raftul plin: Vampire, BLACKOUT, Capacity Raider). Toate deduc media ascunsă a zonei din propria variație de rating.
+- **Un defect al meu, reparat înainte de rezultatele de mai jos:** în urgența anti-DNQ, boții ofereau la final doar „cea mai bună ofertă + un pas", deși planurile cer plafonul de urgență; `sol_compounder` rămânea fără magazin în 15–25% din jocuri și `gpt62_blackout` în 75% pe harta Default. Acum oferta de urgență este întregul plafon, și devreme, și la ultimul apel.
+- **Simulator, 500 de tick-uri, 20 de echipe, 40 de jocuri pe celulă** (`python -m arena.openai_tournament`, sămânța `openai-20261205`). Loc mediu (top 7):
+
+| Teren / format | `enhanced_v2` | `adaptive` | cel mai bun bot OpenAI |
+|---|---|---|---|
+| mixt (12 OpenAI + 6 provocatori), generat secvențial | **3,7** (95%) | 7,2 (57%) | `sol_zone_pincer` 6,5 |
+| mixt, generat paralel | **2,9** (90%) | 8,9 (48%) | `gpt6_atlas` 5,7 |
+| mixt, Default secvențial | **2,2** (100%) | 2,7 (100%) | `gpt6_vampire` 7,1 |
+| ostil (câte 3 copii din spărgătorii de plafon și Vampire, câte 2 din BLACKOUT, Pincer, Atlas), generat secvențial | **2,2** (100%) | 3,9 (95%) | `sol_zone_pincer` 6,5 |
+| ostil, generat paralel | **1,6** (100%) | 5,5 (82%) | `gpt6_vampire` 7,7 |
+| ostil, Default secvențial | 2,5 (95%) | **2,0** (100%) | `gpt6_atlas` 8,2 |
+
+  - Niciun bot al nostru fără magazin în cele 240 de jocuri.
+  - **Singurul semnal de atenție:** pe harta Default în terenul ostil, spărgătorii de plafon urcă prețurile; `enhanced_v2` plătește 64% din buget (`adaptive` 40%), iar cel mai slab joc al lui coboară la 4,9 bugete față de 8,1.
+  - Spărgătorii de plafon câștigă magazinul, dar nu și jocul: plătesc 73–98% din buget și termină pe locurile 12–18; `astra_cap_breaker` pe Default ajunge la 0,05 bugete (nu mai are bani de marfă).
+- **Live, runda 1** (`arena/plans/openai.json`, campania `openai-live`, 8 meciuri de 20 de echipe și 500 de tick-uri pe serverul oficial, doar pe MacBook; `experiments/results/E40_live_round1.md`): toate 8 reconstituite exact, 0 termene ratate, 0 tick-uri întârziate. `enhanced_v2`: locurile 1, 2, 1, 4, 4, 1, 3, 5 (medie 2,6, top 7 în 8 din 8); secvențial 2,7, paralel 3,7, Default 1,0. `adaptive` 5,4. Cei mai buni boți OpenAI: `astra_merchant` 7,2 (a câștigat 2 din 3 meciuri secvențiale), `gpt6_vampire` 8,0, `gpt6_atlas` 8,2. Peste `enhanced_v2` au terminat cel mai des `astra_merchant` (3 meciuri), `gpt6_atlas` și `gpt62_apex` (câte 2). Diferența față de cel mai bun rival vine din portofoliu (clienți), nu din licitație sau eficiență.
+- **Runda 2: fiecare model își îmbunătățește boții** (`experiments/prompts/O2_*.txt`, generate de `experiments/openai_feedback_prompts.py`; răspunsuri în `experiments/results/O2_answers/`). Fiecare model a primit același text, cu excepția părții despre boții proprii: cum i-am implementat, tabelele de mai sus (cu boții lui marcați), datele pe care un bot le vede și cererea „îmbunătățește-ți boții ca să bată câștigătorul (SpiceBot enhanced_v2); nimic altceva despre el nu se dezvăluie". GPT-6.2 și GPT-6 au răspuns în conversațiile lor din ChatGPT (același model, efort High), Astra și Sol prin Codex, cu răspunsurile lor din runda 1 atașate.
+  - **Toate patru ajung la aceleași corecturi:** două magazine (al doilea plafon 75–92% din ce rămâne) sub un buget total de 85–92%; oferta finală spre „prețul pieței" învățat din rundele închise sau spre tot plafonul; filtrul de calitate se relaxează spre finalul licitației; în urgența anti-DNQ, plafonul crește, dar oferta rămâne cât trebuie ca să câștige; fără anularea de rutină a contractului vechi; contracte scurte la pornire; atacurile de preț scurte și doar cu aprovizionare sigură. Astra renunță singur la spărgătorul de plafon („cumpără certitudinea licitației, nu capacitate de câștig"). GPT-6.2 și GPT-6 (bot nou, `gpt6_hydra`) adaugă un preț ales de un optimizator care dă ratingului o valoare-umbră.
+  - **13 boți noi** în aceeași grupă (`OPPONENTS_V2`, `_OpenAIPlanV2`): `gpt62_apex_v2`, `gpt62_sovereign_v2`, `gpt62_blackout_v2`, `gpt6_atlas_v2`, `gpt6_fortress_v2`, `gpt6_vampire_v2`, `gpt6_hydra`, `astra_merchant_v2`, `astra_portfolio_breaker`, `astra_capacity_raider_v2`, `sol_compounder_v2`, `sol_capacity_fortress_v2`, `sol_zone_pincer_v2`. Simplificări: programarea dinamică de final (Astra) și ansamblurile de scenarii (GPT-6.2) sunt reduse la regulile numerice; „preț comparabil ca calitate" se măsoară ca preț de închidere / valoare.
+  - **Simulator, runda 2** (`--field v2`: cei 13 noi, cei mai buni 5 din runda 1 și cei doi SpiceBot; 40 de jocuri pe format; `experiments/results/E40_sim_round2.md`). Loc mediu:
+
+| Format | `enhanced_v2` | `adaptive` | primii boți OpenAI |
+|---|---|---|---|
+| generat secvențial | **4,1** (top 7: 82%) | 5,4 | `gpt6_atlas_v2` 5,4, `gpt6_fortress_v2` 5,8, `gpt6_vampire_v2` 6,3 |
+| generat paralel | 6,8 (top 7: 55%) | 9,2 | **`kelly_bidder` 5,4**, `gpt6_atlas_v2` 5,8, `gpt6_hydra` 6,7 |
+| Default secvențial | **2,9** (top 7: 98%) | 3,9 | `sol_compounder_v2` 5,6, `sol_capacity_fortress_v2` 5,9 |
+
+  - **Ce înseamnă pentru noi:** terenul devine mult mai greu. Averea netă a lui `enhanced_v2` scade de la 26,4 la 19,3 bugete (secvențial) și de la 31,0 la 17,7 (paralel), pentru că acum toți vor două magazine și plătesc 75–90%. **În licitația paralelă `enhanced_v2` nu mai este primul**: plătește 87% din buget, iar `kelly_bidder`, care plătește 30%, termină înaintea lui (19,3 față de 17,7 bugete). Rămâne primul în secvențial și pe harta Default, unde are în medie doar 1,43 magazine (24 de magazine la 20 de echipe care vor toate două).
+  - **Boții Astra din runda 2 sunt mai slabi decât cei din runda 1** (locurile 17–19): noua lor regulă de aprovizionare („preț de listă, +1 doar după un eșec, niciodată mai mult") îi lasă la coadă în spatele celor care plătesc +3/+4, deci au rafturile goale (stoc 0–3) și ratingul cade de la 3,0 la 2,2. Este regula modelului, nu un defect al implementării (verificat pe un joc).
+- **Limite:** planuri implementate de noi, nu boți scriși de modele; „ofertă cu 1,5–2 s înainte de închidere" a devenit oferta de la deschiderea rundei; modelele probabilistice ale lui GPT-6.2 sunt reduse la regulile lor numerice; rezultatele de simulator vin dintr-un model al licitației (docs/SIMULATION.md). Botul nostru nu a fost atins: tot ce s-a schimbat este în `src/spicebot/sim/opponents/`, `arena/`, `experiments/` și `docs/`.
+
 ## Neexecutat încă
 
 Repornire chiar înaintea termenului unei runde de licitație, limitele de trafic coborâte cu 20 de echipe conectate (E27 le-a încercat doar cu 4; cu limitele implicite, 20 de echipe au jucat fără nicio respingere în E31), orice rulare pe serverul de producție. Jocurile de sute și mii de tick-uri și licitația contra unor adversari care licitează serios au fost jucate pe serverul real în E31.

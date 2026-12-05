@@ -131,6 +131,8 @@
             <button class="btn btn-sm" data-preset="variants">Variante SpiceBot</button>
             <button class="btn btn-sm" data-preset="enhanced" title="SpiceBot livrat contra SpiceBot enhanced (licitația care transformă banii în clienți), într-un câmp puternic de 18">SpiceBot vs enhanced</button>
             <button class="btn btn-sm" data-preset="enhanced3" title="SpiceBot livrat, enhanced (v1) și enhanced v2 în același meci, contra a 17 adversari puternici (20 de echipe)">SpiceBot vs enhanced vs v2</button>
+            <button class="btn btn-sm" data-preset="openai" title="SpiceBot enhanced v2 și adaptive contra celor 12 boți după planurile modelelor OpenAI (GPT-6.2, GPT-6, Astra, Sol) și 6 provocatori: 20 de echipe">SpiceBot vs OpenAI</button>
+            <button class="btn btn-sm" data-preset="openai2" title="SpiceBot enhanced v2 și adaptive contra celor 13 boți OpenAI din runda 2 (îmbunătățiți de modele după rezultate) și cei mai buni 5 din runda 1: 20 de echipe">SpiceBot vs OpenAI runda 2</button>
             <button class="btn btn-sm" data-preset="mirror">Oglindă</button>
           </div>
           <div class="roster" id="roster"></div>
@@ -456,6 +458,18 @@
           'monopolist', 'gemini_plan', 'claude_plan', 'shark', 'price_warrior', 'supply_baron', 'lookahead_optimizer', 'zone_average_follower',
           'market_controller', 'leader_hunter'].map(n => ({ kind: 'opponent', name: n, label: n })),
     ],
+    openai: () => [
+      { kind: 'spicebot', strategy: 'enhanced_v2', label: 'SpiceBot enhanced v2' },
+      { kind: 'spicebot', label: 'SpiceBot' },
+      ...['gpt62_apex', 'gpt62_sovereign', 'gpt62_blackout', 'gpt6_atlas', 'gpt6_fortress', 'gpt6_vampire', 'astra_merchant', 'astra_cap_breaker', 'astra_capacity_raider', 'sol_compounder', 'sol_capacity_fortress', 'sol_zone_pincer'].map(n => ({ kind: 'opponent', name: n, label: n })),
+      ...['claude_plan', 'gemini_plan', 'shark', 'monopolist', 'kelly_bidder', 'zone_average_follower'].map(n => ({ kind: 'opponent', name: n, label: n })),
+    ],
+    openai2: () => [
+      { kind: 'spicebot', strategy: 'enhanced_v2', label: 'SpiceBot enhanced v2' },
+      { kind: 'spicebot', label: 'SpiceBot' },
+      ...['gpt62_apex_v2', 'gpt62_sovereign_v2', 'gpt62_blackout_v2', 'gpt6_atlas_v2', 'gpt6_fortress_v2', 'gpt6_vampire_v2', 'gpt6_hydra', 'astra_merchant_v2', 'astra_portfolio_breaker', 'astra_capacity_raider_v2', 'sol_compounder_v2', 'sol_capacity_fortress_v2', 'sol_zone_pincer_v2'].map(n => ({ kind: 'opponent', name: n, label: n })),
+      ...['gpt6_atlas', 'sol_zone_pincer', 'astra_merchant', 'gpt6_vampire', 'kelly_bidder'].map(n => ({ kind: 'opponent', name: n, label: n })),
+    ],
     mirror: () => [
       { kind: 'spicebot', label: 'SpiceBot' },
       { kind: 'spicebot', label: 'Copie SpiceBot', count: 7 },
@@ -702,6 +716,9 @@
   const DEFAULT_SETUPS = [
     { name: 'Planurile (Claude, Gemini, referință)', on: true, roster: [o('claude_plan'), o('gemini_plan'), o('reference_fixed', 3), o('monopolist')] },
     { name: 'Toți provocatorii', on: true, roster: [o('claude_plan'), o('gemini_plan'), o('shark'), o('monopolist'), o('price_warrior'), o('supply_baron')] },
+    { name: 'Planurile OpenAI (12)', on: true, roster: ['gpt62_apex', 'gpt62_sovereign', 'gpt62_blackout', 'gpt6_atlas', 'gpt6_fortress', 'gpt6_vampire', 'astra_merchant', 'astra_cap_breaker', 'astra_capacity_raider', 'sol_compounder', 'sol_capacity_fortress', 'sol_zone_pincer'].map(n => o(n)) },
+    { name: 'OpenAI: spărgătorii de plafon', on: false, roster: [o('gpt62_sovereign', 2), o('astra_cap_breaker', 2), o('gpt6_fortress', 2), o('gpt6_vampire', 2)] },
+    { name: 'OpenAI runda 2 (13)', on: true, roster: ['gpt62_apex_v2', 'gpt62_sovereign_v2', 'gpt62_blackout_v2', 'gpt6_atlas_v2', 'gpt6_fortress_v2', 'gpt6_vampire_v2', 'gpt6_hydra', 'astra_merchant_v2', 'astra_portfolio_breaker', 'astra_capacity_raider_v2', 'sol_compounder_v2', 'sol_capacity_fortress_v2', 'sol_zone_pincer_v2'].map(n => o(n)) },
     { name: 'Monopoliști', on: true, roster: [o('monopolist', 4), o('kelly_bidder', 2)] },
     { name: 'Licitatori agresivi', on: true, roster: [o('shark', 3), o('kelly_bidder', 2), o('scoreboard_gambler', 2)] },
     { name: 'Războiul prețurilor', on: true, roster: [o('price_warrior', 3), o('tit_for_tat', 2), o('supply_baron', 2)] },

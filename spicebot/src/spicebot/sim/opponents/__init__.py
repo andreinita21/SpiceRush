@@ -26,7 +26,8 @@ from spicebot.sim.opponents.base import BaseOpponent
 GROUPS = ("bidders", "traders", "strategists")
 HELD_OUT_GROUPS = ("holdout",)
 #: Written for the team's arena after the strategy was frozen; never part of the benchmarks.
-ARENA_GROUPS = ("challengers",)
+#: ``openai_plans`` plays the plans OpenAI models (ChatGPT, Codex) proposed for this contest.
+ARENA_GROUPS = ("challengers", "openai_plans")
 ALL_GROUPS = GROUPS + HELD_OUT_GROUPS + ARENA_GROUPS
 
 
