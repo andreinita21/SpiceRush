@@ -242,7 +242,7 @@ class Campaign:
         return {
             "id": self.id, "mode": "campaign", "status": self.status, "error": self.error,
             "params": self.params, "rounds": self.rounds, "parallel": self.parallel, "repeats": self.repeats,
-            "setups": self.setups, "servers": [s.state() for s in self.servers], "matches": matches,
+            "setups": self.setups, "servers": [s.state(probe=False) for s in self.servers], "matches": matches,
             "summary": self.summary(), "log": self.log[-60:],
             "elapsed_s": round((self.finished or time.time()) - self.started, 1),
         }

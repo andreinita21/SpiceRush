@@ -46,10 +46,18 @@ def base_settings() -> Any:
 # --------------------------------------------------------------------------- agents
 
 
+#: Strategies a SpiceBot entry can play (``"strategy"`` in its spec); the first is the shipped one.
+SPICEBOT_STRATEGIES = ("adaptive", "enhanced", "enhanced_v2")
+
+
 def strategy_table(spec: dict[str, Any], strategy: dict[str, Any]) -> dict[str, Any]:
     """The ``[strategy]`` table for a SpiceBot or baseline spec, with the spec's changes applied."""
     kind = spec.get("kind")
-    name = spec.get("strategy", "adaptive") if kind == "spicebot" else "baseline"
+    # A SpiceBot entry plays the shipped strategy (adaptive) unless it names another one, e.g.
+    # {"kind": "spicebot", "strategy": "enhanced_v2"}; its "set" changes keys of that strategy's table.
+    name = (spec.get("strategy") or "adaptive") if kind == "spicebot" else "baseline"
+    if kind == "spicebot" and name not in SPICEBOT_STRATEGIES:
+        raise ValueError(f"strategie SpiceBot necunoscută: {name!r} (sunt: {', '.join(SPICEBOT_STRATEGIES)})")
     table = copy.deepcopy(dict(strategy))
     section = dict(table.get(name, {}))
     for key, value in (spec.get("set") or {}).items():
@@ -132,6 +140,23 @@ def _switch_docs(section: str) -> list[dict[str, Any]]:
     return out
 
 
+def _spicebot_switches() -> list[dict[str, Any]]:
+    """The adaptive strategy's own keys, then the baseline keys it inherits unchanged (for example
+    share_first / share_next, the share of cash it will pay for a store)."""
+    own = _switch_docs("adaptive")
+    seen = {d["key"] for d in own}
+    inherited = [{**d, "doc": f"(din baseline) {d['doc']}".strip()} for d in _switch_docs("baseline") if d["key"] not in seen]
+    return own + inherited
+
+
+def _enhanced_switches(section: str = "enhanced") -> list[dict[str, Any]]:
+    """An enhanced strategy (``enhanced`` or ``enhanced_v2``): its own keys, then everything it
+    inherits from the adaptive strategy."""
+    own = _switch_docs(section)
+    seen = {d["key"] for d in own}
+    return own + [d for d in _spicebot_switches() if d["key"] not in seen]
+
+
 def catalog() -> dict[str, Any]:
     groups = []
     for group in ARENA_GROUPS + HELD_OUT_GROUPS + GROUPS:
@@ -141,7 +166,9 @@ def catalog() -> dict[str, Any]:
         groups.append({"group": group, "label": GROUP_LABELS.get(group, group), "bots": bots})
     return {
         "groups": groups,
-        "spicebot_switches": _switch_docs("adaptive"),
+        "spicebot_switches": _spicebot_switches(),
+        "enhanced_switches": _enhanced_switches(),
+        "enhanced_v2_switches": _enhanced_switches("enhanced_v2"),
         "baseline_switches": _switch_docs("baseline"),
         "params": DEFAULT_PARAMS,
         "all_groups": list(ALL_GROUPS),

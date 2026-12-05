@@ -154,6 +154,8 @@ max_contract_duration_fraction = 0.1
 # Strategy. Decision logic reads every number from here; nothing is tuned inside the code.
 #   baseline  simple and frozen: the yardstick, and what answers if the chosen strategy fails
 #   adaptive  the baseline plus the additions measured in the simulator (docs/BENCHMARKS.md)
+#   enhanced  the adaptive strategy with the prize auction and secure zones (src/spicebot/strategy/enhanced.py)
+#   enhanced_v2  the prize auction plus its own logic for zone-parallel auctions (src/spicebot/strategy/enhanced_v2.py)
 [strategy]
 name = "adaptive"
 
@@ -289,3 +291,22 @@ market_markup = 1.1          # the price to beat: this far above the dearest of 
 market_memory = 5
 visible_markup = 1.05        # ... and this far above the bid visible at the final call
 blind_share = 0.75           # before any store has been sold, this share of the ceiling
+
+# SpiceBot enhanced = the adaptive strategy (it reads [strategy.baseline] and [strategy.adaptive];
+# a key repeated here overrides them) with another auction. Used only with strategy.name = "enhanced".
+[strategy.enhanced]
+# --- prize auction: value a store by the customers it adds, and bid most of the cash for the best ---
+prize_auction = true         # off = the adaptive auction, unchanged
+prize_seed_share = 0.03      # cash kept per store for its first contracts, as a share of the starting budget
+prize_split_low = 0.40       # with two slots free a store gets between this share of spendable cash ...
+prize_split_high = 0.70      # ... and this one: more for a store without equal still to come
+prize_similar = 0.85         # a store "about as good" adds at least this share of the customers
+prize_bargain_share = 0.04   # with two slots free, a clearly good store nobody bids for is taken for this share of the cash (0 = never)
+prize_bargain_quality = 1.15 # ... "clearly good": this many times the customers of the median store still to come
+prize_contested_worth = 0.8  # a customer shared with rivals counts this much of one served alone (rivals pull the price down)
+prize_patient_share = 0.6    # last slot: everything when nothing as good is still to come, this share when plenty is
+prize_plenty = 4             # ... "plenty": this many stores about as good still to come
+# --- secure zones (docs/VISION.md, switch A) ---
+secure_zone_worth = 1.0      # a customer in a zone where we hold every store counts this much (1 = off)
+# --- tie-break ---
+tie_spread = 0               # every bid gets 1..this many extra credits fixed by our team name (0 = off)

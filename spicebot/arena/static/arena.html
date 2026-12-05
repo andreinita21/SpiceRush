@@ -129,12 +129,16 @@
             <button class="btn btn-sm" data-preset="strong">Câmp puternic (20)</button>
             <button class="btn btn-sm" data-preset="crowded">Piață aglomerată</button>
             <button class="btn btn-sm" data-preset="variants">Variante SpiceBot</button>
+            <button class="btn btn-sm" data-preset="enhanced" title="SpiceBot livrat contra SpiceBot enhanced (licitația care transformă banii în clienți), într-un câmp puternic de 18">SpiceBot vs enhanced</button>
+            <button class="btn btn-sm" data-preset="enhanced3" title="SpiceBot livrat, enhanced (v1) și enhanced v2 în același meci, contra a 17 adversari puternici (20 de echipe)">SpiceBot vs enhanced vs v2</button>
             <button class="btn btn-sm" data-preset="mirror">Oglindă</button>
           </div>
           <div class="roster" id="roster"></div>
           <h3>Adaugă</h3>
           <div class="row">
             <button class="btn btn-sm" id="addSpice" style="border-color:rgba(185,163,245,0.5);color:var(--violet);">+ SpiceBot (variantă)</button>
+            <button class="btn btn-sm" id="addEnhanced" style="border-color:rgba(185,163,245,0.5);color:var(--violet);" title="Strategia enhanced (v1): licitația prize_auction + zone sigure (src/spicebot/strategy/enhanced.py)">+ SpiceBot enhanced</button>
+            <button class="btn btn-sm" id="addEnhancedV2" style="border-color:rgba(185,163,245,0.5);color:var(--violet);" title="Strategia enhanced_v2 a lui Fable: licitația prize_auction plus logică proprie pentru licitația paralelă pe zone (src/spicebot/strategy/enhanced_v2.py)">+ SpiceBot enhanced v2</button>
             <button class="btn btn-sm" id="addBaseline">+ Strategia de bază</button>
             <select id="groupSel" style="width:auto;flex:1;"></select>
           </div>
@@ -334,8 +338,13 @@
     for (const g of CATALOG.groups) for (const b of g.bots) if (b.name === name) return b.description;
     return '';
   }
-  function defaultsFor(kind) {
-    const list = kind === 'spicebot' ? CATALOG.spicebot_switches : CATALOG.baseline_switches;
+  function switchesFor(e) {
+    if (e.kind !== 'spicebot') return CATALOG.baseline_switches;
+    if (e.strategy === 'enhanced_v2') return CATALOG.enhanced_v2_switches;
+    return e.strategy === 'enhanced' ? CATALOG.enhanced_switches : CATALOG.spicebot_switches;
+  }
+  function defaultsFor(kind, strategy) {
+    const list = switchesFor({ kind, strategy });
     return Object.fromEntries(list.map(s => [s.key, s.value]));
   }
   function addEntry(entry) { roster.push({ count: 1, set: {}, ...entry, _open: false }); renderRoster(); }
@@ -347,10 +356,10 @@
     $('roster').innerHTML = roster.map((e, i) => {
       const isSpice = e.kind === 'spicebot' || e.kind === 'baseline';
       const changed = Object.keys(e.set || {});
-      const tag = e.kind === 'spicebot' ? '<span class="badge b-violet">SpiceBot</span>' : e.kind === 'baseline' ? '<span class="badge b-cyan">bază</span>' : `<span class="badge b-amber" title="${esc(botDesc(e.name))}">${esc(e.name)}</span>`;
+      const tag = e.kind === 'spicebot' ? (e.strategy === 'enhanced_v2' ? '<span class="badge b-violet">SpiceBot enhanced v2</span>' : e.strategy === 'enhanced' ? '<span class="badge b-violet">SpiceBot enhanced</span>' : '<span class="badge b-violet">SpiceBot</span>') : e.kind === 'baseline' ? '<span class="badge b-cyan">bază</span>' : `<span class="badge b-amber" title="${esc(botDesc(e.name))}">${esc(e.name)}</span>`;
       let sw = '';
       if (isSpice && e._open) {
-        const list = e.kind === 'spicebot' ? CATALOG.spicebot_switches : CATALOG.baseline_switches;
+        const list = switchesFor(e);
         sw = `<div class="switches">${list.map(s => {
           const cur = (s.key in e.set) ? e.set[s.key] : s.value;
           const ch = s.key in e.set;
@@ -382,7 +391,7 @@
     $('roster').querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => { const e = roster[+el.dataset.open]; e._open = !e._open; renderRoster(); }));
     $('roster').querySelectorAll('.switches input').forEach(el => el.addEventListener('change', () => {
       const e = roster[+el.dataset.i], k = el.dataset.k, t = el.dataset.t;
-      const def = defaultsFor(e.kind)[k];
+      const def = defaultsFor(e.kind, e.strategy)[k];
       let v;
       if (t === 'bool') v = el.checked;
       else if (t === 'number') { v = Number(el.value); if (Number.isNaN(v)) { el.value = def; return; } }
@@ -432,6 +441,21 @@
       { kind: 'opponent', name: 'gemini_plan', label: 'gemini_plan', count: 2 },
       { kind: 'opponent', name: 'minimax_regret', label: 'minimax_regret', count: 2 },
     ],
+    enhanced: () => [
+      { kind: 'spicebot', label: 'SpiceBot' },
+      { kind: 'spicebot', strategy: 'enhanced', label: 'SpiceBot enhanced' },
+      ...['kelly_bidder', 'minimax_regret', 'zone_diversifier', 'supply_ladder', 'scoreboard_gambler', 'tit_for_tat', 'pid_controller',
+          'monopolist', 'gemini_plan', 'claude_plan', 'shark', 'price_warrior', 'supply_baron', 'lookahead_optimizer', 'zone_average_follower',
+          'market_controller', 'leader_hunter', 'rating_builder'].map(n => ({ kind: 'opponent', name: n, label: n })),
+    ],
+    enhanced3: () => [
+      { kind: 'spicebot', label: 'SpiceBot' },
+      { kind: 'spicebot', strategy: 'enhanced', label: 'SpiceBot enhanced' },
+      { kind: 'spicebot', strategy: 'enhanced_v2', label: 'SpiceBot enhanced v2' },
+      ...['kelly_bidder', 'minimax_regret', 'zone_diversifier', 'supply_ladder', 'scoreboard_gambler', 'tit_for_tat', 'pid_controller',
+          'monopolist', 'gemini_plan', 'claude_plan', 'shark', 'price_warrior', 'supply_baron', 'lookahead_optimizer', 'zone_average_follower',
+          'market_controller', 'leader_hunter'].map(n => ({ kind: 'opponent', name: n, label: n })),
+    ],
     mirror: () => [
       { kind: 'spicebot', label: 'SpiceBot' },
       { kind: 'spicebot', label: 'Copie SpiceBot', count: 7 },
@@ -442,6 +466,8 @@
     renderRoster();
   }));
   $('addSpice').addEventListener('click', () => addEntry({ kind: 'spicebot', label: `SpiceBot v${roster.filter(e => e.kind === 'spicebot').length + 1}`, _open: true }));
+  $('addEnhancedV2').addEventListener('click', () => addEntry({ kind: 'spicebot', strategy: 'enhanced_v2', label: `SpiceBot enhanced v2${roster.filter(e => e.strategy === 'enhanced_v2').length ? ' #' + (roster.filter(e => e.strategy === 'enhanced_v2').length + 1) : ''}`, _open: true }));
+  $('addEnhanced').addEventListener('click', () => addEntry({ kind: 'spicebot', strategy: 'enhanced', label: `SpiceBot enhanced v${roster.filter(e => e.strategy === 'enhanced').length + 1}`, _open: true }));
   $('addBaseline').addEventListener('click', () => addEntry({ kind: 'baseline', label: 'Strategia de bază' }));
 
   /* ---------------------------------------------------------------- params */
@@ -703,7 +729,8 @@
     const stores = params.map === 'default' ? 24 : 30;
     const perMatch = rounds * (stores * ((params.auctionRoundDurationSeconds || 2) + 0.4) + (params.playingTicks || 50) * (params.tickIntervalMs || 1000) / 1000 + 15);
     const waves = Math.ceil(n * reps / par);
-    $('campEstimate').textContent = `${n * reps} meciuri × ${rounds} runde, câte ${par} deodată → ≈ ${Math.ceil(waves * perMatch / 60 + 1)} min. RAM estimat: ≈ ${(par * 0.45 + par * 8 * 0.05).toFixed(1)} GB.`;
+    $('campEstimate').textContent = `${n * reps} meciuri × ${rounds} runde, câte ${par} deodată → ≈ ${Math.ceil(waves * perMatch / 60 + 1)} min. RAM estimat: ≈ ${(par * 0.45 + par * 8 * 0.05).toFixed(1)} GB.`
+      + ((params.tickIntervalMs || 1000) < 1000 && par >= 3 ? ` ⚠ Sub 1.000 ms pe tick, jocurile pot merge mai încet decât setarea: serverul oficial încetinește de la runda 2 (~800 ms în loc de 500), iar cu ${par} meciuri deodată se adaugă și încărcarea laptopului. Arena așteaptă fiecare rundă până la final; jurnalul fiecărui meci arată tick-ul real.` : '');
   }
   $('addSetup').addEventListener('click', () => {
     const opp = cleanRoster().filter(e => e.kind === 'opponent');

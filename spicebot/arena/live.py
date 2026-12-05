@@ -82,16 +82,19 @@ class GameServer:
         self.error: str | None = None
 
     def healthy(self) -> bool:
+        # A short connect timeout: on Windows a refused connection to a closed local port is retried
+        # for about 2 s, which made every status read slow while servers were down.
         try:
-            return httpx.get(f"{self.url}/health", timeout=1.0).status_code == 200
+            return httpx.get(f"{self.url}/health", timeout=httpx.Timeout(2.0, connect=0.5)).status_code == 200
         except httpx.HTTPError:
             return False
 
-    def state(self) -> dict[str, Any]:
+    def state(self, probe: bool = True) -> dict[str, Any]:
+        managed = self.proc is not None and self.proc.poll() is None
         return {
             "url": self.url,
-            "running": self.healthy(),
-            "managed": self.proc is not None and self.proc.poll() is None,
+            "running": self.healthy() if probe or managed else False,
+            "managed": managed,
             "starting": self.starting,
             "jar": JAR.exists(),
             "error": self.error,
@@ -360,29 +363,59 @@ class LiveMatch:
         self.status = "auction"
         self.say("licitația a pornit")
 
+        # The round lasts as long as the server needs. A loaded machine (several servers and dozens
+        # of bots) ticks slower than tickIntervalMs, so there is no fixed time budget: the round is
+        # watched until FINISHED, and only a game that stops moving altogether is given up on.
+        tick_s = int(p["tickIntervalMs"]) / 1000
         stores = int((self.map or {}).get("stores", 24))
-        budget_s = stores * (int(p["auctionRoundDurationSeconds"]) + 1.5) + int(p["playingTicks"]) * int(p["tickIntervalMs"]) / 1000 + 90
+        nominal_s = stores * (int(p["auctionRoundDurationSeconds"]) + 1.5) + int(p["playingTicks"]) * tick_s
+        stall_s = max(120.0, 40 * tick_s, 6 * (int(p["auctionRoundDurationSeconds"]) + 1.5))
+        hard_cap_s = 6 * nominal_s + 600
         started = time.time()
+        playing_since: float | None = None
         last_phase = None
-        while not self._stop and time.time() - started < budget_s:
+        progress, progress_at = None, time.time()
+        finished = False
+        gave_up = None
+        while not self._stop:
             self._poll()
+            now = time.time()
             if self.phase != last_phase:
                 last_phase = self.phase
                 if self.phase == "PLAYING":
+                    playing_since = now
                     self.status = "playing"
                     owned = sum(1 for s in self.seats if self.owned.get(s["name"]))
                     self.say(f"PLAYING: {owned}/{len(self.seats)} echipe au magazin")
             if self.phase == "FINISHED" and self.tick > 0:
+                finished = True
                 break
-            # every bot process died: nothing left to watch
-            if all(proc.poll() is not None for _, proc in self._procs) and self.phase != "PLAYING":
-                self.say("toți boții s-au oprit")
+            mark = (self.phase, self.tick, sum(len(v) for v in self.owned.values()))
+            if mark != progress:
+                progress, progress_at = mark, now
+            elif now - progress_at > stall_s:
+                gave_up = f"jocul nu a mai avansat de {stall_s:.0f} s (faza {self.phase}, tick {self.tick})"
                 break
-            time.sleep(min(1.0, max(0.25, int(p["tickIntervalMs"]) / 2000)))
-        if self._stop:
-            org.cancel(game_id)
-            self.status = "stopped"
-            self.say("oprit de utilizator; jocul a fost anulat")
+            if now - started > hard_cap_s:
+                gave_up = f"runda a depășit {hard_cap_s / 60:.0f} min (faza {self.phase}, tick {self.tick})"
+                break
+            time.sleep(min(1.0, max(0.25, tick_s / 2)))
+        if finished and playing_since is not None:
+            real_ms = (time.time() - playing_since) * 1000 / max(1, int(p["playingTicks"]))
+            slow = real_ms > 1.5 * int(p["tickIntervalMs"])
+            self.say(f"tick real ~{real_ms:.0f} ms (setat {int(p['tickIntervalMs'])} ms)"
+                     + ("; serverul a mers mai încet decât setarea (se întâmplă de la runda 2, chiar cu un singur meci)" if slow else ""))
+        if self._stop or gave_up:
+            try:
+                org.cancel(game_id)  # never leave a running game behind: the next round could not start
+            except RuntimeError:
+                pass
+            self._stop_procs()
+            if self._stop:
+                self.status = "stopped"
+                self.say("oprit de utilizator; jocul a fost anulat")
+                return
+            raise RuntimeError(f"runda {round_no}: {gave_up}; jocul a fost anulat")
 
         results = None
         for _ in range(30):

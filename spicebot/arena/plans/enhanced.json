@@ -1,0 +1,390 @@
+{
+ "focus": "SpiceBot enhanced",
+ "about": "Cap la cap, in acelasi meci: SpiceBot livrat (adaptive, plafoane 60%) si SpiceBot enhanced (prize_auction), contra acelorasi 18 adversari (6 in presetarea locala). Formatul din exemplul organizatorilor (1.800 de tick-uri la 500 ms, runde de licitatie de 2 s, lungime neanuntata) si variatii. Raport pentru celalalt bot: report --focus SpiceBot.",
+ "scenarios": [
+  {
+   "name": "concurs-1800",
+   "repeats": 3,
+   "params": {
+    "map": "generated",
+    "tickIntervalMs": 500,
+    "auctionRoundDurationSeconds": 2,
+    "playingTicks": 1800
+   },
+   "roster": [
+    {
+     "kind": "spicebot",
+     "label": "SpiceBot"
+    },
+    {
+     "kind": "spicebot",
+     "strategy": "enhanced",
+     "label": "SpiceBot enhanced"
+    },
+    {
+     "kind": "opponent",
+     "name": "kelly_bidder",
+     "label": "kelly_bidder"
+    },
+    {
+     "kind": "opponent",
+     "name": "minimax_regret",
+     "label": "minimax_regret"
+    },
+    {
+     "kind": "opponent",
+     "name": "pid_controller",
+     "label": "pid_controller"
+    },
+    {
+     "kind": "opponent",
+     "name": "bandit_pricer",
+     "label": "bandit_pricer"
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_diversifier",
+     "label": "zone_diversifier"
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_ladder",
+     "label": "supply_ladder"
+    },
+    {
+     "kind": "opponent",
+     "name": "tit_for_tat",
+     "label": "tit_for_tat"
+    },
+    {
+     "kind": "opponent",
+     "name": "scoreboard_gambler",
+     "label": "scoreboard_gambler"
+    },
+    {
+     "kind": "opponent",
+     "name": "claude_plan",
+     "label": "claude_plan"
+    },
+    {
+     "kind": "opponent",
+     "name": "gemini_plan",
+     "label": "gemini_plan"
+    },
+    {
+     "kind": "opponent",
+     "name": "shark",
+     "label": "shark"
+    },
+    {
+     "kind": "opponent",
+     "name": "monopolist",
+     "label": "monopolist"
+    },
+    {
+     "kind": "opponent",
+     "name": "price_warrior",
+     "label": "price_warrior"
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_baron",
+     "label": "supply_baron"
+    },
+    {
+     "kind": "opponent",
+     "name": "lookahead_optimizer",
+     "label": "lookahead_optimizer"
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_average_follower",
+     "label": "zone_average_follower"
+    },
+    {
+     "kind": "opponent",
+     "name": "market_controller",
+     "label": "market_controller"
+    },
+    {
+     "kind": "opponent",
+     "name": "leader_hunter",
+     "label": "leader_hunter"
+    }
+   ]
+  },
+  {
+   "name": "concurs-300",
+   "repeats": 6,
+   "params": {
+    "map": "generated",
+    "tickIntervalMs": 500,
+    "auctionRoundDurationSeconds": 2,
+    "playingTicks": 300
+   },
+   "roster": [
+    {
+     "kind": "spicebot",
+     "label": "SpiceBot"
+    },
+    {
+     "kind": "spicebot",
+     "strategy": "enhanced",
+     "label": "SpiceBot enhanced"
+    },
+    {
+     "kind": "opponent",
+     "name": "kelly_bidder",
+     "label": "kelly_bidder"
+    },
+    {
+     "kind": "opponent",
+     "name": "minimax_regret",
+     "label": "minimax_regret"
+    },
+    {
+     "kind": "opponent",
+     "name": "pid_controller",
+     "label": "pid_controller"
+    },
+    {
+     "kind": "opponent",
+     "name": "bandit_pricer",
+     "label": "bandit_pricer"
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_diversifier",
+     "label": "zone_diversifier"
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_ladder",
+     "label": "supply_ladder"
+    },
+    {
+     "kind": "opponent",
+     "name": "tit_for_tat",
+     "label": "tit_for_tat"
+    },
+    {
+     "kind": "opponent",
+     "name": "scoreboard_gambler",
+     "label": "scoreboard_gambler"
+    },
+    {
+     "kind": "opponent",
+     "name": "claude_plan",
+     "label": "claude_plan"
+    },
+    {
+     "kind": "opponent",
+     "name": "gemini_plan",
+     "label": "gemini_plan"
+    },
+    {
+     "kind": "opponent",
+     "name": "shark",
+     "label": "shark"
+    },
+    {
+     "kind": "opponent",
+     "name": "monopolist",
+     "label": "monopolist"
+    },
+    {
+     "kind": "opponent",
+     "name": "price_warrior",
+     "label": "price_warrior"
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_baron",
+     "label": "supply_baron"
+    },
+    {
+     "kind": "opponent",
+     "name": "lookahead_optimizer",
+     "label": "lookahead_optimizer"
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_average_follower",
+     "label": "zone_average_follower"
+    },
+    {
+     "kind": "opponent",
+     "name": "market_controller",
+     "label": "market_controller"
+    },
+    {
+     "kind": "opponent",
+     "name": "leader_hunter",
+     "label": "leader_hunter"
+    }
+   ]
+  },
+  {
+   "name": "harta-default-20-echipe-300",
+   "repeats": 4,
+   "params": {
+    "map": "default",
+    "tickIntervalMs": 500,
+    "auctionRoundDurationSeconds": 2,
+    "playingTicks": 300
+   },
+   "roster": [
+    {
+     "kind": "spicebot",
+     "label": "SpiceBot"
+    },
+    {
+     "kind": "spicebot",
+     "strategy": "enhanced",
+     "label": "SpiceBot enhanced"
+    },
+    {
+     "kind": "opponent",
+     "name": "kelly_bidder",
+     "label": "kelly_bidder"
+    },
+    {
+     "kind": "opponent",
+     "name": "minimax_regret",
+     "label": "minimax_regret"
+    },
+    {
+     "kind": "opponent",
+     "name": "pid_controller",
+     "label": "pid_controller"
+    },
+    {
+     "kind": "opponent",
+     "name": "bandit_pricer",
+     "label": "bandit_pricer"
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_diversifier",
+     "label": "zone_diversifier"
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_ladder",
+     "label": "supply_ladder"
+    },
+    {
+     "kind": "opponent",
+     "name": "tit_for_tat",
+     "label": "tit_for_tat"
+    },
+    {
+     "kind": "opponent",
+     "name": "scoreboard_gambler",
+     "label": "scoreboard_gambler"
+    },
+    {
+     "kind": "opponent",
+     "name": "claude_plan",
+     "label": "claude_plan"
+    },
+    {
+     "kind": "opponent",
+     "name": "gemini_plan",
+     "label": "gemini_plan"
+    },
+    {
+     "kind": "opponent",
+     "name": "shark",
+     "label": "shark"
+    },
+    {
+     "kind": "opponent",
+     "name": "monopolist",
+     "label": "monopolist"
+    },
+    {
+     "kind": "opponent",
+     "name": "price_warrior",
+     "label": "price_warrior"
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_baron",
+     "label": "supply_baron"
+    },
+    {
+     "kind": "opponent",
+     "name": "lookahead_optimizer",
+     "label": "lookahead_optimizer"
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_average_follower",
+     "label": "zone_average_follower"
+    },
+    {
+     "kind": "opponent",
+     "name": "market_controller",
+     "label": "market_controller"
+    },
+    {
+     "kind": "opponent",
+     "name": "leader_hunter",
+     "label": "leader_hunter"
+    }
+   ]
+  },
+  {
+   "name": "local-8-echipe-50",
+   "repeats": 4,
+   "params": {
+    "map": "default",
+    "tickIntervalMs": 500,
+    "auctionRoundDurationSeconds": 2,
+    "playingTicks": 50
+   },
+   "roster": [
+    {
+     "kind": "spicebot",
+     "label": "SpiceBot"
+    },
+    {
+     "kind": "spicebot",
+     "strategy": "enhanced",
+     "label": "SpiceBot enhanced"
+    },
+    {
+     "kind": "opponent",
+     "name": "kelly_bidder",
+     "label": "kelly_bidder"
+    },
+    {
+     "kind": "opponent",
+     "name": "claude_plan",
+     "label": "claude_plan"
+    },
+    {
+     "kind": "opponent",
+     "name": "monopolist",
+     "label": "monopolist"
+    },
+    {
+     "kind": "opponent",
+     "name": "shark",
+     "label": "shark"
+    },
+    {
+     "kind": "opponent",
+     "name": "supply_baron",
+     "label": "supply_baron"
+    },
+    {
+     "kind": "opponent",
+     "name": "zone_average_follower",
+     "label": "zone_average_follower"
+    }
+   ]
+  }
+ ]
+}

@@ -49,7 +49,7 @@ Un server rulează un singur joc odată, deci campania pornește **mai multe ins
 
 - **Setup-uri de adversari:** fiecare setup devine un meci separat. În fiecare meci joacă echipele SpiceBot / bază din lista „Echipe” plus adversarii setup-ului. Există 8 setup-uri gata făcute (planurile, toți provocatorii, monopoliști, licitatori agresivi, războiul prețurilor, adversarii de evaluare, câmp de concurs de 20, piață aglomerată). Adversarii din „Echipe” se pot salva ca setup nou.
 - **Repetări:** fiecare setup se joacă de N ori. Un singur meci e zgomotos, pentru că depinde mult de ordinea magazinelor la licitație.
-- **Runde per meci:** serie ca la concurs; clasamentul combinat îl calculează serverul.
+- **Runde per meci:** serie ca la concurs; clasamentul combinat îl calculează serverul. Arena așteaptă fiecare rundă până la `FINISHED`, oricât de încet ar merge. Renunță la un joc, și îl anulează, doar dacă nu mai avansează deloc. Serverul oficial încetinește de la runda 2 (măsurat: ~800 ms pe tick în loc de 500, chiar cu un singur meci), iar jurnalul fiecărui meci arată tick-ul real.
 - **Rezultat:** pentru fiecare variantă SpiceBot, pe toate meciurile și pe fiecare setup: locul 1, top 3, locul mediu, percentila, scorul față de cel mai bun rival, DNQ, termene ratate, acțiuni respinse. Plus cine a terminat peste SpiceBot și de câte ori.
 
 **Resurse (măsurat pe un laptop cu 20 de nuclee și 16 GB):** 5 meciuri a câte 7–8 echipe înseamnă ~2,4 GB pentru serverele Java (limitate la 384 MB heap fiecare) și ~1,6 GB pentru boți, plus un vârf scurt de procesor la pornirea simultană a serverelor. Cu 50 de tick-uri a câte 1 s, cele 5 meciuri au durat 2 min 18 s, fără niciun termen ratat. Cu memorie liberă puțină, coboară numărul de meciuri în paralel; cu câmpuri de 20 de echipe, folosește tick-uri de 1–2 s.
@@ -101,12 +101,14 @@ Un meci real nu se poate repeta identic (ordinea magazinelor la licitație o ale
 ## Echipele
 
 - **SpiceBot (variantă)**: botul nostru, cu orice comutator din `[strategy.adaptive]` schimbat (butonul *setări*). Poți pune mai multe variante în același meci, de exemplu SpiceBot implicit contra SpiceBot fără rularea contractelor.
+- **SpiceBot enhanced**: aceeași aplicație a botului, cu strategia `enhanced` (`src/spicebot/strategy/enhanced.py`): magazinul (prețuri, contracte, rating) e cel al SpiceBot, licitația este `prize_auction` (adusă din prototip în bot), plus zone sigure și departajarea ofertelor egale, fiecare cu cheia ei în `[strategy.enhanced]`. În specificații: `{"kind": "spicebot", "strategy": "enhanced"}`; rezultatele apar ca la orice variantă SpiceBot. Botul livrat rămâne `adaptive`; un bot pornește cu enhanced doar cu `SPICEBOT_STRATEGY__NAME=enhanced`.
+- **SpiceBot enhanced v2**: strategia `enhanced_v2` a lui Fable (`src/spicebot/strategy/enhanced_v2.py`): aceeași licitație `prize_auction`, plus logica ei pentru licitația paralelă pe zone. Butonul *+ SpiceBot enhanced v2*, cheile din `[strategy.enhanced_v2]`; în specificații `{"kind": "spicebot", "strategy": "enhanced_v2"}`.
 - **Strategia de bază**: varianta de rezervă a botului.
 - **Adversari** (36), pe grupe:
   - *Provocatori noi* (`src/spicebot/sim/opponents/challengers.py`, scriși pentru arenă): `claude_plan`, `gemini_plan` (planurile din ghid, jucate exact ca în text), `shark`, `monopolist`, `price_warrior`, `supply_baron`.
   - *Adversari de evaluare* (8), scriși separat de strategie.
   - *Adversari de dezvoltare* (22), cu care a fost calibrată strategia.
-- **Presetări**: SpiceBot vs planuri, câmp puternic de 20, piață aglomerată, variante SpiceBot, oglindă.
+- **Presetări**: SpiceBot vs planuri, câmp puternic de 20, piață aglomerată, variante SpiceBot, SpiceBot vs enhanced (câmp de 20), SpiceBot vs enhanced vs v2 (câmp de 20), oglindă.
 
 ## Setările jocului
 
