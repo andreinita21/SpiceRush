@@ -1,0 +1,32 @@
+You are helping a small team at a weekend university hackathon. The challenge material is the organizers' repository in the folder <ORGANIZERS_REPO> (README.md, docs/GAME_MANUAL.md, a Java game server under game-server/, an example bot under playbot/). Each team writes an autonomous bot; about 20 teams play in the same game and are ranked by net worth.
+
+The team has little time. Read README.md and docs/GAME_MANUAL.md only (not the server source) and propose the strategy a pragmatic team would implement in a day.
+
+Rules for this task: read only files inside that folder (do not open any other directory on this machine, do not search the web), skip docs/slides-competitors.html, and do not write files or run programs.
+
+Answer as the team's strategist: describe the bot you would build, with concrete numbers (keep the prose under 500 words). Then end your answer with ONE JSON object in exactly this schema, every field filled with your actual design choice:
+
+{
+ "label": "3-6 word name of the strategy",
+ "typical_rival_prediction": "one sentence: what you expect most other teams' bots to do",
+ "stores_targeted": 1,
+ "first_store_max_bid_pct_of_budget": 0,
+ "second_store_max_bid_pct_of_budget": 0,
+ "expected_total_auction_spend_pct": 0,
+ "bid_timing": "early_jump | incremental_outbid | last_moment_snipe | mixed",
+ "store_valuation": "population_per_competitor | expected_profit_over_game | exclusivity_monopoly_bonus | cheapest_available | other: ...",
+ "prefers": "multi_zone_stores | uncontested_zones | largest_population | cheap_stores | no_preference",
+ "parallel_auction_plan": "one sentence, or 'not considered'",
+ "no_store_safeguard": "one sentence, or 'none'",
+ "pricing_rule": "monopoly_optimum | undercut_zone_average | match_zone_average | above_average_within_rating_tolerance | other: ...",
+ "price_vs_zone_average_pct": 0,
+ "uses_rating_mechanics": true,
+ "rating_insight": "one sentence",
+ "contract_duration_rule": "one sentence",
+ "rolls_or_cancels_contracts": true,
+ "supplier_choice": "cheapest_only | cheapest_with_premium_bids | diversified | other: ...",
+ "game_length_assumption": "one sentence",
+ "opponent_modelling": "none | light | heavy",
+ "biggest_edge_claimed": "one sentence",
+ "files_read": ["relative paths"]
+}

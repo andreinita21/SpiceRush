@@ -690,6 +690,64 @@ SPICEBOT_TEST_URL=http://127.0.0.1:8081 uv run python experiments/local_match.py
 - **Teste:** toate testele unitare trec; auditul valorilor scrise în cod este neschimbat (schimbarea este în configurare).
 - **Ce nu s-a făcut:** tabelele B1–B5 din [BENCHMARKS.md](BENCHMARKS.md) nu au fost regenerate și descriu strategia cu plafoanele vechi; nimic nu a rulat pe serverul de producție. Revenirea, dacă e nevoie între runde: `SPICEBOT_STRATEGY__ADAPTIVE__SHARE_FIRST=0.35` și `SPICEBOT_STRATEGY__ADAPTIVE__SHARE_NEXT=0.25` ([PRODUCTION_CHECKLIST.md](PRODUCTION_CHECKLIST.md)).
 
+## E36 — La ce să ne așteptăm de la celelalte echipe: aceeași temă dată mai multor modele AI
+
+- **De ce:** toate echipele lucrează cu un asistent AI, deci boții lor vor semăna cu ce propune un model când primește tema. Rivalii din arenă sunt scriși de noi; doar `claude_plan` și `gemini_plan` vin dintr-un plan primit de la un model.
+- **Cum:** 16 rulări independente, fiecare doar cu materialul organizatorilor (copie curată a `upstream/main`, fără `spicebot/`), cu cerința de a descrie botul câștigător într-o schemă fixă. Trei cereri (`experiments/prompts/S1.txt`, `S2.txt`, `S3.txt`): grăbită (doar README și manual), temeinică (și sursa serverului) și „meta” (toți folosesc AI: proiectați botul care bate un asemenea teren). Modele: Claude Haiku (2), Sonnet (4), Opus (4), Fable (2) și GPT (`gpt-6-astra`, 4 rulări prin `codex`, actualizat pentru asta de la 0.135 la 0.174). Gemini lipsește: clientul `gemini` a fost instalat, dar autentificarea cu contul Google este refuzată de serviciu (clientul nu mai este acceptat pentru conturi individuale); ar merge doar cu o cheie API, la care am renunțat. Răspunsurile, aduse la schema comună: `experiments/results/E36_prompt_samples.json`. Nimic nu a fost rulat sau scris de modele; sunt planuri, nu boți.
+- **Ce propun** (tabelul complet: [BOT_MODELS.md](BOT_MODELS.md), secțiunea 3):
+
+| Decizie | Claude (12) | GPT (4) |
+|---|---|---|
+| Două magazine | 12 | 3 |
+| Plafon primul / al doilea magazin (mediana) | 42,5% / 25% din buget (20–55% și 15–45%) | 37,5% / 22,5% (35–40% și 0–30%) |
+| Cheltuială totală așteptată (mediana) | 42,5%; peste 50% doar cele două rulări Fable (70% și 85%) | 35% |
+| Valoarea magazinului = profitul pe tot jocul / preferă magazinele de două zone | 11 / 11 | 4 / 2 |
+| Ofertă doar în ultimul moment / una devreme și una târziu / pas cu pas | 7 / 4 / 1 | 0 / 4 / 0 |
+| Preț peste media zonei, la toleranța ratingului (+5…+8%) / la optimul de profit, oriunde ar fi media / sub medie | 8 / 3 / 1 | 1 / 3 / 0 |
+| Contracte de durată maximă, reînnoite înainte de sfârșit | 12 | 4 |
+| Cifre reglate pentru 50 de tick-uri | 10 (jocul lung presupus doar de Fable) | 0 (nu presupun o lungime) |
+| În licitația paralelă, oferte pe mai multe runde ale lotului | 9 | 3 |
+
+- **Concluzii:**
+  - terenul probabil seamănă cu `gemini_plan` și `claude_plan` (două magazine, 40% / 25%, ultimul moment), nu cu `monopolist`; plafoanele noastre (60% / 60% în `adaptive`, 40–70% plus tot restul în `enhanced`) sunt peste ale lor;
+  - aproape toți își calibrează licitația pentru 50 de tick-uri: într-un joc lung plătesc prea puțin, într-unul scurt `enhanced` plătește prea mult;
+  - prețurile vor fi sus (15 din 16 la media zonei sau peste ea; 6 din 16 direct la optimul de profit, unde `monopolist` își pierde clienții): bine pentru un bot care stă chiar sub plafonul de rating;
+  - **în paralel rivalii vor conduce mai multe runde deodată**, iar serverul dă runda următorului ofertant când liderul nu mai are loc (`FALLBACK`). Boții din arena noastră nu licitează așa (1 `FALLBACK` din 424 de magazine vândute în paralel în E31–E35), deci arena nu măsoară acest caz;
+  - modelele mari găsesc singure contractele rulate, prețul de magazin închis și media zonei citită din rating: operarea nu va fi un avantaj mare.
+- **Limite:** fără Gemini; o rulare pe celulă; planuri neimplementate. Trei dintre cele patru rulări GPT au citit materialul printr-o unealtă a lui `codex` (`node_repl`) pe care modul lui „doar citire” nu o acoperă: jurnalul nu arată ce fișiere au deschis; ele declară doar fișiere ale organizatorilor.
+
+## E37 — `enhanced_v2`: licitația paralelă și al doilea magazin
+
+- **De ce:** în meciurile live din E31–E35, `monopolist` și `shark` ne băteau în două locuri: al doilea magazin (13.700 pentru 178 de clienți la `adaptive`, față de 15.500 pentru 189 la `monopolist` și 18.200 pentru 229 la câștigători) și licitația paralelă (`adaptive` 60/60: locul 12,0 în 7 jocuri). În paralel apar de 2,5 ori mai multe magazine de peste 330 de clienți decât în secvențial (2,3 față de 0,9 pe joc), 36% din magazine nu primesc nicio ofertă, iar zone întregi s-au vândut cu 8.000–18.000.
+- **Ce este:** strategia `enhanced_v2` (`src/spicebot/strategy/enhanced_v2.py`, `[strategy.enhanced_v2]`), aleasă cu `strategy.name`; **strategia folosită rămâne `adaptive`**. O rundă pe rând este licitația `prize_auction` (v1), care dă al doilea magazin prin bugetul pe două locuri. Pentru rundele deschise împreună are logică proprie, descrisă în [BOT_MODELS.md](BOT_MODELS.md), secțiunea 1.4. Magazinul este cel din `adaptive`.
+- **Live, pe serverul oficial** (`arena/lab.py`; campaniile `v2-a`, `v2-b`, `v2-c`; planul `arena/plans/enhanced_v2.json`): 30 de meciuri de 300 de tick-uri cu 20 de echipe, în fiecare `enhanced_v2`, `prize_auction` (v1) și `adaptive` plus aceiași 17 rivali. Toate 30 reconstituite exact, niciunul exclus, 0 tick-uri întârziate din 8.970, 0 acțiuni respinse, 0 termene ratate, 0 căderi pe strategia de rezervă. Rapoarte: `experiments/results/E37_v2-a_report.md`, `E37_v2-b_report.md`, `E37_v2-c_report.md`.
+
+| Licitație paralelă, 20 de meciuri | `enhanced_v2` | v1 (`prize_auction`) | `adaptive` (livrat) | `monopolist` | `shark` |
+|---|---|---|---|---|---|
+| Loc mediu | **4,0** | 9,2 | 9,7 | 11,0 | 12,2 |
+| În primii 7 | **18 din 20** | 9 | 8 | 6 | 3 |
+| Locul 1 | 5 | 0 | 1 | 1 | 0 |
+| Clienți la început | 494 | 344 | 352 | 320 | 305 |
+| Plătit la licitație | 89.700 | 63.600 | 68.600 | 56.000 | 60.800 |
+| v2 înaintea lui, din 20 | | 17 | 16 | 17 | 19 |
+
+  - Primul magazin al lui v2: 50.200 pentru 262 de clienți (a doua ofertă: 37.000). Al doilea: 39.500 pentru 232 (28.700). `adaptive`: 38.600 pentru 191 și 30.000 pentru 161.
+  - Pe forme: prima formă (`v2-a`, 8 meciuri) locul 3,5; forma finală ca prototip (`v2-b`, 8) 5,1; strategia din `src` (`v2-c`, 4) 3,0. Împreună, forma finală: 4,4 în 12 meciuri, în primii 7 în 11.
+  - Greșeli rămase: în 6 din 40 de cumpărări, un magazin sub 150 de clienți plătit cu circa 45.000.
+- **Licitația secvențială, 10 meciuri din aceleași campanii:** v2 3,6, v1 3,0, `adaptive` 4,5. În 6 dintre ele v2 avea forma de început (mai jos); în celelalte 4 este aceeași logică cu v1, iar cei doi își iau magazinele unul altuia. Al doilea magazin: 235 de clienți (v2) și 253 (v1) pentru 41.000–46.000, față de 177 pentru 13.600 la `adaptive`.
+- **Simulator, dueluri pe aceleași jocuri** (`experiments/results/E37_duels.md`):
+
+| Duel | Jocuri | Rezultat |
+|---|---|---|
+| v2 față de `adaptive`, paralel, 300 de tick-uri | 60 | locul 2,90 față de 6,85; scor +18,5% ± 8,8% (cât pierde `adaptive`); 575 de clienți față de 404 |
+| v2 față de `adaptive`, paralel, 50 de tick-uri, 8 echipe, harta Default | 80 | locul 1 în 80 din 80; `adaptive` −37,4% ± 1,7% |
+| v2 față de v1, secvențial, 300 de tick-uri | 40 | identice |
+| strategia din `src` față de prototip: secvențial, harta Default cu 20 de echipe, paralel | 40 + 40 + 40 | identice în 119 din 120; în paralel un joc diferă (în strategie, contorul de oferte pierdute al lui `adaptive` merge și după ofertele v2) |
+
+- **Încercat și scos: oferta coborâtă spre prețul pieței în licitația secvențială.** Ideea: v1 oferă tot plafonul, deci plătește diferența până la a doua ofertă (10.000–13.000 live). Prima formă a lui v2 oferea 1,1 × cel mai scump dintre ultimele 5 magazine vândute, urcând spre plafon când magazinul nu avea înlocuitor. În simulator, cinci dueluri față de v1, toate în marja de zgomot (+0,7% ± 0,8% la 300 de tick-uri; 0,0% pe harta Default cu 20 de echipe; −2,0% ± 2,6% cu cinci copii SpiceBot; +0,4% ± 2,5% la 50 de tick-uri; −0,2% ± 1,4% la 1.800). Live, în același meci cu v1 și cu aceeași evaluare a magazinelor, a pierdut magazinul dorit de amândoi: v1 înainte în 4 din 6 meciuri, cu 63 de clienți mai mult. Banii economisiți nu cumpărau nimic: al doilea magazin era deja câștigat la dublul celei de-a doua oferte.
+- **Ce nu s-a măsurat:** jocuri de 50 și de 1.800 de tick-uri în paralel pe serverul oficial; harta Default; rivali care conduc mai multe runde ale unui lot (E36: 12 din 16 planuri) și premiile `FALLBACK` care urmează; mai mulți `enhanced` în același meci; serverul de producție.
+- **Teste:** 8 teste noi (`tests/unit/test_enhanced_v2.py`), între ele egalitatea cu v1 în secvențial și cu prototipul măsurat; auditul valorilor scrise în cod acoperă și `EnhancedV2Config`.
+
 ## Neexecutat încă
 
 Repornire chiar înaintea termenului unei runde de licitație, limitele de trafic coborâte cu 20 de echipe conectate (E27 le-a încercat doar cu 4; cu limitele implicite, 20 de echipe au jucat fără nicio respingere în E31), orice rulare pe serverul de producție. Jocurile de sute și mii de tick-uri și licitația contra unor adversari care licitează serios au fost jucate pe serverul real în E31.

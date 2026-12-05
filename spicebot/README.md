@@ -17,6 +17,8 @@ Tot ce produce echipa stă în acest director. Restul repository-ului (`README.m
 
 **5 decembrie:** botul a jucat 86 de meciuri pe serverul organizatorilor contra adversarilor de evaluare și a provocatorilor arenei, fiecare joc reconstituit și verificat față de server ([arena/README.md](arena/README.md); [EXPERIMENTS.md](docs/EXPERIMENTS.md), E29–E35). Diferența față de cel mai bun rival venea aproape toată din licitație, așa că plafoanele de ofertă ale strategiei au urcat de la 35% și 25% la 60% din numerar: pe serverul real, în primii 7 în 90% din jocuri față de 55%. Tabelele de mai jos și [BENCHMARKS.md](docs/BENCHMARKS.md) (B1–B5) sunt măsurate cu plafoanele vechi.
 
+**Tot pe 5 decembrie:** catalogul modelelor de boți, ale noastre și ale rivalilor din arenă, cu ce propun modelele AI pentru această temă: [BOT_MODELS.md](docs/BOT_MODELS.md) (E36). Strategia `enhanced_v2` (licitație paralelă proprie, buget pe două magazine) este în repo și se alege cu `SPICEBOT_STRATEGY__NAME=enhanced_v2`; pe serverul real, în licitația paralelă, locul mediu 4,0 în 20 de meciuri față de 9,7 pentru strategia folosită (E37). **Strategia folosită rămâne `adaptive`.**
+
 ### Rezultate în simulator
 
 Pe scenariile și adversarii cu care a fost construită strategia (B1: 720 de jocuri, 12 familii de scenarii, 22 de tipuri de adversari):
