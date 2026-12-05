@@ -58,7 +58,10 @@ def _clean_url(url: str) -> str:
 
 
 def _get(url: str, path: str, key: str, timeout: float = 8.0) -> tuple[int, Any]:
-    req = urllib.request.Request(url + path, headers={"X-Api-Key": key, "Accept": "application/json"})
+    # The competition server sits behind Cloudflare, which refuses urllib's default client name
+    # (HTTP 403, error 1010): every snapshot of the first collected match was a 403 (6 December).
+    headers = {"X-Api-Key": key, "Accept": "application/json", "User-Agent": "spicebot-arena"}
+    req = urllib.request.Request(url + path, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             body = r.read().decode("utf-8", "replace")

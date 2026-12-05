@@ -6,3 +6,5 @@ Fiecare folder este o rulare a botului pornită din `arena/remote.py`: raportul 
 |---|---|---|---|---|---|---|---|---|
 | [20261205-234047-enhanced_v2-Byte_M3_Pro](20261205-234047-enhanced_v2-Byte_M3_Pro/report.md) | enhanced_v2 | Byte M3 Pro | practice fixed | **5 / 20** | 1,743,864 | Nutmeg House 2,530,504 | Outpost 37 (26,596), Outpost 12 (60,663) | 24 |
 | [20261206-002424-adaptive-Byte_M3_Pro](20261206-002424-adaptive-Byte_M3_Pro/report.md) | adaptive | Byte M3 Pro | practice fixed | **14 / 20** | 1,097,255 | Cumin House 2,098,131 | Outpost 27 (23,270), Outpost 05 (14,266) | 20 |
+| [20261206-010018-adaptive-Byte_M3_Pro_2](20261206-010018-adaptive-Byte_M3_Pro_2/report.md) | adaptive | Byte M3 Pro 2 | practice fixed | **15 / 20** | 1,062,186 | Diana 2 2,771,469 | Outpost 37 (905), Outpost 30 (19,155) | 27 |
+| [20261206-010025-enhanced_v2-Byte_M3_Pro](20261206-010025-enhanced_v2-Byte_M3_Pro/report.md) | enhanced_v2 | Byte M3 Pro | practice fixed | **7 / 20** | 1,839,688 | Diana 2 2,771,469 | Outpost 21 (1,516), Outpost 22 (55,490) | 27 |

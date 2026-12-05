@@ -1,0 +1,31 @@
+01:00:18.793 INFO    spicebot.bot: identified team="Byte M3 Pro 2" balance=0
+01:00:19.988 INFO    spicebot.bot: world_discovered phase="LOBBY" stores=40 zones=14 suppliers=7 teams=27 store_slots=54 membership_known=40 capacities_known=40 game="practice fixed" map_id=1
+01:00:20.242 INFO    spicebot.sse: stream_connected connection=1
+01:00:23.626 INFO    spicebot.bot: clock_calibrated offset_ms=4.4 uncertainty_ms=82.9 samples=160
+01:01:30.602 WARNING spicebot.sse: stream_disconnected connection=1 reason="closed by server" retry_in_s=0.0
+01:01:30.758 WARNING spicebot.sse: stream_disconnected connection=2 reason="open refused: HTTP 502" retry_in_s=0.46
+01:01:31.435 INFO    spicebot.api: http route="GET /teams/me" status=502 ms=76.2 attempt=1 code=null
+01:01:31.484 INFO    spicebot.sse: stream_connected connection=3
+01:04:13.578 WARNING spicebot.sse: stream_disconnected connection=3 reason="closed by server" retry_in_s=0.0
+01:04:13.721 WARNING spicebot.sse: stream_disconnected connection=4 reason="open refused: HTTP 502" retry_in_s=0.49
+01:04:14.358 WARNING spicebot.sse: stream_disconnected connection=5 reason="open refused: HTTP 502" retry_in_s=0.57
+01:04:15.116 INFO    spicebot.sse: stream_connected connection=6
+01:05:39.215 WARNING spicebot.sse: stream_disconnected connection=6 reason="closed by server" retry_in_s=0.0
+01:05:39.362 WARNING spicebot.sse: stream_disconnected connection=7 reason="open refused: HTTP 502" retry_in_s=0.31
+01:05:39.902 WARNING spicebot.sse: stream_disconnected connection=8 reason="open refused: HTTP 502" retry_in_s=0.79
+01:05:40.857 INFO    spicebot.sse: stream_connected connection=9
+01:06:11.866 INFO    spicebot.bot: bid_accepted round_id=241 store="Outpost 03" amount=652 final=true high_bid=111 ms=55.3
+01:06:21.977 INFO    spicebot.bot: bid_accepted round_id=242 store="Outpost 37" amount=905 final=true high_bid=53 ms=116.8
+01:06:22.562 INFO    spicebot.bot: store_won store="Outpost 37" price=905 outcome="HIGH_BIDDER" balance=99095
+01:06:32.185 INFO    spicebot.bot: bid_accepted round_id=243 store="Outpost 17" amount=1086 final=true high_bid=111 ms=76.8
+01:06:42.497 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=59.7 attempt=1 code="BID_TOO_LOW"
+01:06:42.498 INFO    spicebot.bot: bid_refused round_id=244 store="Outpost 21" amount=1516 final=true high_bid=50 code="BID_TOO_LOW" error="Bid must exceed current high bid of 1516"
+01:06:52.752 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=62.3 attempt=1 code="BID_TOO_LOW"
+01:06:52.753 INFO    spicebot.bot: bid_refused round_id=245 store="Outpost 35" amount=28643 final=true high_bid=27724 code="BID_TOO_LOW" error="Bid must exceed current high bid of 64792"
+01:07:03.002 INFO    spicebot.bot: bid_accepted round_id=246 store="Outpost 06" amount=26970 final=true high_bid=112 ms=60.8
+01:07:13.303 INFO    spicebot.bot: bid_accepted round_id=247 store="Outpost 30" amount=19155 final=true high_bid=50 ms=111.6
+01:07:13.871 INFO    spicebot.bot: store_won store="Outpost 30" price=19155 outcome="HIGH_BIDDER" balance=79940
+01:12:51.325 INFO    spicebot.bot: playing_started tick=0 stores=["Outpost 30", "Outpost 37"] balance=79940
+01:12:51.388 INFO    spicebot.api: http route="POST /contracts" status=400 ms=62.2 attempt=1 code=null
+01:12:51.389 INFO    spicebot.state: game_length_inferred duration_limit=50 playing_ticks_low=500 playing_ticks_high=509
+01:29:30.627 INFO    spicebot.bot: game_finished game="practice fixed" tick=500 rank=15 teams=20 score=1062186 classification=null top=[["Diana 2", 2771469, null], ["Andrei 70%", 2347888, null], ["Ioan 1", 2236690, null], ["Andrei 30%", 2161774, null], ["Andrei 5%", 2019823, null]]
