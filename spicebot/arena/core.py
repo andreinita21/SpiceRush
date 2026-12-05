@@ -47,7 +47,7 @@ def base_settings() -> Any:
 
 
 #: Strategies a SpiceBot entry can play (``"strategy"`` in its spec); the first is the shipped one.
-SPICEBOT_STRATEGIES = ("adaptive", "enhanced", "enhanced_v2")
+SPICEBOT_STRATEGIES = ("adaptive", "enhanced", "enhanced_v2", "enhanced_v3")
 
 
 def strategy_table(spec: dict[str, Any], strategy: dict[str, Any]) -> dict[str, Any]:
@@ -153,7 +153,7 @@ def _spicebot_switches() -> list[dict[str, Any]]:
 
 
 def _enhanced_switches(section: str = "enhanced") -> list[dict[str, Any]]:
-    """An enhanced strategy (``enhanced`` or ``enhanced_v2``): its own keys, then everything it
+    """An enhanced strategy (``enhanced``, ``enhanced_v2``): its own keys, then everything it
     inherits from the adaptive strategy."""
     own = _switch_docs(section)
     seen = {d["key"] for d in own}
@@ -172,6 +172,9 @@ def catalog() -> dict[str, Any]:
         "spicebot_switches": _spicebot_switches(),
         "enhanced_switches": _enhanced_switches(),
         "enhanced_v2_switches": _enhanced_switches("enhanced_v2"),
+        "enhanced_v3_switches": _switch_docs("enhanced_v3") + [
+            d for d in _enhanced_switches("enhanced_v2") if d["key"] not in {x["key"] for x in _switch_docs("enhanced_v3")}
+        ],
         "baseline_switches": _switch_docs("baseline"),
         "params": DEFAULT_PARAMS,
         "all_groups": list(ALL_GROUPS),
