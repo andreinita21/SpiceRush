@@ -49,6 +49,14 @@ FIELDS: dict[str, list[dict[str, Any]]] = {
                               "zone_average_follower"]],
     # Rivals that pay little at the auction (14-41% of their budget in the 1,800-tick benchmark):
     # does a higher ceiling of ours overpay when nobody pushes prices up?
+    # The round-2 OpenAI bots (E40) that beat enhanced_v2 in ZONE_PARALLEL auctions, the five best of
+    # round 1 and one adaptive SpiceBot: 19 rivals who all want two stores and pay 75-90% for them.
+    "openai2": [_o(n) for n in ["gpt62_apex_v2", "gpt62_sovereign_v2", "gpt62_blackout_v2", "gpt6_atlas_v2",
+                                "gpt6_fortress_v2", "gpt6_vampire_v2", "gpt6_hydra", "astra_merchant_v2",
+                                "astra_portfolio_breaker", "astra_capacity_raider_v2", "sol_compounder_v2",
+                                "sol_capacity_fortress_v2", "sol_zone_pincer_v2", "gpt6_atlas", "sol_zone_pincer",
+                                "astra_merchant", "gpt6_vampire", "kelly_bidder"]]
+               + [{"kind": "spicebot", "strategy": "adaptive", "label": "SpiceBot adaptive"}],
     "frugal19": [_o("claude_plan", 4), _o("gemini_plan", 4), _o("supply_baron", 3), _o("price_warrior", 3),
                  _o("supply_ladder", 3), _o("rating_builder", 2)],
 }

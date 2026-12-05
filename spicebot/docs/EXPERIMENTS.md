@@ -842,6 +842,39 @@ SPICEBOT_TEST_URL=http://127.0.0.1:8081 uv run python experiments/local_match.py
   - **Boții Astra din runda 2 sunt mai slabi decât cei din runda 1** (locurile 17–19): noua lor regulă de aprovizionare („preț de listă, +1 doar după un eșec, niciodată mai mult") îi lasă la coadă în spatele celor care plătesc +3/+4, deci au rafturile goale (stoc 0–3) și ratingul cade de la 3,0 la 2,2. Este regula modelului, nu un defect al implementării (verificat pe un joc).
 - **Limite:** planuri implementate de noi, nu boți scriși de modele; „ofertă cu 1,5–2 s înainte de închidere" a devenit oferta de la deschiderea rundei; modelele probabilistice ale lui GPT-6.2 sunt reduse la regulile lor numerice; rezultatele de simulator vin dintr-un model al licitației (docs/SIMULATION.md). Botul nostru nu a fost atins: tot ce s-a schimbat este în `src/spicebot/sim/opponents/`, `arena/`, `experiments/` și `docs/`.
 
+## E41 — De ce pierde `enhanced_v2` licitația paralelă contra boților OpenAI din runda 2
+
+- **Întrebarea:** în E40, runda 2 live, `enhanced_v2` a terminat pe locurile 10, 2 și 14 în licitația paralelă. Ce anume pierde, și se poate repara fără să schimbăm botul pe ghicite?
+- **Radiografia meciurilor live** (`openai2-live`, scenariul paralel, 3 jocuri): diferența față de cel mai bun rival se împarte în **licitație −33.000** (a plătit 92.637, rivalul 59.703), **portofoliu −548.000** (367 de clienți la primul tick față de 419) și **eficiență −302.000** (profit per client și tick 7,63 față de 9,44). Partea de eficiență e nouă: în runda 1 costul nostru pe unitate primită era 21,7–21,9, la 0,8 de cel mai bun rival; în runda 2 e **26,3–29,1, cu 2,5–4,5 peste rivalii buni** (22–24,6). „Costul peste cel mai ieftin furnizor" ajunge la 0,84–1,12 milioane pe joc la noi (și la `adaptive`, care are același magazin), față de 0,35–0,6 milioane la ei.
+- **Mecanismul:** magazinul comandă doar acolo unde furnizorul are loc liber acum și oferă cel mult `queue_premium = 1` peste listă la furnizorii disputați, plafonat la prețul de listă al următorului furnizor mai scump. Boții din runda 2 plătesc +2…+7 și semnează contracte de 24–50 de tick-uri: când capacitatea ieftină se eliberează, cererile lor trec înaintea noastră la activare, iar la fiecare rulare noi ajungem la furnizori mai scumpi.
+- **Dueluri pereche în simulator** (`arena/duel.py`, câmp nou `openai2`: cei 13 boți din runda 2, cei mai buni 5 din runda 1 și un `adaptive`; 500 de tick-uri; brațul A = `enhanced_v2`; variantele se aplică doar proceselor din arenă). Explorare pe sămânța `e41-dev` (40 de jocuri), confirmare pe semințe noi:
+
+| Variantă (B) | Teren | Loc B − A | Notă |
+|---|---|---|---|
+| `queue_premium` 5 | runda 2, paralel (80, `e41-confirm`) | **−0,70 ± 0,42** | B mai bun în 49 de jocuri, A în 31 |
+| `queue_premium` 5 | runda 2, secvențial (80) | **−1,14 ± 0,48** | |
+| `queue_premium` 5 | runda 2, Default (80) | +0,17 ± 0,16 | |
+| `queue_premium` 5 | **`strong19`, secvențial / paralel (80 + 80)** | **+0,91 ± 0,31 / +0,51 ± 0,24** | A mai bun în 74 și 75 de jocuri: prima e risipă unde nimeni nu o plătește |
+| `parallel_bar` 0,75 | runda 2, paralel | −0,47 ± 1,52 la explorare, **+0,49 ± 1,00 la confirmare** | nu se confirmă |
+| `roll_contracts` false | runda 2, paralel (40) | +0,95 ± 0,51 (scor −7,9%) | rularea ajută, rămâne |
+| `fair_share_factor` 2 | runda 2, paralel (40) | +2,02 ± 1,19 (scor −15%) | |
+| `market_markup` 1,0; `margin_aware_duration` false | runda 2, paralel (40) | ≈ 0 | |
+
+- **Prototipul `premium_on_evidence`** (`arena/prototypes.py`, în afara botului): prima urcă la 5 la un furnizor doar după ce un contract de-al nostru a rămas la coadă acolo un tick după ce ar fi putut intra în vigoare (dovada că lista + 1 pierde coada), timp de 50 de tick-uri; altfel rămâne 1. Comparat cu prototipul `enhanced_v2` (aceleași decizii ca strategia), deci diferența e doar prima:
+
+| Teren (jocuri, sămânță) | Loc B − A | Scor | B mai bun / A mai bun |
+|---|---|---|---|
+| runda 2, paralel (60, `e41-ev`) | **−1,23 ± 0,57** | | 28 / 4 (top 7: 50% → 63%) |
+| runda 2, paralel (80, `e41-ev2`) | **−1,02 ± 0,44** | **+10,8% ± 3,5%** | 31 / 5 (top 7: 69% → 75%) |
+| runda 2, secvențial (60) | **−1,15 ± 0,47** | | 25 / 8 (top 7: 73% → 82%) |
+| runda 2, Default (60) | 0,00 ± 0,21 | +0,1% | 28 / 31 |
+| `strong19`, secvențial / paralel (60 + 60) | −0,03 ± 0,08 / −0,02 ± 0,07 | ≈ 0 | |
+| cinci copii `enhanced_v2` în teren, secvențial / paralel (60 + 60) | +0,02 ± 0,07 / +0,02 ± 0,06 | −0,1% | |
+
+- **Live** (`arena/plans/e41_premium.json`, campania `e41-premium`, 6 meciuri pe serverul oficial, doar pe MacBook, toate reconstituite exact, 0 termene ratate; `experiments/results/E41_live_premium.md`): `enhanced_v2` și prototipul în **același meci**, contra celor 18 boți OpenAI. Locuri v2 / prototip: paralel 7 / **3**, 12 / **1**, 12 / **1**, **1** / 2; secvențial 4 / **3**, **1** / 4. Media 6,2 față de **2,3**; prototipul a câștigat 2 din 4 meciuri paralele. Costul pe unitate primită e mai mic la prototip în toate cele 6 meciuri (21,9–26,2 față de 24,4–31,9). Limită: cei doi se bat și între ei pe furnizori, iar prototipul rulează ca prototip de arenă (aceleași decizii ca `enhanced_v2` până la primă), nu din `src/`.
+- **Concluzie:** prima pe bază de dovezi păstrează câștigul primei mari acolo unde rivalii se bat pe furnizori și nu costă nimic unde nu se bat. Nu atinge partea de portofoliu (clienții), care rămâne cea mai mare din diferență și pentru care nicio variantă de licitație încercată nu s-a confirmat.
+- **Limite:** simulatorul modelează licitația (docs/SIMULATION.md), dar coada furnizorilor este cea a serverului (verificată de radiografie); cele cinci copii din terenul `v2copies5` nu au prima nouă (nu s-a măsurat un teren în care toți o au); boții din runda 2 sunt planuri implementate de noi.
+
 ## Neexecutat încă
 
 Repornire chiar înaintea termenului unei runde de licitație, limitele de trafic coborâte cu 20 de echipe conectate (E27 le-a încercat doar cu 4; cu limitele implicite, 20 de echipe au jucat fără nicio respingere în E31), orice rulare pe serverul de producție. Jocurile de sute și mii de tick-uri și licitația contra unor adversari care licitează serios au fost jucate pe serverul real în E31.
