@@ -22,6 +22,7 @@
     .brand small { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--amber); letter-spacing: .12em; text-transform: uppercase; }
     .tabs { display: flex; gap: 6px; background: rgba(255,255,255,0.03); padding: 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.07); }
     .tab { appearance: none; border: 0; background: transparent; color: var(--muted); font: 600 13.5px var(--sans); padding: 8px 13px; border-radius: 9px; cursor: pointer; }
+    a.tab { text-decoration: none; display: inline-block; }
     .tab.active { background: var(--amber); color: #0b0c10; }
     .srv { display: flex; gap: 8px; align-items: center; font-size: 12.5px; flex-wrap: wrap; }
     main { max-width: 1480px; margin: 0 auto; padding: 22px 20px 70px; }
@@ -104,6 +105,7 @@
         <button class="tab" data-mode="live">🎯 Meci real 1:1</button>
         <button class="tab" data-mode="campaign">🧪 Campanie paralelă</button>
         <button class="tab" data-mode="history">📚 Istoric</button>
+        <a class="tab" href="/ghid" target="_blank" rel="noopener" title="Ghidul interactiv de strategie (se deschide într-un tab nou)">📖 Ghid ↗</a>
       </nav>
       <div class="srv">
         <span class="muted">Server de joc oficial:</span>
@@ -314,7 +316,7 @@
   /* ---------------------------------------------------------------- mode */
   function setMode(m) {
     mode = m;
-    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.mode === m));
+    document.querySelectorAll('.tab[data-mode]').forEach(t => t.classList.toggle('active', t.dataset.mode === m));
     $('workspace').classList.toggle('hidden', m === 'history');
     $('historyView').classList.toggle('hidden', m !== 'history');
     document.querySelectorAll('.sim-only').forEach(e => e.classList.toggle('hidden', m !== 'sim'));
@@ -324,7 +326,7 @@
     if (m === 'history') loadHistory();
     updateEstimate();
   }
-  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { setMode(t.dataset.mode); history.replaceState(null, '', '#' + t.dataset.mode); poll(); }));
+  document.querySelectorAll('.tab[data-mode]').forEach(t => t.addEventListener('click', () => { setMode(t.dataset.mode); history.replaceState(null, '', '#' + t.dataset.mode); poll(); }));
 
   /* ---------------------------------------------------------------- roster */
   function botDesc(name) {

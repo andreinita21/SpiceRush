@@ -20,6 +20,8 @@ uv sync
 
 Se deschide singur browserul la `http://127.0.0.1:8777`; dacă portul e ocupat, alege următorul port liber și îl afișează. Arena ascultă doar pe `127.0.0.1`.
 
+Butonul **📖 Ghid** din bara de sus deschide ghidul interactiv de strategie (`static/ghid.html`, la `/ghid`): regulile jocului, planurile Claude și Gemini cu verdicte, analiza SpiceBot și planul echipei.
+
 Pentru **meciurile reale** e nevoie de serverul organizatorilor, construit o singură dată (Java 25, Maven 3.9+):
 
 ```bash

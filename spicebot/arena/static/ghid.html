@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Spice Rush — Analiză, Strategie, SpiceBot & Plan de Concurs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --bg-elev: #12141c;
+      --bg-card: #161923;
+      --bg-card-hover: #1d212f;
+      --border: rgba(255, 173, 98, 0.16);
+      --border-strong: rgba(255, 173, 98, 0.4);
+      --text: #eef1f6;
+      --text-muted: #98a2b3;
+      --amber: #ffad62;
+      --amber-dim: rgba(255, 173, 98, 0.14);
+      --cyan: #7bcbd0;
+      --cyan-dim: rgba(123, 203, 208, 0.14);
+      --green: #a8d49b;
+      --green-dim: rgba(168, 212, 155, 0.14);
+      --red: #ff6b6b;
+      --red-dim: rgba(255, 107, 107, 0.14);
+      --violet: #b9a3f5;
+      --violet-dim: rgba(185, 163, 245, 0.14);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background:
+        radial-gradient(1200px 600px at 15% -10%, rgba(255, 173, 98, 0.09), transparent 60%),
+        radial-gradient(900px 500px at 85% 5%, rgba(123, 203, 208, 0.07), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .desert-grid {
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 173, 98, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 173, 98, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none; z-index: 0;
+      mask-image: radial-gradient(circle at 50% 20%, black 35%, transparent 85%);
+    }
+
+    /* Top Navigation */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(16px);
+      background: rgba(11, 12, 16, 0.84);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1260px; margin: 0 auto; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--amber), #c96b2b);
+      display: grid; place-items: center; color: #0b0c10;
+      box-shadow: 0 0 22px rgba(255, 173, 98, 0.35); flex-shrink: 0;
+    }
+    .brand-sub {
+      font-family: var(--font-mono); font-size: 11px; color: var(--amber);
+      text-transform: uppercase; letter-spacing: 0.12em; display: block;
+    }
+    .nav-tabs {
+      display: flex; gap: 6px; background: rgba(255, 255, 255, 0.03); padding: 5px;
+      border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.07); flex-wrap: wrap;
+    }
+    .nav-btn {
+      appearance: none; border: 1px solid transparent; background: transparent; color: var(--text-muted);
+      font-family: var(--font-sans); font-weight: 600; font-size: 13.5px; padding: 9px 13px;
+      border-radius: 10px; cursor: pointer; transition: all 0.25s ease;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .nav-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+    .nav-btn.active { color: #0b0c10; background: var(--amber); box-shadow: 0 6px 20px rgba(255, 173, 98, 0.3); }
+    .nav-btn .num { font-family: var(--font-mono); font-size: 11px; opacity: 0.8; }
+    .nav-btn .new-dot {
+      font-family: var(--font-mono); font-size: 9.5px; padding: 1px 5px; border-radius: 5px;
+      background: var(--green-dim); color: var(--green); border: 1px solid rgba(168,212,155,0.35);
+    }
+    .nav-btn.active .new-dot { background: rgba(11,12,16,0.15); color: #0b0c10; border-color: rgba(11,12,16,0.3); }
+
+    .progress-track { height: 3px; width: 100%; background: rgba(255, 255, 255, 0.06); position: relative; overflow: hidden; }
+    .progress-fill {
+      height: 100%; width: 20%;
+      background: linear-gradient(90deg, var(--amber), var(--cyan));
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 12px var(--amber);
+    }
+
+    main { position: relative; z-index: 1; max-width: 1260px; margin: 0 auto; padding: 28px 20px 80px; }
+    .section-panel { display: none; animation: fadeSlideIn 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    .section-panel.active { display: block; }
+    @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(255, 173, 98, 0.1), rgba(123, 203, 208, 0.06) 60%, rgba(22, 25, 35, 0.9));
+      border: 1px solid var(--border); border-radius: 22px; padding: 28px 30px; margin-bottom: 28px;
+      position: relative; overflow: hidden;
+    }
+    .hero-banner::after {
+      content: ""; position: absolute; right: -60px; top: -60px; width: 240px; height: 240px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 173, 98, 0.18), transparent 70%); pointer-events: none;
+    }
+    .hero-banner.hero-violet {
+      background: linear-gradient(135deg, rgba(185, 163, 245, 0.12), rgba(123, 203, 208, 0.06) 60%, rgba(22, 25, 35, 0.9));
+      border-color: rgba(185, 163, 245, 0.3);
+    }
+    .hero-banner.hero-violet::after { background: radial-gradient(circle, rgba(185, 163, 245, 0.2), transparent 70%); }
+
+    .eyebrow {
+      font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.14em;
+      color: var(--amber); margin-bottom: 8px; display: inline-flex; align-items: center; gap: 8px;
+    }
+    h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.15; letter-spacing: -0.025em; margin-bottom: 10px; }
+    h2 { font-size: clamp(19px, 2.4vw, 25px); letter-spacing: -0.02em; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+    h3 { font-size: 17px; margin-bottom: 8px; }
+    .lead { color: var(--text-muted); max-width: 82ch; font-size: 15.5px; }
+    .lead strong { color: var(--text); }
+
+    .block {
+      background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: var(--radius);
+      padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow);
+    }
+    .block-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .block p.note { font-size: 13px; color: var(--text-muted); margin-top: 12px; }
+    .mono { font-family: var(--font-mono); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .badge-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255, 173, 98, 0.3); }
+    .badge-cyan { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(123, 203, 208, 0.3); }
+    .badge-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(168, 212, 155, 0.3); }
+    .badge-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255, 107, 107, 0.3); }
+    .badge-violet { background: var(--violet-dim); color: var(--violet); border: 1px solid rgba(185, 163, 245, 0.35); }
+
+    .btn {
+      appearance: none; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.05);
+      color: var(--text); font-family: var(--font-sans); font-weight: 600; font-size: 13.5px; padding: 9px 14px;
+      border-radius: 10px; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 7px;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--amber); }
+    .btn-primary { background: var(--amber); color: #0b0c10; border-color: var(--amber); box-shadow: 0 6px 20px rgba(255, 173, 98, 0.28); }
+    .btn-primary:hover { background: #ffc085; border-color: #ffc085; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; }
+    .btn.active-toggle { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); }
+
+    /* Theme cards */
+    .theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .theme-card {
+      background: var(--bg-elev); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 14px; padding: 16px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; position: relative; overflow: hidden;
+    }
+    .theme-card:hover { transform: translateY(-4px); border-color: var(--amber); box-shadow: 0 12px 28px rgba(255, 173, 98, 0.12); }
+    .theme-card .icon-box {
+      width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 12px;
+      background: var(--amber-dim); color: var(--amber); font-size: 18px;
+    }
+    .theme-card .dune-term { font-size: 16px; font-weight: 700; color: var(--amber); }
+    .theme-card .eq { font-family: var(--font-mono); font-size: 12px; color: var(--cyan); margin: 4px 0 6px; display: block; }
+    .theme-card p { font-size: 13px; color: var(--text-muted); }
+    .theme-card p strong { color: var(--text); }
+
+    /* Format cards */
+    .format-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .format-card { background: var(--bg-elev); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 16px; }
+    .format-card .big { font-family: var(--font-mono); font-size: 26px; font-weight: 700; color: var(--amber); line-height: 1.1; }
+    .format-card .lbl { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+    .format-card .lbl strong { color: var(--text); }
+    .format-card.danger { border-color: rgba(255,107,107,0.45); background: linear-gradient(180deg, rgba(255,107,107,0.10), var(--bg-elev)); }
+    .format-card.danger .big { color: var(--red); }
+
+    /* Phases */
+    .phases-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+    @media (max-width: 780px) { .phases-flow { grid-template-columns: 1fr 1fr; } }
+    .phase-pill { background: var(--bg-elev); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 14px 16px; }
+    .phase-pill.highlight { border-color: var(--cyan); background: linear-gradient(135deg, rgba(123, 203, 208, 0.14), var(--bg-elev)); box-shadow: 0 0 24px rgba(123, 203, 208, 0.15); }
+    .phase-pill .phase-name { font-family: var(--font-mono); font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .phase-pill .phase-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+
+    /* Tick machine */
+    .tick-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .tick-step { background: var(--bg-elev); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 13px; padding: 14px; cursor: pointer; transition: all 0.25s ease; }
+    .tick-step:hover { border-color: rgba(255, 173, 98, 0.35); }
+    .tick-step.active { border-color: var(--amber); background: linear-gradient(135deg, rgba(255, 173, 98, 0.14), var(--bg-elev)); transform: translateY(-2px); box-shadow: 0 10px 26px rgba(255, 173, 98, 0.16); }
+    .tick-step .step-num { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-dim); padding: 2px 8px; border-radius: 6px; display: inline-block; margin-bottom: 6px; }
+    .tick-step .step-title { font-weight: 700; font-size: 14.5px; margin-bottom: 4px; }
+    .tick-step .step-desc { font-size: 12.5px; color: var(--text-muted); }
+    .tick-detail-banner {
+      margin-top: 16px; background: rgba(11, 12, 16, 0.7); border: 1px solid var(--border-strong); border-radius: 14px;
+      padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+
+    /* Simulator */
+    .sim-layout { display: grid; grid-template-columns: 1fr 1.25fr; gap: 22px; align-items: start; }
+    @media (max-width: 900px) { .sim-layout { grid-template-columns: 1fr; } }
+    .slider-group { margin-bottom: 16px; }
+    .slider-label { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; margin-bottom: 6px; gap: 8px; }
+    .slider-val { font-family: var(--font-mono); font-weight: 700; color: var(--amber); background: var(--amber-dim); padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+    input[type="range"] { width: 100%; accent-color: var(--amber); height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); cursor: pointer; }
+    .toggle-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi-card { background: var(--bg-elev); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 12px; padding: 12px; }
+    .kpi-label { font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; font-family: var(--font-mono); }
+    .kpi-value { font-family: var(--font-mono); font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px; }
+    .bar-track { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin-top: 8px; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .alert-box { padding: 10px 14px; border-radius: 10px; font-size: 13px; margin-top: 10px; display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); }
+    .alert-red { background: var(--red-dim); border: 1px solid rgba(255, 107, 107, 0.4); color: var(--red); }
+    .alert-amber { background: var(--amber-dim); border: 1px solid rgba(255, 173, 98, 0.4); color: var(--amber); }
+    .alert-green { background: var(--green-dim); border: 1px solid rgba(168, 212, 155, 0.4); color: var(--green); }
+    .alert-cyan { background: var(--cyan-dim); border: 1px solid rgba(123, 203, 208, 0.4); color: var(--cyan); }
+
+    .svg-chart-wrap { background: var(--bg-elev); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 14px; padding: 14px; margin-top: 14px; }
+
+    /* Contract timeline */
+    .timeline-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 14px; }
+    @media (max-width: 760px) { .timeline-row { grid-template-columns: repeat(4, 1fr); } }
+    .t-cell { background: var(--bg-elev); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 12px 8px; text-align: center; transition: all 0.3s ease; }
+    .t-cell.queued { border-color: var(--amber); background: rgba(255, 173, 98, 0.1); }
+    .t-cell.activating { border-color: var(--cyan); background: rgba(123, 203, 208, 0.12); }
+    .t-cell.delivering { border-color: var(--green); background: rgba(168, 212, 155, 0.12); }
+    .t-cell.expired { border-color: var(--red); background: rgba(255, 107, 107, 0.12); }
+    .t-cell.rolled { border-color: var(--violet); background: var(--violet-dim); }
+    .t-cell .t-num { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+    .t-cell .t-status { font-family: var(--font-mono); font-weight: 700; font-size: 12px; margin: 6px 0 4px; }
+    .t-cell .t-deliv { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Accordion */
+    .accordion-list { display: flex; flex-direction: column; gap: 12px; }
+    .acc-card { background: var(--bg-elev); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; overflow: hidden; transition: border-color 0.25s ease; }
+    .acc-card.open { border-color: var(--cyan); }
+    .acc-head {
+      width: 100%; background: transparent; border: none; color: var(--text); padding: 16px 18px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; cursor: pointer; text-align: left; font-family: var(--font-sans);
+    }
+    .acc-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .acc-chevron { font-family: var(--font-mono); color: var(--cyan); transition: transform 0.25s ease; font-size: 18px; }
+    .acc-card.open .acc-chevron { transform: rotate(90deg); }
+    .acc-body { max-height: 0; overflow: hidden; transition: max-height 0.35s ease, padding 0.35s ease; padding: 0 18px; color: var(--text-muted); font-size: 14px; }
+    .acc-card.open .acc-body { max-height: 2600px; padding: 0 18px 18px; }
+    .acc-body ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+    .acc-body strong { color: var(--text); }
+
+    /* Verdict blocks */
+    .verdict {
+      margin-top: 14px; border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.5;
+      background: rgba(11,12,16,0.6); border: 1px solid rgba(185,163,245,0.35); border-left: 4px solid var(--violet); color: var(--text-muted);
+    }
+    .verdict .v-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; font-family: var(--font-mono); font-size: 11.5px; color: var(--violet); text-transform: uppercase; letter-spacing: 0.08em; }
+    .verdict strong { color: var(--text); }
+    .v-ok { color: var(--green); }
+    .v-mid { color: var(--amber); }
+    .v-bad { color: var(--red); }
+
+    /* Human idea box */
+    .human-idea-box {
+      margin-top: 16px;
+      background: linear-gradient(135deg, rgba(123, 203, 208, 0.08), rgba(255, 173, 98, 0.07) 60%, rgba(11, 12, 16, 0.85));
+      border: 1px solid rgba(123, 203, 208, 0.38); border-left: 4px solid var(--amber); border-radius: 14px; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .human-idea-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+    .human-idea-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .hi-subcard { background: rgba(11, 12, 16, 0.65); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 12px; padding: 13px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .hi-subcard.hi-prop { border-top: 2px solid var(--cyan); }
+    .hi-subcard.hi-fail { border-top: 2px solid var(--red); }
+    .hi-subcard.hi-fix { border-top: 2px solid var(--green); }
+    .hi-subcard.hi-bot { border-top: 2px solid var(--violet); }
+    .hi-subcard h4 { font-size: 13.5px; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .hi-subcard p, .hi-subcard li { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+    .hi-subcard ul { padding-left: 16px; display: flex; flex-direction: column; gap: 5px; }
+    .hi-subcard strong { color: var(--text); }
+
+    /* Evaluation split */
+    .eval-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 760px) { .eval-grid { grid-template-columns: 1fr; } }
+    .eval-box { border-radius: 16px; padding: 20px; }
+    .eval-good { background: linear-gradient(180deg, rgba(168, 212, 155, 0.1), rgba(22, 25, 35, 0.9)); border: 1px solid rgba(168, 212, 155, 0.35); }
+    .eval-gap { background: linear-gradient(180deg, rgba(255, 173, 98, 0.1), rgba(22, 25, 35, 0.9)); border: 1px solid rgba(255, 173, 98, 0.35); }
+    .eval-box ul { margin-top: 12px; padding-left: 18px; display: flex; flex-direction: column; gap: 9px; font-size: 14px; color: var(--text); }
+    .eval-box li .tag { font-family: var(--font-mono); font-size: 11px; margin-left: 4px; }
+
+    /* Gemini modules */
+    .modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-bottom: 28px; }
+    @media (max-width: 480px) { .modules-grid { grid-template-columns: 1fr; } }
+    .mod-card { background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px; transition: transform 0.25s ease, border-color 0.25s ease; }
+    .mod-card:hover { transform: translateY(-3px); border-color: var(--amber); }
+    .mod-visual { background: var(--bg-elev); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 12px; padding: 12px; font-family: var(--font-mono); font-size: 12px; }
+    .mini-bar-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+    .mini-bar-label { width: 130px; color: var(--text-muted); font-size: 11.5px; }
+    .mini-bar-track { flex: 1; height: 10px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+    .mini-bar-val { width: 70px; text-align: right; font-weight: 700; }
+
+    .code-inline { font-family: var(--font-mono); background: rgba(255, 255, 255, 0.07); padding: 2px 6px; border-radius: 6px; font-size: 0.9em; color: var(--cyan); }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; box-shadow: 0 0 10px var(--green); animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.07); }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
+    .data-table th { text-align: left; font-family: var(--font-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); background: var(--bg-elev); padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .data-table td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: top; color: var(--text-muted); }
+    .data-table td strong { color: var(--text); }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .data-table td.num { font-family: var(--font-mono); color: var(--text); white-space: nowrap; }
+
+    /* Stat tiles */
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .stat-tile { background: var(--bg-elev); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 14px 16px; }
+    .stat-tile .sv { font-family: var(--font-mono); font-size: 24px; font-weight: 700; line-height: 1.15; }
+    .stat-tile .sl { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+    .stat-tile .ss { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 6px; opacity: 0.8; }
+
+    /* Architecture */
+    .arch-row { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 10px; align-items: stretch; }
+    @media (max-width: 960px) { .arch-row { grid-template-columns: 1fr; } .arch-arrow { transform: rotate(90deg); justify-self: center; } }
+    .arch-box { background: var(--bg-elev); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px; }
+    .arch-box h4 { font-size: 14px; margin-bottom: 6px; display: flex; gap: 6px; align-items: center; }
+    .arch-box p, .arch-box li { font-size: 12.5px; color: var(--text-muted); }
+    .arch-box ul { padding-left: 16px; display: flex; flex-direction: column; gap: 3px; }
+    .arch-arrow { display: grid; place-items: center; color: var(--violet); font-family: var(--font-mono); font-size: 20px; }
+
+    /* Pipeline */
+    .pipeline { display: flex; flex-direction: column; gap: 10px; }
+    .pipe-step { display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; background: var(--bg-elev); border: 1px solid rgba(255,255,255,0.07); border-radius: 13px; padding: 13px 14px; }
+    .pipe-num { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-family: var(--font-mono); font-weight: 700; background: var(--violet-dim); color: var(--violet); border: 1px solid rgba(185,163,245,0.35); }
+    .pipe-step h4 { font-size: 14.5px; margin-bottom: 4px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pipe-step p { font-size: 13px; color: var(--text-muted); }
+    .pipe-step p strong { color: var(--text); }
+    .pipe-step.critical { border-color: rgba(255,107,107,0.45); }
+    .pipe-step.critical .pipe-num { background: var(--red-dim); color: var(--red); border-color: rgba(255,107,107,0.4); }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 900px) { .three-col { grid-template-columns: 1fr; } }
+
+    .regime-card { background: var(--bg-elev); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 15px; }
+    .regime-card h4 { font-size: 14px; margin-bottom: 6px; }
+    .regime-card p { font-size: 13px; color: var(--text-muted); }
+    .regime-card .formula { margin-top: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--cyan); background: rgba(255,255,255,0.04); padding: 8px; border-radius: 8px; }
+
+    .family-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .family-btns .btn { font-family: var(--font-mono); font-size: 12px; padding: 6px 10px; }
+
+    .checklist { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .checklist li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: 13.5px; color: var(--text-muted); align-items: start; }
+    .checklist li::before { content: "▢"; color: var(--amber); font-family: var(--font-mono); }
+    .checklist li strong { color: var(--text); }
+
+    .callout-red {
+      background: linear-gradient(135deg, rgba(255,107,107,0.12), rgba(11,12,16,0.85)); border: 1px solid rgba(255,107,107,0.45);
+      border-left: 4px solid var(--red); border-radius: 14px; padding: 16px 18px; font-size: 14px; color: var(--text-muted);
+    }
+    .callout-red strong { color: var(--text); }
+    .callout-violet {
+      background: linear-gradient(135deg, rgba(185,163,245,0.12), rgba(11,12,16,0.85)); border: 1px solid rgba(185,163,245,0.4);
+      border-left: 4px solid var(--violet); border-radius: 14px; padding: 16px 18px; font-size: 14px; color: var(--text-muted);
+    }
+    .callout-violet strong { color: var(--text); }
+
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
+    .legend span::before { content: "■ "; }
+    select.sel {
+      background: var(--bg-elev); color: var(--text); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px;
+      padding: 6px 10px; font-family: var(--font-mono); font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="desert-grid"></div>
+
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 19 12 12 22 5 12 12 2"></polygon>
+            <circle cx="12" cy="12" r="2.5"></circle>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-sub">HackITall 2026 · Bot autonom</span>
+          <span>THE SPICE RUSH</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Secțiuni principale">
+        <button class="nav-btn active" data-tab="sec1" role="tab" aria-selected="true"><span class="num">01</span> Problema Explicată</button>
+        <button class="nav-btn" data-tab="sec2" role="tab" aria-selected="false"><span class="num">02</span> Ideea lui Claude</button>
+        <button class="nav-btn" data-tab="sec3" role="tab" aria-selected="false"><span class="num">03</span> Planul Gemini</button>
+        <button class="nav-btn" data-tab="sec4" role="tab" aria-selected="false"><span class="num">04</span> SpiceBot (Fable) <span class="new-dot">NOU</span></button>
+        <button class="nav-btn" data-tab="sec5" role="tab" aria-selected="false"><span class="num">05</span> Sinteză & Plan <span class="new-dot">NOU</span></button>
+      </nav>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="navProgress"></div></div>
+  </header>
+
+  <main>
+    <!-- ========================================================= -->
+    <!-- SECȚIUNEA 1: PROBLEMA EXPLICATĂ CLAR                      -->
+    <!-- ========================================================= -->
+    <section id="sec1" class="section-panel active">
+      <div class="hero-banner">
+        <div class="eyebrow"><span class="pulse-dot"></span> SECȚIUNEA 01 // MECANICA MOTORULUI DE JOC</div>
+        <h1>The Spice Rush — Problema Explicată Clar</h1>
+        <p class="lead">
+          O competiție în timp real între boți autonomi de comerț: licitezi pentru avanposturi, semnezi contracte plătite în avans cu furnizorii, controlezi prețul și ratingul. Scorul unei runde este <strong>averea netă</strong> = cash + stoc × (cel mai mic preț de listă al furnizorilor hărții — 18 pe harta Default) + valoarea de anulare a contractelor QUEUED/ACTIVE. Formulele de mai jos sunt cele <strong>verificate tick cu tick pe serverul local</strong> (experimentul E2 al SpiceBot: 0 diferențe în 40 de tick-uri).
+        </p>
+      </div>
+
+      <!-- 0. Formatul competiției -->
+      <div class="block">
+        <div class="block-header">
+          <h2>0. Formatul Competiției (ce contează de fapt în clasament)</h2>
+          <span class="badge badge-red">Regula care schimbă tot: DNQ</span>
+        </div>
+        <div class="format-grid">
+          <div class="format-card">
+            <div class="big">~20</div>
+            <div class="lbl">case (echipe), fiecare cu un bot care rulează pe <strong>laptopul echipei</strong>, conectat la un singur server comun. URL-ul și cheia API vin <strong>duminică dimineață</strong>.</div>
+          </div>
+          <div class="format-card">
+            <div class="big">3 runde</div>
+            <div class="lbl">punctate; scorurile (averea netă) se <strong>adună</strong>. Între runde poți modifica, testa și reconecta botul; în rundă, fără intervenție.</div>
+          </div>
+          <div class="format-card">
+            <div class="big">100.000</div>
+            <div class="lbl">cash la pornirea licitației (implicit). În LOBBY soldul e 0 — de aceea botul de referință licitează 1 credit (E4).</div>
+          </div>
+          <div class="format-card danger">
+            <div class="big">DNQ = sub toți</div>
+            <div class="lbl">Clasamentul combinat sortează <strong>întâi după cea mai proastă clasificare</strong> din cele 3 runde (neclasificat → DNQ → DNS → DSQ), abia apoi după scor. <strong>O singură rundă fără magazin te pune sub toate echipele care au avut magazin în toate rundele.</strong></div>
+          </div>
+          <div class="format-card">
+            <div class="big">Top 7 → pitch</div>
+            <div class="lbl">10 min + 5 min Q&amp;A. <span class="code-inline">Final = 0,70 × puncte concurs + 0,30 × puncte pitch</span>, scara 100/90/80/70/60/50/40. Un loc la concurs = 7 puncte, un loc la pitch = 3.</div>
+          </div>
+          <div class="format-card">
+            <div class="big">Necunoscut</div>
+            <div class="lbl"><span class="code-inline">playingTicks</span>, intervalul de tick, parametrii de cerere și rating, penalizarea — <strong>nu sunt expuși prin API</strong>. Botul trebuie să-i descopere sau să-i învețe (vezi blocul 5).</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. Traducerea temei -->
+      <div class="block">
+        <div class="block-header">
+          <h2>1. Traducerea Temei (Universul Dune → Modelul de Date)</h2>
+          <span class="badge badge-amber">5 Entități Cheie</span>
+        </div>
+        <div class="theme-grid">
+          <div class="theme-card">
+            <div class="icon-box">🏰</div>
+            <div class="dune-term">Casă (House)</div>
+            <span class="eq">= Echipă / Bot (team)</span>
+            <p>Botul tău autonom. Deține cash, maximum <strong>2 avanposturi</strong> (implicit), contracte și un scor de avere netă recalculat la fiecare tick.</p>
+          </div>
+          <div class="theme-card">
+            <div class="icon-box">🏪</div>
+            <div class="dune-term">Avanpost (Outpost)</div>
+            <span class="eq">= Magazin (store)</span>
+            <p>Câștigat la licitație, o singură dată; prețul plătit <strong>nu are valoare reziduală</strong>. Are raft limitat (<span class="code-inline">shelfCapacity</span>), un preț și un rating comun pentru toate zonele pe care le servește.</p>
+          </div>
+          <div class="theme-card">
+            <div class="icon-box">⛏️</div>
+            <div class="dune-term">Foraj (Drill)</div>
+            <span class="eq">= Furnizor (supplier)</span>
+            <p>Livrează prin contracte plătite integral în avans. Capacitate per tick <strong>comună tuturor caselor</strong>; Default: 7 furnizori, prețuri 18–24, 5.027 unități/tick.</p>
+          </div>
+          <div class="theme-card">
+            <div class="icon-box">🏜️</div>
+            <div class="dune-term">Trib (Tribe)</div>
+            <span class="eq">= Zonă / Populație (zone)</span>
+            <p>Clienții se împart între magazinele <strong>cu proprietar</strong> din zonă proporțional cu <strong>ratingul</strong>, nu cu prețul. Prețul decide doar câți dintre ei vor să cumpere.</p>
+          </div>
+          <div class="theme-card">
+            <div class="icon-box">✨</div>
+            <div class="dune-term">Mirodenie (Spice)</div>
+            <span class="eq">= PRODUCE / STANDARD</span>
+            <p>Singurul produs. Stocul rămas se evaluează la <strong>cel mai mic preț de listă</strong> al hărții curente (18 pe Default), nu la cât ai plătit.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Cele 4 faze + 8 etape per tick -->
+      <div class="block">
+        <div class="block-header">
+          <h2>2. Fluxul Celor 4 Faze & Motorul de 8 Pași pe Tick</h2>
+          <div class="tick-controls">
+            <button class="btn btn-primary btn-sm" id="btnTickPlay">▶ Play</button>
+            <button class="btn btn-sm" id="btnTickPrev">◀ Pas</button>
+            <button class="btn btn-sm" id="btnTickNext">Pas ▶</button>
+            <button class="btn btn-sm" id="btnTickSpeed">Viteză: 1x</button>
+          </div>
+        </div>
+
+        <div class="phases-flow">
+          <div class="phase-pill">
+            <div class="phase-name">1. LOBBY <span class="badge badge-amber">Prep</span></div>
+            <div class="phase-desc"><span class="code-inline">GET /teams/me</span> + deschide <span class="code-inline">/stream</span>. Din 4 dec., <span class="code-inline">zones[].storeIds</span> din <span class="code-inline">/game/state</span> arată <strong>toată harta</strong> înainte de licitație.</div>
+          </div>
+          <div class="phase-pill">
+            <div class="phase-name">2. AUCTION <span class="badge badge-cyan">Licitație</span></div>
+            <div class="phase-desc">Primul preț, runde de 10 s, cooldown 500 ms, polling 250 ms. Liderul nu-și poate mări oferta. Poți seta prețul imediat ce ai câștigat.</div>
+          </div>
+          <div class="phase-pill highlight">
+            <div class="phase-name">3. PLAYING <span class="badge badge-green">Tick Loop</span></div>
+            <div class="phase-desc">Pornește automat după ultima rundă. Bucla de 8 pași; tick implicit 2 s; lungimea (<span class="code-inline">playingTicks</span>) nu e publicată.</div>
+          </div>
+          <div class="phase-pill">
+            <div class="phase-name">4. FINISHED <span class="badge badge-red">Scor</span></div>
+            <div class="phase-desc">Ultimul <span class="code-inline">tick</span> are faza FINISHED. Scor = cash + stoc × preț minim de listă + rambursarea curentă a contractelor vii (80% din rest).</div>
+          </div>
+        </div>
+
+        <div class="tick-grid" id="tickStepsGrid"></div>
+
+        <div class="tick-detail-banner" id="tickDetailBanner">
+          <div>
+            <span class="badge badge-amber" id="tickBannerBadge">PASUL 1 / 8</span>
+            <strong id="tickBannerTitle" style="margin-left: 8px; font-size: 16px;">Increment Tick</strong>
+            <p id="tickBannerDesc" style="color: var(--text-muted); font-size: 13.5px; margin-top: 4px;"></p>
+          </div>
+          <div class="mono" id="tickBannerImpact" style="font-size: 12.5px; color: var(--cyan); max-width: 340px;"></div>
+        </div>
+      </div>
+
+      <!-- 3. Simulator Interactiv Live -->
+      <div class="block">
+        <div class="block-header">
+          <h2>3. Simulator Live: Cerere, Preț & Rating (formulele exacte ale serverului)</h2>
+          <span class="badge badge-cyan" id="simZoneBadge">Duopol · R = 65,57</span>
+        </div>
+
+        <div class="sim-layout">
+          <div>
+            <div class="toggle-row">
+              <button class="btn btn-sm active-toggle" id="btnCostRoll">Cost cu rulare: 20,4 (1,133×18)</button>
+              <button class="btn btn-sm" id="btnCostPlain">Cost fără rulare: 22,5 (1,25×18)</button>
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Populația zonei (<span class="mono">40..400</span>)</span><span class="slider-val" id="valPop">120</span></div>
+              <input type="range" id="slPop" min="40" max="400" value="120" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Prețul tău (<span class="mono">0..75</span>)</span><span class="slider-val" id="valPrice">42</span></div>
+              <input type="range" id="slPrice" min="0" max="75" value="42" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Stoc disponibil pe raft (<span class="mono">0..300</span>)</span><span class="slider-val" id="valStock">80</span></div>
+              <input type="range" id="slStock" min="0" max="300" value="80" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Prețul rivalului (<span class="mono">10..70</span>, stoc nelimitat)</span><span class="slider-val" id="valRivalPrice">44</span></div>
+              <input type="range" id="slRivalPrice" min="10" max="70" value="44" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Rating-ul tău (<span class="mono">0.5..5.0</span>)</span><span class="slider-val" id="valMyRating">3.0</span></div>
+              <input type="range" id="slMyRating" min="0.5" max="5.0" step="0.1" value="3.0" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Rating rival (<span class="mono">0.5..5.0</span>)</span><span class="slider-val" id="valRivalRating">3.0</span></div>
+              <input type="range" id="slRivalRating" min="0.5" max="5.0" step="0.1" value="3.0" />
+            </div>
+            <div id="simWarnings"></div>
+          </div>
+
+          <div>
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Clienți alocați</div>
+                <div class="kpi-value" id="kpiClients" style="color: var(--cyan);">60</div>
+                <div class="bar-track"><div class="bar-fill" id="barClients" style="background: var(--cyan); width: 50%;"></div></div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Cerere dornică</div>
+                <div class="kpi-value" id="kpiDemand" style="color: var(--amber);">32</div>
+                <div class="bar-track"><div class="bar-fill" id="barDemand" style="background: var(--amber); width: 32%;"></div></div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Unități vândute</div>
+                <div class="kpi-value" id="kpiSold" style="color: var(--green);">32</div>
+                <div class="bar-track"><div class="bar-fill" id="barSold" style="background: var(--green); width: 32%;"></div></div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Venit / tick</div>
+                <div class="kpi-value" id="kpiRev">1344</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Profit / tick</div>
+                <div class="kpi-value" id="kpiProfit" style="color: var(--green);">+624</div>
+                <div class="kpi-sub" id="kpiCostLabel">c_eff = 20,4</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Δ Rating / tick</div>
+                <div class="kpi-value" id="kpiRatingDelta" style="color: var(--green);">+0.000</div>
+                <div class="kpi-sub" id="kpiRatingBreakdown">Onorare + Preț</div>
+              </div>
+            </div>
+
+            <div class="svg-chart-wrap">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+                <span class="mono" style="font-size:12px; color:var(--text-muted);">PROFITUL TICK-ULUI ÎN FUNCȚIE DE PREȚ (0..75), LA STOCUL ALES</span>
+                <span class="badge badge-amber" id="optPriceBadge">Optim: 44</span>
+              </div>
+              <svg id="profitCurveSvg" viewBox="0 0 520 175" width="100%" height="175" style="display:block;"></svg>
+            </div>
+            <p class="note mono" style="font-size:11.5px;">
+              onorare: gap = vândut/cerere − 0,8 → gap × (gap ≥ 0 ? 0,02 : 0,05) · preț: (medieZonă − preț)/medieZonă × 0,05, media ponderată cu unitățile vândute, doar dacă ambele magazine au vândut.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Timeline Contract -->
+      <div class="block">
+        <div class="block-header">
+          <h2>4. Timeline Contract — Capcana celor 2 Tick-uri & Rularea</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm active-toggle" id="btnDur5">Contract 5 tick-uri</button>
+            <button class="btn btn-sm" id="btnDur1">Capcana durationTicks = 1</button>
+            <button class="btn btn-sm" id="btnRoll">Rulare (SpiceBot)</button>
+          </div>
+        </div>
+        <p class="lead" id="timelineDesc" style="font-size:14.5px; margin-bottom:10px;"></p>
+        <div class="timeline-row" id="contractTimelineRow"></div>
+      </div>
+
+      <!-- 5. Ce NU spune API-ul -->
+      <div class="block">
+        <div class="block-header">
+          <h2>5. Ce NU Îți Spune API-ul (și cum se află totuși)</h2>
+          <span class="badge badge-violet">Din analiza SpiceBot</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Informație</th><th>Implicit (local)</th><th>Cum o obține botul la rulare</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Lungimea jocului</strong> (<span class="code-inline">playingTicks</span>)</td><td class="num">50</td><td>Un contract cu durată prea mare primește 400 cu mesajul „limit of N ticks” → <span class="code-inline">playingTicks ≈ 10 × N</span> (fracția 0,1). Un singur 400 per joc, intenționat. Până atunci: 150 asumat.</td></tr>
+              <tr><td><strong>Intervalul de tick</strong></td><td class="num">2.000 ms</td><td>Măsurat din evenimentele <span class="code-inline">tick</span>.</td></tr>
+              <tr><td><strong>Cererea per client, k (elasticitate)</strong></td><td class="num">1,5 · 3</td><td>Învățate din vânzările proprii (regresie, cu observații cenzurate când raftul se golește). Estimări la 1–3% până la tick-ul 3–5 (E12).</td></tr>
+              <tr><td><strong>Parametrii de rating, penalizarea de anulare</strong></td><td class="num">0,8/0,02/0,05/0,05 · 20%</td><td>Nu se învață — sunt crezuți. De întrebat organizatorii; comutatoare pregătite.</td></tr>
+              <tr><td><strong>Strategia de licitație</strong></td><td class="num">SEQUENTIAL</td><td>Nu apare în <span class="code-inline">auctionSettings</span>; se detectează din numărul de runde deschise simultan.</td></tr>
+              <tr><td><strong>Zonele fiecărui magazin</strong></td><td class="num">—</td><td><span class="code-inline">GET /game/state → zones[].storeIds</span> (adăugat de organizatori pe 4 decembrie). Înainte, pe Default, se aflau doar rundă cu rundă.</td></tr>
+              <tr><td><strong>Soldurile rivalilor</strong></td><td class="num">publice</td><td><span class="code-inline">GET /leaderboard</span> răspunde în orice fază → limită absolută la licitație.</td></tr>
+              <tr><td><strong>Prețurile rivalilor</strong></td><td class="num">ascunse</td><td>Deduse din <strong>mișcarea propriului rating</strong> (termenul de preț depinde de media zonei): ±2 credite după 15 tick-uri — exact „calculul invers” din ideea umană (tab 02).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECȚIUNEA 2: IDEEA LUI CLAUDE (OPUS 5.5)                  -->
+    <!-- ========================================================= -->
+    <section id="sec2" class="section-panel">
+      <div class="hero-banner">
+        <div class="eyebrow"><span class="pulse-dot" style="background:var(--cyan); box-shadow:0 0 10px var(--cyan);"></span> SECȚIUNEA 02 // STRATEGIA DE REFERINȚĂ</div>
+        <h1>Ideea lui Claude (Opus 5.5)</h1>
+        <p class="lead">
+          Construită pe principiul <strong>„Robustețea înaintea inteligenței”</strong>: un bot ingineresc solid, imposibil de scos din cursă (zero DNQ, zero crash), cu logică predictibilă în 7 pași. Fiecare pas are acum un <strong>verdict</strong> pe baza implementării SpiceBot (tab 04): ce s-a confirmat, ce s-a rafinat și ce s-a dovedit greșit.
+        </p>
+      </div>
+
+      <div class="block">
+        <div class="block-header">
+          <h2>Planul în 7 Pași (click pe card pentru detalii + verdict)</h2>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm" id="btnExpandAll">Deschide toate</button>
+            <button class="btn btn-sm" id="btnCollapseAll">Închide toate</button>
+          </div>
+        </div>
+        <div class="legend" style="margin-bottom:12px;">
+          <span style="color:var(--green);">✔ Confirmat de SpiceBot</span>
+          <span style="color:var(--amber);">◐ Rafinat / extins</span>
+          <span style="color:var(--red);">✘ Infirmat</span>
+        </div>
+        <div class="accordion-list" id="claudeAccordion"></div>
+      </div>
+
+      <div class="block">
+        <div class="block-header">
+          <h2>Evaluare Critică: Puncte Forte vs. Bani Lăsați pe Masă</h2>
+          <span class="badge badge-cyan">Actualizată cu dovezi</span>
+        </div>
+        <div class="eval-grid">
+          <div class="eval-box eval-good">
+            <h3 style="color:var(--green);">✅ Ce rezolvă excelent</h3>
+            <ul>
+              <li><strong>Zero DNQ ca prioritate absolută:</strong> intuiția corectă — regula lexicografică din clasament o face cea mai importantă regulă din joc. <span class="tag v-ok">✔ SpiceBot: 0 DNQ în 360 de jocuri (B1)</span></li>
+              <li><strong>Zero crash:</strong> reconectare SSE cu backoff, citire runtime. <span class="tag v-ok">✔ repornire în orice fază testată (E10)</span></li>
+              <li><strong>Logică auditabilă:</strong> jurnal per tick, util la pitch. <span class="tag v-ok">✔ var/journal + var/logs</span></li>
+              <li><strong>Raft gol → preț ≥ R:</strong> fără penalizare de stockout. <span class="tag v-ok">✔ confirmat pe server (E2)</span></li>
+            </ul>
+          </div>
+          <div class="eval-box eval-gap">
+            <h3 style="color:var(--amber);">⚠️ Unde lasă bani pe masă</h3>
+            <ul>
+              <li><strong>Oprește contractele care depășesc finalul:</strong> greșit — contractul viu contează în scor la 80% din rest. <span class="tag v-bad">✘ SpiceBot rulează contractele până la capăt</span></li>
+              <li><strong>Cost nominal 18 în loc de cost efectiv:</strong> <span class="code-inline">1,25×P</span> fără rulare, <span class="code-inline">1,133×P</span> cu rulare. <span class="tag v-ok">✔ rularea: +12,6% la 50 de tick-uri (E16)</span></li>
+              <li><strong>Fără ofertă în ultima fereastră de polling:</strong> oferta nu mai poate fi văzută/contracarată. <span class="tag v-ok">✔ nucleul licitației SpiceBot</span> <span class="tag v-mid">◐ fragil la latență (E17)</span></li>
+              <li><strong>Evaluare fără plafon de valoare:</strong> o cotă din cash presupune că magazinul aduce de multe ori bugetul. <span class="tag v-ok">✔ plafon 25% din profitul estimat (E22)</span></li>
+              <li><strong>Lipsește învățarea parametrilor ascunși:</strong> cu <span class="code-inline">k</span> real 1,84, un bot care crede <span class="code-inline">k = 3</span> vinde zero și termină cu 0,12× buget. <span class="tag v-bad">✘ lipsea din ambele planuri (E12)</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECȚIUNEA 3: PLANUL GEMINI                                -->
+    <!-- ========================================================= -->
+    <section id="sec3" class="section-panel">
+      <div class="hero-banner">
+        <div class="eyebrow"><span class="pulse-dot"></span> SECȚIUNEA 03 // EDGE MATEMATIC & TEORIA JOCURILOR</div>
+        <h1>Planul de Atac Gemini — Avantaj Matematic</h1>
+        <p class="lead">
+          Păstrează robustețea lui Claude și adaugă <strong>6 optimizări</strong> extrase din mecanica exactă a serverului. Cinci din șase au fost implementate independent în SpiceBot și măsurate — verdictul fiecăruia e sub card. Mini-arena din versiunea anterioară a fost <strong>scoasă</strong>: era o animație scriptată (10.000 cash în loc de 100.000, rezultate fixate dinainte). Rezultatele măsurate sunt în tab 04.
+        </p>
+      </div>
+
+      <div class="modules-grid">
+        <!-- Modul 1 -->
+        <div class="mod-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-amber">MODUL 1 · KILLER EDGE</span>
+            <span class="mono" style="font-size:12px; color:var(--green);">−9…−12% cost</span>
+          </div>
+          <h3>Arbitrajul de Contract & Overhang de Endgame</h3>
+          <p style="font-size:13.5px; color:var(--text-muted);">
+            Un contract de 5 tick-uri lăsat să expire dă 4 livrări (<span class="code-inline">1,25×P</span>). Anulat cu un tick înainte de <span class="code-inline">endTick</span>, primește înapoi 2 tick-uri × 80% = 1,6 → 3 livrări pentru 3,4 tick-uri plătite = <strong>1,133×P</strong>. La final, un contract care se termină după ultimul tick lasă tot 1,6 tick-uri în scor.
+          </p>
+          <div class="mod-visual">
+            <div class="mini-bar-row"><span class="mini-bar-label">4-tick (expiră)</span><div class="mini-bar-track"><div class="bar-fill" style="width:92%; background:var(--red);"></div></div><span class="mini-bar-val" style="color:var(--red);">1,333×P</span></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">5-tick (expiră)</span><div class="mini-bar-track"><div class="bar-fill" style="width:82%; background:var(--cyan);"></div></div><span class="mini-bar-val" style="color:var(--cyan);">1,250×P</span></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">5-tick rulat</span><div class="mini-bar-track"><div class="bar-fill" style="width:68%; background:var(--green);"></div></div><span class="mini-bar-val" style="color:var(--green);">1,133×P</span></div>
+          </div>
+          <div class="verdict">
+            <div class="v-head">Verdict SpiceBot · <span class="v-ok">✔ Confirmat și generalizat</span></div>
+            Nu doar la final: SpiceBot <strong>rulează fiecare contract</strong> — înlocuitorul e semnat cu 2 tick-uri înainte de sfârșit, vechiul e anulat cu 1 tick înainte, după ce înlocuitorul e activ. Măsurat: <strong>+12,6% avere la 50 de tick-uri</strong> (E16); fără rulare botul iese mai slab în <strong>108 din 120</strong> de jocuri (B2). Atenție: merită doar dacă penalizarea e sub <span class="code-inline">(D−2)/(2(D−1))</span> ≈ 37,5% la D=5 — calculator mai jos.
+          </div>
+        </div>
+
+        <!-- Modul 2 -->
+        <div class="mod-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-cyan">MODUL 2 · TICK 1</span>
+            <span class="mono" style="font-size:12px; color:var(--green);">+0,04 rating</span>
+          </div>
+          <h3>Scutul de Stoc Zero (din AUCTION)</h3>
+          <p style="font-size:13.5px; color:var(--text-muted);">
+            La tick-ul 1 nimeni nu poate avea marfă. Setând prețul peste prețul de rezervare încă din AUCTION, cererea dornică devine 0 → <strong>nicio penalizare</strong>, ratingul rămâne 3,00, în timp ce rivalii cu preț normal (sau nesetat!) pierd <strong>−0,04</strong>.
+          </p>
+          <div class="mod-visual">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px; gap:8px;"><span style="color:var(--amber);">Preț ≥ R din AUCTION</span><span style="color:var(--green);">Tick 1: 3,00</span></div>
+            <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--text-muted);">Rival cu preț 40</span><span style="color:var(--red);">Tick 1: 2,96</span></div>
+          </div>
+          <div class="verdict">
+            <div class="v-head">Verdict SpiceBot · <span class="v-ok">✔ Confirmat pe server</span> · <span class="v-mid">◐ cifra corectată</span></div>
+            E2: magazinul cu preț 1.000.000 a rămas la 3,0, ceilalți nouă au coborât la 2,96. <strong>Corecție:</strong> nu „primele 2 tick-uri” — un contract semnat imediat ce începe PLAYING se activează la tick 1 și livrează la tick 2 (E8). Câștigul garantat e <strong>+0,04</strong>, nu +0,08. SpiceBot aplică regula oricând raftul e gol („magazin închis” la <span class="code-inline">2×R</span>).
+          </div>
+        </div>
+
+        <!-- Modul 3 -->
+        <div class="mod-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-green">MODUL 3 · SOLVER</span>
+            <span class="mono" style="font-size:12px; color:var(--amber);">Preț exact</span>
+          </div>
+          <h3>Solver Exact de Preț + Valoarea Ratingului λ(t)</h3>
+          <p style="font-size:13.5px; color:var(--text-muted);">
+            Cost real (<span class="code-inline">1,25×P</span> sau <span class="code-inline">1,133×P</span>), preț de golire <span class="code-inline">p_clear = ceil(R·(1 − S/maxD))</span> pentru 100% onorare. În <strong>monopol</strong> nu subcotăm (componenta de preț e 0); în <strong>oligopol</strong> investim în rating doar cât mai e timp.
+          </p>
+          <div class="mod-visual" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span>Monopol: <strong style="color:var(--amber);">profit pur</strong></span><span>|</span><span>Oligopol: <strong style="color:var(--cyan);">λ(t) ↘ 0 spre final</strong></span>
+          </div>
+          <div class="verdict">
+            <div class="v-head">Verdict SpiceBot · <span class="v-ok">✔ Confirmat aproape identic</span></div>
+            Căutare exhaustivă pe prețuri întregi cu modelul exact; preț de golire când stocul e sub cerere; valoarea ratingului doar dacă există rivali (<span class="code-inline">any(rivals)</span>) și proporțională cu <strong>tick-urile rămase</strong>. Pondere 0,5 — rezultat plat între 0,25 și 1 (E16). <strong>Ce lipsea:</strong> R nu e cunoscut — dacă <span class="code-inline">k</span> real diferă, solverul optimizează pe o curbă greșită și vinde zero. SpiceBot învață curba din vânzări (E12) și are o gardă: prețul pentru rating nu coboară sub cel la care raftul s-ar goli (altfel faliment în E24).
+          </div>
+        </div>
+
+        <!-- Modul 4 -->
+        <div class="mod-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-amber">MODUL 4 · LOGISTICĂ</span>
+            <span class="mono" style="font-size:12px; color:var(--cyan);">Anti-coadă</span>
+          </div>
+          <h3>Ping-Pong pe Furnizori & Micro-Overbid (+1)</h3>
+          <p style="font-size:13.5px; color:var(--text-muted);">
+            Capacitatea eliberată la pasul 4 nu e disponibilă la pasul 3 al aceluiași tick. Alternăm furnizori și oferim <span class="code-inline">listPrice + 1</span> la furnizorii aglomerați ca să nu pierdem tick-uri în coadă.
+          </p>
+          <div class="mod-visual">
+            <div style="display:flex; justify-content:space-between; color:var(--cyan); gap:8px;"><span>Furnizor A (T10..T15)</span><span>⇄</span><span style="color:var(--amber);">Furnizor B (T13..T18)</span></div>
+            <div style="margin-top:6px; color:var(--text-muted);">Furnizor contestat → <span style="color:var(--green);">offeredPrice = P + 1</span> (prioritate la activare)</div>
+          </div>
+          <div class="verdict">
+            <div class="v-head">Verdict SpiceBot · <span class="v-mid">◐ Rafinat</span></div>
+            SpiceBot comandă <strong>doar cât încape acum</strong> la fiecare furnizor și cel mult <strong>cota proporțională</strong> cu cererea lui; +1 credit doar la furnizorii pe care piața îi va umple (calculat din date publice), <strong>fără a depăși prețul următorului furnizor</strong>; coada e anulată după 2 tick-uri. Măsurat (E7): gărzile anti-aglomerare duc profitul mediu de la <strong>95k la 138k</strong> (+45%). Rularea cere capacitate dublă un tick — de aici valoarea alternării.
+          </div>
+        </div>
+
+        <!-- Modul 5 -->
+        <div class="mod-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-cyan">MODUL 5 · LICITAȚIE</span>
+            <span class="mono" style="font-size:12px; color:var(--amber);">Teoria jocurilor</span>
+          </div>
+          <h3>Shelf-Cap + Sniping + ZONE_PARALLEL</h3>
+          <p style="font-size:13.5px; color:var(--text-muted);">
+            Valoarea reală limitează vânzările la <span class="code-inline">min(cerere, shelfCapacity)</span>, cash rezervat pentru primele cicluri, sniping pe <span class="code-inline">endsAtEpochMs</span>, hedging pe mai multe magazine în <span class="code-inline">ZONE_PARALLEL</span>.
+          </p>
+          <div class="mod-visual"><span style="color:var(--amber);">MaxBid</span> = NPV(min(D, Shelf)) − CashReserve(2 cicluri)</div>
+          <div class="verdict">
+            <div class="v-head">Verdict SpiceBot · <span class="v-mid">◐ Corect, dar incomplet</span></div>
+            Sniping ✔ (ofertă în ultima fereastră de polling de 250 ms — invizibilă până la închidere), rezervă ✔ (plafonată la 30% din cash, altfel nu mai licita deloc, E13), hedging ✔ (<span class="code-inline">parallel_safety_bids</span>). <strong>Lipsea ce contează cel mai mult:</strong> regula DNQ, pragul de calitate ajustat după raportul magazine/locuri libere, țintirea peste prețurile la care rivalii au câștigat în ultima clipă (×1,2) și limita după soldul celui mai bogat rival. Risc: cu 150–400 ms latență, oferta „din ultima clipă” ajunge uneori prea devreme (E17).
+          </div>
+        </div>
+
+        <!-- Modul 6 -->
+        <div class="mod-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-green">MODUL 6 · DIGITAL TWIN</span>
+            <span class="mono" style="font-size:12px; color:var(--green);">Baza pitch-ului</span>
+          </div>
+          <h3>Simulator Offline Rapid & Pitch Bazat pe Date</h3>
+          <p style="font-size:13.5px; color:var(--text-muted);">
+            Replicăm motorul de 8 pași local, rulăm sute de meciuri, calibrăm parametrii și generăm graficele pentru pitch (30% din nota finalistelor).
+          </p>
+          <div class="mod-visual" style="color:var(--green);">&gt; spicebot benchmark → 720 jocuri · 248 s · 12 nuclee · 0 eșuate</div>
+          <div class="verdict">
+            <div class="v-head">Verdict SpiceBot · <span class="v-ok">✔ Construit</span> · <span class="v-bad">✘ cifrele vechi erau inventate</span></div>
+            Motorul Python reproduce serverul cu <strong>0 diferențe în 40 de tick-uri</strong> (E2); 30 de adversari (22 de dezvoltare + 8 de evaluare scriși separat); turnee pereche pe aceleași jocuri. Cifrele vechi („1.000 de meciuri în 2 s, WinRate 94,2%”) nu aveau sursă: real <strong>720 de jocuri în 248 s pe 12 nuclee</strong>, <strong>36% victorii / 82% top 7</strong> pe toate familiile, <strong>73% / 100%</strong> pe scenariul implicit.
+          </div>
+        </div>
+      </div>
+
+      <!-- Calculator contract -->
+      <div class="block" style="border-color: var(--border-strong);">
+        <div class="block-header">
+          <div>
+            <h2>🧮 Calculator: Costul Real al unei Livrări (Modul 1 verificat)</h2>
+            <p style="font-size:13.5px; color:var(--text-muted);">Formulele validate pe server: semnat la T, activ la T+1+w, livrări T+2+w … T+D; anulare ACTIVE: rambursare = (1 − penalizare) × (D − tick-uri active scurse).</p>
+          </div>
+          <span class="badge badge-amber" id="calcVerdictBadge">Rularea câștigă</span>
+        </div>
+        <div class="sim-layout">
+          <div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Durata contractului D (<span class="mono">2..30</span>)</span><span class="slider-val" id="valCalcD">5</span></div>
+              <input type="range" id="slCalcD" min="2" max="30" value="5" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Penalizare de anulare (<span class="mono">0..100%</span>)</span><span class="slider-val" id="valCalcP">20%</span></div>
+              <input type="range" id="slCalcP" min="0" max="100" value="20" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Tick-uri pierdute în coadă w (<span class="mono">0..3</span>)</span><span class="slider-val" id="valCalcW">0</span></div>
+              <input type="range" id="slCalcW" min="0" max="3" value="0" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Preț de listă P (<span class="mono">18..24</span>)</span><span class="slider-val" id="valCalcList">18</span></div>
+              <input type="range" id="slCalcList" min="18" max="24" value="18" />
+            </div>
+            <div id="calcNotes"></div>
+          </div>
+          <div>
+            <div class="kpi-grid">
+              <div class="kpi-card"><div class="kpi-label">Lăsat să expire</div><div class="kpi-value" id="kpiExpire" style="color:var(--cyan);">1,250×</div><div class="kpi-sub" id="kpiExpireAbs">22,50 / unitate</div></div>
+              <div class="kpi-card"><div class="kpi-label">Rulat (anulat la endTick−1)</div><div class="kpi-value" id="kpiRollCalc" style="color:var(--green);">1,133×</div><div class="kpi-sub" id="kpiRollAbs">20,40 / unitate</div></div>
+              <div class="kpi-card"><div class="kpi-label">Prag de penalizare</div><div class="kpi-value" id="kpiThresh" style="color:var(--amber);">37,5%</div><div class="kpi-sub">peste el, rularea pierde</div></div>
+            </div>
+            <div class="svg-chart-wrap">
+              <div class="mono" style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">COST PE LIVRARE (× P) ÎN FUNCȚIE DE DURATĂ, LA PENALIZAREA ȘI COADA ALESE</div>
+              <svg id="calcSvg" viewBox="0 0 520 190" width="100%" height="190" style="display:block;"></svg>
+              <div class="legend" style="margin-top:6px;"><span style="color:var(--cyan);">expiră</span><span style="color:var(--green);">rulat</span><span style="color:var(--amber);">D ales</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECȚIUNEA 4: SPICEBOT (CLAUDE FABLE 5.2, MAX EFFORT)      -->
+    <!-- ========================================================= -->
+    <section id="sec4" class="section-panel">
+      <div class="hero-banner hero-violet">
+        <div class="eyebrow" style="color:var(--violet);"><span class="pulse-dot" style="background:var(--violet); box-shadow:0 0 10px var(--violet);"></span> SECȚIUNEA 04 // IMPLEMENTAREA REALĂ</div>
+        <h1>SpiceBot — Botul Implementat (Claude Fable 5.2, max effort, ~12 ore)</h1>
+        <p class="lead">
+          Branch-ul <span class="code-inline">spicebot</span>: Python 3.12, ~17.000 de linii (bot, simulator, 30 de adversari, teste), documentație completă în română. Strategia folosită este <span class="code-inline">adaptive</span> = o strategie de bază înghețată + adăugiri <strong>măsurate una câte una pe aceleași jocuri</strong>, fiecare cu un comutator. Dacă <span class="code-inline">adaptive</span> aruncă o excepție, strategia de bază preia tick-ul.
+        </p>
+        <p class="lead" style="margin-top:10px;">
+          <strong>Lucrat independent:</strong> Fable nu a pornit de la planurile Claude sau Gemini, ci direct de la manual, slide-uri și codul serverului. Unde ajunge la aceleași idei, avem o <strong>confirmare independentă</strong>; unde diferă, decid măsurătorile.
+        </p>
+      </div>
+
+      <!-- Stat tiles -->
+      <div class="block">
+        <div class="block-header"><h2>Cifrele care contează</h2><span class="badge badge-violet">Simulator + server local</span></div>
+        <div class="stat-grid">
+          <div class="stat-tile"><div class="sv" style="color:var(--green);">0 / 360</div><div class="sl">jocuri fără magazin (DNQ), toate familiile de dezvoltare</div><div class="ss">B1 · baseline: 1 / 360</div></div>
+          <div class="stat-tile"><div class="sv" style="color:var(--amber);">82%</div><div class="sl">în primii 7 (finaliști), pe toate cele 12 familii</div><div class="ss">B1 · baseline: 62%</div></div>
+          <div class="stat-tile"><div class="sv" style="color:var(--amber);">73% · 100%</div><div class="sl">locul 1 · primii 7 pe scenariul implicit al organizatorilor</div><div class="ss">B1 · familia organizers</div></div>
+          <div class="stat-tile"><div class="sv" style="color:var(--cyan);">0 / 40</div><div class="sl">tick-uri cu diferențe între motorul Python și serverul real</div><div class="ss">E2 · rating la 1e-9</div></div>
+          <div class="stat-tile"><div class="sv" style="color:var(--cyan);">2,86 ms</div><div class="sl">timp mediu de decizie (p99 9,8 ms) din 1.200 ms disponibili</div><div class="ss">77.785 de decizii</div></div>
+          <div class="stat-tile"><div class="sv" style="color:var(--red);">~50%</div><div class="sl">primii 7 contra adversarilor de evaluare, scriși separat</div><div class="ss">B5 · cifra onestă</div></div>
+        </div>
+      </div>
+
+      <!-- Architecture -->
+      <div class="block">
+        <div class="block-header"><h2>Arhitectura</h2><span class="badge badge-cyan">src/spicebot/</span></div>
+        <div class="arch-row">
+          <div class="arch-box">
+            <h4>📡 api/</h4>
+            <ul>
+              <li>client REST cu reîncercări după tipul cererii</li>
+              <li>SSE cu reconectare în bugetul serverului (12/min)</li>
+              <li>respectă <span class="code-inline">429</span> + <span class="code-inline">Retry-After</span></li>
+              <li>scrieri incerte <strong>nu se retrimit</strong></li>
+            </ul>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box">
+            <h4>🧠 runtime/</h4>
+            <ul>
+              <li>oglinda stării (sold reconciliat cu serverul)</li>
+              <li>ceas aliniat la ±12–28 ms</li>
+              <li>instanță unică pe cheie (exit code 3)</li>
+              <li>watchdog: fără stream → polling, doar prețuri</li>
+            </ul>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box">
+            <h4>♟️ strategy/</h4>
+            <ul>
+              <li><span class="code-inline">adaptive</span> (implicit) peste <span class="code-inline">baseline</span></li>
+              <li><span class="code-inline">forecast.py</span>: modelul exact al tick-ului</li>
+              <li><span class="code-inline">estimator.py</span>: curba cererii învățată</li>
+              <li>fallback automat la excepții</li>
+            </ul>
+          </div>
+          <div class="arch-arrow">⇄</div>
+          <div class="arch-box">
+            <h4>🧪 sim/ + rules/</h4>
+            <ul>
+              <li>motor validat față de server (test „golden”)</li>
+              <li>licitație tăiată în ferestre de polling</li>
+              <li>30 de adversari, turnee pereche, serii de 3</li>
+              <li>config stratificată: <span class="code-inline">defaults.toml</span> + profile + <span class="code-inline">SPICEBOT_*</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key insight -->
+      <div class="block">
+        <div class="block-header"><h2>Descoperirea cheie: portofoliul decide, operarea doar rafinează</h2><span class="badge badge-amber">E11</span></div>
+        <div class="two-col">
+          <div>
+            <p class="lead" style="font-size:14.5px;">
+              Rezultatul s-a separat în <strong>portofoliu</strong> (clienții obținuți la licitație față de o împărțire egală, 1,0 = echitabil) și <strong>profit per client și tick</strong> (operare). La operare, toți boții rezonabili stau între 8,8 și 10,3 (maximul teoretic miop: 11,67). <strong>Avantajul vine aproape integral din licitație</strong>: magazine în zone unde vecinii rămân nevânduți, luate în ultima clipă.
+            </p>
+            <div class="callout-violet" style="margin-top:14px;">
+              <strong>Consecință pentru noi:</strong> fiecare îmbunătățire de preț/contracte valorează câteva procente; o greșeală la licitație (magazin prost sau DNQ) costă o rundă întreagă. Contra adversarilor de evaluare, care plătesc 54–82% din buget, portofoliul scade la 0,98 — rămâne avantajul de operare (+7–14% profit/client-tick).
+            </div>
+          </div>
+          <div class="mod-visual">
+            <div style="color:var(--text-muted); margin-bottom:8px;">PORTOFOLIU (B1, familia organizers)</div>
+            <div class="mini-bar-row"><span class="mini-bar-label">SpiceBot</span><div class="mini-bar-track"><div class="bar-fill" style="width:96%; background:var(--violet);"></div></div><span class="mini-bar-val" style="color:var(--violet);">1,93</span></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">strategia de bază</span><div class="mini-bar-track"><div class="bar-fill" style="width:76%; background:var(--cyan);"></div></div><span class="mini-bar-val" style="color:var(--cyan);">1,53</span></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">adversari (E11)</span><div class="mini-bar-track"><div class="bar-fill" style="width:53%; background:var(--red);"></div></div><span class="mini-bar-val" style="color:var(--red);">0,94–1,19</span></div>
+            <div style="color:var(--text-muted); margin:14px 0 8px;">PROFIT / CLIENT / TICK</div>
+            <div class="mini-bar-row"><span class="mini-bar-label">maxim teoretic</span><div class="mini-bar-track"><div class="bar-fill" style="width:100%; background:rgba(255,255,255,0.25);"></div></div><span class="mini-bar-val">11,67</span></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">SpiceBot (B1)</span><div class="mini-bar-track"><div class="bar-fill" style="width:92%; background:var(--violet);"></div></div><span class="mini-bar-val" style="color:var(--violet);">10,76</span></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">boți rezonabili</span><div class="mini-bar-track"><div class="bar-fill" style="width:84%; background:var(--amber);"></div></div><span class="mini-bar-val" style="color:var(--amber);">8,8–10,3</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Auction pipeline -->
+      <div class="block">
+        <div class="block-header"><h2>Licitația, pas cu pas (cum decide SpiceBot)</h2><span class="badge badge-violet">strategy/adaptive.py</span></div>
+        <div class="pipeline">
+          <div class="pipe-step">
+            <div class="pipe-num">1</div>
+            <div><h4>Atractivitatea magazinului</h4><p><strong>Populația zonelor lui ÷ numărul de proprietari așteptați acolo</strong> (magazine deja vândute + cele nelicitate, ponderate cu șansa de a fi cumpărate). Harta completă vine din lobby (<span class="code-inline">zones[].storeIds</span>); pe un server vechi, vecinii nevăzuți sunt estimați (E18: altfel orice magazin pare monopol).</p></div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">2</div>
+            <div><h4>Pragul de calitate (0,85) <span class="badge badge-green">+1,30 bugete (E19)</span></h4><p>Licitează doar pe magazine apropiate de cel mai bun încă disponibil, <strong>cât timp urmează ≥ 1,3 magazine per loc liber</strong> (al nostru și al rivalilor). Când raportul scade spre 1, ia ce apare: un loc gol nu produce nimic. Câștigul vine din a fi <strong>mai pretențios</strong>, nu din a plăti mai mult.</p></div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">3</div>
+            <div><h4>Oferta în ultima fereastră de polling</h4><p>Serverul difuzează starea doar la pasul de polling (250 ms) și doar dacă s-a schimbat → o ofertă plasată după ultimul polling dinaintea termenului <strong>nu mai poate fi văzută</strong>. Momentul se calculează din latența măsurată (p95) + ceasul aliniat. Local: oferte acceptate în 12–14 ms.</p></div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">4</div>
+            <div><h4>Suma: peste prețurile din ultima clipă (×1,2) <span class="badge badge-green">+2,05 bugete (E19)</span></h4><p>Pornește de la un pas peste oferta vizibilă. Dacă rundele recente s-au închis peste ce se vedea la apelul final (altcineva a „snipuit”), țintește <strong>1,2 × prețurile acelor runde</strong> (ultimele 5). Fără asta pierdea magazine foarte bune cu oferte de ~500 de credite.</p></div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">5</div>
+            <div><h4>Plafonul = minimul a două limite</h4><p>(a) <strong>35%</strong> (primul magazin) / <strong>25%</strong> (următorul) din cash după rezerva de lucru (≤ 30% din cash), × calitatea magazinului; (b) <strong>25% din profitul estimat pe tot jocul</strong> = clienți așteptați × profit maxim/client/tick × lungimea jocului (150 asumat). (b) contează doar unde magazinele aduc puțin față de buget (marfă ieftină, piață mică, joc scurt).</p></div>
+          </div>
+          <div class="pipe-step critical">
+            <div class="pipe-num">6</div>
+            <div><h4>Protecția primului magazin (anti-DNQ) <span class="badge badge-red">0 DNQ / 360</span></h4><p>Răbdare până aproape de final (rivalii care plătesc mai mult iau câte un magazin și dispar). Se termină în <strong>ultimele 3 runde</strong> sau mai devreme dacă toate magazinele recente s-au vândut peste limita noastră. Atunci: oferta care câștigă cu <strong>99% încredere</strong> una din rundele rămase, până la cash − 10%; în ultimele runde cash − 2%, trimisă <strong>la deschidere</strong> (la egalitate câștigă prima sosită); apoi tot. În piața aglomerată: 0/30 DNQ față de 26/30 înainte (E25).</p></div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">7</div>
+            <div><h4>Limita absolută: soldul celui mai bogat rival cu loc liber + 1</h4><p>Soldurile sunt publice în <span class="code-inline">/leaderboard</span> în orice fază. O asemenea ofertă <strong>nu poate fi bătută</strong>. Spre finalul licitației, a coborât plata de la 98% la 39% din buget într-o familie (E25). Se aplică doar dacă lista e completă și arată corect soldul nostru.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Auction ceiling calculator -->
+      <div class="block" style="border-color: rgba(185,163,245,0.35);">
+        <div class="block-header">
+          <h2>🎯 Calculator: Plafonul de Licitație al SpiceBot</h2>
+          <span class="badge badge-violet" id="ceilBinding">Limitează: cota din cash</span>
+        </div>
+        <div class="sim-layout">
+          <div>
+            <div class="toggle-row">
+              <button class="btn btn-sm active-toggle" id="btnCeilFirst">Primul magazin (35%)</button>
+              <button class="btn btn-sm" id="btnCeilNext">Al doilea (25%)</button>
+              <button class="btn btn-sm" id="btnCeilProtect">Protecție DNQ activă</button>
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Cash disponibil</span><span class="slider-val" id="valCeilCash">100.000</span></div>
+              <input type="range" id="slCeilCash" min="10000" max="100000" step="1000" value="100000" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Rezerva de lucru (% cash, plafon 30%)</span><span class="slider-val" id="valCeilRes">20%</span></div>
+              <input type="range" id="slCeilRes" min="0" max="30" value="20" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Calitatea magazinului (față de cel mai bun)</span><span class="slider-val" id="valCeilQ">1,00</span></div>
+              <input type="range" id="slCeilQ" min="0.5" max="1" step="0.01" value="1" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Clienți așteptați ai magazinului</span><span class="slider-val" id="valCeilCust">100</span></div>
+              <input type="range" id="slCeilCust" min="10" max="400" value="100" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Lungimea jocului (tick-uri)</span>
+                <select class="sel" id="selCeilT"><option value="50">50</option><option value="150" selected>150 (asumat)</option><option value="300">300</option><option value="600">600</option></select>
+              </div>
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Soldul celui mai bogat rival cu loc liber</span><span class="slider-val" id="valCeilRival">100.000</span></div>
+              <input type="range" id="slCeilRival" min="0" max="100000" step="1000" value="100000" />
+            </div>
+          </div>
+          <div>
+            <div class="kpi-grid">
+              <div class="kpi-card"><div class="kpi-label">(a) Cotă din cash × calitate</div><div class="kpi-value" id="kpiCeilA" style="color:var(--cyan);">—</div></div>
+              <div class="kpi-card"><div class="kpi-label">(b) 25% din valoarea pe joc</div><div class="kpi-value" id="kpiCeilB" style="color:var(--amber);">—</div><div class="kpi-sub" id="kpiCeilBsub">valoare: —</div></div>
+              <div class="kpi-card"><div class="kpi-label">(c) Sold rival + 1</div><div class="kpi-value" id="kpiCeilC" style="color:var(--green);">—</div></div>
+              <div class="kpi-card" style="border-color:rgba(185,163,245,0.45);"><div class="kpi-label">Oferta maximă</div><div class="kpi-value" id="kpiCeilFinal" style="color:var(--violet);">—</div><div class="kpi-sub" id="kpiCeilPct">— din cash</div></div>
+            </div>
+            <div id="ceilNotes"></div>
+            <p class="note">Profit maxim per client și tick: 11,7 (preț ≈ 43 la cost 20,4, parametri impliciți). Simplificare didactică a logicii din <span class="code-inline">_spend_limit</span>, <span class="code-inline">_store_value</span>, <span class="code-inline">_first_store_bid</span> și <span class="code-inline">_within_rival_cash</span>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pricing & supply -->
+      <div class="block">
+        <div class="block-header"><h2>Prețul: trei regimuri, căutare exactă</h2><span class="badge badge-cyan">forecast.py</span></div>
+        <div class="three-col">
+          <div class="regime-card">
+            <h4 style="color:var(--green);">🟢 Raft plin</h4>
+            <p>Prețul întreg care maximizează <strong>profitul tick-ului + 0,5 × valoarea schimbării de rating</strong> până la finalul jocului. Vânzările tick-ului următor sunt deterministe odată publicate ratingurile.</p>
+            <div class="formula">V = profit/client × Σ pop·rivali/total² × tick-uri rămase</div>
+          </div>
+          <div class="regime-card">
+            <h4 style="color:var(--amber);">🟡 Stoc puțin</h4>
+            <p>Prețul la care <strong>cererea egalează stocul</strong>: venit mai mare pe unitate și onorare 100% (+0,004) în loc de penalizare. Garda de stoc: prețul pentru rating nu coboară sub acest prag.</p>
+            <div class="formula">p_clear: cerereDispusă(p) = stoc</div>
+          </div>
+          <div class="regime-card">
+            <h4 style="color:var(--red);">🔴 Raft gol</h4>
+            <p>„Magazin închis”: preț <strong>2 × prețul de rezervare</strong> → nimeni nu vrea să cumpere, deci nu există cerere neservită și ratingul nu e penalizat.</p>
+            <div class="formula">preț ≥ R ⇒ cerere = 0 ⇒ Δonorare = 0</div>
+          </div>
+        </div>
+        <div class="two-col" style="margin-top:18px;">
+          <div class="callout-violet">
+            <strong>Învățarea cererii (E12).</strong> Cât timp curba nu e măsurată, cele două magazine alternează un preț prudent (cost + 60% din marja crezută) și prețul crezut optim; prima comandă = 60% din cererea crezută; un raft golit urcă prețul cu 8%. Două prețuri diferite cu marfă rămasă pe raft fixează dreapta. Costă 0,2% din profit când valorile implicite sunt corecte și salvează jocul când nu sunt (−90.776 → +18.215 la <span class="code-inline">k = 1,84</span>).
+          </div>
+          <div class="callout-violet">
+            <strong>Aprovizionarea.</strong> Livrări la nivelul vânzărilor planificate (+5% tampon cât raftul e sub țintă); contracte rulate; durata aleasă după cash <em>și</em> după marjă (contractele de 3 tick-uri pierd bani unde R e aproape de cost); max 70% din cash în contractele unui tick; durata minimă 3 (durata 1 nu livrează, durata 2 costă dublu); surplusul și coada se anulează. Rularea se oprește la 60% din limita de 5.000 de contracte/joc.
+          </div>
+        </div>
+      </div>
+
+      <!-- Benchmark explorer -->
+      <div class="block" style="border-color: rgba(185,163,245,0.35);">
+        <div class="block-header">
+          <div>
+            <h2>📊 Explorator de Benchmark — B1 (720 de jocuri, 21 de echipe per joc)</h2>
+            <p style="font-size:13.5px; color:var(--text-muted);">SpiceBot (<span class="code-inline">adaptive</span>) vs. strategia de bază, pe <strong>aceleași jocuri</strong>, contra a 22 de tipuri de adversari. Alege o familie de scenarii.</p>
+          </div>
+        </div>
+        <div class="family-btns" id="familyBtns"></div>
+        <div class="two-col">
+          <div>
+            <svg id="benchSvg" viewBox="0 0 520 230" width="100%" height="230" style="display:block;"></svg>
+            <div class="legend" style="margin-top:6px;"><span style="color:var(--violet);">SpiceBot (adaptive)</span><span style="color:var(--cyan);">strategia de bază</span></div>
+          </div>
+          <div>
+            <div class="kpi-grid" id="benchKpis"></div>
+            <p class="note" id="benchDesc"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ablation -->
+      <div class="block">
+        <div class="block-header">
+          <div>
+            <h2>🔬 Ce aduce fiecare adăugire — B2 (oprită pe rând)</h2>
+            <p style="font-size:13.5px; color:var(--text-muted);">Averea netă (în bugete) a variantei fără adăugire față de strategia folosită, cu interval de 95%. Negativ = adăugirea ajută. 1.920 de jocuri.</p>
+          </div>
+          <span class="badge badge-amber">−2,31 = pragul de calitate</span>
+        </div>
+        <svg id="ablationSvg" viewBox="0 0 760 330" width="100%" height="330" style="display:block;"></svg>
+        <p class="note">Ultimele adăugiri (plafon de valoare, gardă de stoc, protecția primului magazin, lungime după marjă, limita după soldul rivalilor) aproape nu se ating în aceste familii — au fost făcute pentru condiții extreme și sunt măsurate în B4/B5 (de ex. protecția primului magazin: DNQ 31/360 → 3/360 contra adversarilor de evaluare).</p>
+      </div>
+
+      <!-- Honest B5 + game length -->
+      <div class="block">
+        <div class="block-header"><h2>Onestitate: contra adversarilor nevăzuți & după lungimea jocului</h2><span class="badge badge-red">Nu e o predicție pentru concurs</span></div>
+        <div class="two-col">
+          <div class="table-wrap">
+            <table class="data-table" style="min-width:420px;">
+              <thead><tr><th>B5 · scenarii / adversari</th><th>Locul 1</th><th>Top 7</th><th>DNQ</th><th>Rang</th></tr></thead>
+              <tbody>
+                <tr><td>dezvoltare / dezvoltare</td><td class="num">34%</td><td class="num">79%</td><td class="num">0/360</td><td class="num">4,3</td></tr>
+                <tr><td>evaluare / dezvoltare</td><td class="num">53%</td><td class="num">95%</td><td class="num">0/360</td><td class="num">2,4</td></tr>
+                <tr><td><strong>dezvoltare / evaluare</strong></td><td class="num">14%</td><td class="num">48%</td><td class="num">0/360</td><td class="num">8,5</td></tr>
+                <tr><td><strong>evaluare / evaluare</strong></td><td class="num">15%</td><td class="num">52%</td><td class="num">3/360</td><td class="num">9,0</td></tr>
+                <tr><td>baseline, evaluare / evaluare</td><td class="num">9%</td><td class="num">30%</td><td class="num">34/360</td><td class="num">14,6</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" style="min-width:380px;">
+              <thead><tr><th>Lungime joc</th><th>Avere / buget</th><th>Locul 1</th><th>Ce se schimbă</th></tr></thead>
+              <tbody>
+                <tr><td class="num">50</td><td class="num">2,89</td><td class="num">30%</td><td>preț miop ≈ 43; rularea +12,6%</td></tr>
+                <tr><td class="num">150</td><td class="num">11,22</td><td class="num">59%</td><td>ratingul începe să conteze</td></tr>
+                <tr><td class="num">300</td><td class="num">17,55</td><td class="num">26%</td><td>apare în familiile cu „clone”</td></tr>
+                <tr><td class="num">600</td><td class="num">42,49</td><td class="num">64%</td><td>preț pentru rating +8,4%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="note">Adversarii de evaluare au fost scriși de un agent care nu a văzut strategia; plătesc 54–82% din buget pe magazine (până la 95% în penurie). Când jumătate sau toate echipele joacă la fel ca noi (<span class="code-inline">selfplay</span>, <span class="code-inline">mirror</span>), botul ajunge la mijlocul clasamentului — normal: o strategie nu își poate bate propriile copii. Botul de referință al organizatorilor, nemodificat, termină cu <strong>99.999</strong> (licitează 1 credit, contractele de 20 de tick-uri sunt respinse — E4).</p>
+      </div>
+
+      <!-- Robustness -->
+      <div class="block">
+        <div class="block-header"><h2>Robustețe operațională (testată pe serverul local)</h2><span class="badge badge-green">E8–E28</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Situație</th><th>Ce face botul</th><th>Dovadă</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Meci complet nesupravegheat</strong></td><td>Locul 1 în toate meciurile locale (344k–758k vs ~100k ai boților de referință), 0 acțiuni respinse, 0 termene ratate</td><td class="num">E8, E14, E21, E28</td></tr>
+              <tr><td><strong>Proces omorât și repornit</strong></td><td>Reface starea din server în orice fază; a doua instanță cu aceeași cheie e refuzată</td><td class="num">E10</td></tr>
+              <tr><td><strong>Latență 150–400 ms + conexiuni tăiate</strong></td><td>Locul 1 în ambele; 0–3 termene ratate; o scriere incertă, neretrimisă</td><td class="num">E17</td></tr>
+              <tr><td><strong>Limite de trafic de 50–100× mai mici</strong></td><td>Nu se blochează; reduce rata la ~4 scrieri/s; trimite 20–60% din acțiuni</td><td class="num">E27</td></tr>
+              <tr><td><strong>Tick-uri de 500 ms + 150–250 ms rețea</strong></td><td>Cele mai multe scrieri ratează fereastra — nu există reparație software</td><td class="num">E26</td></tr>
+              <tr><td><strong>Schimbarea serverului pe 4 dec.</strong></td><td>Câmpul nou <span class="code-inline">zones[].storeIds</span> citit; B1 reluat: 0 diferențe în 4.608 valori</td><td class="num">E28</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECȚIUNEA 5: SINTEZĂ & PLAN DE CONCURS                    -->
+    <!-- ========================================================= -->
+    <section id="sec5" class="section-panel">
+      <div class="hero-banner">
+        <div class="eyebrow"><span class="pulse-dot"></span> SECȚIUNEA 05 // CINE A AVUT DREPTATE ȘI CE FACEM DUMINICĂ</div>
+        <h1>Sinteză: Claude × Gemini × SpiceBot → Plan de Concurs</h1>
+        <p class="lead">
+          Ideile din planuri, puse față în față cu ce a fost implementat și măsurat. Apoi: erorile corectate în această versiune a ghidului, lista pentru ziua concursului, comutatoarele pentru fiecare scenariu, riscurile rămase și materialul pentru pitch.
+        </p>
+      </div>
+
+      <div class="block">
+        <div class="block-header"><h2>Matricea ideilor</h2><span class="badge badge-violet">Verdict pe baza dovezilor</span></div>
+        <div class="callout-violet" style="margin-bottom:16px;">
+          <strong>Trei drumuri independente.</strong> Claude, Gemini și SpiceBot (Fable) au lucrat separat; Fable nu a văzut planurile. Ideile la care au ajuns toți trei (rularea contractelor, scutul de stoc zero, solverul exact de preț, oferta în ultima clipă) sunt cel mai probabil avantaje reale ale mecanicii. Ce a găsit doar Fable (regula DNQ în clasament, „portofoliul decide”, parametrii ascunși) a ieșit din citirea codului serverului și din măsurători, și lipsea din ambele planuri.
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Idee</th><th>Claude</th><th>Gemini</th><th>SpiceBot</th><th>Verdict</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Niciodată fără magazin (DNQ)</strong></td><td class="v-ok">✔ prioritate</td><td>— implicit</td><td>răbdare + protecție pe dovezi + limită după soldul rivalilor</td><td class="v-ok">Cea mai importantă regulă. 0/360 DNQ.</td></tr>
+              <tr><td><strong>Evaluarea magazinelor</strong></td><td>pop/rivali × profit</td><td>NPV(min(D, raft))</td><td>pop ÷ proprietari așteptați; prag 0,85; plafon 25% din valoare</td><td class="v-mid">◐ Ambele parțiale; pragul de calitate: +1,3 bugete</td></tr>
+              <tr><td><strong>Sniping în ultima clipă</strong></td><td>— (lipsă)</td><td class="v-ok">✔</td><td>ultima fereastră de polling + ×1,2 peste prețurile din ultima clipă</td><td class="v-ok">✔ Confirmat; +2,05 bugete; fragil la latență</td></tr>
+              <tr><td><strong>Scutul de stoc zero</strong></td><td class="v-ok">✔ (preț ≥ R)</td><td class="v-ok">✔ (din AUCTION)</td><td>„magazin închis” la 2×R</td><td class="v-mid">✔ dar doar tick-ul 1 garantat (+0,04)</td></tr>
+              <tr><td><strong>Prețul de golire / solver exact</strong></td><td>controler simplu</td><td class="v-ok">✔ exact</td><td>căutare exhaustivă pe întregi</td><td class="v-ok">✔ Gemini avea dreptate</td></tr>
+              <tr><td><strong>Preț pentru rating, λ(t)</strong></td><td>„ușor sub medie”</td><td class="v-ok">✔ λ(t) ↘ 0</td><td>pondere 0,5 × tick-uri rămase, doar cu rivali</td><td class="v-ok">✔ +6%, aproape tot în jocuri lungi</td></tr>
+              <tr><td><strong>Arbitraj de contract</strong></td><td class="v-bad">✘ oprește la final</td><td class="v-ok">✔ doar endgame</td><td>rulare permanentă</td><td class="v-ok">✔ generalizat: +12,6% la 50 tick-uri</td></tr>
+              <tr><td><strong>Coadă la furnizori</strong></td><td>micro-creștere</td><td>ping-pong + P+1</td><td>cotă proporțională + P+1 sub prețul următorului + anulare după 2 tick-uri</td><td class="v-ok">✔ +45% profit (E7)</td></tr>
+              <tr><td><strong>Calcul invers al mediei zonei</strong></td><td colspan="2">💡 Ideea umană (rafinată de Gemini: nu cu preț 0)</td><td>prețul rivalului din mișcarea ratingului propriu</td><td class="v-ok">✔ ±2 credite după 15 tick-uri</td></tr>
+              <tr><td><strong>Parametri ascunși</strong></td><td class="v-bad">✘ lipsă</td><td class="v-bad">✘ lipsă (R presupus)</td><td>învățarea curbei de cerere</td><td class="v-ok">Lipsa ei = faliment în <span class="code-inline">misbelief</span></td></tr>
+              <tr><td><strong>Lungimea jocului necunoscută</strong></td><td>întrebare la organizatori</td><td>— (50 presupus)</td><td>sondă: contract prea lung → „limit of N” → ×10</td><td class="v-ok">✔ un singur 400 per joc</td></tr>
+              <tr><td><strong>Digital twin</strong></td><td>logare CSV</td><td class="v-ok">✔</td><td>motor validat + 30 adversari + B1–B5</td><td class="v-ok">✔ Construit (cifrele vechi erau inventate)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-header"><h2>Erori corectate în această versiune a ghidului</h2><span class="badge badge-red">Față de versiunea anterioară</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Ce scria înainte</th><th>Ce e adevărat (cod + experimente)</th></tr></thead>
+            <tbody>
+              <tr><td>Simulator: componenta de preț cu scara 0,02, plafonată la ±0,005; onorare în trepte (+0,004 / −0,04)</td><td>Scara de preț 0,05, fără plafon, media ponderată cu unitățile vândute, doar cu ≥ 2 magazine care vând; onorarea e continuă: <span class="code-inline">gap × (gap ≥ 0 ? 0,02 : 0,05)</span>.</td></tr>
+              <tr><td>„În primele 2 tick-uri nimeni nu are marfă” → scutul aduce +0,08</td><td>Doar tick-ul 1 e garantat gol; un contract semnat la începutul PLAYING livrează la tick 2 → +0,04.</td></tr>
+              <tr><td><span class="code-inline">durationTicks = 1</span>: „se activează la tick 11 și expiră în pasul 4”</td><td>Expiră <strong>în coadă</strong>, în pasul 3 (expirarea QUEUED rulează înaintea activării). Rezultatul e același: 0 livrări, 0 rambursare.</td></tr>
+              <tr><td>Stocul evaluat „la valoarea fixă de 18”</td><td>La cel mai mic preț de listă al hărții curente (18 doar pe Default).</td></tr>
+              <tr><td>Mini-arena: 10.000 cash, Gemini câștigă</td><td>Start 100.000; arena era scriptată (rezultate fixate în cod). Înlocuită cu benchmark-urile reale (tab 04).</td></tr>
+              <tr><td>„1.000 de meciuri în 2 secunde, WinRate 94,2%”</td><td>720 de jocuri în 248 s pe 12 nuclee; 36% victorii / 82% top 7 (toate familiile).</td></tr>
+              <tr><td>Claude: „oprește contractele care depășesc tick-ul final”</td><td>Contractul viu contează la 80% din valoarea rămasă; a-l opri pierde bani.</td></tr>
+              <tr><td>Pitch „30% din nota finală”</td><td>Doar pentru top 7, pe scara de locuri: 0,70 × puncte concurs + 0,30 × puncte pitch; locurile 8+ păstrează ordinea din concurs.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-header"><h2>Lista pentru ziua concursului</h2><span class="badge badge-amber">PRODUCTION_CHECKLIST.md</span></div>
+        <div class="callout-red" style="margin-bottom:16px;">
+          <strong>⚠ Windows:</strong> botul <strong>nu a fost pornit niciodată pe Windows</strong>, iar <span class="code-inline">scripts/setup.sh</span> și <span class="code-inline">make</span> presupun un shell POSIX. Rulați-l pe laptopul de concurs prin <strong>WSL</strong> (sau pe un laptop macOS/Linux) și faceți <strong>de azi</strong> un meci local complet pe exact acea mașină.
+        </div>
+        <div class="three-col">
+          <div class="regime-card">
+            <h4 style="color:var(--amber);">Cu o zi înainte</h4>
+            <ul class="checklist">
+              <li><span><span class="code-inline">git fetch upstream</span> — organizatorii au schimbat deja serverul pe 4 dec.</span></li>
+              <li><span><span class="code-inline">make test</span> + <span class="code-inline">make test-integration</span> cu serverul local</span></li>
+              <li><span>Un meci local: <span class="code-inline">deadlines_missed: 0</span>, <span class="code-inline">actions_rejected: 0</span></span></li>
+              <li><span>Laptop fără repaus, alimentat, cablu de rețea</span></li>
+            </ul>
+          </div>
+          <div class="regime-card">
+            <h4 style="color:var(--cyan);">Dimineața (URL + cheie)</h4>
+            <ul class="checklist">
+              <li><span><span class="code-inline">.env</span>: <span class="code-inline">SPICEBOT_PROFILE=production</span>, URL, cheie</span></li>
+              <li><span>Doar valorile <strong>anunțate</strong> în <span class="code-inline">[overrides]</span></span></li>
+              <li><span><span class="code-inline">make smoke</span> → <span class="code-inline">"ok": true</span>, <span class="code-inline">zone_stores_published: true</span>, latență p95 vs tick</span></li>
+              <li><span>Notat <span class="code-inline">stores_per_team_slot</span> (sub 1 = penurie)</span></li>
+            </ul>
+          </div>
+          <div class="regime-card">
+            <h4 style="color:var(--green);">În rundă și după</h4>
+            <ul class="checklist">
+              <li><span>Pornit <strong>în LOBBY</strong>; în log: <span class="code-inline">identified</span>, <span class="code-inline">stream_connected</span>, <span class="code-inline">store_won</span></span></li>
+              <li><span><strong>Nicio consolă de jucător și niciun smoke</strong> cu aceeași cheie — un al doilea stream îl închide pe al botului</span></li>
+              <li><span>Dacă moare: aceeași comandă, starea se reface din server</span></li>
+              <li><span>După: notat <span class="code-inline">game_length_inferred</span> → <span class="code-inline">PLAYING_TICKS</span> dacă organizatorii confirmă că rămâne</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-header"><h2>Comutatoare pe scenarii (fără editat cod)</h2><span class="badge badge-cyan">.env sau --set</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Dacă…</th><th>Atunci</th><th>Setare</th></tr></thead>
+            <tbody>
+              <tr><td>Organizatorii anunță lungimea rundei</td><td>plafonul de valoare și prețul pentru rating folosesc lungimea reală, nu 150</td><td class="num">SPICEBOT_OVERRIDES__PLAYING_TICKS=N</td></tr>
+              <tr><td>Penalizarea de anulare e peste ~37%</td><td>rularea pierde bani — o oprim</td><td class="num">SPICEBOT_STRATEGY__ADAPTIVE__ROLL_CONTRACTS=false</td></tr>
+              <tr><td>Se anunță un joc sub ~100 de tick-uri</td><td>plata mai mare la licitație nu se amortizează (E19)</td><td class="num">SPICEBOT_STRATEGY__ADAPTIVE__SNIPE_MARKUP=0</td></tr>
+              <tr><td>Magazine mai puține decât echipe și vrem siguranță maximă</td><td>escaladare suplimentară pentru primul magazin (costă profit)</td><td class="num">SPICEBOT_STRATEGY__ADAPTIVE__FIRST_STORE_COVER=2.0</td></tr>
+              <tr><td>Ținta e locul 1, nu un loc sigur în top 7</td><td>plafon de valoare mai permisiv (0,5 câștigă mai des jocurile lungi)</td><td class="num">SPICEBOT_STRATEGY__ADAPTIVE__VALUE_BID_SHARE=0.5</td></tr>
+              <tr><td>Joc lung cunoscut, pierdem magazine pe oferte mici</td><td>fără plafon de valoare</td><td class="num">SPICEBOT_STRATEGY__ADAPTIVE__VALUE_BID_SHARE=0</td></tr>
+              <tr><td>Nu acceptăm să dăm tot bugetul pe un magazin</td><td>păstrează 2% chiar cu risc de DNQ</td><td class="num">SPICEBOT_STRATEGY__ADAPTIVE__FIRST_STORE_ALL_IN=false</td></tr>
+              <tr><td><span class="code-inline">strategy_failed_using_fallback</span> la fiecare tick</td><td>jucăm cu strategia de bază</td><td class="num">SPICEBOT_STRATEGY__NAME=baseline</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Orice variantă se poate măsura înainte, pe aceleași jocuri: <span class="code-inline">uv run spicebot benchmark --family organizers --games 30 --variant "proba:roll_contracts=false"</span></p>
+      </div>
+
+      <div class="block">
+        <div class="block-header"><h2>Riscuri rămase & ce mai putem îmbunătăți</h2><span class="badge badge-amber">Prioritizat</span></div>
+        <div class="two-col">
+          <div class="pipeline">
+            <div class="pipe-step critical"><div class="pipe-num">1</div><div><h4>Serverul de producție nu a fost atins</h4><p>Latența, proxy-urile și limitele reale sunt necunoscute. Primele minute din LOBBY sunt primul test real: <span class="code-inline">make smoke</span> și urmărit logul.</p></div></div>
+            <div class="pipe-step critical"><div class="pipe-num">2</div><div><h4>Rivali reali care licitează serios</h4><p>Nici protecția primului magazin, nici limita după soldul rivalilor nu au fost văzute pe server contra unor ofertanți reali. Neacoperit: un rival care dă tot bugetul chiar la deschiderea rundei, înaintea noastră.</p></div></div>
+            <div class="pipe-step"><div class="pipe-num">3</div><div><h4>Prioritatea acțiunilor la limită de trafic</h4><p>Când bugetul de scrieri nu ajunge, acțiunile nu sunt ordonate după valoare (la 500 ms au trecut 10 prețuri din 92). Îmbunătățire ieftină: comenzi → prețuri → anulări.</p></div></div>
+            <div class="pipe-step"><div class="pipe-num">4</div><div><h4>Memorie între runde</h4><p>Runda 1 ne spune lungimea jocului, curba cererii și prețurile de închidere. De folosit ca punct de plecare verificat, nu ca certitudine (setările se pot schimba).</p></div></div>
+          </div>
+          <div class="pipeline">
+            <div class="pipe-step"><div class="pipe-num">5</div><div><h4>Penalizarea și parametrii de rating nu sunt învățați</h4><p>Doar crezuți (20%, 0,8/0,02/0,05/0,05). Măsurarea penalizării din rambursările primite e simplă și ar proteja rularea.</p></div></div>
+            <div class="pipe-step"><div class="pipe-num">6</div><div><h4>Război de prețuri în jocuri lungi</h4><p>Cu 4 magazine pe zonă și 1.800 de tick-uri prețul de echilibru coboară spre 25, aproape de cost (E5). Nu e măsurată o reacție specifică.</p></div></div>
+            <div class="pipe-step"><div class="pipe-num">7</div><div><h4>Piețe foarte mici</h4><p>~8% marfă pierdută la raft când un magazin vinde câteva unități pe tick (E22).</p></div></div>
+            <div class="pipe-step"><div class="pipe-num">8</div><div><h4>Întrebări pentru organizatori (înainte de licitație!)</h4><p><strong>O1</strong> lungimea rundei și tick-ul · <strong>O18</strong> aceleași setări în toate rundele? · <strong>O22</strong> câte magazine vs. echipe (Default: 24 de magazine pentru 8 echipe) · <strong>O5</strong> SEQUENTIAL sau ZONE_PARALLEL · <strong>O20</strong> penalizarea de anulare · <strong>O7</strong> avem voie să repornim botul?</p></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-header"><h2>Pitch-ul (dacă intrăm în top 7)</h2><span class="badge badge-green">10 min + 5 min Q&amp;A</span></div>
+        <div class="two-col">
+          <div>
+            <p class="lead" style="font-size:14.5px;">Grila: <strong>strategie și raționament</strong>, <strong>profunzime tehnică</strong>, <strong>interpretarea rezultatelor</strong>, <strong>răspunsuri la întrebări</strong>. Un loc la concurs valorează 7 puncte, unul la pitch 3 — un pitch cu ≥ 3 locuri mai bun poate depăși un loc la concurs.</p>
+            <div class="callout-violet" style="margin-top:14px;">
+              <strong>Firul narativ propus: „Am demonstrat, nu am presupus.”</strong><br/>
+              1) Am citit regulile din cod și le-am validat pe server (0 diferențe în 40 de tick-uri). 2) Am găsit regula care contează: DNQ lexicografic. 3) Am descoperit unde se câștigă: portofoliul (E11). 4) Fiecare decizie are un comutator și o măsurătoare (B2). 5) Ne-am evaluat cinstit pe adversari nevăzuți și am reparat ce a ieșit (B3 → B5). 6) Rezultatele din cele 3 runde, interpretate cu jurnalul botului.
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" style="min-width:360px;">
+              <thead><tr><th>Întrebare probabilă</th><th>Răspuns scurt</th></tr></thead>
+              <tbody>
+                <tr><td>De ce nu ML / RL?</td><td>Reguli cunoscute exact, zero date despre rivali reali; un model analitic verificabil se apără mai bine.</td></tr>
+                <tr><td>Cum știți că nu e overfitting?</td><td>Adversari scriși separat, scenarii ținute deoparte, rulate o dată (B3); confirmare pe seed nou (B5).</td></tr>
+                <tr><td>Ce faceți dacă parametrii diferă?</td><td>Învățăm cererea în 3–5 tick-uri; restul e pe comutatoare.</td></tr>
+                <tr><td>De ce ați plătit 90% pe un magazin?</td><td>DNQ ne-ar fi pus sub toți; o rundă slabă e mai ieftină decât o clasificare.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       UTILITARE
+       ========================================================================= */
+    const fmt = (n, d = 0) => Number(n).toLocaleString('ro-RO', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const $ = id => document.getElementById(id);
+
+    /* =========================================================================
+       1. NAVIGARE & INDICATOR DE PROGRES
+       ========================================================================= */
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const panels = document.querySelectorAll('.section-panel');
+    const tabOrder = ['sec1', 'sec2', 'sec3', 'sec4', 'sec5'];
+
+    function switchTab(tabId) {
+      navBtns.forEach(b => {
+        const active = b.dataset.tab === tabId;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active);
+      });
+      panels.forEach(p => p.classList.toggle('active', p.id === tabId));
+      const idx = tabOrder.indexOf(tabId);
+      $('navProgress').style.width = ((idx + 1) / tabOrder.length * 100) + '%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    navBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    /* =========================================================================
+       2. SECȚIUNEA 1 — ANIMAȚIE 8 ETAPE PER TICK
+       ========================================================================= */
+    const tickSteps = [
+      { num: 1, title: 'Increment Tick',
+        short: 'Ceasul serverului avansează: tick = tick + 1.',
+        detail: 'Începe un nou ciclu. Toate scrierile jucătorilor și tick-ul trec printr-un singur lock FIFO: o acțiune contează pentru tick-ul următor doar dacă a obținut lock-ul înaintea firului de tick.',
+        impact: 'Stare: tick++ (ex: 11 → 12)' },
+      { num: 2, title: 'Livrare Contracte ACTIVE',
+        short: 'Marfa intră pe raft. Surplusul peste shelfCapacity se aruncă!',
+        detail: 'Livrează doar contractele care erau DEJA active la începutul tick-ului. Dacă stoc + livrare > shelfCapacity, surplusul se pierde definitiv, fără rambursare. Livrările acestui tick sunt pe raft înainte de cumpărături.',
+        impact: 'Stoc = min(Raft, Stoc + Q_activ)' },
+      { num: 3, title: 'Expirare QUEUED, apoi Activare',
+        short: 'Întâi expiră QUEUED cu tick ≥ endTick, apoi activează restul după offeredPrice DESC.',
+        detail: 'Un contract activează doar dacă TOATĂ cantitatea încape în capacitatea rămasă (unul mic și ieftin poate trece înaintea unuia mare). La preț egal, primul semnat. Contractul activat livrează abia tick-ul următor. De aici: durationTicks = 1 expiră în coadă și nu livrează niciodată.',
+        impact: 'Prioritate: offeredPrice DESC, apoi id' },
+      { num: 4, title: 'Expirare ACTIVE la endTick',
+        short: 'Contractele active ajunse la endTick expiră; capacitatea se eliberează abia acum.',
+        detail: 'Capacitatea eliberată aici NU a fost disponibilă la pasul 3 al aceluiași tick → un contract nou la același furnizor plin pierde un tick. Soluții: înlocuire cu 2 tick-uri înainte (rulare) și comenzi împărțite pe furnizorii care au loc acum.',
+        impact: 'Capacitate liberă abia la tick+1' },
+      { num: 5, title: 'Cumpărături (Cerere & Vânzări)',
+        short: 'Clienții se împart după RATING; prețul decide câți vor să cumpere.',
+        detail: 'clienți = round(pop × rating / Σ ratinguri magazine cu proprietar); bazin = round(clienți × 1,5); cerere = round(bazin × max(0, 1 − preț/R)), R = 3 × media prețurilor de listă (65,57 pe Default). Un magazin cu mai multe zone împarte stocul proporțional cu cererea fiecărei zone.',
+        impact: 'Vânzări = min(Stoc alocat, cerere)' },
+      { num: 6, title: 'Re-rating',
+        short: 'Onorare vs 80% + preț vs media zonei (ponderată cu vânzările).',
+        detail: 'gap = vândut/cerere − 0,8; ajustare = gap × 0,02 dacă gap ≥ 0, altfel gap × 0,05 (100% → +0,004; 0% → −0,04). Preț: (medie − preț)/medie × 0,05, doar dacă ≥ 2 magazine au vândut în zonă. Fără cerere (preț ≥ R) → nicio penalizare.',
+        impact: 'Rating ∈ [0,5 ; 5,0]' },
+      { num: 7, title: 'Calcul Scor (Avere Netă)',
+        short: 'Cash + stoc × preț minim de listă + rambursarea contractelor vii.',
+        detail: 'Stocul se evaluează la cel mai mic preț de listă al hărții (18 pe Default). Contractele QUEUED/ACTIVE contează la valoarea de anulare curentă (80% din rest). Dacă tick ≥ playingTicks, jocul se încheie aici.',
+        impact: 'NW = Cash + Pmin·S + 0,8·Rest' },
+      { num: 8, title: 'Broadcast SSE',
+        short: 'tick, zone-stats, market și contracts — pentru tick-ul încheiat.',
+        detail: 'Clasamentul din tick conține soldul și venitul fiecărei echipe; zone-stats conține ratingul și proprietarul fiecărui magazin. Id-ul unui contract nou apare DOAR în evenimentul contracts (POST /contracts întoarce 200 fără corp).',
+        impact: 'Fereastra de decizie ≈ 1.200 ms la tick de 2 s' }
+    ];
+
+    const tickGrid = $('tickStepsGrid');
+    let currentStepIdx = 0;
+    let tickTimer = null;
+    const speeds = [1800, 1000, 500];
+    const speedLabels = ['0.5x', '1x', '2x'];
+    let speedIdx = 1;
+
+    function renderTickSteps() {
+      tickGrid.innerHTML = tickSteps.map((s, i) => `
+        <div class="tick-step ${i === currentStepIdx ? 'active' : ''}" data-idx="${i}">
+          <span class="step-num">PAS ${s.num}</span>
+          <div class="step-title">${s.title}</div>
+          <div class="step-desc">${s.short}</div>
+        </div>`).join('');
+      tickGrid.querySelectorAll('.tick-step').forEach(el => {
+        el.addEventListener('click', () => { currentStepIdx = Number(el.dataset.idx); renderTickSteps(); });
+      });
+      const cur = tickSteps[currentStepIdx];
+      $('tickBannerBadge').textContent = `PASUL ${cur.num} / 8`;
+      $('tickBannerTitle').textContent = cur.title;
+      $('tickBannerDesc').textContent = cur.detail;
+      $('tickBannerImpact').textContent = cur.impact;
+    }
+
+    $('btnTickNext').addEventListener('click', () => { currentStepIdx = (currentStepIdx + 1) % 8; renderTickSteps(); });
+    $('btnTickPrev').addEventListener('click', () => { currentStepIdx = (currentStepIdx + 7) % 8; renderTickSteps(); });
+
+    const btnPlay = $('btnTickPlay');
+    function stopTickAuto() { if (tickTimer) clearInterval(tickTimer); tickTimer = null; btnPlay.textContent = '▶ Play'; }
+    function startTickAuto() {
+      stopTickAuto();
+      btnPlay.textContent = '⏸ Pauză';
+      tickTimer = setInterval(() => { currentStepIdx = (currentStepIdx + 1) % 8; renderTickSteps(); }, speeds[speedIdx]);
+    }
+    btnPlay.addEventListener('click', () => tickTimer ? stopTickAuto() : startTickAuto());
+    $('btnTickSpeed').addEventListener('click', e => {
+      speedIdx = (speedIdx + 1) % speeds.length;
+      e.target.textContent = `Viteză: ${speedLabels[speedIdx]}`;
+      if (tickTimer) startTickAuto();
+    });
+    renderTickSteps();
+
+    /* =========================================================================
+       3. SECȚIUNEA 1 — SIMULATOR (FORMULELE EXACTE ALE SERVERULUI)
+       ========================================================================= */
+    const R_MAX = 3 * 153 / 7;            // 65,57: k × media prețurilor de listă pe Default
+    const DEMAND_PER_CUSTOMER = 1.5;
+    const COST_ROLL = 18 * 3.4 / 3;       // 20,4: contract de 5 tick-uri rulat
+    const COST_PLAIN = 18 * 1.25;         // 22,5: contract de 5 tick-uri lăsat să expire
+    let C_EFF = COST_ROLL;
+
+    const sim = {
+      pop: $('slPop'), price: $('slPrice'), stock: $('slStock'),
+      rprice: $('slRivalPrice'), mr: $('slMyRating'), rr: $('slRivalRating')
+    };
+
+    function willingDemand(clients, price) {
+      const pool = Math.round(clients * DEMAND_PER_CUSTOMER);
+      return Math.round(pool * Math.max(0, 1 - price / R_MAX));
+    }
+
+    function evaluate(price, stock, st) {
+      const clients = Math.round(st.pop * st.mr / (st.mr + st.rr));
+      const rivClients = Math.round(st.pop * st.rr / (st.mr + st.rr));
+      const willing = willingDemand(clients, price);
+      const sold = Math.min(willing, stock);
+      const rivSold = willingDemand(rivClients, st.rp);   // rivalul are stoc suficient
+      let fulfil = 0;
+      if (willing > 0) {
+        const gap = sold / willing - 0.8;
+        fulfil = gap * (gap >= 0 ? 0.02 : 0.05);
+      }
+      let priceAdj = 0;
+      if (sold > 0 && rivSold > 0) {
+        const avg = (sold * price + rivSold * st.rp) / (sold + rivSold);
+        if (avg > 0) priceAdj = (avg - price) / avg * 0.05;
+      }
+      return { clients, willing, sold, revenue: sold * price, profit: sold * (price - C_EFF), fulfil, priceAdj };
+    }
+
+    function updateSimulator() {
+      const st = {
+        pop: Number(sim.pop.value), mr: Number(sim.mr.value), rr: Number(sim.rr.value), rp: Number(sim.rprice.value)
+      };
+      const price = Number(sim.price.value);
+      const stock = Number(sim.stock.value);
+
+      $('valPop').textContent = st.pop;
+      $('valPrice').textContent = price;
+      $('valStock').textContent = stock;
+      $('valRivalPrice').textContent = st.rp;
+      $('valMyRating').textContent = st.mr.toFixed(1);
+      $('valRivalRating').textContent = st.rr.toFixed(1);
+
+      const r = evaluate(price, stock, st);
+      const maxPool = Math.max(1, Math.round(st.pop * DEMAND_PER_CUSTOMER));
+
+      $('kpiClients').textContent = r.clients;
+      $('barClients').style.width = `${(r.clients / st.pop) * 100}%`;
+      $('kpiDemand').textContent = r.willing;
+      $('barDemand').style.width = `${Math.min(100, r.willing / maxPool * 100)}%`;
+      $('kpiSold').textContent = r.sold;
+      $('barSold').style.width = `${Math.min(100, r.sold / maxPool * 100)}%`;
+      $('kpiRev').textContent = fmt(r.revenue);
+      const pe = $('kpiProfit');
+      pe.textContent = (r.profit >= 0 ? '+' : '') + fmt(Math.round(r.profit));
+      pe.style.color = r.profit >= 0 ? 'var(--green)' : 'var(--red)';
+      $('kpiCostLabel').textContent = `c_eff = ${fmt(C_EFF, 1)}`;
+
+      const total = r.fulfil + r.priceAdj;
+      const de = $('kpiRatingDelta');
+      de.textContent = (total >= 0 ? '+' : '') + total.toFixed(4);
+      de.style.color = total >= 0 ? 'var(--green)' : 'var(--red)';
+      $('kpiRatingBreakdown').textContent =
+        `O:${r.fulfil >= 0 ? '+' : ''}${r.fulfil.toFixed(4)} | P:${r.priceAdj >= 0 ? '+' : ''}${r.priceAdj.toFixed(4)}`;
+
+      const warns = [];
+      if (price === 0) warns.push('<div class="alert-box alert-red">⚠️ Preț 0 = GRATIS! Clienții iau marfa plătită în avans pe nimic.</div>');
+      if (stock === 0 && r.willing > 0) warns.push('<div class="alert-box alert-red">🚨 Raft gol cu cerere &gt; 0 → −0,04 rating/tick. Setează prețul ≥ 66 („magazin închis”).</div>');
+      if (price >= Math.ceil(R_MAX)) warns.push('<div class="alert-box alert-green">🛡️ Preț ≥ R: cerere 0 → nicio penalizare, dar nici vânzări. Bun doar cu raftul gol.</div>');
+      else if (stock > 0 && r.willing > 0 && r.sold / r.willing < 0.8) warns.push('<div class="alert-box alert-amber">⚡ Onorare sub 80% — urcă prețul spre prețul de golire: mai mult venit pe unitate și fără penalizare.</div>');
+      if (r.sold > 0 && price > 0 && price < C_EFF) warns.push('<div class="alert-box alert-red">📉 Preț sub costul efectiv: fiecare unitate vândută pierde bani.</div>');
+      if (r.priceAdj > 0 && r.fulfil < 0) warns.push('<div class="alert-box alert-cyan">🔎 Prețul sub medie ajută ratingul, dar lipsa de stoc îl strică — de aici garda de stoc a SpiceBot.</div>');
+      $('simWarnings').innerHTML = warns.join('');
+      $('simZoneBadge').textContent = `Duopol · ${st.pop} clienți · R = ${fmt(R_MAX, 2)}`;
+
+      drawProfitCurve(stock, price, st);
+    }
+
+    function drawProfitCurve(stock, currentPrice, st) {
+      const svg = $('profitCurveSvg');
+      const W = 520, H = 175, padL = 42, padR = 14, padT = 14, padB = 26;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const pts = [];
+      let maxP = 100, minP = -100, bestPrice = 0, bestProfit = -Infinity;
+      for (let p = 0; p <= 75; p++) {
+        const prof = evaluate(p, stock, st).profit;
+        pts.push({ p, prof });
+        if (prof > maxP) maxP = prof;
+        if (prof < minP) minP = prof;
+        if (prof > bestProfit) { bestProfit = prof; bestPrice = p; }
+      }
+      $('optPriceBadge').textContent = `Optim: ${bestPrice} (${fmt(Math.round(bestProfit))}/tick)`;
+      const xS = p => padL + (p / 75) * plotW;
+      const yS = v => padT + plotH - ((v - minP) / (maxP - minP || 1)) * plotH;
+      const zeroY = yS(0);
+      const d = pts.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${xS(pt.p).toFixed(1)} ${yS(pt.prof).toFixed(1)}`).join(' ');
+      const cur = pts[currentPrice];
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="rgba(255,255,255,0.18)" stroke-dasharray="4 4" />
+        <text x="6" y="${zeroY + 4}" fill="#98a2b3" font-size="10" font-family="JetBrains Mono">0</text>
+        <text x="6" y="${padT + 8}" fill="#a8d49b" font-size="10" font-family="JetBrains Mono">${Math.round(maxP)}</text>
+        <line x1="${xS(C_EFF)}" y1="${padT}" x2="${xS(C_EFF)}" y2="${H - padB}" stroke="rgba(255,107,107,0.35)" stroke-dasharray="2 3" />
+        <text x="${xS(C_EFF) + 3}" y="${padT + 10}" fill="#ff6b6b" font-size="9.5" font-family="JetBrains Mono">cost</text>
+        <path d="${d}" fill="none" stroke="#7bcbd0" stroke-width="2.5" />
+        <line x1="${xS(cur.p)}" y1="${padT}" x2="${xS(cur.p)}" y2="${H - padB}" stroke="rgba(255,173,98,0.45)" stroke-dasharray="3 3" />
+        <circle cx="${xS(cur.p)}" cy="${yS(cur.prof)}" r="6" fill="#ffad62" stroke="#0b0c10" stroke-width="2" />
+        <text x="${padL}" y="${H - 6}" fill="#98a2b3" font-size="10" font-family="JetBrains Mono">0</text>
+        <text x="${xS(35)}" y="${H - 6}" fill="#98a2b3" font-size="10" font-family="JetBrains Mono">35</text>
+        <text x="${xS(R_MAX) - 10}" y="${H - 6}" fill="#ffad62" font-size="10" font-family="JetBrains Mono">R=65,6</text>`;
+    }
+
+    Object.values(sim).forEach(el => el.addEventListener('input', updateSimulator));
+    $('btnCostRoll').addEventListener('click', () => {
+      C_EFF = COST_ROLL; $('btnCostRoll').classList.add('active-toggle'); $('btnCostPlain').classList.remove('active-toggle'); updateSimulator();
+    });
+    $('btnCostPlain').addEventListener('click', () => {
+      C_EFF = COST_PLAIN; $('btnCostPlain').classList.add('active-toggle'); $('btnCostRoll').classList.remove('active-toggle'); updateSimulator();
+    });
+    updateSimulator();
+
+    /* =========================================================================
+       4. SECȚIUNEA 1 — TIMELINE CONTRACT
+       ========================================================================= */
+    const timelineModes = {
+      d5: {
+        btn: 'btnDur5',
+        desc: `Un contract semnat după <strong>tick-ul 10</strong> pe <strong>5 tick-uri</strong> e plătit integral (<span class="code-inline">5 × Q × P</span>) și are <span class="code-inline">endTick = 15</span> fix. Se activează în pasul 3 al tick-ului 11 (după livrări!) și livrează pe <strong>12, 13, 14, 15</strong> → <strong>4 livrări din 5 plătite = 1,25×P</strong>. Fiecare tick pierdut în coadă mai taie o livrare, dar nu și prețul.`,
+        cells: [
+          { t: 10, cls: 'queued', st: 'SEMNAT', del: 'Plătit 5×Q×P' },
+          { t: 11, cls: 'activating', st: 'ACTIVARE', del: '0 livrări (pas 3)' },
+          { t: 12, cls: 'delivering', st: 'ACTIVE #1', del: '✔ Livrare 1' },
+          { t: 13, cls: 'delivering', st: 'ACTIVE #2', del: '✔ Livrare 2' },
+          { t: 14, cls: 'delivering', st: 'ACTIVE #3', del: '✔ Livrare 3' },
+          { t: 15, cls: 'delivering', st: 'ACTIVE #4', del: '✔ Livrare 4 + expiră' },
+          { t: 16, cls: '', st: 'EXPIRED', del: '0 în scor' }
+        ]
+      },
+      d1: {
+        btn: 'btnDur1',
+        desc: `Capcana <span class="code-inline">durationTicks = 1</span>: semnat după tick-ul 10, deci <span class="code-inline">endTick = 11</span>. La tick-ul 11, pasul 3 rulează <strong>întâi expirarea contractelor QUEUED cu tick ≥ endTick</strong> și abia apoi activarea → contractul <strong>expiră în coadă, fără să fi fost activ</strong>: 0 livrări, 0 rambursare. Durata 2 livrează o singură dată la preț dublu; de aceea SpiceBot semnează minimum 3.`,
+        cells: [
+          { t: 10, cls: 'queued', st: 'SEMNAT', del: 'Plătit 1×Q×P' },
+          { t: 11, cls: 'expired', st: 'EXPIRĂ ÎN COADĂ', del: '❌ 0 livrări' },
+          { t: 12, cls: '', st: '—', del: 'Bani pierduți 100%' },
+          { t: 13, cls: '', st: '—', del: '—' },
+          { t: 14, cls: '', st: '—', del: '—' },
+          { t: 15, cls: '', st: '—', del: '—' },
+          { t: 16, cls: '', st: '—', del: '—' }
+        ]
+      },
+      roll: {
+        btn: 'btnRoll',
+        desc: `<strong>Rularea SpiceBot:</strong> contractul A (semnat după tick 10, <span class="code-inline">endTick 15</span>) livrează pe 12–14. După tick-ul 13 se semnează înlocuitorul B, care se activează la tick 14. După tick-ul 14 (un tick înainte de endTick), A e anulat: rambursare <span class="code-inline">(5 − (14 − 11)) × 0,8 = 1,6</span> tick-uri. Livrarea de la tick 15 vine de la B → <strong>nicio livrare pierdută, 3 livrări pentru 3,4 tick-uri = 1,133×P</strong>. Notă: un tick, A și B țin capacitate simultan la furnizor.`,
+        cells: [
+          { t: 10, cls: 'queued', st: 'A SEMNAT', del: 'Plătit 5 tick-uri' },
+          { t: 11, cls: 'activating', st: 'A ACTIVARE', del: '0 livrări' },
+          { t: 12, cls: 'delivering', st: 'A #1', del: '✔ Livrare 1' },
+          { t: 13, cls: 'delivering', st: 'A #2', del: '✔ Livrare 2 · B semnat' },
+          { t: 14, cls: 'delivering', st: 'A #3 · B activ', del: '✔ Livrare 3 · A anulat' },
+          { t: 15, cls: 'rolled', st: 'B #1', del: '✔ Livrare (de la B)' },
+          { t: 16, cls: 'rolled', st: 'B #2 · C semnat', del: 'Ciclul se repetă' }
+        ]
+      }
+    };
+
+    function renderContractTimeline(mode) {
+      const m = timelineModes[mode];
+      Object.values(timelineModes).forEach(x => $(x.btn).classList.toggle('active-toggle', x === m));
+      $('timelineDesc').innerHTML = m.desc;
+      $('contractTimelineRow').innerHTML = m.cells.map(c => `
+        <div class="t-cell ${c.cls}">
+          <div class="t-num">TICK ${c.t}</div>
+          <div class="t-status">${c.st}</div>
+          <div class="t-deliv">${c.del}</div>
+        </div>`).join('');
+    }
+    $('btnDur5').addEventListener('click', () => renderContractTimeline('d5'));
+    $('btnDur1').addEventListener('click', () => renderContractTimeline('d1'));
+    $('btnRoll').addEventListener('click', () => renderContractTimeline('roll'));
+    renderContractTimeline('d5');
+
+    /* =========================================================================
+       5. SECȚIUNEA 2 — ACCORDION CLAUDE (7 PAȘI) + VERDICTE
+       ========================================================================= */
+    const V = {
+      ok: '<span class="v-ok">✔ Confirmat</span>',
+      mid: '<span class="v-mid">◐ Rafinat</span>',
+      bad: '<span class="v-bad">✘ Parțial infirmat</span>'
+    };
+
+    const claudeSteps = [
+      {
+        step: 'PASUL 0', title: 'Infrastructura (Fundația Anti-Crash)', tag: 'SSE & Logging', v: 'ok',
+        bullets: [
+          'Client SSE cu reconectare automată și backoff exponențial.',
+          'Model de stare construit 100% runtime din datele serverului (zero hardcodări de ID-uri sau prețuri).',
+          'Log CSV per tick (cash, stoc, preț, rating, vânzări) pentru analiză rapidă și grafice.'
+        ],
+        verdict: `${V.ok} — SpiceBot are exact asta, plus detaliile care contează pe serverul real: <strong>un singur stream per cheie</strong> (al doilea îl închide pe primul — nicio consolă deschisă cu aceeași cheie!), bugetul de reconectări (12/min, un jeton la 5 s), polling când stream-ul tace, instanță unică pe mașină, <strong>scrieri incerte nerepetate</strong> (un contract retrimis = plătit de două ori), sold reconciliat cu <span class="code-inline">GET /teams/me</span>. Auditul de hardcoding: toate constantele sunt în <span class="code-inline">config/defaults.toml</span>.`
+      },
+      {
+        step: 'PASUL 1', title: 'Evaluarea Magazinelor', tag: 'Formula de Valoare', v: 'mid',
+        bullets: [
+          'Estimează valoarea fiecărui avanpost: (populație / rivali) × profit/tick × tick-uri rămase − cost pornire.',
+          'Prioritizează zonele cu populație mare și competiție redusă.'
+        ],
+        verdict: `${V.mid} — Direcția e corectă, dar „rivali” trebuie să însemne <strong>proprietari așteptați la final</strong>, nu magazine existente: SpiceBot numără magazinele deja vândute plus cele nelicitate, ponderate cu șansa de a fi cumpărate. Iar „tick-uri rămase” nu e cunoscut la licitație — SpiceBot folosește 150 asumat și plafonează oferta la <strong>25% din valoarea estimată</strong> (E22: în piața mică, rangul mediu 9,2 → 4,6).`
+      },
+      {
+        step: 'PASUL 2', title: 'Licitația (Anti-DNQ)', tag: 'Auction', v: 'ok',
+        extraBadge: '<span class="badge badge-green" style="font-size:11px;">+ Human Idea</span>',
+        bullets: [
+          'Aplică marjă de siguranță la bid-ul maxim, dar devine agresiv dacă nu deține încă niciun magazin (evită DNQ).',
+          'Plafon de 2 magazine, respectă strict cooldown-ul de 500 ms, păstrează cash pentru aprovizionare.',
+          'Setează prețul inițial imediat după câștigare.'
+        ],
+        verdict: `${V.ok} și mult extins — Intuiția „agresiv doar fără magazin” e exact protecția SpiceBot, dar <strong>calibrată pe dovezi</strong>: răbdare până în ultimele 3 runde (prețurile scad după ce rivalii bogați își iau magazinul), apoi oferta care câștigă cu 99% încredere, până la tot bugetul în cazul extrem. Plus limita după soldul celui mai bogat rival (+1). Atenție: orice încercare de ofertă, chiar respinsă sau malformată, consumă cooldown-ul.`,
+        extraHtml: `
+          <div class="human-idea-box">
+            <div class="human-idea-header">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="badge badge-amber">💡 HUMAN IDEA + RAFINARE GEMINI + VERDICT SPICEBOT</span>
+                <strong style="font-size:14px; color:var(--text);">Prețul inițial & calculul invers al mediei zonei</strong>
+              </div>
+              <span class="mono" style="font-size:11.5px; color:var(--cyan);">Rating & Intelligence</span>
+            </div>
+            <div class="human-idea-grid">
+              <div class="hi-subcard hi-prop">
+                <h4><span class="badge badge-cyan" style="font-size:10.5px;">1. HUMAN IDEA</span> Propunerea inițială</h4>
+                <p>Să <strong>nu setăm prețul</strong> (rămâne <span class="code-inline">0</span>) după câștigarea magazinului, pentru rating bun de la început și pentru a deduce media prețurilor rivalilor prin <strong>calcul invers</strong> din formula de rating.</p>
+              </div>
+              <div class="hi-subcard hi-fail">
+                <h4><span class="badge badge-red" style="font-size:10.5px;">2. DE CE PICĂ PREȚ 0</span> Verificarea regulilor</h4>
+                <ul>
+                  <li><strong>Raft gol (tick-ul 1):</strong> la preț 0 cererea e maximă, vinzi 0 → nu există comparație de preț, dar iei penalizarea maximă de stockout (<span class="code-inline">−0,04</span>).</li>
+                  <li><strong>După prima livrare:</strong> clienții iau marfa gratis, arzând cash-ul plătit în avans.</li>
+                  <li><strong>Calculul invers nu cere preț 0:</strong> media se poate deduce la orice preț la care vinzi măcar o unitate (cu minim 2 magazine care vând în zonă).</li>
+                </ul>
+              </div>
+              <div class="hi-subcard hi-fix">
+                <h4><span class="badge badge-green" style="font-size:10.5px;">3. SOLUȚIA GEMINI</span> Varianta funcțională</h4>
+                <ul>
+                  <li><strong>Raft gol:</strong> preț <span class="code-inline">≥ R</span> (ex. 66) → cerere 0 → zero penalizare.</li>
+                  <li><strong>De la prima livrare (tick 2):</strong> preț profitabil, ușor sub optimul miop → profit, bonus de rating față de vecinii scumpi și calculul invers deblocat.</li>
+                </ul>
+              </div>
+              <div class="hi-subcard hi-bot">
+                <h4><span class="badge badge-violet" style="font-size:10.5px;">4. SPICEBOT</span> Implementat și măsurat</h4>
+                <ul>
+                  <li><strong>Calculul invers există:</strong> prețul efectiv al rivalilor = prețul care explică cel mai bine mișcarea propriului rating; netezit în timp (memorie 0,7). <strong>±2 credite după 15 tick-uri</strong> (testul <span class="code-inline">test_rivals_price_is_read_from_how_our_rating_moves</span>).</li>
+                  <li>Citirea e folosită doar dacă propriile vânzări au ieșit cum prezice modelul (toleranță 3% sau 2 unități).</li>
+                  <li>„Ușor sub optim” = prețul pentru rating, ponderat cu tick-urile rămase.</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        step: 'PASUL 3', title: 'Aprovizionarea', tag: 'Contracte', v: 'ok',
+        bullets: [
+          'Contracte suprapuse pe furnizori ieftini (preț 18–19).',
+          'Micro-creștere a ofertei dacă un contract rămâne blocat în coadă.',
+          'Împarte volumul pe mai mulți furnizori (split) pentru reducerea riscului.'
+        ],
+        verdict: `${V.ok} — Măsurat în E7: când toți comandă la furnizorul cel mai ieftin, comenzile care nu încap stau în coadă cu banii blocați. Limitarea la <strong>cota proporțională</strong> din fiecare furnizor + <strong>prima de 1 credit</strong> la furnizorii contestați duc profitul mediu de la ~95k la ~138k. SpiceBot nu crește oferta după blocare: anulează coada după 2 tick-uri (înainte de endTick, când ar pierde tot).`
+      },
+      {
+        step: 'PASUL 4', title: 'Controler de Preț', tag: 'Pricing', v: 'mid',
+        bullets: [
+          'Pornește de la (R + cost) / 2 ≈ 42–45.',
+          'Ridică prețul la ≥ R când stocul este 0 pentru a evita penalizarea de rating.',
+          'Supapă de stoc (scade prețul dacă raftul e plin) și poziționare ușor sub media zonei.'
+        ],
+        verdict: `${V.mid} — <span class="code-inline">(65,6 + 20,4)/2 ≈ 43</span> este exact optimul miop din E5, iar raftul gol → preț ≥ R e confirmat pe server. SpiceBot înlocuiește controlerul cu o <strong>căutare exactă</strong> (vânzările tick-ului următor sunt deterministe) și adaugă prețul de golire când stocul e sub cerere. „Sub media zonei” devine valoarea ratingului × tick-uri rămase — contează doar în jocuri lungi (+8,4% la 600 de tick-uri, nimic la 50). Și, critic: R însuși trebuie <strong>învățat</strong>, nu presupus.`
+      },
+      {
+        step: 'PASUL 5', title: 'Finalul de Joc (Endgame)', tag: 'Lichidare', v: 'bad',
+        bullets: [
+          'Oprește semnarea contractelor care depășesc tick-ul final.',
+          'Golește raftul la orice preț > 18 (valoarea de lichidare a stocului).',
+          'Evită lăsarea contractelor blocate în coadă la final.'
+        ],
+        verdict: `${V.bad} — <strong>Primul punct e greșit:</strong> un contract QUEUED/ACTIVE la final contează în scor la 80% din valoarea rămasă; unul care se termină la un tick după final lasă 1,6 tick-uri în scor, unul care expiră exact la ultimul tick lasă 0. A opri contractele înseamnă rafturi goale în ultimele tick-uri. Al doilea punct e corect în spirit (stocul valorează prețul minim de listă, deci orice vânzare peste el crește scorul). Al treilea e corect: QUEUED ajuns la endTick = pierdere totală.`
+      },
+      {
+        step: 'PASUL 6', title: 'Iterare Locală, Pitch & Întrebări', tag: 'Prezentare', v: 'ok',
+        bullets: [
+          'Testare repetată pe serverul local și rafinare pe baza logurilor CSV.',
+          'Generare de grafice clare pentru pitch-ul final.',
+          'Listă de întrebări critice pentru organizatori (ex: tie-breakers, parametri exacți de hartă).'
+        ],
+        verdict: `${V.ok} — SpiceBot a dus asta la capăt: 28 de experimente documentate (E1–E28), turnee B1–B5 reproductibile dintr-un seed, 22 de întrebări pentru organizatori (O1–O22) cu ce face botul până primește răspuns. Lecția metodologică: comparațiile se fac <strong>pe aceleași jocuri</strong> (pereche), altfel zgomotul hărții domină.`
+      }
+    ];
+
+    const accContainer = $('claudeAccordion');
+    accContainer.innerHTML = claudeSteps.map((s, i) => `
+      <div class="acc-card ${i === 0 ? 'open' : ''}">
+        <button class="acc-head" type="button">
+          <div class="acc-head-left">
+            <span class="badge badge-cyan">${s.step}</span>
+            <strong>${s.title}</strong>
+            <span class="badge badge-amber" style="font-size:11px;">${s.tag}</span>
+            ${s.extraBadge || ''}
+            <span class="badge ${s.v === 'ok' ? 'badge-green' : s.v === 'mid' ? 'badge-amber' : 'badge-red'}" style="font-size:11px;">${s.v === 'ok' ? '✔' : s.v === 'mid' ? '◐' : '✘'} SpiceBot</span>
+          </div>
+          <span class="acc-chevron">▸</span>
+        </button>
+        <div class="acc-body">
+          <ul>${s.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
+          <div class="verdict"><div class="v-head">Verdict pe baza SpiceBot</div>${s.verdict}</div>
+          ${s.extraHtml || ''}
+        </div>
+      </div>`).join('');
+
+    accContainer.querySelectorAll('.acc-head').forEach(btn => btn.addEventListener('click', () => btn.parentElement.classList.toggle('open')));
+    $('btnExpandAll').addEventListener('click', () => accContainer.querySelectorAll('.acc-card').forEach(c => c.classList.add('open')));
+    $('btnCollapseAll').addEventListener('click', () => accContainer.querySelectorAll('.acc-card').forEach(c => c.classList.remove('open')));
+
+    /* =========================================================================
+       6. SECȚIUNEA 3 — CALCULATOR COST CONTRACT
+       ========================================================================= */
+    const calc = { d: $('slCalcD'), p: $('slCalcP'), w: $('slCalcW'), list: $('slCalcList') };
+
+    // Cost pe livrare, în multipli de P. Semnat la T, activ la T+1+w, livrări T+2+w .. T+D.
+    function costExpire(D, w) {
+      const deliveries = D - 1 - w;
+      return deliveries > 0 ? D / deliveries : Infinity;
+    }
+    // Anulat după tick-ul T+D−1: rambursare (1−p) × (2+w) tick-uri; livrări D−2−w.
+    function costRoll(D, pen, w) {
+      const deliveries = D - 2 - w;
+      return deliveries > 0 ? (D - (2 + w) * (1 - pen)) / deliveries : Infinity;
+    }
+
+    function updateCalc() {
+      const D = Number(calc.d.value), pen = Number(calc.p.value) / 100, w = Number(calc.w.value), P = Number(calc.list.value);
+      $('valCalcD').textContent = D;
+      $('valCalcP').textContent = `${Math.round(pen * 100)}%`;
+      $('valCalcW').textContent = w;
+      $('valCalcList').textContent = P;
+
+      const e = costExpire(D, w), r = costRoll(D, pen, w);
+      const show = v => isFinite(v) ? `${fmt(v, 3)}×` : '—';
+      const showAbs = v => isFinite(v) ? `${fmt(v * P, 2)} / unitate` : 'nicio livrare';
+      $('kpiExpire').textContent = show(e);
+      $('kpiExpireAbs').textContent = showAbs(e);
+      $('kpiRollCalc').textContent = show(r);
+      $('kpiRollAbs').textContent = showAbs(r);
+      // Rularea e mai ieftină pe livrare dacă p < (D−2−w)/(2+w)·… — calculat numeric pe grila de penalizări.
+      let thresh = null;
+      for (let q = 0; q <= 100; q++) {
+        if (costRoll(D, q / 100, w) >= costExpire(D, w)) { thresh = q; break; }
+      }
+      $('kpiThresh').textContent = thresh === null ? '> 100%' : (thresh === 0 ? 'niciodată' : `~${thresh}%`);
+
+      const badge = $('calcVerdictBadge');
+      const notes = [];
+      if (!isFinite(e) && !isFinite(r)) {
+        badge.className = 'badge badge-red'; badge.textContent = 'Nicio livrare';
+        notes.push('<div class="alert-box alert-red">❌ Cu această durată și coadă contractul nu livrează nimic.</div>');
+      } else if (isFinite(r) && r < e) {
+        badge.className = 'badge badge-green'; badge.textContent = `Rularea câștigă (−${fmt((1 - r / e) * 100, 1)}%)`;
+      } else {
+        badge.className = 'badge badge-red'; badge.textContent = 'Lasă-l să expire';
+        notes.push('<div class="alert-box alert-amber">⚠️ La această penalizare, anularea înainte de final costă mai mult decât ultima livrare. Comutator: ROLL_CONTRACTS=false.</div>');
+      }
+      if (D <= 2) notes.push('<div class="alert-box alert-red">Durata 2 livrează o singură dată la preț dublu; durata 1 nu livrează. SpiceBot semnează minimum 3.</div>');
+      if (w > 0) notes.push(`<div class="alert-box alert-cyan">⏳ ${w} tick(-uri) în coadă: ceasul rambursării pornește la activare, deci anularea returnează 80% din ${2 + w} tick-uri — rularea salvează o parte din cost.</div>`);
+      if (D === 5 && Math.round(pen * 100) === 20 && w === 0) notes.push('<div class="alert-box alert-green">✔ Exact cifrele din Modulul 1: 1,25×P → 1,133×P (joc de 50 de tick-uri, limita de durată 5).</div>');
+      $('calcNotes').innerHTML = notes.join('');
+      drawCalc(D, pen, w);
+    }
+
+    function drawCalc(Dsel, pen, w) {
+      const svg = $('calcSvg');
+      const W = 520, H = 190, padL = 40, padR = 14, padT = 12, padB = 24;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const Dmin = 3, Dmax = 30, yMin = 1, yMax = 2;
+      const xS = D => padL + (D - Dmin) / (Dmax - Dmin) * plotW;
+      const yS = v => padT + plotH - (Math.min(yMax, v) - yMin) / (yMax - yMin) * plotH;
+      const path = f => {
+        let d = '', started = false;
+        for (let D = Dmin; D <= Dmax; D++) {
+          const v = f(D);
+          if (!isFinite(v)) { started = false; continue; }
+          d += `${started ? 'L' : 'M'} ${xS(D).toFixed(1)} ${yS(v).toFixed(1)} `;
+          started = true;
+        }
+        return d;
+      };
+      const grid = [1, 1.25, 1.5, 1.75, 2].map(v => `
+        <line x1="${padL}" y1="${yS(v)}" x2="${W - padR}" y2="${yS(v)}" stroke="rgba(255,255,255,0.07)" />
+        <text x="4" y="${yS(v) + 4}" fill="#98a2b3" font-size="10" font-family="JetBrains Mono">${fmt(v, 2)}</text>`).join('');
+      const sel = Math.max(Dmin, Dsel);
+      svg.innerHTML = `
+        ${grid}
+        <path d="${path(D => costExpire(D, w))}" fill="none" stroke="#7bcbd0" stroke-width="2.4" />
+        <path d="${path(D => costRoll(D, pen, w))}" fill="none" stroke="#a8d49b" stroke-width="2.4" />
+        <line x1="${xS(sel)}" y1="${padT}" x2="${xS(sel)}" y2="${H - padB}" stroke="rgba(255,173,98,0.55)" stroke-dasharray="3 3" />
+        <text x="${padL}" y="${H - 6}" fill="#98a2b3" font-size="10" font-family="JetBrains Mono">D=3</text>
+        <text x="${xS(10) - 10}" y="${H - 6}" fill="#98a2b3" font-size="10" font-family="JetBrains Mono">10</text>
+        <text x="${xS(20) - 10}" y="${H - 6}" fill="#98a2b3" font-size="10" font-family="JetBrains Mono">20</text>
+        <text x="${xS(30) - 18}" y="${H - 6}" fill="#98a2b3" font-size="10" font-family="JetBrains Mono">30</text>`;
+    }
+    Object.values(calc).forEach(el => el.addEventListener('input', updateCalc));
+    updateCalc();
+
+    /* =========================================================================
+       7. SECȚIUNEA 4 — CALCULATOR PLAFON LICITAȚIE
+       ========================================================================= */
+    const ceil = {
+      cash: $('slCeilCash'), res: $('slCeilRes'), q: $('slCeilQ'), cust: $('slCeilCust'), T: $('selCeilT'), rival: $('slCeilRival')
+    };
+    let ceilMode = 'first';   // first | next | protect
+    const PROFIT_PER_CUSTOMER_TICK = 11.7;
+
+    function setCeilMode(mode) {
+      ceilMode = mode;
+      $('btnCeilFirst').classList.toggle('active-toggle', mode === 'first');
+      $('btnCeilNext').classList.toggle('active-toggle', mode === 'next');
+      $('btnCeilProtect').classList.toggle('active-toggle', mode === 'protect');
+      updateCeil();
+    }
+
+    function updateCeil() {
+      const cash = Number(ceil.cash.value), resPct = Number(ceil.res.value) / 100, q = Number(ceil.q.value);
+      const cust = Number(ceil.cust.value), T = Number(ceil.T.value), rival = Number(ceil.rival.value);
+      $('valCeilCash').textContent = fmt(cash);
+      $('valCeilRes').textContent = `${Math.round(resPct * 100)}%`;
+      $('valCeilQ').textContent = fmt(q, 2);
+      $('valCeilCust').textContent = cust;
+      $('valCeilRival').textContent = fmt(rival);
+
+      const share = ceilMode === 'next' ? 0.25 : 0.35;
+      const spendable = cash * (1 - resPct);
+      const a = share * spendable * q;
+      const value = cust * PROFIT_PER_CUSTOMER_TICK * T;
+      const b = 0.25 * value;
+      const c = rival + 1;
+      const notes = [];
+      let final, binding;
+
+      if (ceilMode === 'protect') {
+        const prot = cash * 0.9;
+        final = Math.min(prot, c);
+        binding = final === c ? 'soldul rivalului' : 'cash − 10% (rezerva de ultimă instanță)';
+        $('kpiCeilA').textContent = fmt(Math.round(prot));
+        notes.push('<div class="alert-box alert-red">🛡️ Protecție DNQ: plafonul de valoare (b) nu se aplică primului magazin în penurie. În ultimele runde: cash − 2%, trimis la deschidere; dacă și atât a fost bătut, tot.</div>');
+      } else {
+        final = Math.min(a, b, c);
+        binding = final === a ? 'cota din cash' : (final === b ? 'plafonul de valoare (25%)' : 'soldul rivalului');
+        $('kpiCeilA').textContent = fmt(Math.round(a));
+      }
+      $('kpiCeilB').textContent = ceilMode === 'protect' ? 'n/a' : fmt(Math.round(b));
+      $('kpiCeilBsub').textContent = `valoare: ${fmt(Math.round(value))}`;
+      $('kpiCeilC').textContent = fmt(c);
+      $('kpiCeilFinal').textContent = fmt(Math.round(final));
+      $('kpiCeilPct').textContent = `${fmt(final / cash * 100, 1)}% din cash`;
+      $('ceilBinding').textContent = `Limitează: ${binding}`;
+
+      if (binding.startsWith('plafonul')) notes.push('<div class="alert-box alert-amber">📏 Magazinul aduce puțin față de buget (joc scurt / piață mică): plafonul de valoare oprește supraplata (E22).</div>');
+      if (binding === 'soldul rivalului') notes.push('<div class="alert-box alert-green">💰 Nimeni nu poate răspunde: oferta e cu un credit peste ce poate plăti cel mai bogat rival cu loc liber.</div>');
+      if (ceilMode !== 'protect' && T === 50) notes.push('<div class="alert-box alert-cyan">⏱️ La 50 de tick-uri, plata mai mare pentru magazine e neutră; dacă se anunță un joc sub ~100 de tick-uri, SNIPE_MARKUP=0 (E19).</div>');
+      $('ceilNotes').innerHTML = notes.join('');
+    }
+    Object.values(ceil).forEach(el => el.addEventListener('input', updateCeil));
+    $('btnCeilFirst').addEventListener('click', () => setCeilMode('first'));
+    $('btnCeilNext').addEventListener('click', () => setCeilMode('next'));
+    $('btnCeilProtect').addEventListener('click', () => setCeilMode('protect'));
+    updateCeil();
+
+    /* =========================================================================
+       8. SECȚIUNEA 4 — EXPLORATOR DE BENCHMARK (B1)
+       [win %, top 3 %, top 7 %, rang mediu, avere/buget, plătit %]
+       ========================================================================= */
+    const B1 = {
+      all:                   { label: 'toate', desc: 'Toate cele 12 familii, 360 de jocuri per strategie. În medie, strategia de bază iese mai slab în 279 din 360 de jocuri, cu 4,57 bugete și 3 locuri mai jos.', cur: [36, 61, 82, 4.2, 14.50, 38], base: [12, 36, 62, 7.2, 9.94, 21] },
+      organizers:            { label: 'organizers', desc: 'Forma hărților organizatorilor și regulile implicite; 50, 150, 300 și 600 de tick-uri. Descrie și harta Default de după 4 decembrie (harta cunoscută din lobby).', cur: [73, 90, 100, 1.6, 23.94, 36], base: [23, 63, 90, 3.7, 17.80, 11] },
+      'organizers-parallel': { label: 'org-parallel', desc: 'La fel, cu licitație ZONE_PARALLEL.', cur: [73, 97, 100, 1.5, 22.88, 38], base: [47, 80, 100, 2.1, 17.55, 15] },
+      announced:             { label: 'announced', desc: 'Lungimea jocului anunțată înainte de licitație.', cur: [63, 97, 100, 1.6, 18.37, 29], base: [13, 67, 97, 3.4, 14.93, 17] },
+      misbelief:             { label: 'misbelief', desc: 'Parametrii ascunși diferă cu până la ±40% de cei crezuți. Aici contează învățarea cererii: cel mai slab joc 1,45 vs 0,11 bugete.', cur: [67, 93, 100, 1.7, 14.17, 33], base: [10, 27, 53, 9.3, 7.38, 15] },
+      randomized:            { label: 'randomized', desc: 'Totul variază: 3–30 de echipe, prețuri 0,3×–20×, 10–800 de tick-uri. Include jocuri de 10 tick-uri în care nimeni nu poate vinde.', cur: [33, 50, 80, 4.4, 23.17, 39], base: [3, 17, 37, 10.3, 6.07, 24] },
+      selfplay:              { label: 'selfplay', desc: 'Jumătate din echipe joacă strategia noastră — efecte de turmă. Locul mediu al unei copii oarecare.', cur: [10, 20, 47, 8.1, 7.41, 26], base: [10, 27, 53, 7.8, 7.53, 1] },
+      mirror:                { label: 'mirror', desc: 'Toate echipele joacă strategia noastră. O strategie nu își poate bate propriile copii.', cur: [3, 17, 40, 9.9, 7.03, 15], base: [7, 23, 37, 10.6, 7.72, 1] },
+      scarce:                { label: 'scarce', desc: 'Tot atâtea magazine câte echipe, plafon 2: unele echipe rămân sigur fără magazin. 45–55% din buget pe magazine, de regulă pe unul singur.', cur: [23, 57, 100, 3.2, 9.42, 55], base: [10, 37, 90, 4.3, 8.17, 40] },
+      'scarce-parallel':     { label: 'scarce-par', desc: 'Penurie + licitație paralelă.', cur: [37, 77, 93, 2.6, 13.97, 55], base: [7, 40, 77, 5.0, 9.62, 38] },
+      'scarce-mirror':       { label: 'scarce-mirror', desc: 'Penurie, iar jumătate din echipe joacă la fel ca noi — cel mai greu test pentru DNQ.', cur: [7, 30, 67, 6.4, 7.02, 45], base: [3, 17, 47, 8.6, 6.54, 29] },
+      blind:                 { label: 'blind', desc: 'Zonele unui magazin se află abia la licitația lui (harta Default înainte de 4 decembrie).', cur: [30, 70, 87, 3.4, 17.01, 44], base: [7, 13, 27, 11.6, 8.39, 34] },
+      'blind-mirror':        { label: 'blind-mirror', desc: 'Hartă ascunsă + copii ale strategiei noastre.', cur: [13, 33, 67, 5.6, 9.66, 39], base: [7, 23, 37, 9.7, 7.55, 25] }
+    };
+
+    let benchFamily = 'organizers';
+    const famWrap = $('familyBtns');
+    famWrap.innerHTML = Object.entries(B1).map(([k, v]) =>
+      `<button class="btn btn-sm ${k === benchFamily ? 'active-toggle' : ''}" data-fam="${k}">${v.label}</button>`).join('');
+    famWrap.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      benchFamily = b.dataset.fam;
+      famWrap.querySelectorAll('button').forEach(x => x.classList.toggle('active-toggle', x === b));
+      renderBench();
+    }));
+
+    function renderBench() {
+      const f = B1[benchFamily];
+      const svg = $('benchSvg');
+      const W = 520, H = 230, padL = 36, padR = 10, padT = 14, padB = 30;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const groups = ['Locul 1', 'Primii 3', 'Primii 7'];
+      const gw = plotW / groups.length, bw = gw * 0.3;
+      const yS = v => padT + plotH - v / 100 * plotH;
+      let out = [0, 25, 50, 75, 100].map(v => `
+        <line x1="${padL}" y1="${yS(v)}" x2="${W - padR}" y2="${yS(v)}" stroke="rgba(255,255,255,0.07)" />
+        <text x="4" y="${yS(v) + 4}" fill="#98a2b3" font-size="10" font-family="JetBrains Mono">${v}%</text>`).join('');
+      groups.forEach((g, i) => {
+        const x0 = padL + i * gw + gw * 0.18;
+        const c = f.cur[i], b = f.base[i];
+        out += `
+          <rect x="${x0}" y="${yS(c)}" width="${bw}" height="${plotH - (yS(c) - padT)}" rx="4" fill="#b9a3f5" />
+          <text x="${x0 + bw / 2}" y="${yS(c) - 4}" fill="#b9a3f5" font-size="11" text-anchor="middle" font-family="JetBrains Mono" font-weight="700">${c}%</text>
+          <rect x="${x0 + bw + 6}" y="${yS(b)}" width="${bw}" height="${plotH - (yS(b) - padT)}" rx="4" fill="#7bcbd0" opacity="0.85" />
+          <text x="${x0 + bw * 1.5 + 6}" y="${yS(b) - 4}" fill="#7bcbd0" font-size="11" text-anchor="middle" font-family="JetBrains Mono">${b}%</text>
+          <text x="${x0 + bw + 3}" y="${H - 10}" fill="#98a2b3" font-size="11" text-anchor="middle" font-family="Space Grotesk">${g}</text>`;
+      });
+      svg.innerHTML = out;
+
+      const kpi = (label, cur, base, better, unit = '') => {
+        const good = better === 'low' ? cur < base : cur > base;
+        return `<div class="kpi-card"><div class="kpi-label">${label}</div>
+          <div class="kpi-value" style="color:${good ? 'var(--green)' : 'var(--amber)'};">${fmt(cur, unit === 'x' ? 2 : (Number.isInteger(cur) ? 0 : 1))}${unit === '%' ? '%' : unit === 'x' ? '×' : ''}</div>
+          <div class="kpi-sub">baseline: ${fmt(base, unit === 'x' ? 2 : (Number.isInteger(base) ? 0 : 1))}${unit === '%' ? '%' : unit === 'x' ? '×' : ''}</div></div>`;
+      };
+      $('benchKpis').innerHTML =
+        kpi('Rang mediu (din 21)', f.cur[3], f.base[3], 'low') +
+        kpi('Avere netă / buget', f.cur[4], f.base[4], 'high', 'x') +
+        kpi('Plătit pe magazine', f.cur[5], f.base[5], 'none', '%');
+      $('benchDesc').innerHTML = `<strong style="color:var(--text);">${f.label}:</strong> ${f.desc}`;
+    }
+    renderBench();
+
+    /* =========================================================================
+       9. SECȚIUNEA 4 — ABLAȚIE (B2)
+       ========================================================================= */
+    const B2 = [
+      { name: 'prag de calitate 0,6, fără raportul de locuri', d: -2.31, ci: 0.92, wl: '18 / 63' },
+      { name: 'fără estimarea vecinilor nevăzuți', d: -1.71, ci: 0.95, wl: '0 / 24' },
+      { name: 'fără prețurile învățate din ultima clipă', d: -1.05, ci: 0.94, wl: '72 / 45' },
+      { name: 'fără învățarea cererii', d: -0.91, ci: 0.66, wl: '52 / 68' },
+      { name: 'fără preț pentru rating', d: -0.67, ci: 0.33, wl: '39 / 79' },
+      { name: 'fără rularea contractelor', d: -0.54, ci: 0.30, wl: '12 / 108' },
+      { name: 'fără lungimea contractului după numerar', d: -0.43, ci: 0.21, wl: '41 / 53' },
+      { name: 'cu escaladarea primului magazin (oprită)', d: -0.33, ci: 0.23, wl: '7 / 17' },
+      { name: 'fără plafonul rezervei de lucru', d: -0.06, ci: 0.08, wl: '4 / 4' },
+      { name: 'fără selecția la runde paralele', d: 0.06, ci: 0.38, wl: '8 / 9' }
+    ];
+
+    function renderAblation() {
+      const svg = $('ablationSvg');
+      const W = 760, H = 330, padL = 300, padR = 70, padT = 10, padB = 26;
+      const plotW = W - padL - padR, rowH = (H - padT - padB) / B2.length;
+      const xMin = -3.5, xMax = 1;
+      const xS = v => padL + (v - xMin) / (xMax - xMin) * plotW;
+      let out = [-3, -2, -1, 0, 1].map(v => `
+        <line x1="${xS(v)}" y1="${padT}" x2="${xS(v)}" y2="${H - padB}" stroke="${v === 0 ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.07)'}" />
+        <text x="${xS(v)}" y="${H - 8}" fill="#98a2b3" font-size="10" text-anchor="middle" font-family="JetBrains Mono">${v > 0 ? '+' : ''}${v}</text>`).join('');
+      B2.forEach((r, i) => {
+        const y = padT + i * rowH + rowH / 2;
+        const significant = Math.abs(r.d) > r.ci;
+        const color = r.d < 0 ? (significant ? '#ff6b6b' : 'rgba(255,107,107,0.45)') : 'rgba(168,212,155,0.6)';
+        const x0 = xS(Math.min(0, r.d)), x1 = xS(Math.max(0, r.d));
+        out += `
+          <text x="${padL - 10}" y="${y + 4}" fill="#eef1f6" font-size="11.5" text-anchor="end" font-family="Space Grotesk">${r.name}</text>
+          <rect x="${x0}" y="${y - rowH * 0.28}" width="${Math.max(1, x1 - x0)}" height="${rowH * 0.56}" rx="3" fill="${color}" />
+          <line x1="${xS(r.d - r.ci)}" y1="${y}" x2="${xS(r.d + r.ci)}" y2="${y}" stroke="#eef1f6" stroke-width="1.2" opacity="0.7" />
+          <line x1="${xS(r.d - r.ci)}" y1="${y - 4}" x2="${xS(r.d - r.ci)}" y2="${y + 4}" stroke="#eef1f6" stroke-width="1.2" opacity="0.7" />
+          <line x1="${xS(r.d + r.ci)}" y1="${y - 4}" x2="${xS(r.d + r.ci)}" y2="${y + 4}" stroke="#eef1f6" stroke-width="1.2" opacity="0.7" />
+          <text x="${W - padR + 8}" y="${y + 4}" fill="${significant ? '#ffad62' : '#98a2b3'}" font-size="10.5" font-family="JetBrains Mono">${r.d > 0 ? '+' : ''}${fmt(r.d, 2)}</text>`;
+      });
+      svg.innerHTML = out;
+    }
+    renderAblation();
+  </script>
+</body>
+</html>

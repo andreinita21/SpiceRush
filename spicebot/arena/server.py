@@ -166,6 +166,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path in ("/", "/index.html"):
                 self._send(200, (STATIC / "arena.html").read_bytes(), "text/html; charset=utf-8")
+            elif path in ("/ghid", "/ghid.html"):
+                self._send(200, (STATIC / "ghid.html").read_bytes(), "text/html; charset=utf-8")
             elif path == "/api/catalog":
                 self._json(ARENA.catalog())
             elif path == "/api/server":
