@@ -171,6 +171,38 @@ gamble early in the game. Leaders' net cost per delivered unit 19.0-19.3 (premiu
 Stefan 1 always +1 at 19.93, 4th); Diana 3 won while losing 62,925 on 139 requests that never got
 capacity.
 
+### Validation on confirm seeds (priority 3)
+
+**The module alone against `enhanced_v3`** (seed `supply-confirm2`, 6 games a cell, 500 ticks,
+`experiments/apex_auction/bench.py --a '{"kind":"spicebot","strategy":"enhanced_v3"}' --b '{"kind":"spicebot","strategy":"apex_predator","modules":["supply"]}'`,
+commit `532526b`; columns: games, mean rank A / B, paired rank difference, paired score ratio,
+games B better / A better, wins, top 3, customers, share of budget paid at the auction, stores):
+
+```
+A = {"kind": "spicebot", "strategy": "enhanced_v3"}
+B = {"kind": "spicebot", "strategy": "apex_predator", "modules": ["supply"]}
+seed supply-confirm2 ticks 500 
+cell                           n    rkA   rkB      rank B-A        score B/A  B/A better   win A/B   top3 A/B   cust A/B   paid A/B  stores
+arena20:sunday40:seq           6   3.17  2.50  -0.67 ± 0.41    +9.5% ±  5.2%    6/0     0%/  0%   67%/100%   390/ 390   78%/ 78%  2.00/2.00
+pricewar19:sunday40:seq        6   2.00  1.17  -0.83 ± 0.60   +10.1% ±  4.0%    6/0    33%/ 83%   83%/100%   483/ 483   71%/ 71%  2.00/2.00
+openai2:sunday40:seq           6   1.67  1.17  -0.50 ± 0.67   +10.2% ±  2.9%    6/0    67%/ 83%   83%/100%   431/ 431   83%/ 83%  2.00/2.00
+strong19:sunday40:seq          6   2.00  1.33  -0.67 ± 0.97   +15.7% ±  2.6%    6/0    67%/ 83%   83%/100%   512/ 512   81%/ 81%  2.00/2.00
+strong19:generated:seq         6   1.83  1.33  -0.50 ± 0.67    +9.0% ±  4.0%    6/0    50%/ 83%  100%/100%   514/ 514   76%/ 76%  2.00/2.00
+arena20:default:seq            6   5.83  5.67  -0.17 ± 0.60    +6.4% ±  6.6%    5/1    50%/ 33%   50%/ 50%   157/ 157   69%/ 69%  1.33/1.33
+arena20:practice13:seq         6   7.33  5.17  -2.17 ± 1.99   +15.6% ±  8.4%    6/0    17%/ 50%   17%/ 50%   408/ 408   85%/ 85%  2.00/2.00
+arena20:practice17:seq         6   8.50  6.33  -2.17 ± 1.55   +11.8% ±  5.3%    6/0     0%/ 17%   17%/ 17%   334/ 334   71%/ 71%  1.83/1.83
+real20:sunday40:seq            6   3.50  2.17  -1.33 ± 1.20    +9.4% ±  2.8%    6/0    17%/ 33%   33%/ 83%   433/ 433   73%/ 73%  2.00/2.00
+arena20:generated:par          6  11.33  9.17  -2.17 ± 0.94   +11.7% ±  4.4%    6/0     0%/  0%    0%/ 17%   292/ 292   79%/ 79%  2.00/2.00
+arena20:sunday40:par           6   3.50  2.33  -1.17 ± 1.06   +12.0% ±  3.1%    6/0    33%/ 33%   50%/ 67%   476/ 476   87%/ 87%  2.00/2.00
+strong19:default:par           6   4.17  3.00  -1.17 ± 1.38    +9.0% ±  5.5%    5/1    17%/ 17%   17%/ 50%   206/ 206   82%/ 82%  1.17/1.17
+all cells, 72 paired games: rank B-A -1.125 ± 0.331; score B/A-1 +10.87% ± 1.42%  (1337 s)
+```
+
+**+10.9% ± 1.4 of score, rank -1.13 ± 0.33, 70 of 72 games better**; every cell positive, 10 of 12
+cells 6/0; Sunday40, generated, Default, practice13 and practice17 maps, both auction types, and
+the clones of the real field (`real20`: +9.4% ± 2.8, rank -1.33). No rejected action, no agent
+error (the bench flags them; none).
+
 ### What failed or is unsure, risks, when to switch off
 
 * Failed: the first cut of `supply_saving_offer` with the queue hazard pooled over offers lost
