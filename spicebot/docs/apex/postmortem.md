@@ -8,7 +8,7 @@ twice: d076ea8 at the start (fast-forward), e5d892e (`enhanced_v4`) at 04:46 (me
 In short: the report proper is written (sections 1-2); seven runtime defects found and fixed with tests
 (3.1-3.3b): five seen in game 13's record or in this session's live games, two found in the code; the restart, second-game and decision-time
 questions answered live and in the simulator (3.4-3.6); the reference set played for `enhanced_v3`
-(complete) and `enhanced_v4` (A, C, D; B at 2,000 ms finishing); the game-13 outage replayed live on the
+and `enhanced_v4` (both complete); the game-13 outage replayed live on the
 new and the old runtime.
 
 Commands run from `spicebot/` with
@@ -54,7 +54,7 @@ are played from a snapshot of a commit, so that a restart in the middle of a gam
 | `postmortem-R2-apex-restart100` | the same, process killed at tick 100 | 09409b9 | done (3.4) |
 | `postmortem-V3A/V3D/V3B`, `-V3C2` | `enhanced_v3` reference set (V3C failed on my snapshot, rerun as V3C2) | 09409b9 | done (4.2) |
 | `postmortem-O1/O2` | game-13 outage, new and old runtime | 540a366 / d076ea8 | done (3.2) |
-| `postmortem-V4C/V4D/V4A/V4B` | `enhanced_v4`, the same reference set | 540a366 | running |
+| `postmortem-V4C/V4D/V4A/V4B` | `enhanced_v4`, the same reference set | 540a366 | done (4.2) |
 | `postmortem-B1-blackout-new` | `gpt62_blackout_v2` in focus: the 429 burst live, new runtime (old: game 13's journal) | 540a366 | queued last |
 
 **Next:** the `enhanced_v4` rows and B1 in 4.2 as they finish; message to the coordinator at 07:00.
@@ -500,6 +500,7 @@ uncertain writes, HTTP 429. "Valid": the replay agrees with the server and at mo
 | V4A | `enhanced_v4` | practice map SEQ, 500 ms, one process | 1 | 14 | 1,375,362 | all 0 | 160 | 33.6 | yes (1) |
 | V4A | | | 2 | 1 | 2,523,946 | all 0 | 102 | 33.6 | yes (0) |
 | V4A | | | 3 | 3 | 2,390,238 | all 0 | 121 | 33.6 | yes (1) |
+| V4B | `enhanced_v4` | practice map SEQ, 2,000 ms, 10 s rounds | 1 | 17 | 691,314 | all 0 | 150 | 21.4 | yes (0 late); one store only |
 | V4D | `enhanced_v4` | Default map SEQ, 500 ms | 1 | 2 | 1,062,364 | 3 rejected: tick-0 orders sized with stale cash (3.3b, runtime, fixed) | 177 | 30.6 | yes (1) |
 | V4C | `enhanced_v4` | generated map PAR, 500 ms, killed at tick 120 | 1 | 6 | 1,873,290 | all 0 | 193 | 28.1 | yes (1); restart: profit per tick 3,170 then 3,901 (1.23) |
 | R1 | `apex_predator` (d076ea8 runtime) | practice map SEQ, 500 ms, one process | 1 | 6 | 1,652,989 | 2 rejected, 1 uncertain (3.3) | 190 | 33.6 | yes (1) |
@@ -520,8 +521,7 @@ V3A and V4A: no counter higher in games 2-3 than in game 1. The `enhanced_v4` ru
   `enhanced_v3` and `enhanced_v4` are clean on the counters; so was the integrated `apex_predator` in R1
   game 2, R2, O1.
 * Strength: these are one to three games per cell, unpaired, against one field: ranks say nothing
-  reliable about which bot is stronger (`enhanced_v3` 5, 10, 7, 1, 1, 2; `enhanced_v4` 14, 1, 3, 2, 6 and
-  V4B below). The live set is a safety check; strength is measured in the simulator's paired duels.
+  reliable about which bot is stronger (`enhanced_v3` 5, 10, 7, 1, 1, 2; `enhanced_v4` 14, 1, 3, 2, 6, 17). The live set is a safety check; strength is measured in the simulator's paired duels.
 
 ## 5. What `gpt62_apex_v2` does better than `enhanced_v3` (simulator)
 
