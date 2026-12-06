@@ -227,6 +227,41 @@ With 13 batches our bot loses one or two to walls and buys in the next; we did n
 did not push our later bids up measurably. The wall costs the flooder most of its budget for one store.
 Default map (8 batches, scarce): queued (`dev4b_default_par_v3`).
 
+### C1. The zone attack: a rival next door that sells at cost (`hostile_dumper`, `hostile_predator`) — rank (c), confirmed
+
+Sunday40, sequential, whole games, 8 per arm, **confirm seed `redteam-confirm1`**, paired against the same
+games without the attacker; the plain control takes the same seat with no hostile move
+(`docs/apex/redteam_runs/confirm1_zone_sunday_seq_300_v3.txt`):
+
+    $PY -m arena.hostile_probe --base arena20 \
+        --hostile hostile_plain19,hostile_zone19,hostile_zone2_19,hostile_predator19 \
+        --map sunday40 --auction seq --ticks 300 --games 8 --workers 2 --seed redteam-confirm1
+
+| 300 ticks | our rank | our score, paired | worse / better | our rating t100 / t300 | our price / zone's | profit per customer | attacker's own place, score |
+|---|---|---|---|---|---|---|---|
+| arena20 | 3.50 ± 2.34 | 1,176,939 | | 3.36 / 4.02 | 38.7 / 38.1 | 2,874 | (`supply_baron` in that seat: 16.4, 434,598) |
+| plain control | +1.00 ± 1.17 | -3.0% ± 7.7% | 4 / 4 | 3.41 / 4.16 | 38.9 / 38.5 | 3,022 | 10.4, 863,811 |
+| 1 dumper | +2.38 ± 2.54 | **-14.0% ± 12.9%** | 5 / 3 | 3.14 / **2.53** | 37.7 / **34.5** | 2,513 | 16.4, 470,667 |
+| 2 dumpers | +1.50 ± 1.48 | **-7.6% ± 6.7%** | 6 / 2 | 3.26 / 3.11 | 38.3 / 36.0 | 2,732 | (one store in 1 of 8) |
+| predator | +2.25 ± 1.21 | **-10.6% ± 8.2%** | 7 / 1 | 3.22 / 3.53 | 38.2 / 36.5 | 2,792 | 15.5, 603,399 |
+
+The dev measurement (dev2a: two dumpers -8.3% ± 6.4%, predator -10.1% ± 4.7%) holds on the confirm seed.
+Mechanism: we keep our price (37.7-38.3) while the zone's sales-weighted price falls to 34.5-36.5, so the
+rating term `0.05 x (zoneAvg - price) / zoneAvg` is negative every tick and our rating, which rises to
+4.0 without the attacker, falls to 2.5 by tick 300 next to one dumper. The attackers lose nothing
+against the weak rival whose seat they take (the dumper places as `supply_baron` does; the predator better).
+
+**The decision that fails.** The shop's price rule (`AdaptiveAgent` pricing, inherited by `enhanced_v3`
+and `apex_predator`: `pricing_plan` and `pricing_exact_reading` are off by default) holds a price above a
+zone average that one seller at cost drags down, and pays for it in rating every tick; it neither follows
+(margin) nor recognises that the low price is a single seller's that cannot serve the whole zone.
+
+**Suggested fix (pricing module; the pricing agent is on it).** Read the zone average without the sellers
+at or below a plausible unit cost (the pricing report's exact reading gives a fully served one-zone rival's
+price); compare the rating loss per tick (at most 0.05 x the gap) with the margin lost by following; and
+where a dumper shares only one of our store's zones, weigh that zone's share of our customers. The
+fixtures below are frozen for that work.
+
 ### Fixtures for the pricing module: the dumper and the predator (frozen)
 
 The pricing agent tests its defence against these two. Their code has not changed since f82e0d8
