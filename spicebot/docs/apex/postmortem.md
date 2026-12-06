@@ -412,6 +412,69 @@ the restart at tick 100. In a field that bids at the final call, 5 of its 8 fina
 rival's higher bid landed first; the bot saw a high bid of 0 each time) and two more were outbid; it won
 round 12 (22,894). For the auction module, not the runtime.
 
+### 3.4b Why the restarted bot cancels young contracts (cause found; for the supply and pricing modules)
+
+**Cause.** Not the runtime, and not a missing field: the fresh object sees every contract with the same
+fields as the continuing one (`startTick`, `endTick`, `durationTicks`, `status` from the stream, mapped
+one to one into `ContractInfo`; the age is `tick - (end_tick - duration)`). What it lacks is the
+pricing layer's memory of sales, and without it the warm-up rule for the first supply of a game fires
+again in the middle of the game. The chain, in the code at f67af0c:
+
+1. A fresh object has `_demand = None` and `_memo = {}` (`adaptive.py:166-167`). At its first decision
+   `_learn_demand` builds a `DemandEstimator` with no observation: there is no memo of the previous tick
+   to read the sales against.
+2. `baseline.actions` sizes each store's demand with `self._price_plan(obs, store_id, pools, None, unit_cost)`.
+   In `AdaptiveAgent._price_plan` (`adaptive.py:880`), `stock is None and self._demand.observations == 0`
+   means "nothing has been sold yet": the demand is cut to `initial_supply_share` = 0.6 of the belief
+   (`config/defaults.toml:277`). The rule is meant for tick 0.
+3. With demand at 0.6 of what the running contracts were sized for, the pipeline exceeds it by about
+   two thirds, more than `oversupply_tolerance` (0.30), while the shelf holds more than `buffer_ticks`
+   (1) of sales: `too_much` holds, and the trim loop (`baseline.py:288-301`) cancels contracts, the
+   smallest and the queued ones first, down to `demand × (1 − reorder_tolerance)`, about 0.55 of the real
+   sales. Every extra cancellation in the study below comes from this one line (`baseline.py:301`).
+4. The estimator is not identified, so `_exploring()` is true and `_probe` moves the price: 32 → 40 in
+   R2, store 81 to 43 in S-C, 33 → 41 in the simulator; that costs a tick of sales.
+5. One tick later the memo of the first decision gives the estimator one point, the 0.6 rule no longer
+   applies, and the object orders again what it has just cancelled: R2 cancelled 3 young contracts
+   (22 units a tick) at tick 109 and ordered 37 + 8 units at ticks 110-111; S-C (f67af0c) cancelled 13
+   contracts at tick 130 (aged 15 to 48 ticks, 92 units a tick) and placed 7 orders for 149 units a tick
+   at tick 131.
+
+**Evidence** (simulator, `arena/apex_restart.py`: at tick 100 the focus seat is asked by the object that
+played so far and by a fresh one on the same observation; every cancellation is traced to the strategy
+line that made it). First the ablation, 3 games, practice map SEQUENTIAL, a fresh object given back one
+piece of the old object's memory at a time (`postmortem_wip/scripts/restart_ablation.py`; the attributes
+that differ between the two objects at the restart: `restart_diff.py`):
+
+| memory given back to the fresh object | cancellations at the restart tick, 3 games |
+|---|---|
+| nothing (a real restart) | 57 |
+| `_demand` (the estimator) | 4 |
+| `_memo` (last tick's price and stock: gives the estimator its first point) | 4 |
+| `_rival_price` | 57 |
+| the supply module's memory (`_supply_*`, `_queue_lost`) | 46 |
+| everything that differs | 4 |
+| (the continuing object itself) | 4 |
+
+The 4 that remain are `_retire` (`baseline.py:255`, the supply module's roll at the end of a contract),
+made by the continuing object too.
+
+RESTART_STUDY_PLACEHOLDER
+
+**What I suggest to the supply and pricing agents** (strategy code; I changed nothing there):
+
+* The "nothing sold yet" test should ask the game, not the object's memory: apply the 0.6 share only while
+  no contract of that store has delivered (no active contract, or `obs.tick` before the first delivery),
+  not whenever the estimator is empty. Equivalently: no oversupply trim while `_demand.observations == 0`
+  and `obs.tick > 0`. The fresh object then keeps the contracts it finds for one tick, learns one point
+  of sales, and decides as the old one would.
+* The probe at the first decision: the same test, so that a restart does not start price exploration
+  with a full shelf.
+* The runtime could instead save the strategy object (a pickle per tick, reloaded by a process that
+  starts in the same game) and carry over everything, the rival model and the auction memory included. A
+  larger change, with a risk of loading an object from another version of the code; not done, and I do
+  not recommend it for the contest: a restart is rare and costs a few thousand credits.
+
 ### 3.5 Same object for a second game (live: R1)
 
 R1, 2 games with one process (`--rounds 2 --keep`): game 2 started with its lobby seen, every counter zero,
@@ -512,6 +575,11 @@ uncertain writes, HTTP 429. "Valid": the replay agrees with the server and at mo
 | R1 | `apex_predator` (d076ea8 runtime) | practice map SEQ, 500 ms, one process | 1 | 6 | 1,652,989 | 2 rejected, 1 uncertain (3.3) | 190 | 33.6 | yes (1) |
 | R1 | | | 2 | 3 | 2,065,263 | all 0 | 107 | 33.6 | yes (0) |
 | R2 | `apex_predator` | practice map SEQ, 500 ms, restart at 100 | 1 | 16 | 716,777 | all 0 | 117 | 21.8 | yes (1); one store only (3.4) |
+| S-A | `apex_predator` f67af0c | practice map SEQ, 500 ms, one process | 1 | 3 | 2,096,751 | 1 missed deadline: a price at tick 18, on an overloaded server (4.4) | 212 | 39.3 | **no** (23 late ticks of 499, longest 1,037 ms) |
+| S-A | | | 2 | 1 | 2,110,399 | all 0 | 143 | 39.3 | yes (1) |
+| S-A | | | 3 | 3 | 2,315,430 | 1 late final bid (4.4) | 144 | 39.3 | yes (1) |
+| S-C | `apex_predator` f67af0c | generated map PAR, 500 ms, killed at tick 120 | 1 | 2 | 2,384,597 | 1 late final bid (first lot; see 4.4) | 159 | 85.9 | yes (1); restart: profit per tick 4,794 then 4,944 (1.03); 13 contracts cancelled at the back tick (3.4b) |
+| S-D | `apex_predator` f67af0c | Default map SEQ, 500 ms | 1 | 12 | 530,680 | all 0 | 98 | 36.7 | yes (3); one store only |
 
 V3A and V4A: no counter higher in games 2-3 than in game 1. The `enhanced_v4` runs used the runtime of
 `540a366` (before the fix of 3.3b, which is why V4D met it). The `enhanced_v3` runs used the runtime of `09409b9`
@@ -528,6 +596,46 @@ V3A and V4A: no counter higher in games 2-3 than in game 1. The `enhanced_v4` ru
   game 2, R2, O1.
 * Strength: these are one to three games per cell, unpaired, against one field: ranks say nothing
   reliable about which bot is stronger (`enhanced_v3` 5, 10, 7, 1, 1, 2; `enhanced_v4` 14, 1, 3, 2, 6, 17). The live set is a safety check; strength is measured in the simulator's paired duels.
+
+### 4.4 Smoke test of the integrated `apex_predator` at f67af0c (sets A, C, D)
+
+Played from a `git archive` of f67af0c (supply on, parallel planner on), field `arena20`, 500 ms ticks,
+06:48-07:18, with one simulator worker of mine running alongside (the restart study of 3.4b) and the other
+agents' load. Five games. Every counter, focus processes only (`postmortem_wip/scripts/smoke_counters.py`):
+
+| | S-A (3 games, one process) | S-C (killed at 120: before / after) | S-D |
+|---|---|---|---|
+| exceptions in the strategy (`agent_errors`), fallbacks to the baseline | 0, 0 | 0, 0 / 0, 0 | 0, 0 |
+| Tracebacks, non-JSON lines on stderr | 0 | 0 / 0 | 0 |
+| rejected actions | 0 | 0 / 0 | 0 |
+| HTTP 400 that are not `BID_TOO_LOW` | 3: the game-length probe (`durationTicks` 100001), by design | 1 (probe) / 1 (probe) | 1 (probe) |
+| HTTP 429, budget throttling, breaker opened | 0, 0, 0 | 0 | 0 |
+| missed deadlines | 1 (game 1, below) | 0 | 0 |
+| late answers, ticks unseen, uncertain writes | 0, 0, 0 | 0 | 0 |
+| orders withheld (unseen orders; stale contracts) | 1 (3 orders, tick 18 of game 1); 0 | 0; 0 | 0; 0 |
+| final bids: accepted / `BID_TOO_LOW` / no answer | 10 / 18 / 1 | 3 / 4 / 1 | 4 / 9 / 0 |
+| decisions, longest decision | 1,589, 39.3 ms | 120 + 370, 85.9 ms (the restarted process) | 513, 36.7 ms |
+| answer time p99 (tick event to answer) | 212, 143, 144 ms | 159 ms | 98 ms |
+| contracts signed, most live at once | 404 / 417 / 467, 55 | 343, 42 | 102, 12 |
+| process CPU, memory | 36 s, 45 MB | 7 s, 54 MB (restarted) | 8 s, 45 MB |
+| rank, score | 3 (2,096,751), 1 (2,110,399), 3 (2,315,430) | 2 (2,384,597) | 12 (530,680), one store |
+
+No exception from `apex_predator`, no fallback, no refused order. What is not zero:
+
+* **S-A game 1, tick 18: one price missed the tick deadline**, and the 3 orders of that tick were withheld
+  because the contracts event that would show the previous tick's orders had not arrived (the guard of 3.3,
+  as designed). The server was late on 23 of the game's 499 ticks (longest 1,037 ms): an overloaded machine;
+  the harness marks the game invalid. The price was sent again at the next tick.
+* **One final bid without an answer in S-A game 3 and one in S-C** (the first lot of the game): the request
+  left at the planned moment (p95 of the measured bid latency + 60 ms before the end), and the server took
+  longer than that to answer during the final-call burst of 20 bots: in S-C the server's own log shows
+  `BID_TOO_LOW` after 154 ms, 15 ms after the client's deadline. In both rounds a rival's bid far above ours
+  had already landed (31,500 against our 29,591; 74,000 against 43,896), so nothing was lost. In the smoke
+  set 2 of 50 final bids had no answer (`apex_predator` places no early bid); across this session's live
+  runs, every answered bid took at most 77 ms. A residual timing risk of sniping, not a defect; the only knob is `auction.snipe_margin_ms`
+  (60), which trades it against showing the bid to rivals earlier. I left it.
+* **S-C: the restart cancelled 13 contracts** at the first tick of the new process and ordered 149 units a
+  tick again one tick later: 3.4b.
 
 ## 5. What `gpt62_apex_v2` does better than `enhanced_v3` (simulator)
 
