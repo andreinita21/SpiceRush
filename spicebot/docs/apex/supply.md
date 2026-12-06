@@ -23,6 +23,19 @@ it was at the pause). Intervals are 95%.
 (at the natural cash the module is +4.8% ± 1.9 over `enhanced_v3`; the module at 5,000 scores more
 than `enhanced_v3` at its natural cash in all three cells.)
 
+`enhanced_v4` (coordinator's request; same seed, games and levels, `{"kind":"spicebot","strategy":"enhanced_v4"}`).
+Its auction differs, so its stores are not ours: 439 customers and a natural cash of 32,436 on
+average, against 407 and 22,542 for `enhanced_v3` and the module. Its curve against its own
+natural cash: 5,000 **-8.0% ± 2.0**, 8,000 -9.1% ± 3.2, 15,000 -4.6% ± 2.4, 25,000 -2.1% ± 2.0,
+40,000 -0.6% ± 2.6, 60,000 +3.2% ± 1.6. Worth of a credit (wide segments, final / tick 200):
+5-15k 8.2 ± 4.2 / 6.4 ± 1.9, 15-40k 3.4 ± 2.2 / 3.0 ± 1.2, 25-60k 3.5 ± 1.2 / 2.4 ± 0.8.
+Start-up at 5,000, score gained per tick in ticks 1-30 / 31-60: `enhanced_v4` 1,708 / 2,849
+(3.9 per customer in ticks 1-30), the module 1,881 / 3,062 (4.6), `enhanced_v3` 1,358 / 2,740
+(3.3); at 8,000: 1,738 / 2,648, 2,178 / 3,120, 1,519 / 2,701. So in the simulator the module's
+start-up from little cash is faster than `growth_start`'s, and cash beyond 25,000 is worth its face
+value to the module but still 2-3.5 a credit to `enhanced_v4`. (Scores of different arms at the
+same cash are not compared here: different stores.)
+
 **Worth of one credit of cash after the auction**, in score per credit (1.00 = face value only).
 Final score is what counts but a game's final score moves by ±5% whenever anything changes, so the
 segment slopes at the end are wide; the score at tick 200 carries the same start-up effect with far
