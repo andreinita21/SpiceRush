@@ -1013,6 +1013,13 @@ probe (`arena.apex_pricing_probe --a enhanced_v3 --b enhanced_v4 --cell investor
   `obs.params`; under a hidden rating scale the exact reading solves the wrong equation, and there is
   no check that the readings fit (sec. 6).
 
+* **The shipped defaults (`pricing_defend` on)**: decision time of the module (`apex_timing --spec
+  '{"kind":"spicebot","strategy":"apex_predator","modules":["pricing"]}' --games 2 --seed pricing-timing`):
+  mean 6.39 / 6.57 ms against v3's 6.15 / 6.96 on the same games (the defence is a dictionary lookup
+  and a product; p99 16.0 / 13.2 against 9.5 / 20.7, measured while the unit suite ran beside it, so the
+  tails are the machine's). Series next to two dumpers (`apex_series --a <defaults> --b <defaults>
+  --keep b --series 1 --rounds 3 --cells hostile_zone2_real20:sunday40:seq`): all games identical
+  between the kept and the fresh object.
 * **Switches off = `enhanced_v3`** (`--a enhanced_v3 --b '{"kind":"spicebot","strategy":"apex_predator",
   "modules":["pricing"]}' --cells arena20:sunday40:seq,pricewar19:default:seq --games 2 --seed
   pricing-off`, the shipped defaults): +0.00 in every game, rank and score.
