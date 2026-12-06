@@ -36,6 +36,7 @@ the DNQ path with 32 auctions on `redteam-confirm3`; whole games on Default with
 | A2 | (a) one store, (b) exploiter | `hostile_closer`: tops every bid for our second store | one store 1/24 -> 8/24 with 3 closers, customers -130 ± 55; whole games: one closer **-16.2% ± 15.5%** (rank +4.5), three **-24.9% ± 18.5%** (rank +6.0); a closer gains +402k over the seat it takes | **confirm2** | same as A1, plus bids that are a function of public data | auction |
 | A3 | (a) DNQ / one store, exploiter | deniers take our rounds by one credit; copies of our bot tie our at-risk bid, which keeps a reserve | Default sequential, 2 deniers: one store 19/32 -> 30/32, customers **-51 ± 19**; members hold more customers than we do; DNQ 1 in 48 per arm (2%, 0.4-11%); Default ZONE_PARALLEL: DNQ 1/12 with 4 deniers (customers -59 ± 36), 1/12 with 2 closers | **confirm3** (DNQ: dev4 only) | bids that are a function of public data; `AdaptiveAgent._first_store_bid` (reserve, `at_the_top` timing); no tie spread in v2/v3 | auction |
 | C1 | (c) griefer | a rival next door selling at cost | two dumpers **-15.7% ± 6.7%** at 500 ticks, -7.6% ± 6.7% at 300; one dumper -14.0% ± 12.9% (300); predator -10.6% ± 8.2% (300), -4.0% ± 10.2% (500) | **confirm1** | `AdaptiveAgent._best_for_rating`, `_learn_rival_prices` | pricing |
+| V4 | (a) one store | `enhanced_v4` (not our base) loses its second store with no attacker | one store 3/6 with no attacker, 6/6 with 3 closers; rank 10.2 / 14.5 | dev7 only | `shade_to_market` in `strategy/enhanced_v4.py` | (team's v4) |
 | A4 | (a) searched, negative | walls of bids in ZONE_PARALLEL | Sunday40: one store 3/16 with one flooder, customers -17 ± 84; Default: +2 ± 39 (one), -24 ± 37 (four): no effect measured, no DNQ | dev4 | `_choose_in_batch` never bids under a bid in view | parallel |
 
 ### A1. One store: the last-slot gamble (auction, sequential) — rank (a)
@@ -323,6 +324,32 @@ at or below a plausible unit cost (the pricing report's exact reading gives a fu
 price); compare the rating loss per tick (at most 0.05 x the gap) with the margin lost by following; and
 where a dumper shares only one of our store's zones, weigh that zone's share of our customers. The
 fixtures below are frozen for that work.
+
+### V4. `enhanced_v4` attacked (coordinator, 04:45): it loses its second store with no attacker at all
+
+Sunday40, sequential, whole games, 300 ticks, 6 per arm, dev seed `redteam-dev7`, the attackers' model
+pointed at v4 (`REDTEAM_SHADOW=enhanced_v4`; `dev7_v4_sunday_seq_300.txt`):
+
+    REDTEAM_SHADOW=enhanced_v4 $PY -m arena.hostile_probe --focus '{"kind":"spicebot","strategy":"enhanced_v4"}' \
+        --base arena20 --hostile hostile_auction19,hostile_raid19,hostile_zone2_19,hostile_closer3_19 \
+        --map sunday40 --auction seq --ticks 300 --games 6 --workers 2 --seed redteam-dev7
+
+| line-up | v4's rank | v4's score, paired | worse / better | v4 ends with one store |
+|---|---|---|---|---|
+| arena20 (no attacker) | 10.17 ± 5.22 | 775,589 | | **3/6** |
+| sniper | identical games | 0 | 0 / 0 | 3/6 |
+| raider | identical games | 0 | 0 / 0 | 3/6 |
+| 2 dumpers | -0.67 ± 6.91 | +35.1% ± 73.5% | 4 / 2 | 3/6 |
+| 3 closers | +4.33 ± 5.05 | +5.1% ± 46.4% | 3 / 3 | **6/6** (rank 14.50 ± 1.94) |
+
+With no attacker v4 bought its stores in rounds 29-38, lost 7-13 of its 9-14 bids, and held 1.50 stores and
+253 customers for 52,053 on average; each one-store game ended 16th. Its shop cancelled 39.5 queued
+contracts a game and lost 94,330 on them (v3 in the same field: 4-7 and 8-20 thousand). The sniper and the
+raider do nothing because v4's shaded bids are below what their own copy of v3 bids anyway. Reading
+(6 dev games, not confirmed): `shade_to_market` bids "what this auction says the store takes"; in a field
+whose rivals bid at the final call above the bid in view (our arena) the shaded bid loses, and the last
+slot ends empty. This is A1 made worse, before any attacker. The queued-cancel loss deserves its own look
+(`growth_start`, `evidence_premium = 2`). Not tested: v4 in the real-field cells, where the team measured it.
 
 ### What did not work (attacks that do not hurt `enhanced_v3`, as measured)
 
