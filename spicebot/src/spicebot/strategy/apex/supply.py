@@ -34,6 +34,10 @@ of an unused tick that a cancellation gives back (0.8 with the documented 20% pe
   pieces of about ``supply_piece_units`` (``supply_split_orders``): what fits gets in.
 * Units bought dear may get a request that waits in the queue of a full cheaper supplier
   (``supply_standing_orders``); it is not counted as supply until it has capacity.
+* When cash cannot buy every store's shortfall, each store's orders get the share of the budget
+  that its shortfall is of the total (``supply_fair_split``): all stores then clear at about the
+  same price, where the next unit earns as much in each. The base hands the budget to the stores
+  in turn and leaves the last ones empty (``enhanced_v4``'s ``growth_start`` shares it the same way).
 * Short of capital, the contract length that earns most per tick is the one whose steady regime
   the capital can carry: ``q = K / (price x tied(D))`` units, each earning the price that clears
   ``q`` less ``price x overhead(D)`` (``supply_growth_duration``). The base values every unit at

@@ -48,7 +48,7 @@ down to 5,000 costs the module 1.9% of score (about 45,000 credits in these cell
 2,500-3,000 in ticks 31-60 from 5,000-11,000 with 430-520 customers): module 2,644 / 3,388 at
 5,000, 2,876 / 3,380 at 8,000, 3,048 / 3,494 at 15,000 (407 customers); module at the pause
 1,881 / 3,062 at 5,000; `enhanced_v3` 1,358 / 2,740, 1,519 / 2,701, 1,919 / 3,104. No tick ended
-with under 500 in cash in any of the 72 module games. In an ideal one-store model
+with under 500 in cash in any of the 84 module games. In an ideal one-store model
 (`experiments/apex_supply/startup.py`: no rivals, no queues, 420 customers) the best policy loses
 about 1.5% of a 2M score going from 60,000 to 5,000: the module's 1.9% from about 22,500 is near
 what the rules allow.
@@ -60,41 +60,18 @@ natural cash: 5,000 **-8.0% ± 2.0**, 8,000 -9.1% ± 3.2, 15,000 -4.6% ± 2.4, 2
 40,000 -0.6% ± 2.6, 60,000 +3.2% ± 1.6. Worth of a credit (wide segments, final / tick 200):
 5-15k 8.2 ± 4.2 / 6.4 ± 1.9, 15-40k 3.4 ± 2.2 / 3.0 ± 1.2, 25-60k 3.5 ± 1.2 / 2.4 ± 0.8.
 Start-up at 5,000, score gained per tick in ticks 1-30 / 31-60: `enhanced_v4` 1,708 / 2,849
-(3.9 per customer in ticks 1-30), the module 1,881 / 3,062 (4.6), `enhanced_v3` 1,358 / 2,740
-(3.3); at 8,000: 1,738 / 2,648, 2,178 / 3,120, 1,519 / 2,701. So in the simulator the module's
-start-up from little cash is faster than `growth_start`'s, and cash beyond 25,000 is worth its face
-value to the module but still 2-3.5 a credit to `enhanced_v4`. (Scores of different arms at the
-same cash are not compared here: different stores.)
-
-**Worth of one credit of cash after the auction**, in score per credit (1.00 = face value only).
-Final score is what counts but a game's final score moves by ±5% whenever anything changes, so the
-segment slopes at the end are wide; the score at tick 200 carries the same start-up effect with far
-less noise and is the number to plan with. Wide segments in brackets.
-
-| at | 5k (5k-8k) | 8k (8k-15k) | 15k (15k-25k) | 25k (25k-40k) | 40k (40k-60k) | wide: 5-15k / 15-40k / 25-60k |
-|---|---|---|---|---|---|---|
-| module, score at tick 200 | 7.8 ± 5.3 | 4.6 ± 2.3 | 1.8 ± 1.6 | 0.6 ± 1.8 | 0.8 ± 0.8 | 5.5 ± 1.9 / 1.1 ± 0.9 / 0.7 ± 0.9 |
-| module, final score | 11.5 ± 9.3 | 0.3 ± 5.6 | 7.1 ± 4.1 | -1.8 ± 3.5 | 0.9 ± 1.8 | 3.6 ± 4.8 / 1.8 ± 2.0 / -0.2 ± 1.4 |
-| `enhanced_v3`, score at tick 200 | 5.3 ± 6.0 | 9.0 ± 1.8 | 3.7 ± 1.7 | 1.7 ± 1.4 | 1.0 ± 0.8 | 7.9 ± 2.3 / 2.5 ± 0.4 / 1.3 ± 0.5 |
-| `enhanced_v3`, final score | 0.2 ± 14.4 | 11.6 ± 3.1 | 7.3 ± 5.1 | 1.2 ± 3.3 | 1.3 ± 2.5 | 8.2 ± 4.7 / 3.6 ± 2.0 / 1.2 ± 1.3 |
-
-Reading for the auction: with the supply module a credit is worth about 4 to 8 below 15,000, about
-1 to 2 between 15,000 and 25,000 and its face value above 25,000; with `enhanced_v3` a credit is
-worth 8 to 12 below 15,000 and 2 to 4 up to 40,000. Going from the natural cash (about 22,500) down
-to 5,000 costs the module 2.4% of score (about 50,000 credits in these cells, of which 17,500 is
-the cash itself), `enhanced_v3` 6.3%. Lower than 5,000 was not measured.
-
-**Start-up speed** (score gained per tick; the real leaders made 1,350-2,040 in ticks 1-30 and
-2,500-3,000 in ticks 31-60 from 5,000-11,000): module 1,881 / 3,062 at 5,000, 2,178 / 3,120 at
-8,000, 2,588 / 3,296 at 15,000; `enhanced_v3` 1,358 / 2,740, 1,519 / 2,701, 1,919 / 3,104. Ticks
-ending with under 500 in cash: one tick in one of 12 games at 5,000 (module), none otherwise.
-In an ideal one-store model (`experiments/apex_supply/startup.py`: no rivals, no queues, 420
-customers) the best policy loses about 1.5% of a 2M score going from 60,000 to 5,000: that is
-roughly what the rules allow, and the module's 2.4% from about 22,500 is near it.
+(3.9 per customer in ticks 1-30), the module 2,644 / 3,388 (6.5; at the pause 1,881 / 3,062, 4.6),
+`enhanced_v3` 1,358 / 2,740 (3.3); at 8,000: `enhanced_v4` 1,738 / 2,648, the module 2,876 / 3,380,
+`enhanced_v3` 1,519 / 2,701. So in the simulator the module's start-up from little cash is faster
+than `growth_start`'s, and cash beyond 25,000 is worth its face value to the module but still 2-3.5
+a credit to `enhanced_v4`. (Scores of different arms at the same cash are not compared: different
+stores.)
 
 How to reproduce:
 `cd spicebot; PYTHONPATH=src python experiments/apex_supply/cashcurve.py --arm v3='{"kind":"spicebot","strategy":"enhanced_v3"}' --arm supply='{"kind":"spicebot","strategy":"apex_predator","modules":["supply"]}' --cells arena20:sunday40:seq,strong19:generated:seq,openai2:sunday40:seq --levels natural,5000,8000,15000,25000,40000,60000 --games 4 --seed supply-confirm-cash1 --workers 3 --cache DIR`
-(per cell), then `experiments/apex_supply/cashpool.py` for the pooled lines. The fixture is
+(the new defaults with `CASH_TAG=n2` in the environment so that their cache entries differ from the
+module at the pause; `--arm v4='{"kind":"spicebot","strategy":"enhanced_v4"}'` for `enhanced_v4`),
+then `experiments/apex_supply/cashpool.py cache=DIR arms=...` for the pooled lines. The fixture is
 `--cash-after X` of `arena/supply_probe.py` (also usable alone: `python -m arena.supply_probe --spec ... --cash-after 5000`).
 
 ### Done in this round
