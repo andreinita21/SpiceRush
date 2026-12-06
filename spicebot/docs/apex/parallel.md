@@ -77,10 +77,29 @@ Shell for every command below:
   7.17, opus-panther 5.00, opus-gamma 8.17, kelly_bidder 6.17). `cash0.py` with the supply module:
   a credit is worth 18 / 8 / 3 / 3 in the bands 2-6k / 6-12k / 12-20k / 20-35k.
 
-**Defaults now**: `parallel_plan = true`, `parallel_spare_stores = 1.25` (new), `parallel_capital_worth
-= 0` (new, off), `parallel_capital_ticks = 2.0` (new); the others as at the pause.
+**Defaults now** (`2778bf3`): `parallel_plan = true`, `parallel_spare_stores = 1.25` (new),
+`parallel_capital_ticks = 2.2`, `parallel_capital_worth = 9.0`, `parallel_cash_floor = 0.05` (new: the
+supply agent's cash curve, W6, set at the coordinator's request at 06:30; **only 9 paired games measure
+it: +3.9% +- 6.7%, no effect measured**); the others as at the pause. Every W1-W4g number above was measured with
+`parallel_capital_worth = 0` and no floor.
+
+**Unit suite** (worktree at `4aa7efc` before the last merge, 06:25): 1,916 passed, 1 failed, not
+mine: `test_apex_pricing.py::test_with_the_plan_off_every_decision_is_the_one_of_enhanced_v3` compares
+`apex(pricing_plan=False)` with `enhanced_v3` while the supply module is on by default (contract price
+20 against 21): it must switch the other modules off (brief, 2b). The known opus test was deselected.
+`tests/unit/test_apex_parallel.py` (23 tests), `test_apex_predator.py`, `test_hardcoding_audit.py`
+pass at `2778bf3`; `ruff check src arena`: the 6 known findings of the team's merge, none ours.
+
+**Red team (W7)**: with four deniers or two closers on Default ZONE_PARALLEL the integrated defaults
+end without a store in 1 of 12 auctions each (seed `redteam-dev4`), exactly as `enhanced_v3`: the
+planner stands aside there and the store-less calls are the adaptive protections'. Not fixed.
 
 **Next**
+
+* DNQ on Default par (W7): the at-risk path of zone-parallel auctions (all the cash sent as the lot
+  opens once a DNQ is possible; start the at-risk logic before the last lot on scarce maps; a
+  team-name tie spread); then `hostile_coalition19` and `hostile_closer2_19` on `default:par` with
+  more seeds until DNQ is 0.
 
 * More games on generated maps in fields without a copy of `enhanced_v3` (the only place where the
   module both acts and is not flattered): openai2, strong19, pricewar19, investors19, realistic
@@ -335,6 +354,52 @@ All five are 40-store maps (practice20 too): the module stands aside and every g
 game of `enhanced_v3` (same scores to the credit). Mean place v3 / v4: real20 11.5 / 11.0, real13
 4.5 / 2.0, real17 6.5 / 6.5, real20b 9.0 / 4.0, realg20 7.5 / 10.5. No DNQ. (The clones never played
 this format and their late lots are softer than the real ones: one more field, not ground truth.)
+
+### W6. The worth of cash from the supply module's curve (06:30, at the coordinator's request)
+
+The supply agent measured, with the supply module on (confirm seed, same stores, cash set after the
+auction), a kept credit worth 6-9 at 5k, about 4 at 8k, about 2 at 15k and face value from 25k up.
+In the terms of the setting (marginal worth = `parallel_cash_value` + `parallel_capital_worth` x m^2,
+m = share of the need still missing): `parallel_capital_ticks` = 2.2 makes the need 25,200 for two
+stores on a 20-team generated map (11,476 per store at 2.0, W4e), and `parallel_capital_worth` = 9
+gives 6.8 at 5k, 5.2 at 8k, 2.5 at 15k and 1.0 from 25k. My own `cash0.py` (W4e: 18 / 8 / 3 / 3 in the
+bands 2-6k / 6-12k / 12-20k / 20-35k) agrees within its intervals. `parallel_cash_floor` = 0.05: no bid
+of the plan leaves less than 5,000 (credits under it are not measured; the seed money alone keeps 3,000
+per store). W2 found no effect of the premium on the score at 10 or 40 with `enhanced_v3`'s shop; the
+measurement with supply on:
+
+    $PY -m experiments.apex_parallel.arms --arm cap='{"kind":"spicebot","strategy":"apex_predator"}' \
+        --arm nocap='{... "set":{"parallel_capital_worth":0.0,"parallel_cash_floor":0.0}}' \
+        --cells openai2:generated:par,strong19:generated:par,pricewar19:generated:par --games 3 --seed parallel-confirm2
+
+Integrated defaults with the curve against the same without it, 9 paired games: **+3.9% +- 6.7%**, rank
+-0.11 +- 0.51, 1 better / 1 worse (openai2 -0.3%, strong19 +11.1% +- 19.6% with 553 customers against
+482, pricewar19 +0.8%); paid 80% against 81%; no DNQ. No effect measured: the curve rarely changes a
+bid, because what the plan expects from customers dwarfs the cash premium. It is on because the
+coordinator asked for it and nothing measured says it hurts; nine games cannot say it helps.
+
+### W7. The red team's DNQ on Default ZONE_PARALLEL (06:36)
+
+    cd <snapshot of 2778bf3>/spicebot; REDTEAM_SHADOW=apex_predator $PY -m arena.hostile_probe --auction-only \
+        --focus '{"kind":"spicebot","strategy":"apex_predator"}' --base arena20 \
+        --hostile hostile_coalition19,hostile_closer2_19 --map default --auction par --games 12 --workers 2 --seed redteam-dev4
+
+| line-up | DNQ | one store | customers | paid |
+|---|---|---|---|---|
+| arena20 | 0/12 | 12/12 | 148 +- 27 | 68,058 |
+| four deniers (`hostile_coalition19`) | **1/12** | 11/12 | 89 +- 16 (paired -59 +- 36) | 84,566 |
+| two closers (`hostile_closer2_19`) | **1/12** | 9/12 | 121 +- 41 (paired -26 +- 44) | 60,978 |
+
+**The integrated defaults reproduce the red team's DNQ exactly** (same seed, same rates as its
+`enhanced_v3` run). On Default the planner stands aside (`parallel_spare_stores`; 0.6 stores per slot)
+and every store-less call is "first store at risk" anyway, so these bids are the adaptive
+protections' (`AdaptiveAgent._first_store_bid` and the parallel path of `AdaptiveAgent._choose_bid`),
+the same code in both auction formats. NOT FIXED: the candidates (a team-name tie spread; all the cash,
+sent as the lot opens, once a DNQ is possible; the at-risk logic started before the last lot on scarce
+maps) change the protections every module relies on and need their own validation; the at-risk path
+of zone-parallel auctions is the next item of this module. The red team found no effect of walls of
+bids (`hostile_flooder`) on this planner (Default par, `redteam-dev8`: four flooders +35 +- 35
+customers, one flooder -13 +- 41; `docs/apex/redteam.md`, A4).
 
 ### W5. Risks, when to switch it off, open questions
 

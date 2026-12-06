@@ -1,0 +1,19 @@
+default, par, 300 tick-uri, sămânța redteam-dev4, 12 jocuri, focus {"kind": "spicebot", "strategy": "apex_predator"}, doar licitația
+
+arena20                  n= 12 DNQ   0 ( 0.0% [0.0, 24.3])  one store  12 (100.0% [75.7, 100.0])  customers   148 ±  27  paid  68058
+    one-store games: 0.0 stores closed unbid while the focus held one (potential 0 customers each); focus bids lost with one store 3.9
+    bids refused by the auction (same-slice races included): Focus 7.17/auction
+hostile_coalition19      n= 12 DNQ   1 ( 8.3% [1.5, 35.4])  one store  11 (91.7% [64.6, 98.5])  customers    89 ±  16  paid  84566  paired customers -59 ± 36, stores fewer/more 1/0
+    one-store games: 0.0 stores closed unbid while the focus held one (potential 0 customers each); focus bids lost with one store 1.0
+    hostile_denier #1      stores 1.42 customers   159 paid  66513 cash  33487 answered 0.8 topped 19.0
+    hostile_denier #2      stores 0.83 customers   113 paid  70427 cash  29573 answered 0.2 topped 4.3
+    hostile_denier #3      stores 0.92 customers   116 paid  78452 cash  21548 met 0.2 topped 1.3
+    hostile_denier #4      stores 0.75 customers    77 paid  72342 cash  27658 answered 0.1 topped 0.4
+    bids refused by the auction (same-slice races included): Focus 17.08/auction, hostile_denier #1 2.08/auction, hostile_denier #2 1.58/auction, hostile_denier #3 0.83/auction, hostile_denier #4 2.17/auction
+hostile_closer2_19       n= 12 DNQ   1 ( 8.3% [1.5, 35.4])  one store   9 (75.0% [46.8, 91.1])  customers   121 ±  41  paid  60978  paired customers -26 ± 44, stores fewer/more 1/2
+    one-store games: 0.0 stores closed unbid while the focus held one (potential 0 customers each); focus bids lost with one store 3.1
+    hostile_closer #1      stores 0.92 customers    93 paid  83138 cash  16862 free_store_bids 0.3 topped 1.2
+    hostile_closer #2      stores 0.92 customers    93 paid  74560 cash  25440 free_store_bids 0.4 topped 0.2
+    bids refused by the auction (same-slice races included): Focus 7.42/auction, hostile_closer #1 2.83/auction, hostile_closer #2 2.42/auction
+(109 s)
+detalii: /tmp/claude-1000/s/884759033213/scratchpad/parallel/snap-2778bf3/spicebot/var/arena/redteam/probe-20261206-063618.json

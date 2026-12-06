@@ -1,0 +1,6 @@
+openai2:generated:par          cap        n 3 rank  4.00 score    2139135 cust  315 paid 0.70 stores 2.00 DNQ 0
+openai2:generated:par          nocap      n 3 rank  3.67 score    2146690 cust  315 paid 0.71 stores 2.00 DNQ 0
+strong19:generated:par         cap        n 3 rank  2.33 score    2957156 cust  553 paid 0.91 stores 2.00 DNQ 0
+strong19:generated:par         nocap      n 3 rank  3.00 score    2640016 cust  482 paid 0.91 stores 2.00 DNQ 0
+pricewar19:generated:par       cap        n 3 rank  2.67 score    2948578 cust  546 paid 0.78 stores 2.00 DNQ 0
+pricewar19:generated:par       nocap      n 3 rank  2.67 score    2926309 cust  546 paid 0.79 stores 2.00 DNQ 0
