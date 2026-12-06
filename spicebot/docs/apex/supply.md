@@ -1,6 +1,6 @@
 # apex_predator, module `supply`
 
-## STATUS (6 December 2026, second round; updated at every commit)
+## STATUS (6 December 2026, 06:15, second round; updated at every commit)
 
 ### Cash after the auction: what a credit is worth to the shop (priority 1)
 
@@ -214,6 +214,27 @@ cells 6/0; Sunday40, generated, Default, practice13 and practice17 maps, both au
 the clones of the real field (`real20`: +9.4% ± 2.8, rank -1.33). No rejected action, no agent
 error (the bench flags them; none).
 
+**The five real-field cells** (coordinator's request after merge 5352791: clones whose shop buys
+like the real teams, 18.97-20.63 a unit, 67-100% from the cheapest suppliers, rolled contracts;
+the module alone against `enhanced_v3`, `--cells real`, 6 games, seed `supply-confirm4`, merged
+tree `d8372c0` with the module of `532526b`):
+
+```
+A = {"kind": "spicebot", "strategy": "enhanced_v3"}
+B = {"kind": "spicebot", "strategy": "apex_predator", "modules": ["supply"]}
+seed supply-confirm4 ticks 500 
+cell                           n    rkA   rkB      rank B-A        score B/A  B/A better   win A/B   top3 A/B   cust A/B   paid A/B  stores
+real20:sunday40:seq            6   5.17  2.67  -2.50 ± 0.98   +16.1% ±  3.4%    6/0     0%/ 50%   33%/ 67%   468/ 468   78%/ 78%  2.00/2.00
+real13:practice13:seq          6   3.17  1.67  -1.50 ± 0.98   +19.6% ±  7.5%    6/0    33%/ 67%   50%/100%   535/ 535   85%/ 85%  2.00/2.00
+real17:practice17:seq          6   6.17  3.17  -3.00 ± 1.34   +13.7% ±  2.2%    6/0     0%/ 17%    0%/ 67%   514/ 514   76%/ 76%  2.00/2.00
+real20b:sunday40:seq           6   5.50  3.67  -1.83 ± 1.28   +18.1% ±  3.7%    6/0     0%/ 33%   33%/ 67%   481/ 481   80%/ 80%  2.00/2.00
+realg20:practice20:seq         6   6.67  4.17  -2.50 ± 0.98   +15.8% ±  3.5%    6/0     0%/ 17%   17%/ 50%   424/ 424   81%/ 81%  2.00/2.00
+all cells, 30 paired games: rank B-A -2.267 ± 0.505; score B/A-1 +16.65% ± 1.99%  (209 s)
+```
+
+**+16.7% ± 2.0, rank -2.27 ± 0.51, 30 of 30 games better**: the largest gains of all the cells,
+where the competition for the cheap suppliers is the real field's.
+
 **What supply adds inside the whole bot** (same seed, A = `{"kind":"spicebot","strategy":"apex_predator","modules":["pricing","auction","parallel"]}`,
 B = `{"kind":"spicebot","strategy":"apex_predator"}` with the defaults of this branch at `532526b`):
 
@@ -301,19 +322,19 @@ under 150 ms.
 * Every behaviour falls back to the `enhanced_v3` decision on any exception (`_supply_errors`; 0 in
   the 336 games of the cash curves, with no rejected action and no agent error).
 
-### In progress / next (05:00)
+### In progress / next (06:15)
 
-Running, one after the other, 3 workers, from a snapshot of commit `532526b`:
-1. cash curve of `enhanced_v4` (same seed, games and levels as the table above);
-2. cash curve of the module with the new defaults (`CASH_TAG=n2`);
-3. validation on confirm seeds: the module alone against `enhanced_v3` on 12 cells (Sunday40,
-   generated, Default, practice13, practice17, real20; SEQUENTIAL and ZONE_PARALLEL; 6 games,
-   `supply-confirm2`); the whole bot against `"modules":["pricing","auction","parallel"]` on 6
-   cells; the scenarios `@pen50 @pen0 @dur05 @dur25 @short @long @cash50 @suppliers4` (3 games,
-   `supply-confirm3`); `apex_series` kept against fresh; `apex_timing`.
+Running: the whole unit suite and `ruff check src arena` on the merged tree (`d8372c0`).
 
-Not done: `supply_share_factor` not varied; copies (`apexcopies5`) not run; `enhanced_v4`'s length
-rule not ported (see above); levels under 5,000 not measured; the curve has 4 games a cell.
+Next, in order of worth:
+1. More games on the cash curve (8 a cell) and a level under 5,000 (2,500), so the auction can see
+   where the shop starts to fail.
+2. Measure `supply_growth_irr` (the port of `enhanced_v4`'s length rule; it is ahead by about 4% at
+   tick 30 in the one-store model).
+3. `supply_share_factor` 1 / 2 / 4 with pieces and waiting (the leaders hold 85-100% of their units
+   at the cheapest tier; we hold 73-78%).
+4. Copies of the bot in one game (`apexcopies5`), to measure that copies do not bid each other up.
+5. Carrying `SupplyKnowledge` to the next round on the same map (kept apart for that; not built).
 
 ### P. Cash curve per cell, and the trace behind `supply_fair_split`
 
