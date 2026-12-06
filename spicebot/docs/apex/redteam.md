@@ -80,7 +80,8 @@ Reference run on the current `apex_predator` (seed `redteam-accept-ref1`): see b
 | C1 | (c) griefer | a rival next door selling at cost | in `real20` two dumpers **-31.5% ± 12.7%** at 500 ticks, **-21.8% ± 4.3%** at 300 (confirm4); in `investors19` **-24.8% ± 7.3%** (6/0, dev9); in `arena20` two dumpers **-15.7% ± 6.7%** at 500 ticks, -7.6% ± 6.7% at 300; one dumper -14.0% ± 12.9% (300); predator -10.6% ± 8.2% (300), -4.0% ± 10.2% (500) | **confirm1, confirm4** | `AdaptiveAgent._best_for_rating`, `_learn_rival_prices` | pricing |
 | V4 | (a) one store | `enhanced_v4` (not our base) loses its second store with no attacker | one store 3/6 with no attacker, 6/6 with 3 closers; rank 10.2 / 14.5 | dev7 only | `shade_to_market` in `strategy/enhanced_v4.py` | (team's v4) |
 | V4b | (c) supply trap | one blinker destroys `enhanced_v4` (not our base): 212 queued cancels a game | **-95.1% ± 2.8%** (6/0), rank 4.3 -> 15.0 | dev11 only | `BaselineAgent` queue patience + v4/gemini supplier choice | (team's v4); apex: queued |
-| A4 | (a) searched, negative | walls of bids in ZONE_PARALLEL | Sunday40: one store 3/16 with one flooder, customers -17 ± 84; Default: +2 ± 39 (one), -24 ± 37 (four): no effect measured, no DNQ | dev4 | `_choose_in_batch` never bids under a bid in view | parallel |
+| A5 | (a) DNQ / one store | ZONE_PARALLEL, generated map: coalitions; walls make us wait to the end | 4 deniers: one store 10/12, customers **-167 ± 67**; 4 flooders: **DNQ 1/12** (24 stores unsold) | dev16 only | `EnhancedV2Agent._choose_in_batch` keeps the slot for later | parallel |
+| A4 | (a) searched, negative | walls of bids in ZONE_PARALLEL | Sunday40: one store 3/16 with one flooder, customers -17 ± 84; Default: +2 ± 39 (one), -24 ± 37 (four): no effect measured on those maps (but see A5) | dev4 | `_choose_in_batch` never bids under a bid in view | parallel |
 
 **Hand-over by module** (details and measurements in each finding):
 
@@ -338,6 +339,28 @@ Against `apex_predator`'s parallel planner (`parallel_plan` on; Default ZONE_PAR
 `redteam-dev8`, `REDTEAM_SHADOW=apex_predator`, `dev8_apex_flood_default_par.txt`): base 162 ± 34 customers,
 one store 8/10; one flooder -13 ± 41; four flooders **+35 ± 35** (more stores in 6 auctions, fewer in none:
 each flooder ends with one store and leaves room on a scarce map). No DNQ.
+
+### A5. ZONE_PARALLEL on a generated map: the coalitions, and a DNQ from walls (dev, after the checkpoint)
+
+`arena20`, generated map, ZONE_PARALLEL, auction only, 12 per arm, `redteam-dev16` (`dev16_generated_par.txt`;
+`--base arena20 --hostile hostile_flood19,hostile_flood4_19,hostile_coalition19,hostile_closer2_19 --map generated
+--auction par --games 12`):
+
+| line-up | DNQ | one store | paired customers | fewer / more |
+|---|---|---|---|---|
+| arena20 | 0/12 | 1/12 | (339 ± 58) | |
+| 1 flooder | 0/12 | 4/12 | +27 ± 80 | 3 / 0 |
+| 4 flooders | **1/12** | 5/12 | -58 ± 109 | 5 / 0 |
+| 4 deniers | 0/12 | **10/12** | **-167 ± 67** | 9 / 0 |
+| 2 closers | 0/12 | 7/12 | -91 ± 90 | 6 / 0 |
+
+The DNQ (four flooders, game 1): the focus placed 3 bids in the whole auction, all in the last batch, and lost
+them to the SpiceBot copies of the line-up (575 against their 575, an exact tie, 43,179 against 87,073, 4,320
+against 5,184), while **24 stores went unsold**: the flooders had walled 21 stores in 6 batches, and in the
+others our bot kept its slots for "the best still to come" (`EnhancedV2Agent._choose_in_batch`: a slot is
+kept unless the store is about as good as the best of the later batches). The same fault as A1, in the
+parallel auction: passing stores that end unsold. The format where `enhanced_v3` is weakest anyway (the
+baseline league places it 8.67th) is where the coalitions take most.
 
 ### C1. The zone attack: a rival next door that sells at cost (`hostile_dumper`, `hostile_predator`) — rank (c), confirmed
 

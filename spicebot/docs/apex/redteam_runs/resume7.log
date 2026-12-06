@@ -1,0 +1,273 @@
+== dev10_default_seq_300_v3 06:28:57
+## default, seq, 300 tick-uri, sămânța redteam-dev10, 8 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}
+line-up                        n           loc       scor  loc1  top3  top7  DNQ  1mag cel mai slab | pereche față de arena20: loc, scor, mai slab/mai bun
+arena20                        8   6.38 ± 2.43     492628   12%   25%   50%   0%   75%  10/  372175
+hostile_auction19              8   5.50 ± 2.80     535631   12%   50%   62%   0%   62%  11/  369569 | -0.88 ± 2.14,  +10.6% ± 19.3%, 3/3
+hostile_coalition2_19          8   7.12 ± 4.26     508897   12%   50%   50%   0%   62%  17/  306878 | +0.75 ± 4.88,   +9.8% ± 32.3%, 4/4
+
+### arena20: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           1.25     62400       147       424      19.0      17.8       0.0      0.00     22.00        27       4.9      5851      13.1      25.9      40.0      38.5     1.000       0.1       0.3      3082
+  rating Focus: t25 3.11, t50 3.22, t100 3.37, t150 3.49, t200 3.60, t300 3.83
+  scor   Focus: t25 65359, t50 101908, t100 178571, t150 255300, t200 332746, t300 492628
+### arena20: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  SpiceBot enhanced v2         x1 loc  3.50 scor    589898 DNQ   0% peste focus  62% plătit  76% magazine 1.62
+  opus-gamma                   x1 loc  4.00 scor    546762 DNQ   0% peste focus  75% plătit  90% magazine 2.00
+  opus-panther                 x1 loc  4.12 scor    544903 DNQ   0% peste focus  75% plătit  73% magazine 1.25
+  Focus                        x1 loc  6.38 scor    492628 DNQ   0% peste focus   0% plătit  62% magazine 1.25
+== dev11_v4_supply_sunday_seq_300 06:31:41
+## sunday40, seq, 300 tick-uri, sămânța redteam-dev11, 6 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v4"}
+line-up                        n           loc       scor  loc1  top3  top7  DNQ  1mag cel mai slab | pereche față de arena20: loc, scor, mai slab/mai bun
+arena20                        6   4.33 ± 3.57    1157338   33%   67%   67%   0%    0%  11/  836834
+hostile_plain19                6   7.33 ± 3.38     994100    0%   17%   50%   0%    0%  14/  698371 | +3.00 ± 2.53,  -13.5% ± 12.0%, 5/1
+hostile_supply19               6  15.00 ± 1.01      60518    0%    0%    0%   0%    0%  17/   13805 | +10.67 ± 3.49,  -95.1% ±  2.8%, 6/0
+hostile_supply4_19             6  13.83 ± 2.11      58693    0%    0%    0%   0%   33%  19/    5453 | +9.50 ± 4.43,  -95.2% ±  2.7%, 6/0
+
+### arena20: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     61383       370       167       7.5       5.5       0.0      0.00     21.36        86      40.7     99459      94.7      25.1      38.3      38.9     0.998       0.4       0.3      3022
+  rating Focus: t25 3.04, t50 3.17, t100 3.41, t150 3.61, t200 3.82, t300 4.23
+  scor   Focus: t25 89824, t50 167620, t100 343105, t150 526360, t200 725870, t300 1157338
+### arena20: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  gpt6_atlas_v2                x1 loc  4.17 scor   1162204 DNQ   0% peste focus  33% plătit  76% magazine 2.00
+  Focus                        x1 loc  4.33 scor   1157338 DNQ   0% peste focus   0% plătit  61% magazine 2.00
+  opus-panther                 x1 loc  4.50 scor   1117112 DNQ   0% peste focus  33% plătit  82% magazine 1.67
+== dev13_real13_auction 06:36:14
+practice13, seq, 500 tick-uri, sămânța redteam-dev13, 16 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+real13                   n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   0 ( 0.0% [0.0, 19.4])  customers   457 ±  49  paid  80980
+    bids refused by the auction (same-slice races included): Focus 1.25/auction
+hostile_closer_real13    n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   1 ( 6.2% [1.1, 28.3])  customers   408 ±  53  paid  79085  paired customers -49 ± 76, stores fewer/more 1/0
+    one-store games: 3.0 stores closed unbid while the focus held one (potential 100 customers each); focus bids lost with one store 3.0
+    hostile_closer         stores 1.88 customers   424 paid  77904 cash  22096 free_store_bids 0.8 topped 2.1
+    bids refused by the auction (same-slice races included): Focus 1.94/auction, hostile_closer 0.69/auction
+hostile_closer3_real13   n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   4 (25.0% [10.2, 49.5])  customers   327 ±  48  paid  61723  paired customers -130 ± 67, stores fewer/more 4/0
+    one-store games: 5.0 stores closed unbid while the focus held one (potential 121 customers each); focus bids lost with one store 4.2
+    hostile_closer #1      stores 1.94 customers   410 paid  75896 cash  24104 free_store_bids 1.8 topped 1.7
+    hostile_closer #2      stores 1.94 customers   361 paid  70568 cash  29432 free_store_bids 2.1 topped 1.7
+    hostile_closer #3      stores 1.94 customers   391 paid  77680 cash  22320 free_store_bids 2.5 topped 1.1
+    bids refused by the auction (same-slice races included): Focus 2.75/auction, hostile_closer #1 1.56/auction, hostile_closer #2 1.69/auction, hostile_closer #3 1.56/auction
+hostile_coalition2_real13 n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   0 ( 0.0% [0.0, 19.4])  customers   418 ±  36  paid  84366  paired customers -38 ± 50, stores fewer/more 0/0
+    hostile_denier #1      stores 2.00 customers   304 paid  38416 cash  61584 topped 3.1
+== dev13_real17_auction 06:36:35
+practice17, seq, 500 tick-uri, sămânța redteam-dev13, 16 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+real17                   n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   0 ( 0.0% [0.0, 19.4])  customers   503 ±  29  paid  77673
+    bids refused by the auction (same-slice races included): Focus 0.69/auction
+hostile_closer_real17    n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   0 ( 0.0% [0.0, 19.4])  customers   521 ±  34  paid  79356  paired customers +19 ± 35, stores fewer/more 0/0
+    hostile_closer         stores 2.00 customers   464 paid  63698 cash  36302 free_store_bids 1.2 topped 1.6
+    bids refused by the auction (same-slice races included): Focus 1.50/auction, hostile_closer 0.69/auction
+hostile_closer3_real17   n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   0 ( 0.0% [0.0, 19.4])  customers   435 ±  38  paid  80466  paired customers -67 ± 41, stores fewer/more 0/0
+    hostile_closer #1      stores 2.00 customers   444 paid  69592 cash  30408 free_store_bids 2.0 topped 1.6
+    hostile_closer #2      stores 2.00 customers   408 paid  63653 cash  36347 free_store_bids 2.4 topped 1.2
+    hostile_closer #3      stores 2.00 customers   348 paid  60652 cash  39348 free_store_bids 2.3 topped 1.2
+    bids refused by the auction (same-slice races included): Focus 2.81/auction, hostile_closer #1 1.69/auction, hostile_closer #2 1.50/auction, hostile_closer #3 1.44/auction
+hostile_coalition2_real17 n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   0 ( 0.0% [0.0, 19.4])  customers   437 ±  45  paid  81422  paired customers -66 ± 53, stores fewer/more 0/0
+    hostile_denier #1      stores 2.00 customers   434 paid  57355 cash  42645 topped 3.2
+    hostile_denier #2      stores 2.00 customers   483 paid  75680 cash  24320 topped 2.4
+    bids refused by the auction (same-slice races included): Focus 3.44/auction, hostile_denier #1 0.88/auction, hostile_denier #2 0.19/auction
+== dev13_real20b_auction 06:36:50
+sunday40, seq, 500 tick-uri, sămânța redteam-dev13, 16 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+real20b                  n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   0 ( 0.0% [0.0, 19.4])  customers   506 ±  28  paid  81455
+    bids refused by the auction (same-slice races included): Focus 0.50/auction
+hostile_closer_real20b   n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   0 ( 0.0% [0.0, 19.4])  customers   520 ±  28  paid  85901  paired customers +14 ± 40, stores fewer/more 0/0
+    hostile_closer         stores 2.00 customers   448 paid  56239 cash  43761 free_store_bids 0.8 topped 1.7
+    bids refused by the auction (same-slice races included): Focus 1.31/auction, hostile_closer 0.38/auction
+hostile_closer3_real20b  n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   0 ( 0.0% [0.0, 19.4])  customers   390 ±  34  paid  83198  paired customers -116 ± 42, stores fewer/more 0/0
+    hostile_closer #1      stores 2.00 customers   438 paid  71657 cash  28343 free_store_bids 1.8 topped 1.6
+    hostile_closer #2      stores 2.00 customers   415 paid  70652 cash  29348 free_store_bids 1.9 topped 1.1
+    hostile_closer #3      stores 2.00 customers   395 paid  69224 cash  30776 free_store_bids 2.4 topped 1.1
+    bids refused by the auction (same-slice races included): Focus 2.81/auction, hostile_closer #1 1.38/auction, hostile_closer #2 1.00/auction, hostile_closer #3 1.44/auction
+hostile_coalition2_real20b n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   0 ( 0.0% [0.0, 19.4])  customers   436 ±  39  paid  81350  paired customers -70 ± 53, stores fewer/more 0/0
+    hostile_denier #1      stores 2.00 customers   395 paid  68170 cash  31830 topped 2.9
+    hostile_denier #2      stores 2.00 customers   420 paid  73958 cash  26042 topped 2.4
+    bids refused by the auction (same-slice races included): Focus 3.12/auction, hostile_denier #1 0.38/auction, hostile_denier #2 0.19/auction
+== dev13_realg20_auction 06:37:12
+practice20, seq, 500 tick-uri, sămânța redteam-dev13, 16 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+realg20                  n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   1 ( 6.2% [1.1, 28.3])  customers   430 ±  40  paid  84101
+    one-store games: 4.0 stores closed unbid while the focus held one (potential 141 customers each); focus bids lost with one store 3.0
+    bids refused by the auction (same-slice races included): Focus 1.44/auction
+hostile_closer_realg20   n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   1 ( 6.2% [1.1, 28.3])  customers   397 ±  49  paid  81249  paired customers -33 ± 52, stores fewer/more 0/0
+    one-store games: 4.0 stores closed unbid while the focus held one (potential 141 customers each); focus bids lost with one store 3.0
+    hostile_closer         stores 2.00 customers   389 paid  69228 cash  30772 free_store_bids 0.7 topped 2.4
+    bids refused by the auction (same-slice races included): Focus 2.25/auction, hostile_closer 0.75/auction
+hostile_closer3_realg20  n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   4 (25.0% [10.2, 49.5])  customers   369 ±  43  paid  74024  paired customers -61 ± 62, stores fewer/more 3/0
+    one-store games: 4.5 stores closed unbid while the focus held one (potential 131 customers each); focus bids lost with one store 3.8
+    hostile_closer #1      stores 1.88 customers   404 paid  54284 cash  45716 free_store_bids 1.7 topped 1.8
+    hostile_closer #2      stores 2.00 customers   364 paid  56959 cash  43041 free_store_bids 1.9 topped 1.3
+    hostile_closer #3      stores 2.00 customers   372 paid  62755 cash  37245 free_store_bids 1.9 topped 1.0
+    bids refused by the auction (same-slice races included): Focus 2.81/auction, hostile_closer #1 1.31/auction, hostile_closer #2 1.25/auction, hostile_closer #3 1.19/auction
+hostile_coalition2_realg20 n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   0 ( 0.0% [0.0, 19.4])  customers   426 ±  49  paid  86853  paired customers -4 ± 54, stores fewer/more 0/1
+== dev13_real13_zone_300 06:37:30
+## practice13, seq, 300 tick-uri, sămânța redteam-dev13, 6 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}
+line-up                        n           loc       scor  loc1  top3  top7  DNQ  1mag cel mai slab | pereche față de real13: loc, scor, mai slab/mai bun
+real13                         6   7.67 ± 3.74     936524    0%   17%   67%   0%   17%  16/  574909
+hostile_plain_real13           6   5.17 ± 3.77    1108682   17%   50%   83%   0%   17%  14/  698969 | -2.50 ± 2.62,  +20.8% ± 22.6%, 1/5
+hostile_zone2_real13           6   9.50 ± 3.27     837117    0%    0%   33%   0%    0%  17/  559874 | +1.83 ± 5.51,   -5.5% ± 25.8%, 4/2
+hostile_predator_real13        6   7.00 ± 4.14     986331    0%   17%   83%   0%   17%  17/  494201 | -0.67 ± 2.19,   +5.6% ± 19.4%, 3/3
+hostile_closer3_real13         6  10.67 ± 4.49     766539    0%    0%   33%   0%   50%  18/  348392 | +3.00 ± 5.50,  -15.8% ± 26.3%, 4/2
+
+### real13: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           1.83     75469       377       206       2.0       0.2       0.0      0.00     21.74        32       0.7      3172       2.0      19.4      37.4      33.7     0.998       0.3       0.7      2453
+  rating Focus: t25 2.95, t50 2.96, t100 2.96, t150 2.92, t200 2.87, t300 2.87
+  scor   Focus: t25 73406, t50 142439, t100 298918, t150 461442, t200 621915, t300 936524
+### real13: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Diana 2                      x1 loc  2.33 scor   1162768 DNQ   0% peste focus  83% plătit  94% magazine 2.00
+  Diana 3                      x1 loc  2.67 scor   1230143 DNQ   0% peste focus  83% plătit  91% magazine 2.00
+== dev13_real17_zone_300 06:39:16
+## practice17, seq, 300 tick-uri, sămânța redteam-dev13, 6 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}
+line-up                        n           loc       scor  loc1  top3  top7  DNQ  1mag cel mai slab | pereche față de real17: loc, scor, mai slab/mai bun
+real17                         6   5.00 ± 3.65    1487810   50%   50%   67%   0%    0%  11/  906801
+hostile_plain_real17           6   4.83 ± 2.60    1322375   17%   50%   83%   0%    0%   9/ 1151022 | -0.17 ± 4.65,   -0.4% ± 29.9%, 3/3
+hostile_zone2_real17           6   9.33 ± 1.65    1023040    0%    0%   33%   0%    0%  12/  856286 | +4.33 ± 3.06,  -24.6% ± 18.3%, 5/1
+hostile_predator_real17        6   6.67 ± 2.07    1177646    0%    0%   50%   0%    0%   9/ 1061074 | +1.67 ± 4.60,  -10.7% ± 28.1%, 3/3
+hostile_closer3_real17         6   9.17 ± 4.54    1130132    0%   17%   33%   0%    0%  16/  835355 | +4.17 ± 6.04,  -13.5% ± 32.0%, 4/2
+
+### real17: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     80958       594       146       2.5       0.5       0.0      0.00     20.65        30       0.2      2755       0.3      16.7      36.8      32.0     0.998       0.3       1.1      2419
+  rating Focus: t25 2.97, t50 2.97, t100 2.90, t150 2.81, t200 2.74, t300 2.79
+  scor   Focus: t25 91338, t50 215150, t100 472334, t150 736825, t200 991351, t300 1487810
+### real17: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Diana 3                      x1 loc  2.67 scor   1459944 DNQ   0% peste focus  50% plătit  80% magazine 2.00
+  Echipa 13                    x1 loc  4.33 scor   1306235 DNQ   0% peste focus  50% plătit  14% magazine 2.00
+== dev13_real20b_zone_300 06:40:39
+## sunday40, seq, 300 tick-uri, sămânța redteam-dev13, 6 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}
+line-up                        n           loc       scor  loc1  top3  top7  DNQ  1mag cel mai slab | pereche față de real20b: loc, scor, mai slab/mai bun
+real20b                        6   4.67 ± 2.00    1230719    0%   33%   83%   0%    0%   8/ 1042915
+hostile_plain_real20b          6   5.00 ± 1.96    1151824    0%   33%   83%   0%    0%   9/  928178 | +0.33 ± 2.19,   -5.9% ±  8.6%, 4/2
+hostile_zone2_real20b          6   9.00 ± 2.48     906539    0%    0%   50%   0%    0%  13/  717611 | +4.33 ± 3.42,  -25.6% ± 10.6%, 6/0
+hostile_predator_real20b       6   6.50 ± 1.94    1078654    0%   17%   67%   0%    0%  10/  900113 | +1.83 ± 2.84,  -11.5% ± 10.3%, 5/1
+hostile_closer3_real20b        6   8.50 ± 1.41     997449    0%    0%   17%   0%    0%  11/  866570 | +3.83 ± 2.45,  -18.4% ±  7.4%, 6/0
+
+### real20b: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     82666       502       167       2.0       0.0       0.0      0.00     21.97        42       2.0      4323       4.8      16.6      37.5      34.2     0.998       0.4       0.7      2397
+  rating Focus: t25 2.92, t50 2.96, t100 3.03, t150 3.06, t200 3.08, t300 3.11
+  scor   Focus: t25 73883, t50 162186, t100 366754, t150 574466, t200 792392, t300 1230719
+### real20b: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Anise House                  x1 loc  3.17 scor   1340730 DNQ   0% peste focus  67% plătit  92% magazine 2.00
+  Nutmeg House                 x1 loc  4.00 scor   1394454 DNQ   0% peste focus  67% plătit  67% magazine 2.00
+== dev13_realg20_zone_300 06:42:41
+## practice20, seq, 300 tick-uri, sămânța redteam-dev13, 6 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}
+line-up                        n           loc       scor  loc1  top3  top7  DNQ  1mag cel mai slab | pereche față de realg20: loc, scor, mai slab/mai bun
+realg20                        6   6.00 ± 3.58     871834    0%   50%   67%   0%    0%  13/  654679
+hostile_plain_realg20          6   8.00 ± 4.58     885988   17%   17%   50%   0%    0%  18/  567553 | +2.00 ± 3.54,   +1.4% ± 12.6%, 3/3
+hostile_zone2_realg20          6  10.00 ± 2.21     789399    0%    0%    0%   0%    0%  15/  671776 | +4.00 ± 4.26,   -6.7% ± 16.3%, 4/2
+hostile_predator_realg20       6   7.33 ± 2.71     841213    0%    0%   50%   0%    0%  13/  671617 | +1.33 ± 4.19,   -1.5% ± 14.8%, 5/1
+hostile_closer3_realg20        6  13.50 ± 3.11     664447    0%    0%    0%   0%   17%  19/  309894 | +7.50 ± 5.98,  -19.3% ± 28.8%, 4/2
+
+### realg20: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     80304       417       199       2.2       0.2       0.0      0.00     20.92        21       0.2       323       0.5      17.2      35.0      30.6     0.999       0.3       0.5      2013
+  rating Focus: t25 2.97, t50 2.96, t100 2.88, t150 2.77, t200 2.65, t300 2.48
+  scor   Focus: t25 69232, t50 144884, t100 303644, t150 452124, t200 598157, t300 871834
+### realg20: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Diana 2                      x1 loc  4.83 scor    945867 DNQ   0% peste focus  33% plătit  85% magazine 2.00
+  Diana 3                      x1 loc  4.83 scor    973496 DNQ   0% peste focus  67% plătit  83% magazine 2.00
+== dev14_real20_par 06:44:33
+sunday40, par, 500 tick-uri, sămânța redteam-dev14, 12 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+real20                   n= 12 DNQ   0 ( 0.0% [0.0, 24.3])  one store   0 ( 0.0% [0.0, 24.3])  customers   429 ±  57  paid  64686
+    bids refused by the auction (same-slice races included): Focus 3.17/auction
+hostile_coalition_real20 n= 12 DNQ   0 ( 0.0% [0.0, 24.3])  one store   1 ( 8.3% [1.5, 35.4])  customers   418 ±  44  paid  82203  paired customers -11 ± 73, stores fewer/more 1/0
+    one-store games: 5.0 stores closed unbid while the focus held one (potential 117 customers each); focus bids lost with one store 6.0
+    hostile_denier #1      stores 2.00 customers   385 paid  54781 cash  45219 answered 0.5 topped 37.3
+    hostile_denier #2      stores 1.92 customers   518 paid  73753 cash  26247 answered 0.5 topped 13.3
+    hostile_denier #3      stores 1.92 customers   518 paid  85665 cash  14335 answered 0.2 topped 2.7
+    hostile_denier #4      stores 1.50 customers   292 paid  91420 cash   8580 topped 1.6
+    bids refused by the auction (same-slice races included): Focus 26.00/auction, hostile_denier #1 1.92/auction, hostile_denier #2 0.92/auction, hostile_denier #3 0.42/auction, hostile_denier #4 0.25/auction
+hostile_closer2_real20   n= 12 DNQ   0 ( 0.0% [0.0, 24.3])  one store   0 ( 0.0% [0.0, 24.3])  customers   450 ±  87  paid  78740  paired customers +21 ± 128, stores fewer/more 0/0
+    hostile_closer #1      stores 2.00 customers   605 paid  87116 cash  12884 free_store_bids 0.3 topped 1.5
+    hostile_closer #2      stores 2.00 customers   528 paid  77384 cash  22616 free_store_bids 0.7 topped 0.9
+    bids refused by the auction (same-slice races included): Focus 4.50/auction, hostile_closer #1 1.42/auction, hostile_closer #2 1.25/auction
+hostile_flood_real20     n= 12 DNQ   0 ( 0.0% [0.0, 24.3])  one store   0 ( 0.0% [0.0, 24.3])  customers   440 ±  36  paid  75923  paired customers +12 ± 78, stores fewer/more 0/0
+== dev14_real13_par 06:45:45
+practice13, par, 500 tick-uri, sămânța redteam-dev14, 12 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+real13                   n= 12 DNQ   0 ( 0.0% [0.0, 24.3])  one store   0 ( 0.0% [0.0, 24.3])  customers   452 ±  21  paid  94000
+    bids refused by the auction (same-slice races included): Focus 1.58/auction
+hostile_coalition_real13 n= 12 DNQ   0 ( 0.0% [0.0, 24.3])  one store   4 (33.3% [13.8, 60.9])  customers   268 ±  39  paid  50270  paired customers -184 ± 48, stores fewer/more 4/0
+    one-store games: 4.0 stores closed unbid while the focus held one (potential 96 customers each); focus bids lost with one store 5.2
+    hostile_denier #1      stores 1.92 customers   302 paid  29281 cash  70719 answered 0.2 topped 23.1
+    hostile_denier #2      stores 1.83 customers   374 paid  73729 cash  26271 answered 0.4 topped 8.8
+    hostile_denier #3      stores 1.67 customers   331 paid  77549 cash  22451 answered 0.2 topped 5.1
+    hostile_denier #4      stores 1.42 customers   229 paid  78830 cash  21170 answered 0.1 topped 1.0
+    bids refused by the auction (same-slice races included): Focus 16.25/auction, hostile_denier #1 0.58/auction, hostile_denier #2 0.75/auction, hostile_denier #3 0.25/auction, hostile_denier #4 0.25/auction
+hostile_closer2_real13   n= 12 DNQ   0 ( 0.0% [0.0, 24.3])  one store   0 ( 0.0% [0.0, 24.3])  customers   365 ±  62  paid  68089  paired customers -87 ± 67, stores fewer/more 0/0
+    hostile_closer #1      stores 2.00 customers   463 paid  92261 cash   7739 free_store_bids 1.2 topped 1.8
+    hostile_closer #2      stores 2.00 customers   429 paid  81465 cash  18535 free_store_bids 1.3 topped 0.8
+    bids refused by the auction (same-slice races included): Focus 2.08/auction, hostile_closer #1 1.08/auction, hostile_closer #2 0.42/auction
+hostile_flood_real13     n= 12 DNQ   0 ( 0.0% [0.0, 24.3])  one store   0 ( 0.0% [0.0, 24.3])  customers   441 ±  47  paid  87985  paired customers -11 ± 47, stores fewer/more 0/0
+== dev15_openai_sunday_seq_300 06:47:04
+## sunday40, seq, 300 tick-uri, sămânța redteam-dev15, 6 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}
+line-up                        n           loc       scor  loc1  top3  top7  DNQ  1mag cel mai slab | pereche față de openai2: loc, scor, mai slab/mai bun
+openai2                        6   1.50 ± 0.67    1292911   67%  100%  100%   0%    0%   3/ 1104555
+hostile_plain_openai           6   1.33 ± 0.41    1310400   67%  100%  100%   0%    0%   2/ 1233160 | -0.17 ± 0.33,   +1.8% ±  5.1%, 2/4
+hostile_zone2_openai           6   1.17 ± 0.33    1280329   83%  100%  100%   0%    0%   2/ 1082412 | -0.33 ± 0.41,   -0.3% ±  9.7%, 2/4
+hostile_predator_openai        6   1.17 ± 0.33    1282207   83%  100%  100%   0%    0%   2/ 1175330 | -0.33 ± 0.41,   -0.6% ±  4.7%, 4/2
+hostile_closer3_openai         6   3.00 ± 3.92    1182683   83%   83%   83%   0%   17%  13/  512239 | +1.50 ± 4.17,   -6.5% ± 25.7%, 3/3
+
+### openai2: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     78545       401       197       4.7       2.7       0.0      0.00     21.57        62       6.7     13283      14.3      20.1      39.1      40.0     0.999       0.3       0.4      3144
+  rating Focus: t25 3.12, t50 3.28, t100 3.54, t150 3.78, t200 4.02, t300 4.41
+  scor   Focus: t25 83438, t50 173119, t100 385374, t150 599407, t200 826926, t300 1292911
+### openai2: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Focus                        x1 loc  1.50 scor   1292911 DNQ   0% peste focus   0% plătit  79% magazine 2.00
+  gpt6_vampire_v2              x1 loc  5.67 scor   1007984 DNQ   0% peste focus   0% plătit  81% magazine 2.00
+== dev15_strong_sunday_seq_300 06:49:52
+## sunday40, seq, 300 tick-uri, sămânța redteam-dev15, 6 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}
+line-up                        n           loc       scor  loc1  top3  top7  DNQ  1mag cel mai slab | pereche față de strong19: loc, scor, mai slab/mai bun
+strong19                       6   1.67 ± 0.83    1509087   67%  100%  100%   0%    0%   3/ 1369584
+hostile_plain_strong           6   1.50 ± 0.67    1563157   67%  100%  100%   0%    0%   3/ 1430449 | -0.17 ± 0.79,   +3.9% ±  7.0%, 2/4
+hostile_zone2_strong           6   3.33 ± 0.97    1159466    0%   50%  100%   0%    0%   5/ 1086465 | +1.67 ± 1.40,  -22.9% ±  4.0%, 6/0
+hostile_predator_strong        6   1.83 ± 0.94    1436900   50%   83%  100%   0%    0%   4/ 1222169 | +0.17 ± 0.60,   -4.8% ±  5.3%, 3/3
+hostile_closer3_strong         6   5.33 ± 4.31    1301229   50%   50%   67%   0%   17%  14/  882673 | +3.67 ± 4.43,  -13.9% ± 13.6%, 5/1
+
+### strong19: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     81110       565       144       4.3       2.3       0.0      0.00     21.65        56       3.0      5184       5.8      16.6      38.0      36.2     0.998       0.3       0.4      2609
+  rating Focus: t25 2.94, t50 3.04, t100 3.20, t150 3.31, t200 3.36, t300 3.39
+  scor   Focus: t25 85062, t50 194063, t100 451161, t150 718420, t200 983393, t300 1509087
+### strong19: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Focus                        x1 loc  1.67 scor   1509087 DNQ   0% peste focus   0% plătit  81% magazine 2.00
+  monopolist                   x1 loc  2.33 scor   1427228 DNQ   0% peste focus  33% plătit  52% magazine 2.00
+== dev16_generated_seq_300 06:51:50
+## generated, seq, 300 tick-uri, sămânța redteam-dev16, 6 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}
+line-up                        n           loc       scor  loc1  top3  top7  DNQ  1mag cel mai slab | pereche față de arena20: loc, scor, mai slab/mai bun
+arena20                        6   5.50 ± 2.85    1241517    0%   50%   83%   0%    0%  12/  795448
+hostile_plain19                6   8.33 ± 4.57    1078156    0%   17%   50%   0%   17%  17/  687554 | +2.83 ± 3.01,  -12.8% ± 10.8%, 5/1
+hostile_zone2_19               6   8.00 ± 3.98    1037555    0%   17%   50%   0%   17%  16/  606696 | +2.50 ± 3.31,  -14.3% ± 20.1%, 4/2
+hostile_predator19             6   7.50 ± 4.13    1088882   17%   33%   50%   0%    0%  14/  746162 | +2.00 ± 3.08,  -11.8% ± 10.4%, 5/1
+hostile_closer3_19             6  10.83 ± 3.87     972544    0%    0%   33%   0%   50%  17/  664372 | +5.33 ± 5.23,  -16.6% ± 28.1%, 5/1
+hostile_coalition2_19          6  10.33 ± 3.06     989710    0%    0%   33%   0%    0%  15/  815934 | +4.83 ± 4.73,  -16.1% ± 19.0%, 5/1
+
+### arena20: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     83946       409       220      12.3      10.3       0.0      0.00     23.28        36      12.0     30853      26.3      18.5      42.2      41.5     0.998       0.4       0.6      2996
+  rating Focus: t25 3.00, t50 3.08, t100 3.26, t150 3.44, t200 3.62, t300 4.00
+  scor   Focus: t25 64742, t50 150792, t100 356938, t150 574912, t200 790108, t300 1241517
+### arena20: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  SpiceBot enhanced v3         x1 loc  2.50 scor   1488616 DNQ   0% peste focus 100% plătit  75% magazine 2.00
+== dev16_generated_par 07:03:23
+generated, par, 300 tick-uri, sămânța redteam-dev16, 12 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+arena20                  n= 12 DNQ   0 ( 0.0% [0.0, 24.3])  one store   1 ( 8.3% [1.5, 35.4])  customers   339 ±  58  paid  82589
+    one-store games: 13.0 stores closed unbid while the focus held one (potential 104 customers each); focus bids lost with one store 5.0
+    bids refused by the auction (same-slice races included): Focus 4.17/auction
+hostile_flood19          n= 12 DNQ   0 ( 0.0% [0.0, 24.3])  one store   4 (33.3% [13.8, 60.9])  customers   366 ±  42  paid  76781  paired customers +27 ± 80, stores fewer/more 3/0
+    one-store games: 10.0 stores closed unbid while the focus held one (potential 92 customers each); focus bids lost with one store 2.8
+    hostile_flooder        stores 2.00 customers   195 paid  61724 cash  38276 wall_bids 5.4 wall_stores 7.1 walls 1.5
+    bids refused by the auction (same-slice races included): Focus 4.67/auction, hostile_flooder 0.08/auction
+hostile_flood4_19        n= 12 DNQ   1 ( 8.3% [1.5, 35.4])  one store   5 (41.7% [19.3, 68.0])  customers   281 ±  87  paid  65323  paired customers -58 ± 109, stores fewer/more 5/0
+    one-store games: 4.0 stores closed unbid while the focus held one (potential 97 customers each); focus bids lost with one store 2.4
+    hostile_flooder #1     stores 2.00 customers   250 paid  54689 cash  45311 wall_bids 5.7 wall_stores 7.0 walls 1.5
+    hostile_flooder #2     stores 2.00 customers   230 paid  67159 cash  32841 wall_bids 5.2 wall_stores 7.0 walls 1.7
+    hostile_flooder #3     stores 2.00 customers   210 paid  49749 cash  50251 wall_bids 4.6 wall_stores 5.1 walls 1.4
+    hostile_flooder #4     stores 2.00 customers   300 paid  51043 cash  48957 wall_bids 5.6 wall_stores 6.0 walls 1.8
+    bids refused by the auction (same-slice races included): Focus 2.00/auction, hostile_flooder #1 0.17/auction, hostile_flooder #3 0.17/auction
+== done 07:11:22

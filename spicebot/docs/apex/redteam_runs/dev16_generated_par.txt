@@ -1,0 +1,30 @@
+generated, par, 300 tick-uri, sămânța redteam-dev16, 12 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+arena20                  n= 12 DNQ   0 ( 0.0% [0.0, 24.3])  one store   1 ( 8.3% [1.5, 35.4])  customers   339 ±  58  paid  82589
+    one-store games: 13.0 stores closed unbid while the focus held one (potential 104 customers each); focus bids lost with one store 5.0
+    bids refused by the auction (same-slice races included): Focus 4.17/auction
+hostile_flood19          n= 12 DNQ   0 ( 0.0% [0.0, 24.3])  one store   4 (33.3% [13.8, 60.9])  customers   366 ±  42  paid  76781  paired customers +27 ± 80, stores fewer/more 3/0
+    one-store games: 10.0 stores closed unbid while the focus held one (potential 92 customers each); focus bids lost with one store 2.8
+    hostile_flooder        stores 2.00 customers   195 paid  61724 cash  38276 wall_bids 5.4 wall_stores 7.1 walls 1.5
+    bids refused by the auction (same-slice races included): Focus 4.67/auction, hostile_flooder 0.08/auction
+hostile_flood4_19        n= 12 DNQ   1 ( 8.3% [1.5, 35.4])  one store   5 (41.7% [19.3, 68.0])  customers   281 ±  87  paid  65323  paired customers -58 ± 109, stores fewer/more 5/0
+    one-store games: 4.0 stores closed unbid while the focus held one (potential 97 customers each); focus bids lost with one store 2.4
+    hostile_flooder #1     stores 2.00 customers   250 paid  54689 cash  45311 wall_bids 5.7 wall_stores 7.0 walls 1.5
+    hostile_flooder #2     stores 2.00 customers   230 paid  67159 cash  32841 wall_bids 5.2 wall_stores 7.0 walls 1.7
+    hostile_flooder #3     stores 2.00 customers   210 paid  49749 cash  50251 wall_bids 4.6 wall_stores 5.1 walls 1.4
+    hostile_flooder #4     stores 2.00 customers   300 paid  51043 cash  48957 wall_bids 5.6 wall_stores 6.0 walls 1.8
+    bids refused by the auction (same-slice races included): Focus 2.00/auction, hostile_flooder #1 0.17/auction, hostile_flooder #3 0.17/auction
+hostile_coalition19      n= 12 DNQ   0 ( 0.0% [0.0, 24.3])  one store  10 (83.3% [55.2, 95.3])  customers   172 ±  39  paid  46483  paired customers -167 ± 67, stores fewer/more 9/0
+    one-store games: 4.1 stores closed unbid while the focus held one (potential 95 customers each); focus bids lost with one store 3.0
+    hostile_denier #1      stores 1.75 customers   377 paid  75387 cash  24613 answered 0.2 topped 4.5
+    hostile_denier #2      stores 1.75 customers   345 paid  64997 cash  35003 answered 0.3 topped 3.8
+    hostile_denier #3      stores 1.58 customers   252 paid  68935 cash  31065 answered 0.2 topped 3.2
+    hostile_denier #4      stores 1.17 customers   209 paid  52529 cash  47471 answered 0.2 topped 2.2
+    bids refused by the auction (same-slice races included): Focus 8.92/auction, hostile_denier #1 1.42/auction, hostile_denier #2 0.67/auction, hostile_denier #3 0.33/auction, hostile_denier #4 0.58/auction
+hostile_closer2_19       n= 12 DNQ   0 ( 0.0% [0.0, 24.3])  one store   7 (58.3% [32.0, 80.7])  customers   248 ±  63  paid  53171  paired customers -91 ± 90, stores fewer/more 6/0
+    one-store games: 11.4 stores closed unbid while the focus held one (potential 92 customers each); focus bids lost with one store 4.6
+    hostile_closer #1      stores 1.75 customers   256 paid  42661 cash  57339 free_store_bids 1.8 topped 1.9
+    hostile_closer #2      stores 1.92 customers   277 paid  54130 cash  45870 free_store_bids 2.4 topped 0.8
+    bids refused by the auction (same-slice races included): Focus 5.92/auction, hostile_closer #1 1.75/auction, hostile_closer #2 1.50/auction
+(479 s)
+detalii: var/arena/redteam/dev16_generated_par.json
