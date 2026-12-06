@@ -1,6 +1,94 @@
 # Red team of `apex_predator`: opponents that play against us on purpose
 
-## STATUS AT PAUSE (2026-12-06, about 04:10; work stopped on the coordinator's instruction)
+## STATUS (2026-12-06 04:40, resumed session; branch `apex-redteam`, merged `apex-predator` d076ea8)
+
+Target: `enhanced_v3`, and `apex_predator` with its merged defaults (supply module on, `parallel_plan` on,
+`auction_lookahead` off: its sequential auction is `enhanced_v3`'s).
+
+Done since the resume:
+- Merged `apex-predator` (fast-forward). Hostile tests and `tests/unit/test_apex_predator.py` pass.
+- **The one-store catastrophe is explained** (finding A1 below): it is our own last-slot rule, not the
+  dumper. Auction-only, Sunday40 sequential, 30 fresh auctions per arm (seed `redteam-dev3`): one store
+  in 2/30 with no attacker (6.7%, 95% interval 1.8-21.3%), 4/30 with the plain control, 1/30 with the
+  dumper; 7/90 pooled (7.8%, 3.8-15.2%). A one-store game costs 54-73% of the score (dev2a games 1-2).
+- New opponents: `hostile_closer` (coalition: leaves us our first store, tops every bid for the second),
+  `hostile_flooder` (ZONE_PARALLEL wall), `hostile_mirror` (plain SpiceBot copy, the control of
+  `raid3`); line-ups `closer`, `closer2`, `closer3`, `flood`, `flood2`, `flood4`, `copy`, `copy3`.
+- `arena/hostile_probe.py --auction-only`: the auction alone (DNQ and one-store rates over many
+  auctions, the stores the focus passed); `experiments/redteam/trace_auction.py`: every bid of one game.
+
+In progress: `experiments/redteam/resume1.sh` (auction-only, dev seed `redteam-dev4`: closer on Sunday40
+seq; flood / coalition / closer on Default par and seq; Sunday40 par). Next: `resume2.sh` (confirm the zone
+attack at 300 and 500 ticks on `redteam-confirm1` with the plain control; `raid3` against `copy3`), then
+the same with `apex_predator` in the focus seat.
+
+## Findings, ranked (resumed session)
+
+### A1. One store: the last-slot gamble (auction, sequential) — rank (a)
+
+**What happens.** In the two one-store games of dev2a (one dumper, Sunday40, sequential, seed
+`redteam-dev2`, games 1 and 2) the focus bought a single-zone store in round 8 or 9 (127 customers,
+23,045 and 25,113) and then lost every bid it placed for a second store (10 of 11, and 7 of 8),
+while it held 74,887-76,955 credits and a free slot. Five or six stores of 106-134 customers closed
+in the same auctions with no bid at all (NO_BIDS), and the focus never bid for one. Its last bid in
+game 1 was an exact tie with the dumper (51,168 both, round 40): the dumper's auction is a private
+copy of the same strategy, so the two compute the same number from the same public data, and the
+order of arrival decided. In game 2 the dumper bid 73,000 against our 68,887 in the last round: it
+had paid less for its first store, so it had more left. The base games with the same seeds show
+the same path: the focus passes every free store and wins its second store in one of the last
+rounds, by a margin that depends on what one or two rivals happen to bid (in base game 1 it won
+round 36 at 70,955 because opus-alpha bid 64,751 there; with the dumper in the field opus-alpha
+bid 76,956, our cash plus one, a candidate its own bid search always includes).
+Damage of those two games: score -73% and -54% against the same seed without the dumper (rank 2
+-> 17 and 4 -> 15).
+
+Trace: `PYTHONPATH=src:. $PY experiments/redteam/trace_auction.py hostile_zone19 sunday40 seq 300 redteam-dev2 1`
+(and `arena20 ... 1` for the base game).
+
+**The decision that fails.** `EnhancedV2Agent._single_bid` (`strategy/enhanced_v2.py`):
+
+    fallback = future[free] if len(future) > free else 0.0
+    if value >= self.cfg.similar * fallback or len(future) < free:   # bid
+    elif free > 1 and self.cfg.bargain_share > 0 and ...:            # bargain: never for the last slot
+    else: return None
+
+With one free slot a store gets a bid only if it adds at least 0.85 (`prize_similar`) of the
+second-best store still to come, and the bargain path (a good store about to close unbid, taken for
+4% of the cash) is closed to the last slot by `free > 1`. `_ceiling` then shades the last-slot bid
+to 60% of what can be spent while four or more stores as good are still to come (`prize_patient_share`,
+`prize_plenty`). The rule assumes that passing costs nothing because one of the best stores to come
+will be ours. It never asks how likely that is: how many rivals with a free slot hold more cash than
+we do, how many of our last-slot bids have already been beaten, what such stores have sold for.
+There is no protection of the second slot like `_first_store_at_risk` for the first.
+`apex_predator` inherits it unchanged: `auction_lookahead = false` by default, so the sequential
+bid is `enhanced_v3`'s.
+
+**Suggested fix (auction module).** A last-slot guard, the counterpart of the first-store
+protection: with one slot free, (1) count as "still to come" only the stores we can expect to win
+(the evidence of this auction: our lost last-slot bids, the prices paid for stores as good against
+our ceiling, the rivals with a free slot and more cash than our ceiling); (2) when that count falls
+to the number of richer rivals with a free slot, or a store as good as the median left is about to
+close with no bid in view, take it (the bargain path, open to the last slot, at the min bid when
+nothing is in view). Cash kept is worth its face value only (auction report: a credit is worth
+about 1 from 30,000 up) while a second store is worth 100+ customers x 4,400-5,000 credits.
+
+**Measured rate** (`--auction-only`, Sunday40 sequential, `redteam-dev3`, 30 auctions per arm;
+`docs/apex/redteam_runs/dev3_auction_sunday_seq.txt`):
+
+    $PY -m arena.hostile_probe --auction-only --base arena20 --hostile hostile_plain19,hostile_zone19 \
+        --map sunday40 --auction seq --ticks 300 --games 30 --workers 2 --seed redteam-dev3
+
+| line-up | one store | 95% interval | customers | paired customers vs arena20 |
+|---|---|---|---|---|
+| arena20 (no attacker) | 2/30 | 1.8-21.3% | 354 ± 28 | |
+| hostile_plain19 (control) | 4/30 | 5.3-29.7% | 340 ± 36 | -14 ± 39 (fewer stores 3, more 1) |
+| hostile_zone19 (dumper) | 1/30 | 0.6-16.7% | 348 ± 24 | -6 ± 25 (0 / 1) |
+
+So the dumper does not cause it; the two one-store games of dev2a were this base hazard (2 of 6 by
+chance at a rate near 7%). Expected cost: about 7% x 60% = 4% of the expected score on this cell, all
+of it in a tail where the focus finishes 15th to 17th.
+
+## Before the resume: STATUS AT PAUSE (2026-12-06, about 04:10), kept as written
 
 Nothing below is confirmed: every number is from `redteam-dev*` seeds with 4-8 games per arm, so the
 intervals are wide. No `redteam-confirm*` run has been made yet. A later session can continue from

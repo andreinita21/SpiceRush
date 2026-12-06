@@ -132,13 +132,15 @@ WEAK = {
 }
 COPY = {"arena20": "SpiceBot enhanced v3", "openai2": "SpiceBot adaptive"}
 #: Hostile opponents built on SpiceBot itself.
-MIRRORS = ("hostile_sniper", "hostile_shill", "hostile_raider")
+MIRRORS = ("hostile_sniper", "hostile_shill", "hostile_raider", "hostile_mirror")
 #: Suffix of the line-up names per base line-up.
 SUFFIX = {"arena20": "19", "openai2": "_openai", "strong19": "_strong"}
 #: Attacks: line-up name -> the hostile opponents that enter.
 ATTACKS = {
     "plain": ("hostile_plain",),
     "plain4": ("hostile_plain",) * 4,
+    "copy": ("hostile_mirror",),
+    "copy3": ("hostile_mirror",) * 3,
     "auction": ("hostile_sniper",),
     "raid": ("hostile_raider",),
     "raid3": ("hostile_raider",) * 3,
@@ -151,6 +153,12 @@ ATTACKS = {
     "coalition2": ("hostile_denier",) * 2,
     "coalition3": ("hostile_denier",) * 3,
     "coalition": ("hostile_denier",) * 4,
+    "closer": ("hostile_closer",),
+    "closer2": ("hostile_closer",) * 2,
+    "closer3": ("hostile_closer",) * 3,
+    "flood": ("hostile_flooder",),
+    "flood2": ("hostile_flooder",) * 2,
+    "flood4": ("hostile_flooder",) * 4,
     "mix": ("hostile_sniper", "hostile_dumper", "hostile_blinker", "hostile_denier"),
 }
 

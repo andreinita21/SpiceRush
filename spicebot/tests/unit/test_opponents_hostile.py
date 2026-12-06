@@ -102,9 +102,12 @@ def test_whole_games_against_the_target_have_no_rejected_action_and_no_exception
         if team.startswith(H.ALLY_PREFIX) or team == FOCUS:
             assert (row["rejected"], row["errors"]) == (0, 0), team
     # Hostile or not, they are there to play: at most one of them ends without a store where
-    # stores are plentiful (where they are scarce the coalition gives its own up by design).
+    # stores are plentiful. Where they are scarce (the Default map: 24 stores for the 21 teams of
+    # this line-up) some teams end without one whatever they do, the controls included, and the
+    # coalitions give their own up by design: at most half of the hostile teams.
     storeless = [t for t, row in rows.items() if t.startswith(H.ALLY_PREFIX) and row["stores"] == 0]
-    assert len(storeless) <= (1 if game_map == "sunday40" else 4), storeless
+    hostile = sum(1 for t in rows if t.startswith(H.ALLY_PREFIX))
+    assert len(storeless) <= (1 if game_map == "sunday40" else hostile // 2), storeless
 
 
 def _config(strategy: str, ticks: int = 25) -> GameConfig:
@@ -208,6 +211,7 @@ def test_without_the_target_a_mirror_is_spicebot_itself() -> None:
     assert row({"kind": "opponent", "name": "hostile_sniper"}) == plain
     assert row({"kind": "opponent", "name": "hostile_shill"}) == plain
     assert row({"kind": "opponent", "name": "hostile_raider"}) == plain
+    assert row({"kind": "opponent", "name": "hostile_mirror"}) == plain
 
 
 # ---------------------------------------------------------------- the moves
@@ -308,6 +312,57 @@ def test_the_coalition_answers_a_bid_the_target_shows_early() -> None:
     assert denier.auction_bid(obs, rnd, final=False) is None  # at the final call, where it cannot be answered
     assert denier.auction_bid(obs, rnd, final=True) == 61_001
     assert denier.counters == {"answered": 1}
+
+
+def test_the_closer_leaves_the_target_its_first_store_and_tops_every_bid_for_the_second() -> None:
+    names = (FOCUS, "hostile_closer #1", "hostile_closer #2", "A")
+    world = _auction_world(names)
+    sid, _ = _wanted_store(world, FOCUS)
+
+    def bid(team: str, store_id: int) -> int | None:
+        obs, rnd = _obs(world, team, store_id)
+        return H.HostileCloser(random.Random(0)).auction_bid(obs, rnd, final=True)
+
+    # The target has no store yet: the members keep their slots and their cash.
+    assert (bid("hostile_closer #1", sid), bid("hostile_closer #2", sid)) == (None, None)
+    world.stores[sid].owner = FOCUS
+    second, theirs = _wanted_store(world, FOCUS)
+    world.balance["hostile_closer #2"] = theirs + 500  # the poorer member that can pay goes first
+    assert (bid("hostile_closer #1", second), bid("hostile_closer #2", second)) == (None, theirs + 1)
+    # A member without a store buys one when the auction is about to end, whatever the target does.
+    closer = H.HostileCloser(random.Random(0))
+    obs, rnd = _obs(world, "hostile_closer #1", second)
+    late = dataclasses.replace(obs, rounds_closed=len(world.stores) - 1)
+    assert closer._last_resort(late, rnd, None, final=True) == rnd.high_bid + 1
+    assert closer._last_resort(obs, rnd, None, final=True) is None
+
+
+def test_the_flooder_walls_a_batch_the_target_is_about_to_bid_in() -> None:
+    names = (FOCUS, "hostile_flooder", "A", "B")
+    world = _auction_world(names)
+    obs = rounds = None
+    for zone in sorted(world.zones, key=lambda z: (-len(z.store_ids), z.id)):
+        rounds = tuple(round_for(world, sid, round_id=i + 1) for i, sid in enumerate(zone.store_ids))
+        obs = observe(world, "hostile_flooder", auction=FAST_RULES, phase=PHASE_AUCTION, rounds_closed=0,
+                      auctioned_store_ids=(), open_rounds=rounds, reveal_game_length=False)
+        if len(rounds) >= 2 and H._Shadow().probe(obs, FOCUS, final=True):
+            break
+    assert obs is not None and rounds is not None and len(rounds) >= 2
+    flooder = H.HostileFlooder(random.Random(0))
+    assert flooder.auction_slice(0, 8) is True  # asked at every slice it may bid in
+    bids = {r.store_id: flooder.auction_bid(obs, r, final=False) for r in rounds}
+    assert None not in bids.values(), "every store of the batch gets a bid of the wall"
+    low = min(bids.values())  # type: ignore[type-var]
+    assert sorted(bids.values()) == list(range(low, low + len(rounds)))  # type: ignore[arg-type]
+    # Shown on every store, the wall leaves the target with nothing to bid; a credit under it does not.
+    shown = {r.round_id: (bids[r.store_id], "hostile_flooder") for r in rounds}
+    assert H._Shadow().probe(obs, FOCUS, shown, final=True) == {}
+    assert flooder.counters["walls"] == 1 and flooder.counters["wall_stores"] == len(rounds)
+    # In a sequential auction it is SpiceBot.
+    one = (rounds[0],)
+    seq = dataclasses.replace(obs, open_rounds=one)
+    assert H.HostileFlooder(random.Random(0)).auction_bid(seq, rounds[0], final=True) == \
+        H.spicebot_copy("enhanced_v3").auction_bid(seq, rounds[0], final=True)
 
 
 def test_the_shill_shows_a_bid_the_target_tops_where_the_target_does_not_bid_its_ceiling() -> None:
