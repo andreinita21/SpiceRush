@@ -72,6 +72,24 @@ close with no bid in view, take it (the bargain path, open to the last slot, at 
 nothing is in view). Cash kept is worth its face value only (auction report: a credit is worth
 about 1 from 30,000 up) while a second store is worth 100+ customers x 4,400-5,000 credits.
 
+How late the guard should act, first-order estimate from the dev4 auctions (counterfactual: the focus
+takes the first store that closes with no bid while it holds one store and at most R rounds are left,
+instead of the second store it actually bought later; ignores what that changes for the other teams;
+customers of the store taken = its zones' population shared among all their stores, a lower bound):
+
+| R (rounds left) | arena20: one store | customers vs actual | 3 closers: one store | customers vs actual |
+|---|---|---|---|---|
+| 40 (any time) | 4 -> 0 of 20 | -86 ± 49 | 9 -> 0 | -33 ± 59 |
+| 20 | 4 -> 0 | -57 ± 50 | 9 -> 0 | -25 ± 60 |
+| 12 | 4 -> 0 | -30 ± 45 | 9 -> 0 | +22 ± 48 |
+| 8 | 4 -> 1 | +2 ± 30 | 9 -> 2 | +13 ± 42 |
+| 4 | 4 -> 3 | -2 ± 20 | 9 -> 9 | 0 |
+
+An early guard gives away the good second stores we do win; a late one (the last fifth of the rounds
+here) removes most one-store endings at no measurable cost. A rule tied to the evidence of the auction
+(rivals richer than our last-slot ceiling, our lost last-slot bids) should do better than a fixed R:
+for the auction module to design and measure.
+
 **Measured rate** (`--auction-only`, Sunday40 sequential, `redteam-dev3`, 30 auctions per arm;
 `docs/apex/redteam_runs/dev3_auction_sunday_seq.txt`):
 
@@ -87,6 +105,77 @@ about 1 from 30,000 up) while a second store is worth 100+ customers x 4,400-5,0
 So the dumper does not cause it; the two one-store games of dev2a were this base hazard (2 of 6 by
 chance at a rate near 7%). Expected cost: about 7% x 60% = 4% of the expected score on this cell, all
 of it in a tail where the focus finishes 15th to 17th.
+
+### A2. The same hazard on purpose: a coalition against the second slot (`hostile_closer`) — rank (a)
+
+`HostileCloser` (coalition, `sim/opponents/hostile.py`): members keep their slots and budget until the
+target owns a store; from then on, whenever the target is about to bid (the shadow model gives the
+amount from public data), the poorest member that can pay bids one credit more. Where the field
+outbids the target anyway the member pays nothing (first price). A member without a store takes a store
+that closes with nothing in view for 2% of the budget, so none ends storeless.
+
+Auction only, Sunday40 sequential, 20 auctions per arm, seed `redteam-dev4`
+(`docs/apex/redteam_runs/dev4_closer_sunday_seq.txt`; closer version before the free-store rule:
+4 of 140 member seats ended storeless, fixed in 4547874):
+
+    $PY -m arena.hostile_probe --auction-only --base arena20 \
+        --hostile hostile_closer19,hostile_closer2_19,hostile_closer3_19 \
+        --map sunday40 --auction seq --ticks 300 --games 20 --workers 2 --seed redteam-dev4
+
+| line-up | focus with one store | 95% interval | paired customers | fewer / more stores than without |
+|---|---|---|---|---|
+| arena20 | 4/20 | 8.1-41.6% | (338 ± 46) | |
+| 1 closer | 7/20 | 18.1-56.7% | -24 ± 49 | 3 / 0 |
+| 2 closers | 7/20 | 18.1-56.7% | -42 ± 56 | 3 / 0 |
+| 3 closers | 9/20 | 25.8-65.8% | -62 ± 53 | 5 / 0 |
+
+In the one-store auctions the focus passed 5.6-6.9 stores that closed with no bid (115-117 customers
+each) while it held one store, and lost 5.4-6.6 bids with one store. What the members pay: they end with
+1.05-1.45 stores and 231-312 customers for 62-80 thousand; the first member topped 4.2-4.7 of our
+bids per auction (paying only for those it won). Base rate on this seed: 4/20, so 6 of 50 base auctions
+pooled with dev3 (12%, 5.6-23.8%).
+Confirmation on `redteam-confirm2` with the corrected closer: in the queue (`experiments/redteam/resume4.sh`).
+
+### Fixtures for the pricing module: the dumper and the predator (frozen)
+
+The pricing agent tests its defence against these two. Their code has not changed since f82e0d8
+(the version behind every zone number in this report) and will not change without a note here.
+
+| opponent | `sim/opponents/hostile.py` | auction | shop in a zone shared with the target | elsewhere |
+|---|---|---|---|---|
+| `hostile_dumper` | `HostileDumper` | waits for the target to buy, then takes a store in a zone of each target store not yet covered by a member, at most `follow_share` = 0.30 x the starting budget (minus seed money); keeps `follow_slots` = 2 slots for that (1 where stores are scarce); buys for itself once 2 rounds per free slot are left | price = unit cost x (1 + `dump_margin` = 0), never below the price that empties its shelf; orders enough to serve everyone willing at that price | the challengers' shop |
+| `hostile_predator` | `HostilePredator(HostileDumper)` | as the dumper with `follow_slots` = 1, `follow_share` = 0.35 | unit cost x 1.03 until its store's rating reaches `harvest_at` = 4.7, then the ordinary price; back to cost x 1.03 when the rating falls under `rebuild_at` = 3.9 | the challengers' shop |
+
+Line-ups (`arena/duel.py`): `hostile_zone19` (one dumper in place of `supply_baron`), `hostile_zone2_19`
+(two, also in place of `opus-beta`), `hostile_predator19`; on the other fields `hostile_zone_openai`,
+`hostile_zone_strong`, and so on. The control of the seat is `hostile_plain19` (the same shop and
+auction with no hostile move). Both work in both auction types and on the three maps (tests). To
+measure a defence: the same games with and without the attacker, the defended bot in the focus seat:
+
+    $PY -m arena.hostile_probe --focus '{"kind":"spicebot","strategy":"apex_predator"}' --base arena20 \
+        --hostile hostile_plain19,hostile_zone19,hostile_zone2_19,hostile_predator19 \
+        --map sunday40 --auction seq --ticks 500 --games 8 --workers 2 --seed <pricing-...>
+
+or, A against B in the same seat, `arena.apex_bench --cells hostile_zone2_19:sunday40:seq,hostile_predator19:sunday40:seq`.
+The probe's mechanism table gives the focus's price (`price`), the zone's sales-weighted price of the
+rival stores (`zone`), the rating path and the profit per customer.
+
+### What depends on the simulator
+
+- **Exact in the simulator, modelled for the real server:** the auction (`sim/auction.py`). Bids of
+  the same slice arrive in random order, a final-call bid is never published before closing, a bot is
+  asked again only when what it sees changes. The last-slot finding (A1) needs none of the fine
+  detail: it rests on what our bot decides (pass a store that closes unbid, bid at most its public
+  cash for a store others value more), which is the same on any server. Its *rate* depends on the
+  field: it is measured against our arena's rivals, not the real teams.
+- **The flood (ZONE_PARALLEL)** depends on two things the real server may do differently: that the
+  unpaid high bid of a round closed by fallback (or unsold) is published as that round's closing bid
+  (`AuctionResult.closing_bids`), and that a bot polling at 250 ms with a 500 ms cooldown places four
+  bids per 2 s batch (a real 10 s round allows about 19, so a real flooder covers any batch).
+  The four live exports are all SEQUENTIAL: nothing real to check either against.
+- **The zone attack** uses the rules engine, which reproduces every sale and rating of the four live
+  exports (pricing report): the mechanism is exact; its size depends on how our arena field prices
+  (38-41 in mid-game, against 27-30 for the real field).
 
 ## Before the resume: STATUS AT PAUSE (2026-12-06, about 04:10), kept as written
 
