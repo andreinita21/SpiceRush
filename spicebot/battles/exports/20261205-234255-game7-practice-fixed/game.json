@@ -1,0 +1,142 @@
+{
+ "status": {
+  "gameId": 7,
+  "gameName": "practice fixed",
+  "status": "FINISHED",
+  "startingBalance": 100000,
+  "tickIntervalMs": 2000,
+  "playingTicks": 500,
+  "auctionRoundDurationSeconds": 10,
+  "currentTick": 500,
+  "createdAt": "2026-12-05T21:42:53.079158Z",
+  "startedAt": "2026-12-05T21:49:43.185014Z",
+  "finishedAt": "2026-12-05T22:06:23.431457Z",
+  "mapId": 1,
+  "mapName": "Sunday40",
+  "participatingTeams": [
+   {
+    "teamId": 21,
+    "name": "Stefan 1",
+    "active": true
+   },
+   {
+    "teamId": 22,
+    "name": "Stefan 2",
+    "active": true
+   },
+   {
+    "teamId": 23,
+    "name": "Moto1",
+    "active": true
+   },
+   {
+    "teamId": 25,
+    "name": "Octabot",
+    "active": true
+   },
+   {
+    "teamId": 28,
+    "name": "Sumac House",
+    "active": true
+   },
+   {
+    "teamId": 29,
+    "name": "Anise House",
+    "active": true
+   },
+   {
+    "teamId": 30,
+    "name": "Clove House",
+    "active": true
+   },
+   {
+    "teamId": 31,
+    "name": "Nutmeg House",
+    "active": true
+   },
+   {
+    "teamId": 32,
+    "name": "Cardamom House",
+    "active": true
+   },
+   {
+    "teamId": 33,
+    "name": "Fennel House",
+    "active": true
+   },
+   {
+    "teamId": 34,
+    "name": "Mace House",
+    "active": true
+   },
+   {
+    "teamId": 41,
+    "name": "Ioan 1",
+    "active": true
+   },
+   {
+    "teamId": 42,
+    "name": "Ioan 2",
+    "active": true
+   },
+   {
+    "teamId": 43,
+    "name": "Echipa 13",
+    "active": true
+   },
+   {
+    "teamId": 44,
+    "name": "Echipa 14",
+    "active": true
+   },
+   {
+    "teamId": 47,
+    "name": "Sniper",
+    "active": true
+   },
+   {
+    "teamId": 48,
+    "name": "Q Jumper",
+    "active": true
+   },
+   {
+    "teamId": 49,
+    "name": "Rival Leader",
+    "active": true
+   },
+   {
+    "teamId": 50,
+    "name": "Byte M3 Pro",
+    "active": true
+   },
+   {
+    "teamId": 51,
+    "name": "Andreea (Andrei era ocupat)",
+    "active": true
+   }
+  ],
+  "auctionPollIntervalMs": 250,
+  "auctionBidCooldownMs": 500,
+  "auctionMaxStoresPerTeam": 2,
+  "auctionMinBid": 1,
+  "auctionMaxBid": 1000000,
+  "contractCancelPenaltyPercent": 20,
+  "maxContractDurationFraction": 0.1,
+  "initialRating": 3.0,
+  "minRating": 0.5,
+  "maxRating": 5.0,
+  "demandPerCustomer": 1.5,
+  "fulfillmentTarget": 0.8,
+  "fulfillmentRewardScale": 0.02,
+  "stockoutPenaltyScale": 0.05,
+  "ratingDeltaScale": 0.05,
+  "demandElasticityK": 3.0,
+  "publicStoreVisibility": false,
+  "exposeQueuedDemand": false,
+  "spectatorPriceVisibility": true,
+  "playerStoreRevenueVisibility": false,
+  "playerStoreRevenueSummaryVisibility": false,
+  "playerSupplierAssociationsVisibility": false,
+  "competitionLabel": null
+ }
+}

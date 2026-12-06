@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from spicebot.api.contract import PHASE_AUCTION
 from spicebot.core.model import Agent, AuctionRules, RoundInfo, SetPrice
 from spicebot.rules.engine import World
+from spicebot.rules.formulas import GameParams
 from spicebot.sim.adapter import apply, mask_membership, observe, shared_view
 
 SEQUENTIAL = "SEQUENTIAL"
@@ -101,6 +102,7 @@ def run_auction(
     strategy: str = SEQUENTIAL,
     reveal_game_length: bool = True,
     membership_known: bool = True,
+    beliefs: GameParams | None = None,
 ) -> AuctionResult:
     """Auction every store of ``world`` (which must not have started playing) among ``agents``.
 
@@ -108,7 +110,9 @@ def run_auction(
     ``actions`` raises are counted in ``agent_errors`` and treated as silent for that call.
 
     With ``membership_known=False`` bots learn which zones a store serves only when its round
-    opens, as on a server whose map carries no geometry.
+    opens, as on a server whose map carries no geometry. ``beliefs`` are the rule parameters the
+    bots are shown while they bid (``None`` = the world's own): a server that does not announce
+    its settings leaves a bot with its priors during the auction as during the game.
     """
     result = AuctionResult(
         paid=dict.fromkeys(agents, 0),
@@ -191,6 +195,7 @@ def run_auction(
                             closing_prices=closing_prices,
                             reveal_game_length=reveal_game_length,
                             shared=view,
+                            beliefs=beliefs,
                         )
                     try:
                         amount = agents[team].auction_bid(obs, rnd, final=final)
@@ -269,6 +274,7 @@ def run_auction(
                 closing_prices=result.closing_prices,
                 reveal_game_length=reveal_game_length,
                 shared=view,
+                beliefs=beliefs,
             )
             try:
                 actions = [a for a in agents[team].actions(obs) if isinstance(a, SetPrice)]

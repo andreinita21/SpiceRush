@@ -1,0 +1,1261 @@
+{
+ "game": {
+  "gameId": 7,
+  "gameName": "practice fixed",
+  "status": "FINISHED",
+  "startingBalance": 100000,
+  "tickIntervalMs": 2000,
+  "playingTicks": 500,
+  "auctionRoundDurationSeconds": 10,
+  "currentTick": 500,
+  "createdAt": "2026-12-05T21:42:53.079158Z",
+  "startedAt": "2026-12-05T21:49:43.185014Z",
+  "finishedAt": "2026-12-05T22:06:23.431457Z",
+  "mapId": 1,
+  "mapName": "Sunday40",
+  "participatingTeams": [
+   {
+    "teamId": 21,
+    "name": "Stefan 1",
+    "active": true
+   },
+   {
+    "teamId": 22,
+    "name": "Stefan 2",
+    "active": true
+   },
+   {
+    "teamId": 23,
+    "name": "Moto1",
+    "active": true
+   },
+   {
+    "teamId": 25,
+    "name": "Octabot",
+    "active": true
+   },
+   {
+    "teamId": 28,
+    "name": "Sumac House",
+    "active": true
+   },
+   {
+    "teamId": 29,
+    "name": "Anise House",
+    "active": true
+   },
+   {
+    "teamId": 30,
+    "name": "Clove House",
+    "active": true
+   },
+   {
+    "teamId": 31,
+    "name": "Nutmeg House",
+    "active": true
+   },
+   {
+    "teamId": 32,
+    "name": "Cardamom House",
+    "active": true
+   },
+   {
+    "teamId": 33,
+    "name": "Fennel House",
+    "active": true
+   },
+   {
+    "teamId": 34,
+    "name": "Mace House",
+    "active": true
+   },
+   {
+    "teamId": 41,
+    "name": "Ioan 1",
+    "active": true
+   },
+   {
+    "teamId": 42,
+    "name": "Ioan 2",
+    "active": true
+   },
+   {
+    "teamId": 43,
+    "name": "Echipa 13",
+    "active": true
+   },
+   {
+    "teamId": 44,
+    "name": "Echipa 14",
+    "active": true
+   },
+   {
+    "teamId": 47,
+    "name": "Sniper",
+    "active": true
+   },
+   {
+    "teamId": 48,
+    "name": "Q Jumper",
+    "active": true
+   },
+   {
+    "teamId": 49,
+    "name": "Rival Leader",
+    "active": true
+   },
+   {
+    "teamId": 50,
+    "name": "Byte M3 Pro",
+    "active": true
+   },
+   {
+    "teamId": 51,
+    "name": "Andreea (Andrei era ocupat)",
+    "active": true
+   }
+  ],
+  "auctionPollIntervalMs": 250,
+  "auctionBidCooldownMs": 500,
+  "auctionMaxStoresPerTeam": 2,
+  "auctionMinBid": 1,
+  "auctionMaxBid": 1000000,
+  "contractCancelPenaltyPercent": 20,
+  "maxContractDurationFraction": 0.1,
+  "initialRating": 3.0,
+  "minRating": 0.5,
+  "maxRating": 5.0,
+  "demandPerCustomer": 1.5,
+  "fulfillmentTarget": 0.8,
+  "fulfillmentRewardScale": 0.02,
+  "stockoutPenaltyScale": 0.05,
+  "ratingDeltaScale": 0.05,
+  "demandElasticityK": 3.0,
+  "publicStoreVisibility": false,
+  "exposeQueuedDemand": false,
+  "spectatorPriceVisibility": true,
+  "playerStoreRevenueVisibility": false,
+  "playerStoreRevenueSummaryVisibility": false,
+  "playerSupplierAssociationsVisibility": false,
+  "competitionLabel": null
+ },
+ "resultsAvailable": true,
+ "standings": [
+  {
+   "rank": 1,
+   "teamId": 31,
+   "teamName": "Nutmeg House",
+   "active": true,
+   "finalScore": 2530504,
+   "balance": 2514001,
+   "totalRevenue": 5853362,
+   "inventoryValue": 6498,
+   "contractRefundValue": 10005,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamId": 30,
+   "teamName": "Clove House",
+   "active": true,
+   "finalScore": 2201259,
+   "balance": 2186387,
+   "totalRevenue": 5067915,
+   "inventoryValue": 5562,
+   "contractRefundValue": 9310,
+   "ownedStores": 2
+  },
+  {
+   "rank": 3,
+   "teamId": 41,
+   "teamName": "Ioan 1",
+   "active": true,
+   "finalScore": 2169679,
+   "balance": 2168941,
+   "totalRevenue": 5378713,
+   "inventoryValue": 738,
+   "contractRefundValue": 0,
+   "ownedStores": 2
+  },
+  {
+   "rank": 4,
+   "teamId": 21,
+   "teamName": "Stefan 1",
+   "active": true,
+   "finalScore": 1997842,
+   "balance": 1988986,
+   "totalRevenue": 4977961,
+   "inventoryValue": 2682,
+   "contractRefundValue": 6174,
+   "ownedStores": 2
+  },
+  {
+   "rank": 5,
+   "teamId": 50,
+   "teamName": "Byte M3 Pro",
+   "active": true,
+   "finalScore": 1743864,
+   "balance": 1710946,
+   "totalRevenue": 4397366,
+   "inventoryValue": 15984,
+   "contractRefundValue": 16934,
+   "ownedStores": 2
+  },
+  {
+   "rank": 6,
+   "teamId": 28,
+   "teamName": "Sumac House",
+   "active": true,
+   "finalScore": 1707251,
+   "balance": 1705668,
+   "totalRevenue": 4601117,
+   "inventoryValue": 108,
+   "contractRefundValue": 1475,
+   "ownedStores": 2
+  },
+  {
+   "rank": 7,
+   "teamId": 51,
+   "teamName": "Andreea (Andrei era ocupat)",
+   "active": true,
+   "finalScore": 1652610,
+   "balance": 1639794,
+   "totalRevenue": 5064998,
+   "inventoryValue": 4878,
+   "contractRefundValue": 7938,
+   "ownedStores": 2
+  },
+  {
+   "rank": 8,
+   "teamId": 33,
+   "teamName": "Fennel House",
+   "active": true,
+   "finalScore": 1576010,
+   "balance": 1557088,
+   "totalRevenue": 3624595,
+   "inventoryValue": 7776,
+   "contractRefundValue": 11146,
+   "ownedStores": 2
+  },
+  {
+   "rank": 9,
+   "teamId": 42,
+   "teamName": "Ioan 2",
+   "active": true,
+   "finalScore": 1573647,
+   "balance": 1571541,
+   "totalRevenue": 3609781,
+   "inventoryValue": 2106,
+   "contractRefundValue": 0,
+   "ownedStores": 2
+  },
+  {
+   "rank": 10,
+   "teamId": 29,
+   "teamName": "Anise House",
+   "active": true,
+   "finalScore": 1408158,
+   "balance": 1401399,
+   "totalRevenue": 3250356,
+   "inventoryValue": 2484,
+   "contractRefundValue": 4275,
+   "ownedStores": 1
+  },
+  {
+   "rank": 11,
+   "teamId": 25,
+   "teamName": "Octabot",
+   "active": true,
+   "finalScore": 1374081,
+   "balance": 1373469,
+   "totalRevenue": 4196659,
+   "inventoryValue": 612,
+   "contractRefundValue": 0,
+   "ownedStores": 2
+  },
+  {
+   "rank": 12,
+   "teamId": 49,
+   "teamName": "Rival Leader",
+   "active": true,
+   "finalScore": 1320739,
+   "balance": 1302659,
+   "totalRevenue": 3451294,
+   "inventoryValue": 11214,
+   "contractRefundValue": 6866,
+   "ownedStores": 2
+  },
+  {
+   "rank": 13,
+   "teamId": 23,
+   "teamName": "Moto1",
+   "active": true,
+   "finalScore": 1299779,
+   "balance": 1295909,
+   "totalRevenue": 3128779,
+   "inventoryValue": 3870,
+   "contractRefundValue": 0,
+   "ownedStores": 2
+  },
+  {
+   "rank": 14,
+   "teamId": 32,
+   "teamName": "Cardamom House",
+   "active": true,
+   "finalScore": 1296789,
+   "balance": 1293729,
+   "totalRevenue": 2867528,
+   "inventoryValue": 3060,
+   "contractRefundValue": 0,
+   "ownedStores": 2
+  },
+  {
+   "rank": 15,
+   "teamId": 34,
+   "teamName": "Mace House",
+   "active": true,
+   "finalScore": 973488,
+   "balance": 955697,
+   "totalRevenue": 3840440,
+   "inventoryValue": 4950,
+   "contractRefundValue": 12841,
+   "ownedStores": 1
+  },
+  {
+   "rank": 16,
+   "teamId": 47,
+   "teamName": "Sniper",
+   "active": true,
+   "finalScore": 915529,
+   "balance": 909338,
+   "totalRevenue": 1814459,
+   "inventoryValue": 3690,
+   "contractRefundValue": 2501,
+   "ownedStores": 2
+  },
+  {
+   "rank": 17,
+   "teamId": 43,
+   "teamName": "Echipa 13",
+   "active": true,
+   "finalScore": 875667,
+   "balance": 867841,
+   "totalRevenue": 1894250,
+   "inventoryValue": 6030,
+   "contractRefundValue": 1796,
+   "ownedStores": 2
+  },
+  {
+   "rank": 18,
+   "teamId": 48,
+   "teamName": "Q Jumper",
+   "active": true,
+   "finalScore": 773972,
+   "balance": 771517,
+   "totalRevenue": 1398341,
+   "inventoryValue": 774,
+   "contractRefundValue": 1681,
+   "ownedStores": 2
+  },
+  {
+   "rank": 19,
+   "teamId": 44,
+   "teamName": "Echipa 14",
+   "active": true,
+   "finalScore": 748456,
+   "balance": 746520,
+   "totalRevenue": 1493636,
+   "inventoryValue": 1548,
+   "contractRefundValue": 388,
+   "ownedStores": 2
+  },
+  {
+   "rank": 20,
+   "teamId": 22,
+   "teamName": "Stefan 2",
+   "active": true,
+   "finalScore": 743536,
+   "balance": 730148,
+   "totalRevenue": 2115182,
+   "inventoryValue": 5202,
+   "contractRefundValue": 8186,
+   "ownedStores": 2
+  }
+ ],
+ "stores": [
+  {
+   "storeId": 1,
+   "storeName": "Outpost 01",
+   "ownerTeamId": 41,
+   "ownerTeamName": "Ioan 1",
+   "rating": 4.853674957474543,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 41
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 39
+    }
+   ]
+  },
+  {
+   "storeId": 2,
+   "storeName": "Outpost 02",
+   "ownerTeamId": 30,
+   "ownerTeamName": "Clove House",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 205
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 35
+    }
+   ]
+  },
+  {
+   "storeId": 3,
+   "storeName": "Outpost 03",
+   "ownerTeamId": 43,
+   "ownerTeamName": "Echipa 13",
+   "rating": 2.98695866201124,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 72
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 42
+    }
+   ]
+  },
+  {
+   "storeId": 4,
+   "storeName": "Outpost 04",
+   "ownerTeamId": 28,
+   "ownerTeamName": "Sumac House",
+   "rating": 4.347345497812446,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 2
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 53
+    }
+   ]
+  },
+  {
+   "storeId": 5,
+   "storeName": "Outpost 05",
+   "ownerTeamId": 49,
+   "ownerTeamName": "Rival Leader",
+   "rating": 3.500533455055671,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 382
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 42
+    }
+   ]
+  },
+  {
+   "storeId": 6,
+   "storeName": "Outpost 06",
+   "ownerTeamId": 23,
+   "ownerTeamName": "Moto1",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 151
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 7,
+   "storeName": "Outpost 07",
+   "ownerTeamId": 31,
+   "ownerTeamName": "Nutmeg House",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 192
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 35
+    }
+   ]
+  },
+  {
+   "storeId": 8,
+   "storeName": "Outpost 08",
+   "ownerTeamId": 44,
+   "ownerTeamName": "Echipa 14",
+   "rating": 1.3752529031276313,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 68
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 39
+    }
+   ]
+  },
+  {
+   "storeId": 9,
+   "storeName": "Outpost 09",
+   "ownerTeamId": 49,
+   "ownerTeamName": "Rival Leader",
+   "rating": 3.667016544310221,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 241
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 39
+    }
+   ]
+  },
+  {
+   "storeId": 10,
+   "storeName": "Outpost 10",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 11,
+   "storeName": "Outpost 11",
+   "ownerTeamId": 41,
+   "ownerTeamName": "Ioan 1",
+   "rating": 4.998793718601367,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 0
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 44
+    }
+   ]
+  },
+  {
+   "storeId": 12,
+   "storeName": "Outpost 12",
+   "ownerTeamId": 50,
+   "ownerTeamName": "Byte M3 Pro",
+   "rating": 4.238498195174922,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 500
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 41
+    }
+   ]
+  },
+  {
+   "storeId": 13,
+   "storeName": "Outpost 13",
+   "ownerTeamId": 42,
+   "ownerTeamName": "Ioan 2",
+   "rating": 4.014957278964996,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 30
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 35
+    }
+   ]
+  },
+  {
+   "storeId": 14,
+   "storeName": "Outpost 14",
+   "ownerTeamId": 23,
+   "ownerTeamName": "Moto1",
+   "rating": 1.7080577973290212,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 64
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 41
+    }
+   ]
+  },
+  {
+   "storeId": 15,
+   "storeName": "Outpost 15",
+   "ownerTeamId": 22,
+   "ownerTeamName": "Stefan 2",
+   "rating": 4.57262910596121,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 84
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 39
+    }
+   ]
+  },
+  {
+   "storeId": 16,
+   "storeName": "Outpost 16",
+   "ownerTeamId": 47,
+   "ownerTeamName": "Sniper",
+   "rating": 1.4774369582083897,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 180
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 39
+    }
+   ]
+  },
+  {
+   "storeId": 17,
+   "storeName": "Outpost 17",
+   "ownerTeamId": 25,
+   "ownerTeamName": "Octabot",
+   "rating": 4.993641455466203,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 18
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 18,
+   "storeName": "Outpost 18",
+   "ownerTeamId": 44,
+   "ownerTeamName": "Echipa 14",
+   "rating": 0.5479527626120299,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 18
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 19,
+   "storeName": "Outpost 19",
+   "ownerTeamId": 21,
+   "ownerTeamName": "Stefan 1",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 30
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 20,
+   "storeName": "Outpost 20",
+   "ownerTeamId": 32,
+   "ownerTeamName": "Cardamom House",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 99
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 39
+    }
+   ]
+  },
+  {
+   "storeId": 21,
+   "storeName": "Outpost 21",
+   "ownerTeamId": 32,
+   "ownerTeamName": "Cardamom House",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 71
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 39
+    }
+   ]
+  },
+  {
+   "storeId": 22,
+   "storeName": "Outpost 22",
+   "ownerTeamId": 31,
+   "ownerTeamName": "Nutmeg House",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 169
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 35
+    }
+   ]
+  },
+  {
+   "storeId": 23,
+   "storeName": "Outpost 23",
+   "ownerTeamId": 30,
+   "ownerTeamName": "Clove House",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 104
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 35
+    }
+   ]
+  },
+  {
+   "storeId": 24,
+   "storeName": "Outpost 24",
+   "ownerTeamId": 48,
+   "ownerTeamName": "Q Jumper",
+   "rating": 2.379515305259081,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 30
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 39
+    }
+   ]
+  },
+  {
+   "storeId": 25,
+   "storeName": "Outpost 25",
+   "ownerTeamId": 25,
+   "ownerTeamName": "Octabot",
+   "rating": 3.6448894469690347,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 16
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 26,
+   "storeName": "Outpost 26",
+   "ownerTeamId": 42,
+   "ownerTeamName": "Ioan 2",
+   "rating": 4.096462200558357,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 87
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 35
+    }
+   ]
+  },
+  {
+   "storeId": 27,
+   "storeName": "Outpost 27",
+   "ownerTeamId": 33,
+   "ownerTeamName": "Fennel House",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 194
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 39
+    }
+   ]
+  },
+  {
+   "storeId": 28,
+   "storeName": "Outpost 28",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 29,
+   "storeName": "Outpost 29",
+   "ownerTeamId": 29,
+   "ownerTeamName": "Anise House",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 138
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 35
+    }
+   ]
+  },
+  {
+   "storeId": 30,
+   "storeName": "Outpost 30",
+   "ownerTeamId": 22,
+   "ownerTeamName": "Stefan 2",
+   "rating": 4.851927657635385,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 205
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 39
+    }
+   ]
+  },
+  {
+   "storeId": 31,
+   "storeName": "Outpost 31",
+   "ownerTeamId": 43,
+   "ownerTeamName": "Echipa 13",
+   "rating": 1.5766868785321384,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 263
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 41
+    }
+   ]
+  },
+  {
+   "storeId": 32,
+   "storeName": "Outpost 32",
+   "ownerTeamId": 33,
+   "ownerTeamName": "Fennel House",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 238
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 39
+    }
+   ]
+  },
+  {
+   "storeId": 33,
+   "storeName": "Outpost 33",
+   "ownerTeamId": 51,
+   "ownerTeamName": "Andreea (Andrei era ocupat)",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 69
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 33
+    }
+   ]
+  },
+  {
+   "storeId": 34,
+   "storeName": "Outpost 34",
+   "ownerTeamId": 21,
+   "ownerTeamName": "Stefan 1",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 119
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 35,
+   "storeName": "Outpost 35",
+   "ownerTeamId": 34,
+   "ownerTeamName": "Mace House",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 275
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 39
+    }
+   ]
+  },
+  {
+   "storeId": 36,
+   "storeName": "Outpost 36",
+   "ownerTeamId": 51,
+   "ownerTeamName": "Andreea (Andrei era ocupat)",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 202
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 33
+    }
+   ]
+  },
+  {
+   "storeId": 37,
+   "storeName": "Outpost 37",
+   "ownerTeamId": 50,
+   "ownerTeamName": "Byte M3 Pro",
+   "rating": 4.084533630693845,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 388
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 38,
+   "storeName": "Outpost 38",
+   "ownerTeamId": 47,
+   "ownerTeamName": "Sniper",
+   "rating": 2.1829467728996836,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 25
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 39,
+   "storeName": "Outpost 39",
+   "ownerTeamId": 48,
+   "ownerTeamName": "Q Jumper",
+   "rating": 0.5,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 13
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 42
+    }
+   ]
+  },
+  {
+   "storeId": 40,
+   "storeName": "Outpost 40",
+   "ownerTeamId": 28,
+   "ownerTeamName": "Sumac House",
+   "rating": 4.79444196133124,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 4
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 63
+    }
+   ]
+  }
+ ],
+ "suppliers": [
+  {
+   "supplierId": 1,
+   "supplierName": "Drill 01",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1881,
+   "usedCapacity": 363
+  },
+  {
+   "supplierId": 2,
+   "supplierName": "Drill 02",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1490,
+   "usedCapacity": 979
+  },
+  {
+   "supplierId": 3,
+   "supplierName": "Drill 03",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1589,
+   "usedCapacity": 1296
+  },
+  {
+   "supplierId": 4,
+   "supplierName": "Drill 04",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1710,
+   "usedCapacity": 0
+  },
+  {
+   "supplierId": 5,
+   "supplierName": "Drill 05",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1896,
+   "usedCapacity": 187
+  },
+  {
+   "supplierId": 6,
+   "supplierName": "Drill 06",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 2127,
+   "usedCapacity": 213
+  },
+  {
+   "supplierId": 7,
+   "supplierName": "Drill 07",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1873,
+   "usedCapacity": 54
+  }
+ ]
+}
