@@ -190,11 +190,11 @@ class GameState:
 
     @property
     def auction_complete(self) -> bool:
-        return (
-            self.stores_total > 0
-            and len(self.auctioned_store_ids) >= self.stores_total
-            and not self.open_rounds
-        )
+        # Every store is auctioned once. Counting closed rounds, not only the stores of the CLOSED
+        # frames received, the end is recognised after an outage too (then PLAYING is watched for
+        # closely, and the first contracts can still be signed before the first tick).
+        closed = max(len(self.auctioned_store_ids), self.rounds_closed())
+        return self.stores_total > 0 and closed >= self.stores_total and not self.open_rounds
 
     # ------------------------------------------------------------------ REST snapshots
 

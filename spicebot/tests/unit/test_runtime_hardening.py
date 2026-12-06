@@ -435,3 +435,17 @@ def test_a_reconnected_stream_closes_the_circuit_breaker_at_once() -> None:
     run(scenario())
     final = [b for b in server.bids if b["amount"] >= 5_000]
     assert len(final) == 1 and final[0]["code"] == "OK", server.bids
+
+
+def test_the_end_of_an_auction_is_recognised_after_rounds_were_missed() -> None:
+    st = auction_state()
+    n = st.stores_total
+    first = 500
+    st.apply_auction(round_frame(st, first, 1, ends_ms=T0, status="CLOSED"))
+    # The stream was down for rounds first+1 .. first+n-2; the last round is seen open, then closed.
+    last_ends = T0 + (n - 1) * (ROUND_MS + 250)
+    st.apply_auction(round_frame(st, first + n - 1, 2, ends_ms=last_ends))
+    assert not st.auction_complete
+    st.apply_auction(round_frame(st, first + n - 1, 2, ends_ms=last_ends, status="CLOSED"))
+    assert st.rounds_closed() == n
+    assert st.auction_complete, "before: only 2 of the stores were known to be auctioned"
