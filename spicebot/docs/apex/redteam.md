@@ -1,38 +1,40 @@
 # Red team of `apex_predator`: opponents that play against us on purpose
 
-## STATUS (2026-12-06 05:05, resumed session; branch `apex-redteam`, merged `apex-predator` e5d892e)
+## STATUS (2026-12-06 06:15, checkpoint; branch `apex-redteam`)
 
-Target: `enhanced_v3`; `enhanced_v4` (coordinator, 04:45); `apex_predator` with its merged defaults (supply
-module on, `parallel_plan` on, `auction_lookahead` off: its sequential auction is `enhanced_v3`'s).
+Targets: `enhanced_v3`; `apex_predator` with the merged defaults (supply module and `parallel_plan` on,
+`auction_lookahead` off, so its sequential auction is `enhanced_v3`'s); `enhanced_v4` (asked at 04:45).
 
-Done and measured (dev seeds unless said; every run's output in `docs/apex/redteam_runs/`):
-- **A1, the one-store catastrophe, explained**: our own last-slot rule (`EnhancedV2Agent._single_bid`), not
-  the dumper. Base rate on Sunday40 sequential 6/50 auctions (12%, 5.6-23.8%; seeds `redteam-dev3`, `-dev4`);
-  a one-store game costs 54-73% of the score. A late guard (last 8 rounds) would remove most of it at no
-  measurable cost (first-order estimate).
-- **A2, the same on purpose** (`hostile_closer`): one store 4/20 -> 7/20 (1 closer) -> 9/20 (3 closers),
-  customers -62 ± 53, every discordant pair against us (`redteam-dev4`).
-- **A3, a DNQ path** on the Default map, sequential: 2 or 4 deniers, 1/16 each (same game); deniers take
-  our mid-auction rounds by one credit, copies of our bot tie our at-risk bid at the end.
-- ZONE_PARALLEL on Sunday40: walls (`hostile_flooder`) and closers move little (no DNQ in 80 auctions).
-- New: `hostile_closer`, `hostile_flooder`, `hostile_mirror`; line-ups `closer*`, `flood*`, `copy*`, and every
-  attack on `investors19` (`hostile_<attack>_investors`); `hostile_probe --auction-only`; `trace_auction.py`.
-- Fixed: the variables that point the attackers at another strategy are `REDTEAM_SHADOW` / `REDTEAM_MIRROR`
-  (the `SPICEBOT_` names of the paused session crash the settings loader); the shadow reproduces the
-  final-call bids of `enhanced_v4` and `apex_predator` (tests).
-- Lost: one run (Default, ZONE_PARALLEL, dev4) died when I merged `apex-predator` under it (its workers read
-  the new `defaults.toml` with the old registry); re-run queued.
+**Confirmed (confirm seeds, with intervals):**
+- A2, `hostile_closer` (`redteam-confirm2`): we end with one store in 1/24 auctions without it, 5/24 with one
+  closer, 8/24 with three; customers -72 ± 55 and -130 ± 55; whole games -16.2% ± 15.5% (rank +4.5 ± 3.8) and
+  -24.9% ± 18.5% (rank +6.0 ± 3.1). The closers gain 400 thousand over the seat they take: an exploiter.
+- A3, deniers on the Default map, sequential (`redteam-confirm3`, 32 auctions): one store 19/32 -> 30/32, customers
+  -51 ± 19 (two deniers), -48 ± 21 (four); the members end with more customers than we hold without them.
+- C1, the zone attack (`redteam-confirm1`): two dumpers -7.6% ± 6.7% at 300 ticks, **-15.7% ± 6.7% at 500**;
+  predator -10.6% ± 8.2% at 300, -4.0% ± 10.2% at 500; one dumper -14.0% ± 12.9% at 300.
 
-In progress: `experiments/redteam/resume4.sh` (confirm the closer on `redteam-confirm2`; confirm the zone
-attack at 300 and 500 ticks on `redteam-confirm1` with the plain control; `raid3` against `copy3`; Default
-ZONE_PARALLEL; `enhanced_v4` attacked; `apex_predator` attacked; `investors19`), then `resume5.sh` (confirm
-the DNQ path with 32 auctions on `redteam-confirm3`; whole games on Default with the sniper).
+**Explained / dev seeds:**
+- A1, the one-store catastrophe: our last-slot rule (`EnhancedV2Agent._single_bid`), not the dumper. One store
+  with no attacker in 7/74 sequential Sunday40 auctions (dev3, dev4, confirm2), and 3/6 whole games on `redteam-dev8`
+  for `apex_predator`; a one-store game costs 54-73% of the score. A late guard (last ~8 rounds: take a store
+  that closes unbid) would remove most of it at no measurable cost (first-order estimate).
+- DNQ paths exist: Default sequential 1/48 per coalition arm; Default ZONE_PARALLEL 1/12 with four deniers and 1/12
+  with two closers (deniers meet our all-cash bid of 100,000 and win the tie).
+- `enhanced_v4` ends with one store in 3/6 games with no attacker, 6/6 with three closers (`redteam-dev7`).
+- Negative: walls in ZONE_PARALLEL (v3 and apex's planner), sniper, shill, raiders (`raid3` = its `copy3`
+  control, identical games), blinker, four deniers on Sunday40.
+
+**Not done:** the base rates in other fields and maps (`resume3.sh`, never run); whole games on Default with the
+sniper (dev10) and the supply trap against v4 (dev11), dropped at 06:05 for time; attacks on `openai2`, `strong19`,
+the generated map; the real-field cells (merge 5352791) as background: after the checkpoint.
 
 ## Findings, ranked (resumed session)
 
+
 | # | rank | weakness | worst damage measured (95% interval) | seed | decision in our code | module |
 |---|---|---|---|---|---|---|
-| A1 | (a) one store | last slot passes stores that close unbid and loses its late bids | one store in 6/50 auctions with no attacker (12%, 5.6-23.8%); a one-store game -54% to -73% of score | dev3, dev4, confirm2 (1/24) | `EnhancedV2Agent._single_bid`, `_ceiling` (free == 1) | auction |
+| A1 | (a) one store | last slot passes stores that close unbid and loses its late bids | one store in 7/74 auctions with no attacker (9.5%, 4.7-18.3%; dev3 2/30, dev4 4/20, confirm2 1/24); a one-store game -54% to -73% of score | dev3, dev4, confirm2 | `EnhancedV2Agent._single_bid`, `_ceiling` (free == 1) | auction |
 | A2 | (a) one store, (b) exploiter | `hostile_closer`: tops every bid for our second store | one store 1/24 -> 8/24 with 3 closers, customers -130 ± 55; whole games: one closer **-16.2% ± 15.5%** (rank +4.5), three **-24.9% ± 18.5%** (rank +6.0); a closer gains +402k over the seat it takes | **confirm2** | same as A1, plus bids that are a function of public data | auction |
 | A3 | (a) DNQ / one store, exploiter | deniers take our rounds by one credit; copies of our bot tie our at-risk bid, which keeps a reserve | Default sequential, 2 deniers: one store 19/32 -> 30/32, customers **-51 ± 19**; members hold more customers than we do; DNQ 1 in 48 per arm (2%, 0.4-11%); Default ZONE_PARALLEL: DNQ 1/12 with 4 deniers (customers -59 ± 36), 1/12 with 2 closers | **confirm3** (DNQ: dev4 only) | bids that are a function of public data; `AdaptiveAgent._first_store_bid` (reserve, `at_the_top` timing); no tie spread in v2/v3 | auction |
 | C1 | (c) griefer | a rival next door selling at cost | two dumpers **-15.7% ± 6.7%** at 500 ticks, -7.6% ± 6.7% at 300; one dumper -14.0% ± 12.9% (300); predator -10.6% ± 8.2% (300), -4.0% ± 10.2% (500) | **confirm1** | `AdaptiveAgent._best_for_rating`, `_learn_rival_prices` | pricing |
