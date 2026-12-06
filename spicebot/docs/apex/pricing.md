@@ -1,6 +1,6 @@
 # apex_predator, module `pricing`
 
-## STATUS (resumed 6 December 2026, 04:17; this update 07:35)
+## STATUS (resumed 6 December 2026, 04:17; this update 07:43)
 
 Resumed from the STATUS AT PAUSE below (kept as the hand-over of the first session). Branch
 `apex-pricing`, merged with `apex-predator` at 04:20 (d076ea8), 04:50 (e5d892e: game 20,
@@ -44,6 +44,11 @@ replays leave out (goods without limit at list cost, the supply plan answering t
 is the likely rest. The probe on `real13` says it: against the game-13 clones (zone at about 30) both
 arms stay above the zone, our goods cost 21 to 25 a unit, and the plan's one-credit cut buys no
 rating (sec. 4.2). The simulator says "no effect", not "harm".
+
+**Checks at 07:42 (with the defence on):** the whole unit suite passes except three tests that are not
+this module's (`test_apex_parallel.py`: two; `test_opponents_opus.py::...[11-blind-parallel]`, known);
+`ruff check src arena`: the six findings of the team's merge, none in this module's files; switches
+off = `enhanced_v3` (+0.00); kept agent = fresh agent (series, also next to dumpers).
 
 **Done since the resume**
 * Tests: every test of `tests/unit/test_apex_pricing.py` switches the other modules off
