@@ -91,7 +91,7 @@ Reference run on the current `apex_predator` (seed `redteam-accept-ref1`): see b
 | auction | in rounds where a DNQ is possible, bid all the cash, sent as the round opens; a team-name spread of a few credits on every bid (copies of one bot tie); a private random part of each bid so that "ours plus one" is not a sure win | A3, A2 |
 | auction / parallel | on a scarce map, start the at-risk logic before the last batch: the deniers' DNQ comes from reaching the end with no store | A3 (par) |
 | pricing | read the zone average without the sellers at or under a plausible unit cost; weigh the rating lost per tick against the margin lost by following; the dumper and predator are frozen fixtures | C1 |
-| parallel | nothing needed against walls (no effect measured, v3 or the planner) | A4 |
+| parallel | the last-slot guard in the parallel auction too: in the late batches, bid for a store nobody has bid on rather than keep the slot for the best still to come (24 stores went unsold in the walls' DNQ); walls alone cost nothing measurable on Sunday40 and Default | A5, A4 |
 
 ### A1. One store: the last-slot gamble (auction, sequential) — rank (a)
 
