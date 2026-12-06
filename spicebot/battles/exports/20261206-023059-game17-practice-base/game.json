@@ -1,0 +1,137 @@
+{
+ "status": {
+  "gameId": 17,
+  "gameName": "practice base",
+  "status": "FINISHED",
+  "startingBalance": 100000,
+  "tickIntervalMs": 2000,
+  "playingTicks": 500,
+  "auctionRoundDurationSeconds": 10,
+  "currentTick": 500,
+  "createdAt": "2026-12-06T00:30:17.841376Z",
+  "startedAt": "2026-12-06T00:37:48.003041Z",
+  "finishedAt": "2026-12-06T00:54:28.131631Z",
+  "mapId": 6,
+  "mapName": "practice-base-20261222",
+  "participatingTeams": [
+   {
+    "teamId": 19,
+    "name": "Wildcard1",
+    "active": true
+   },
+   {
+    "teamId": 20,
+    "name": "Wildcard2",
+    "active": true
+   },
+   {
+    "teamId": 21,
+    "name": "Stefan 1",
+    "active": true
+   },
+   {
+    "teamId": 22,
+    "name": "Stefan 2",
+    "active": true
+   },
+   {
+    "teamId": 43,
+    "name": "Echipa 13",
+    "active": true
+   },
+   {
+    "teamId": 44,
+    "name": "Echipa 14",
+    "active": true
+   },
+   {
+    "teamId": 47,
+    "name": "Sniper",
+    "active": true
+   },
+   {
+    "teamId": 50,
+    "name": "Byte M3 Pro",
+    "active": true
+   },
+   {
+    "teamId": 63,
+    "name": "Diana 1",
+    "active": true
+   },
+   {
+    "teamId": 64,
+    "name": "Diana 2",
+    "active": true
+   },
+   {
+    "teamId": 65,
+    "name": "Diana 3",
+    "active": true
+   },
+   {
+    "teamId": 70,
+    "name": "Erikobot-1",
+    "active": true
+   },
+   {
+    "teamId": 71,
+    "name": "Erikobot-2",
+    "active": true
+   },
+   {
+    "teamId": 80,
+    "name": "\u03bb",
+    "active": true
+   },
+   {
+    "teamId": 81,
+    "name": "\u03b1",
+    "active": true
+   },
+   {
+    "teamId": 114,
+    "name": "\u03b3",
+    "active": true
+   },
+   {
+    "teamId": 115,
+    "name": "\u03c0",
+    "active": true
+   },
+   {
+    "teamId": 116,
+    "name": "\u03c9",
+    "active": true
+   },
+   {
+    "teamId": 126,
+    "name": "Stefan 3",
+    "active": true
+   }
+  ],
+  "auctionPollIntervalMs": 250,
+  "auctionBidCooldownMs": 500,
+  "auctionMaxStoresPerTeam": 2,
+  "auctionMinBid": 1,
+  "auctionMaxBid": 1000000,
+  "contractCancelPenaltyPercent": 20,
+  "maxContractDurationFraction": 0.1,
+  "initialRating": 3.0,
+  "minRating": 0.5,
+  "maxRating": 5.0,
+  "demandPerCustomer": 1.5,
+  "fulfillmentTarget": 0.8,
+  "fulfillmentRewardScale": 0.02,
+  "stockoutPenaltyScale": 0.05,
+  "ratingDeltaScale": 0.05,
+  "demandElasticityK": 3.0,
+  "publicStoreVisibility": false,
+  "exposeQueuedDemand": false,
+  "spectatorPriceVisibility": true,
+  "playerStoreRevenueVisibility": false,
+  "playerStoreRevenueSummaryVisibility": false,
+  "playerSupplierAssociationsVisibility": false,
+  "competitionLabel": null
+ }
+}

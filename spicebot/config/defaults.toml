@@ -337,3 +337,26 @@ prize_plenty = 4             # ... "plenty": this many stores about as good stil
 secure_zone_worth = 1.0      # a customer in a zone where we hold every store counts this much (1 = off)
 # --- tie-break ---
 tie_spread = 0               # every bid gets 1..this many extra credits fixed by our team name (0 = off)
+
+# gemini-carbon = long-horizon (500-tick) master strategy (strategy.name = "gemini-carbon"):
+# enhanced_v2 with the upgrades of ULTIMATE_500_TICK_STRATEGY.md, sections 10-11.
+[strategy.gemini-carbon]
+assumed_ticks = 500          # (overrides adaptive's 150) rating horizon and value ceiling match 500-tick games
+value_bid_share = 0.35       # (overrides adaptive's 0.25) ceiling share of 500-tick expected store profit
+shelf_aware_valuation = true # the credit worth of a store (the value_bid_share ceiling) counts its customers only as far as its `shelfCapacity` can serve them; rankings are not touched
+secure_zone_worth = 1.08     # bonus multiplier for a zone where every store is ours or closed unowned (1 = off)
+tie_spread = 17              # add 1..this many team-hash credits to bids to win round-number & clone ties (0 = off)
+parallel_seed_share = 0.025  # early `FALLBACK` seed bid in ZONE_PARALLEL batches as share of starting_balance (0 = off)
+parallel_seed_bar = 1.0      # slot-safe: seed only a store that adds at least this multiple of the best store still to come (any store in the final batch)
+seq_shade_min_alike = 4      # one round at a time: shade the bid to the market only with this many stores about as good still to come (= plenty; 0 = always the full ceiling) ...
+seq_shade_min_sales = 5      # ... and only once this many stores have been sold in this auction (= market_memory) ...
+seq_shade_max_price_share = 0.55 # ... and only when recent closing prices are at most this share of our ceiling (frugal-field gate)
+rival_tomography = true      # infer rival prices from unclamped rivals' `zone-stats` rating deltas when we hit 5.0
+uncap_free_after_tick = 2    # from this tick onward, claim any genuinely open cheap supplier room (0 = never uncap)
+cliff_queue_premium = 0      # credits offered over the price of a contested supplier right below a price cliff (0 = off; avoids +1 retail shift)
+cliff_gap = 3                # a cliff: the next dearer supplier costs at least this many credits more
+unpressured_free_ratio = 2.0 # after Tick 1, offer list price (+0) when open supplier room is at least this multiple of what we want (0 = always pay queue_premium)
+atomic_slot_roll = false     # hold full cheap-supplier contracts to end_tick - 1 and re-lock in the same tick
+endgame_arbitrage = true     # exact T - 1 contract cancellation arbitrage and c_min final-tick liquidation
+endgame_exact_duration = false # preserve BaselineAgent's T + 1 - tick duration to collect the 1.60p ScoringService terminal refund
+endgame_drain_ticks = 8      # in this many last ticks of a game of known length: no shelf buffer and no supply margin (0 = off)

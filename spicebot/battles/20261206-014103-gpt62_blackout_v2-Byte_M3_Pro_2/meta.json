@@ -1,0 +1,9 @@
+{
+ "url": "https://sap-hackathon-2026.durlea.com",
+ "strategy": "gpt62_blackout_v2",
+ "started": 1796514063.608256,
+ "pid": 57959,
+ "once": false,
+ "dir": "var/remote/20261206-014103-gpt62_blackout_v2",
+ "collect": true
+}

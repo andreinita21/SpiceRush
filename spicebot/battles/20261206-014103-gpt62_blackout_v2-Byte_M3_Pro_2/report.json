@@ -1,0 +1,4526 @@
+{
+ "team": "Byte M3 Pro 2",
+ "games": [
+  {
+   "discovered": {
+    "t": 1796514065.126,
+    "kind": "discovered",
+    "phase": "FINISHED",
+    "stores": 40,
+    "zones": 14,
+    "teams": 20
+   },
+   "rounds": 34,
+   "sold": 30,
+   "unsold": 4,
+   "fallbacks": 0,
+   "price_median": 21542.0,
+   "price_max": 91358,
+   "price_min": 1,
+   "auction": [
+    {
+     "round": 287,
+     "store": "Outpost 47",
+     "bids_seen": 5,
+     "first_t": 1796514694.056,
+     "status": "CLOSED",
+     "high": 205,
+     "leader": "Echipa 14",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514695.601
+    },
+    {
+     "round": 288,
+     "store": "Outpost 49",
+     "bids_seen": 2,
+     "first_t": 1796514695.601,
+     "status": "CLOSED",
+     "high": 1,
+     "leader": "Bot 1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514705.847
+    },
+    {
+     "round": 289,
+     "store": "Outpost 57",
+     "bids_seen": 11,
+     "first_t": 1796514705.856,
+     "status": "CLOSED",
+     "high": 91358,
+     "leader": "Diana 3",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514716.11
+    },
+    {
+     "round": 290,
+     "store": "Outpost 56",
+     "bids_seen": 11,
+     "first_t": 1796514716.111,
+     "status": "CLOSED",
+     "high": 88039,
+     "leader": "Diana 1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514726.379
+    },
+    {
+     "round": 291,
+     "store": "Outpost 53",
+     "bids_seen": 2,
+     "first_t": 1796514726.379,
+     "status": "CLOSED",
+     "high": 6775,
+     "leader": "Bot 8",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514736.598
+    },
+    {
+     "round": 292,
+     "store": "Outpost 42",
+     "bids_seen": 3,
+     "first_t": 1796514736.598,
+     "status": "CLOSED",
+     "high": 14310,
+     "leader": "Byte M3 Pro",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514746.602
+    },
+    {
+     "round": 293,
+     "store": "Outpost 55",
+     "bids_seen": 3,
+     "first_t": 1796514746.602,
+     "status": "CLOSED",
+     "high": 6826,
+     "leader": "Byte M3 Pro",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514756.846
+    },
+    {
+     "round": 294,
+     "store": "Outpost 3",
+     "bids_seen": 3,
+     "first_t": 1796514756.846,
+     "status": "CLOSED",
+     "high": 4374,
+     "leader": "Bot 1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514767.129
+    },
+    {
+     "round": 295,
+     "store": "Outpost 61",
+     "bids_seen": 1,
+     "first_t": 1796514767.13,
+     "status": "CLOSED",
+     "high": 0,
+     "leader": null,
+     "outcome": "NO_BIDS",
+     "t": 1796514777.351
+    },
+    {
+     "round": 296,
+     "store": "Outpost 70",
+     "bids_seen": 15,
+     "first_t": 1796514777.491,
+     "status": "CLOSED",
+     "high": 77827,
+     "leader": "Stefan 1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514787.601
+    },
+    {
+     "round": 297,
+     "store": "Outpost 63",
+     "bids_seen": 6,
+     "first_t": 1796514787.602,
+     "status": "CLOSED",
+     "high": 14149,
+     "leader": "Erikobot-1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514797.859
+    },
+    {
+     "round": 298,
+     "store": "Outpost 71",
+     "bids_seen": 2,
+     "first_t": 1796514797.859,
+     "status": "CLOSED",
+     "high": 35750,
+     "leader": "Bot 2",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514808.354
+    },
+    {
+     "round": 299,
+     "store": "Outpost 4",
+     "bids_seen": 1,
+     "first_t": 1796514808.354,
+     "status": "CLOSED",
+     "high": 0,
+     "leader": null,
+     "outcome": "NO_BIDS",
+     "t": 1796514818.101
+    },
+    {
+     "round": 300,
+     "store": "Outpost 46",
+     "bids_seen": 12,
+     "first_t": 1796514818.102,
+     "status": "CLOSED",
+     "high": 88088,
+     "leader": "Diana 2",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514828.139
+    },
+    {
+     "round": 301,
+     "store": "Outpost 52",
+     "bids_seen": 2,
+     "first_t": 1796514828.139,
+     "status": "CLOSED",
+     "high": 3752,
+     "leader": "Diana 1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514838.353
+    },
+    {
+     "round": 302,
+     "store": "Outpost 2",
+     "bids_seen": 20,
+     "first_t": 1796514838.354,
+     "status": "CLOSED",
+     "high": 71613,
+     "leader": "Erikobot-2",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514848.359
+    },
+    {
+     "round": 303,
+     "store": "Outpost 67",
+     "bids_seen": 2,
+     "first_t": 1796514848.359,
+     "status": "CLOSED",
+     "high": 3777,
+     "leader": "Diana 2",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514858.598
+    },
+    {
+     "round": 304,
+     "store": "Outpost 50",
+     "bids_seen": 1,
+     "first_t": 1796514858.599,
+     "status": "CLOSED",
+     "high": 0,
+     "leader": null,
+     "outcome": "NO_BIDS",
+     "t": 1796514868.862
+    },
+    {
+     "round": 305,
+     "store": "Outpost 54",
+     "bids_seen": 18,
+     "first_t": 1796514868.862,
+     "status": "CLOSED",
+     "high": 76000,
+     "leader": "Bot 5",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514878.851
+    },
+    {
+     "round": 306,
+     "store": "Outpost 45",
+     "bids_seen": 2,
+     "first_t": 1796514878.852,
+     "status": "CLOSED",
+     "high": 2880,
+     "leader": "Bot 5",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514889.101
+    },
+    {
+     "round": 307,
+     "store": "Outpost 72",
+     "bids_seen": 3,
+     "first_t": 1796514889.102,
+     "status": "CLOSED",
+     "high": 25700,
+     "leader": "Bot 2",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514899.73
+    },
+    {
+     "round": 308,
+     "store": "Outpost 69",
+     "bids_seen": 10,
+     "first_t": 1796514899.73,
+     "status": "CLOSED",
+     "high": 88029,
+     "leader": "Andrei",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514909.364
+    },
+    {
+     "round": 309,
+     "store": "Outpost 66",
+     "bids_seen": 31,
+     "first_t": 1796514909.364,
+     "status": "CLOSED",
+     "high": 14434,
+     "leader": "Byte M3 Pro 2",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514919.619
+    },
+    {
+     "round": 310,
+     "store": "Outpost 43",
+     "bids_seen": 2,
+     "first_t": 1796514919.62,
+     "status": "CLOSED",
+     "high": 2,
+     "leader": "Erikobot-2",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514929.849
+    },
+    {
+     "round": 311,
+     "store": "Outpost 65",
+     "bids_seen": 32,
+     "first_t": 1796514929.85,
+     "status": "CLOSED",
+     "high": 19081,
+     "leader": "Erikobot-1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514940.122
+    },
+    {
+     "round": 312,
+     "store": "Outpost 8",
+     "bids_seen": 2,
+     "first_t": 1796514940.122,
+     "status": "CLOSED",
+     "high": 492,
+     "leader": "Andrei",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514950.359
+    },
+    {
+     "round": 313,
+     "store": "Outpost 60",
+     "bids_seen": 22,
+     "first_t": 1796514950.36,
+     "status": "CLOSED",
+     "high": 70000,
+     "leader": "Bot 3",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514960.644
+    },
+    {
+     "round": 314,
+     "store": "Outpost 9",
+     "bids_seen": 21,
+     "first_t": 1796514960.644,
+     "status": "CLOSED",
+     "high": 69737,
+     "leader": "Byte M3 Pro 2",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514970.965
+    },
+    {
+     "round": 315,
+     "store": "Outpost 41",
+     "bids_seen": 1,
+     "first_t": 1796514970.966,
+     "status": "CLOSED",
+     "high": 0,
+     "leader": null,
+     "outcome": "NO_BIDS",
+     "t": 1796514980.859
+    },
+    {
+     "round": 316,
+     "store": "Outpost 48",
+     "bids_seen": 21,
+     "first_t": 1796514980.86,
+     "status": "CLOSED",
+     "high": 65000,
+     "leader": "Bot 4",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514991.126
+    },
+    {
+     "round": 317,
+     "store": "Outpost 51",
+     "bids_seen": 18,
+     "first_t": 1796514991.126,
+     "status": "CLOSED",
+     "high": 55000,
+     "leader": "Bot 6",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796515001.352
+    },
+    {
+     "round": 318,
+     "store": "Outpost 44",
+     "bids_seen": 17,
+     "first_t": 1796515001.352,
+     "status": "CLOSED",
+     "high": 22500,
+     "leader": "Bot 6",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796515011.608
+    },
+    {
+     "round": 319,
+     "store": "Outpost 62",
+     "bids_seen": 14,
+     "first_t": 1796515011.608,
+     "status": "CLOSED",
+     "high": 21542,
+     "leader": "Bot 7",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796515021.882
+    },
+    {
+     "round": 320,
+     "store": "Outpost 68",
+     "bids_seen": 14,
+     "first_t": 1796515021.883,
+     "status": "CLOSED",
+     "high": 21542,
+     "leader": "Bot 7",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796515032.1
+    }
+   ],
+   "buyers": [
+    [
+     "Bot 1",
+     2
+    ],
+    [
+     "Diana 1",
+     2
+    ],
+    [
+     "Byte M3 Pro",
+     2
+    ],
+    [
+     "Erikobot-1",
+     2
+    ],
+    [
+     "Bot 2",
+     2
+    ],
+    [
+     "Diana 2",
+     2
+    ],
+    [
+     "Erikobot-2",
+     2
+    ],
+    [
+     "Bot 5",
+     2
+    ],
+    [
+     "Andrei",
+     2
+    ],
+    [
+     "Byte M3 Pro 2",
+     2
+    ],
+    [
+     "Bot 6",
+     2
+    ],
+    [
+     "Bot 7",
+     2
+    ],
+    [
+     "Echipa 14",
+     1
+    ],
+    [
+     "Diana 3",
+     1
+    ],
+    [
+     "Bot 8",
+     1
+    ],
+    [
+     "Stefan 1",
+     1
+    ],
+    [
+     "Bot 3",
+     1
+    ],
+    [
+     "Bot 4",
+     1
+    ]
+   ],
+   "spent": [
+    [
+     "Diana 2",
+     91865
+    ],
+    [
+     "Diana 1",
+     91791
+    ],
+    [
+     "Diana 3",
+     91358
+    ],
+    [
+     "Andrei",
+     88521
+    ],
+    [
+     "Byte M3 Pro 2",
+     84171
+    ],
+    [
+     "Bot 5",
+     78880
+    ],
+    [
+     "Stefan 1",
+     77827
+    ],
+    [
+     "Bot 6",
+     77500
+    ],
+    [
+     "Erikobot-2",
+     71615
+    ],
+    [
+     "Bot 3",
+     70000
+    ],
+    [
+     "Bot 4",
+     65000
+    ],
+    [
+     "Bot 2",
+     61450
+    ],
+    [
+     "Bot 7",
+     43084
+    ],
+    [
+     "Erikobot-1",
+     33230
+    ],
+    [
+     "Byte M3 Pro",
+     21136
+    ],
+    [
+     "Bot 8",
+     6775
+    ],
+    [
+     "Bot 1",
+     4375
+    ],
+    [
+     "Echipa 14",
+     205
+    ]
+   ],
+   "ours": [
+    {
+     "round": 309,
+     "store": "Outpost 66",
+     "bids_seen": 31,
+     "first_t": 1796514909.364,
+     "status": "CLOSED",
+     "high": 14434,
+     "leader": "Byte M3 Pro 2",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514919.619
+    },
+    {
+     "round": 314,
+     "store": "Outpost 9",
+     "bids_seen": 21,
+     "first_t": 1796514960.644,
+     "status": "CLOSED",
+     "high": 69737,
+     "leader": "Byte M3 Pro 2",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796514970.965
+    }
+   ],
+   "bids": [
+    {
+     "store": "Outpost 57",
+     "amount": 1,
+     "high_bid": 0,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 57",
+     "amount": 4664,
+     "high_bid": 4596,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 57",
+     "amount": 11662,
+     "high_bid": 11490,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 57",
+     "amount": 6997,
+     "high_bid": 6894,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 57",
+     "amount": 17493,
+     "high_bid": 17235,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 57",
+     "amount": 33530,
+     "high_bid": 33035,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 57",
+     "amount": 23908,
+     "high_bid": 23555,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 57",
+     "amount": 46797,
+     "high_bid": 46106,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 56",
+     "amount": 1,
+     "high_bid": 0,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 56",
+     "amount": 4647,
+     "high_bid": 4579,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 56",
+     "amount": 6972,
+     "high_bid": 6869,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 56",
+     "amount": 11619,
+     "high_bid": 11448,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 56",
+     "amount": 17429,
+     "high_bid": 17172,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 56",
+     "amount": 33407,
+     "high_bid": 32914,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 56",
+     "amount": 23821,
+     "high_bid": 23469,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 56",
+     "amount": 46626,
+     "high_bid": 45937,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 70",
+     "amount": 1,
+     "high_bid": 0,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 70",
+     "amount": 4104,
+     "high_bid": 4044,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 70",
+     "amount": 6156,
+     "high_bid": 6066,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 70",
+     "amount": 10261,
+     "high_bid": 10110,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 70",
+     "amount": 17958,
+     "high_bid": 17693,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 70",
+     "amount": 13340,
+     "high_bid": 13143,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 70",
+     "amount": 34250,
+     "high_bid": 33744,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 70",
+     "amount": 24885,
+     "high_bid": 24518,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 70",
+     "amount": 46244,
+     "high_bid": 45561,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 46",
+     "amount": 1,
+     "high_bid": 0,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 46",
+     "amount": 5099,
+     "high_bid": 5024,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 46",
+     "amount": 12748,
+     "high_bid": 12560,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 46",
+     "amount": 12748,
+     "high_bid": 12560,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 46",
+     "amount": 22309,
+     "high_bid": 21980,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 46",
+     "amount": 22309,
+     "high_bid": 21980,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 46",
+     "amount": 30914,
+     "high_bid": 30458,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 46",
+     "amount": 53623,
+     "high_bid": 52831,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 46",
+     "amount": 53623,
+     "high_bid": 52831,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 1,
+     "high_bid": 0,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 507,
+     "high_bid": 500,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 761,
+     "high_bid": 750,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 1268,
+     "high_bid": 1250,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 1649,
+     "high_bid": 1625,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 2220,
+     "high_bid": 2188,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 3077,
+     "high_bid": 3032,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 4235,
+     "high_bid": 4173,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 5719,
+     "high_bid": 5635,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 7754,
+     "high_bid": 7640,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 14243,
+     "high_bid": 14033,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 10521,
+     "high_bid": 10366,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 26011,
+     "high_bid": 25627,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 19247,
+     "high_bid": 18963,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 51429,
+     "high_bid": 50669,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 39033,
+     "high_bid": 38457,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 33756,
+     "high_bid": 33258,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 2",
+     "amount": 56800,
+     "high_bid": 55000,
+     "final": true,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 54",
+     "amount": 1,
+     "high_bid": 0,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 54",
+     "amount": 1728,
+     "high_bid": 1703,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 54",
+     "amount": 3482,
+     "high_bid": 3431,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 54",
+     "amount": 4359,
+     "high_bid": 4295,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 54",
+     "amount": 6087,
+     "high_bid": 5998,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 54",
+     "amount": 8268,
+     "high_bid": 8146,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 54",
+     "amount": 10661,
+     "high_bid": 10504,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 54",
+     "amount": 14251,
+     "high_bid": 14041,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 54",
+     "amount": 19197,
+     "high_bid": 18914,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 54",
+     "amount": 25752,
+     "high_bid": 25372,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 54",
+     "amount": 31101,
+     "high_bid": 30642,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 54",
+     "amount": 41321,
+     "high_bid": 40711,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 54",
+     "amount": 50035,
+     "high_bid": 49296,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 54",
+     "amount": 54392,
+     "high_bid": 53589,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 72",
+     "amount": 1,
+     "high_bid": 0,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 69",
+     "amount": 1,
+     "high_bid": 0,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 69",
+     "amount": 5126,
+     "high_bid": 5051,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 69",
+     "amount": 7690,
+     "high_bid": 7577,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 69",
+     "amount": 12817,
+     "high_bid": 12628,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 69",
+     "amount": 19226,
+     "high_bid": 18942,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 69",
+     "amount": 26276,
+     "high_bid": 25888,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 69",
+     "amount": 36851,
+     "high_bid": 36307,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 69",
+     "amount": 51432,
+     "high_bid": 50672,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 66",
+     "amount": 1,
+     "high_bid": 0,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 66",
+     "amount": 497,
+     "high_bid": 490,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 66",
+     "amount": 1001,
+     "high_bid": 987,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 66",
+     "amount": 1513,
+     "high_bid": 1491,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 66",
+     "amount": 2033,
+     "high_bid": 2003,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 66",
+     "amount": 2560,
+     "high_bid": 2523,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 66",
+     "amount": 3095,
+     "high_bid": 3050,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 66",
+     "amount": 3638,
+     "high_bid": 3585,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 66",
+     "amount": 4189,
+     "high_bid": 4128,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 66",
+     "amount": 4749,
+     "high_bid": 4679,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 66",
+     "amount": 5384,
+     "high_bid": 5305,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 66",
+     "amount": 5962,
+     "high_bid": 5874,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 66",
+     "amount": 6667,
+     "high_bid": 6569,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 66",
+     "amount": 7264,
+     "high_bid": 7157,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 66",
+     "amount": 14434,
+     "high_bid": 8810,
+     "final": true,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 65",
+     "amount": 1,
+     "high_bid": 0,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 65",
+     "amount": 500,
+     "high_bid": 493,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 65",
+     "amount": 1007,
+     "high_bid": 993,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 65",
+     "amount": 1522,
+     "high_bid": 1500,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 65",
+     "amount": 2045,
+     "high_bid": 2015,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 65",
+     "amount": 2576,
+     "high_bid": 2538,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 65",
+     "amount": 3115,
+     "high_bid": 3069,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 65",
+     "amount": 3704,
+     "high_bid": 3650,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 65",
+     "amount": 4259,
+     "high_bid": 4197,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 65",
+     "amount": 4823,
+     "high_bid": 4752,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 65",
+     "amount": 5395,
+     "high_bid": 5316,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 65",
+     "amount": 5976,
+     "high_bid": 5888,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 65",
+     "amount": 6566,
+     "high_bid": 6469,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 65",
+     "amount": 7164,
+     "high_bid": 7059,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 65",
+     "amount": 7874,
+     "high_bid": 7758,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 65",
+     "amount": 14942,
+     "high_bid": 8367,
+     "final": true,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 1,
+     "high_bid": 0,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 507,
+     "high_bid": 500,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 761,
+     "high_bid": 750,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 1268,
+     "high_bid": 1250,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 2220,
+     "high_bid": 2188,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 3077,
+     "high_bid": 3032,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 1649,
+     "high_bid": 1625,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 4235,
+     "high_bid": 4173,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 5719,
+     "high_bid": 5635,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 7754,
+     "high_bid": 7640,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 10521,
+     "high_bid": 10366,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 13664,
+     "high_bid": 13463,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 18379,
+     "high_bid": 18108,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 24710,
+     "high_bid": 24345,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 33188,
+     "high_bid": 32698,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 39033,
+     "high_bid": 38457,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 51718,
+     "high_bid": 50954,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 60983,
+     "high_bid": 60082,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 60",
+     "amount": 65975,
+     "high_bid": 65000,
+     "final": false,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 1,
+     "high_bid": 0,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 203,
+     "high_bid": 200,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 609,
+     "high_bid": 600,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 609,
+     "high_bid": 600,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 1573,
+     "high_bid": 1550,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 1116,
+     "high_bid": 1100,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 2156,
+     "high_bid": 2125,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 812,
+     "high_bid": 800,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 3990,
+     "high_bid": 3932,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 2931,
+     "high_bid": 2888,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 5428,
+     "high_bid": 5348,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 7355,
+     "high_bid": 7247,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 9955,
+     "high_bid": 9808,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 12937,
+     "high_bid": 12746,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 21359,
+     "high_bid": 21044,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 16691,
+     "high_bid": 16445,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 28362,
+     "high_bid": 27943,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 37566,
+     "high_bid": 37011,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 65975,
+     "high_bid": 65000,
+     "final": false,
+     "accepted": false,
+     "code": "BID_RATE_LIMITED"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 49881,
+     "high_bid": 49144,
+     "final": false,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 9",
+     "amount": 69737,
+     "high_bid": 65000,
+     "final": true,
+     "accepted": true,
+     "code": null
+    }
+   ],
+   "balance": [
+    [
+     1,
+     15829
+    ],
+    [
+     2,
+     7009
+    ],
+    [
+     3,
+     1279
+    ],
+    [
+     4,
+     4799
+    ],
+    [
+     5,
+     15755
+    ],
+    [
+     6,
+     2455
+    ],
+    [
+     7,
+     6193
+    ],
+    [
+     8,
+     5134
+    ],
+    [
+     9,
+     9130
+    ],
+    [
+     10,
+     7906
+    ],
+    [
+     11,
+     5281
+    ],
+    [
+     12,
+     13465
+    ],
+    [
+     13,
+     7585
+    ],
+    [
+     14,
+     5609
+    ],
+    [
+     15,
+     9765
+    ],
+    [
+     16,
+     5668
+    ],
+    [
+     17,
+     9420
+    ],
+    [
+     18,
+     9532
+    ],
+    [
+     19,
+     6971
+    ],
+    [
+     20,
+     9831
+    ],
+    [
+     21,
+     10575
+    ],
+    [
+     22,
+     6303
+    ],
+    [
+     23,
+     14440
+    ],
+    [
+     24,
+     9551
+    ],
+    [
+     25,
+     15031
+    ],
+    [
+     26,
+     6426
+    ],
+    [
+     27,
+     14670
+    ],
+    [
+     28,
+     10506
+    ],
+    [
+     29,
+     10208
+    ],
+    [
+     30,
+     9449
+    ],
+    [
+     31,
+     13590
+    ],
+    [
+     32,
+     6277
+    ],
+    [
+     33,
+     9268
+    ],
+    [
+     34,
+     9293
+    ],
+    [
+     35,
+     9591
+    ],
+    [
+     36,
+     7248
+    ],
+    [
+     37,
+     9748
+    ],
+    [
+     38,
+     10096
+    ],
+    [
+     39,
+     9814
+    ],
+    [
+     40,
+     9712
+    ],
+    [
+     41,
+     12674
+    ],
+    [
+     42,
+     10295
+    ],
+    [
+     43,
+     7172
+    ],
+    [
+     44,
+     12047
+    ],
+    [
+     45,
+     6722
+    ],
+    [
+     46,
+     9122
+    ],
+    [
+     47,
+     9524
+    ],
+    [
+     48,
+     9590
+    ],
+    [
+     49,
+     9784
+    ],
+    [
+     50,
+     9573
+    ],
+    [
+     51,
+     9799
+    ],
+    [
+     52,
+     7491
+    ],
+    [
+     53,
+     15515
+    ],
+    [
+     54,
+     10549
+    ],
+    [
+     55,
+     8463
+    ],
+    [
+     56,
+     7179
+    ],
+    [
+     57,
+     9175
+    ],
+    [
+     58,
+     9529
+    ],
+    [
+     59,
+     9690
+    ],
+    [
+     60,
+     10261
+    ],
+    [
+     61,
+     9641
+    ],
+    [
+     62,
+     9662
+    ],
+    [
+     63,
+     9654
+    ],
+    [
+     64,
+     9576
+    ],
+    [
+     65,
+     9736
+    ],
+    [
+     66,
+     17692
+    ],
+    [
+     67,
+     10760
+    ],
+    [
+     68,
+     9870
+    ],
+    [
+     69,
+     10093
+    ],
+    [
+     70,
+     18152
+    ],
+    [
+     71,
+     10795
+    ],
+    [
+     72,
+     9782
+    ],
+    [
+     73,
+     17841
+    ],
+    [
+     74,
+     11002
+    ],
+    [
+     75,
+     10393
+    ],
+    [
+     76,
+     10247
+    ],
+    [
+     77,
+     10142
+    ],
+    [
+     78,
+     9709
+    ],
+    [
+     79,
+     9673
+    ],
+    [
+     80,
+     9763
+    ],
+    [
+     81,
+     9669
+    ],
+    [
+     82,
+     9678
+    ],
+    [
+     83,
+     9625
+    ],
+    [
+     84,
+     9630
+    ],
+    [
+     85,
+     9619
+    ],
+    [
+     86,
+     17756
+    ],
+    [
+     87,
+     10853
+    ],
+    [
+     88,
+     10700
+    ],
+    [
+     89,
+     9735
+    ],
+    [
+     90,
+     10041
+    ],
+    [
+     91,
+     18222
+    ],
+    [
+     92,
+     26403
+    ],
+    [
+     93,
+     12376
+    ],
+    [
+     94,
+     10188
+    ],
+    [
+     95,
+     9892
+    ],
+    [
+     96,
+     18164
+    ],
+    [
+     97,
+     26436
+    ],
+    [
+     98,
+     12244
+    ],
+    [
+     99,
+     10436
+    ],
+    [
+     100,
+     18708
+    ],
+    [
+     101,
+     26980
+    ],
+    [
+     102,
+     35252
+    ],
+    [
+     103,
+     43524
+    ],
+    [
+     104,
+     39700
+    ],
+    [
+     105,
+     47972
+    ],
+    [
+     106,
+     15600
+    ],
+    [
+     107,
+     14828
+    ],
+    [
+     108,
+     10786
+    ],
+    [
+     109,
+     9946
+    ],
+    [
+     110,
+     9930
+    ],
+    [
+     111,
+     10275
+    ],
+    [
+     112,
+     10080
+    ],
+    [
+     113,
+     18342
+    ],
+    [
+     114,
+     11034
+    ],
+    [
+     115,
+     11018
+    ],
+    [
+     116,
+     10058
+    ],
+    [
+     117,
+     18293
+    ],
+    [
+     118,
+     26528
+    ],
+    [
+     119,
+     12713
+    ],
+    [
+     120,
+     20948
+    ],
+    [
+     121,
+     29183
+    ],
+    [
+     122,
+     13238
+    ],
+    [
+     123,
+     10385
+    ],
+    [
+     124,
+     9827
+    ],
+    [
+     125,
+     18089
+    ],
+    [
+     126,
+     26351
+    ],
+    [
+     127,
+     34613
+    ],
+    [
+     128,
+     42875
+    ],
+    [
+     129,
+     51137
+    ],
+    [
+     130,
+     16185
+    ],
+    [
+     131,
+     16887
+    ],
+    [
+     132,
+     25149
+    ],
+    [
+     133,
+     33411
+    ],
+    [
+     134,
+     30333
+    ],
+    [
+     135,
+     38595
+    ],
+    [
+     136,
+     46806
+    ],
+    [
+     137,
+     55068
+    ],
+    [
+     138,
+     63279
+    ],
+    [
+     139,
+     30753
+    ],
+    [
+     140,
+     38964
+    ],
+    [
+     141,
+     14688
+    ],
+    [
+     142,
+     10803
+    ],
+    [
+     143,
+     10015
+    ],
+    [
+     144,
+     18226
+    ],
+    [
+     145,
+     26488
+    ],
+    [
+     146,
+     34750
+    ],
+    [
+     147,
+     43012
+    ],
+    [
+     148,
+     51301
+    ],
+    [
+     149,
+     53542
+    ],
+    [
+     150,
+     52687
+    ],
+    [
+     151,
+     60976
+    ],
+    [
+     152,
+     17745
+    ],
+    [
+     153,
+     15450
+    ],
+    [
+     154,
+     23793
+    ],
+    [
+     155,
+     32136
+    ],
+    [
+     156,
+     40479
+    ],
+    [
+     157,
+     48822
+    ],
+    [
+     158,
+     57165
+    ],
+    [
+     159,
+     59316
+    ],
+    [
+     160,
+     67659
+    ],
+    [
+     161,
+     76002
+    ],
+    [
+     162,
+     84345
+    ],
+    [
+     163,
+     47004
+    ],
+    [
+     164,
+     55347
+    ],
+    [
+     165,
+     63690
+    ],
+    [
+     166,
+     64473
+    ],
+    [
+     167,
+     72816
+    ],
+    [
+     168,
+     81159
+    ],
+    [
+     169,
+     78162
+    ],
+    [
+     170,
+     86505
+    ],
+    [
+     171,
+     94848
+    ],
+    [
+     172,
+     103191
+    ],
+    [
+     173,
+     111507
+    ],
+    [
+     174,
+     47535
+    ],
+    [
+     175,
+     55851
+    ],
+    [
+     176,
+     64167
+    ],
+    [
+     177,
+     60387
+    ],
+    [
+     178,
+     68703
+    ],
+    [
+     179,
+     76968
+    ],
+    [
+     180,
+     85284
+    ],
+    [
+     181,
+     93549
+    ],
+    [
+     182,
+     101865
+    ],
+    [
+     183,
+     52422
+    ],
+    [
+     184,
+     54690
+    ],
+    [
+     185,
+     50103
+    ],
+    [
+     186,
+     58446
+    ],
+    [
+     187,
+     66738
+    ],
+    [
+     188,
+     63741
+    ],
+    [
+     189,
+     72033
+    ],
+    [
+     190,
+     80376
+    ],
+    [
+     191,
+     88668
+    ],
+    [
+     192,
+     96960
+    ],
+    [
+     193,
+     105252
+    ],
+    [
+     194,
+     113494
+    ],
+    [
+     195,
+     121736
+    ],
+    [
+     196,
+     129978
+    ],
+    [
+     197,
+     138220
+    ],
+    [
+     198,
+     93830
+    ],
+    [
+     199,
+     102072
+    ],
+    [
+     200,
+     110314
+    ],
+    [
+     201,
+     109916
+    ],
+    [
+     202,
+     118158
+    ],
+    [
+     203,
+     126450
+    ],
+    [
+     204,
+     124158
+    ],
+    [
+     205,
+     132450
+    ],
+    [
+     206,
+     140769
+    ],
+    [
+     207,
+     149088
+    ],
+    [
+     208,
+     157485
+    ],
+    [
+     209,
+     92174
+    ],
+    [
+     210,
+     100571
+    ],
+    [
+     211,
+     108916
+    ],
+    [
+     212,
+     108097
+    ],
+    [
+     213,
+     116442
+    ],
+    [
+     214,
+     124839
+    ],
+    [
+     215,
+     133184
+    ],
+    [
+     216,
+     141581
+    ],
+    [
+     217,
+     149926
+    ],
+    [
+     218,
+     99859
+    ],
+    [
+     219,
+     99132
+    ],
+    [
+     220,
+     96945
+    ],
+    [
+     221,
+     105290
+    ],
+    [
+     222,
+     113687
+    ],
+    [
+     223,
+     109963
+    ],
+    [
+     224,
+     118387
+    ],
+    [
+     225,
+     126811
+    ],
+    [
+     226,
+     135235
+    ],
+    [
+     227,
+     143659
+    ],
+    [
+     228,
+     152083
+    ],
+    [
+     229,
+     160507
+    ],
+    [
+     230,
+     168931
+    ],
+    [
+     231,
+     177355
+    ],
+    [
+     232,
+     185779
+    ],
+    [
+     233,
+     142255
+    ],
+    [
+     234,
+     150679
+    ],
+    [
+     235,
+     159103
+    ],
+    [
+     236,
+     159211
+    ],
+    [
+     237,
+     167679
+    ],
+    [
+     238,
+     176130
+    ],
+    [
+     239,
+     174014
+    ],
+    [
+     240,
+     182482
+    ],
+    [
+     241,
+     190950
+    ],
+    [
+     242,
+     199418
+    ],
+    [
+     243,
+     207886
+    ],
+    [
+     244,
+     145902
+    ],
+    [
+     245,
+     154370
+    ],
+    [
+     246,
+     162838
+    ],
+    [
+     247,
+     161802
+    ],
+    [
+     248,
+     170270
+    ],
+    [
+     249,
+     178738
+    ],
+    [
+     250,
+     187206
+    ],
+    [
+     251,
+     195674
+    ],
+    [
+     252,
+     204142
+    ],
+    [
+     253,
+     155210
+    ],
+    [
+     254,
+     157730
+    ],
+    [
+     255,
+     155714
+    ],
+    [
+     256,
+     164282
+    ],
+    [
+     257,
+     172850
+    ],
+    [
+     258,
+     168854
+    ],
+    [
+     259,
+     177467
+    ],
+    [
+     260,
+     186080
+    ],
+    [
+     261,
+     194693
+    ],
+    [
+     262,
+     203335
+    ],
+    [
+     263,
+     212007
+    ],
+    [
+     264,
+     220679
+    ],
+    [
+     265,
+     229351
+    ],
+    [
+     266,
+     238023
+    ],
+    [
+     267,
+     246695
+    ],
+    [
+     268,
+     208495
+    ],
+    [
+     269,
+     217167
+    ],
+    [
+     270,
+     225839
+    ],
+    [
+     271,
+     226922
+    ],
+    [
+     272,
+     235565
+    ],
+    [
+     273,
+     244178
+    ],
+    [
+     274,
+     242207
+    ],
+    [
+     275,
+     250820
+    ],
+    [
+     276,
+     259433
+    ],
+    [
+     277,
+     268046
+    ],
+    [
+     278,
+     276621
+    ],
+    [
+     279,
+     264822
+    ],
+    [
+     280,
+     273368
+    ],
+    [
+     281,
+     237130
+    ],
+    [
+     282,
+     237288
+    ],
+    [
+     283,
+     245834
+    ],
+    [
+     284,
+     254380
+    ],
+    [
+     285,
+     262926
+    ],
+    [
+     286,
+     271472
+    ],
+    [
+     287,
+     280018
+    ],
+    [
+     288,
+     225528
+    ],
+    [
+     289,
+     234045
+    ],
+    [
+     290,
+     226506
+    ],
+    [
+     291,
+     235023
+    ],
+    [
+     292,
+     243540
+    ],
+    [
+     293,
+     239133
+    ],
+    [
+     294,
+     247650
+    ],
+    [
+     295,
+     256167
+    ],
+    [
+     296,
+     264712
+    ],
+    [
+     297,
+     273257
+    ],
+    [
+     298,
+     281802
+    ],
+    [
+     299,
+     290347
+    ],
+    [
+     300,
+     298892
+    ],
+    [
+     301,
+     307437
+    ],
+    [
+     302,
+     315982
+    ],
+    [
+     303,
+     277586
+    ],
+    [
+     304,
+     286170
+    ],
+    [
+     305,
+     294754
+    ],
+    [
+     306,
+     295809
+    ],
+    [
+     307,
+     304424
+    ],
+    [
+     308,
+     313064
+    ],
+    [
+     309,
+     310771
+    ],
+    [
+     310,
+     319411
+    ],
+    [
+     311,
+     328051
+    ],
+    [
+     312,
+     336691
+    ],
+    [
+     313,
+     345331
+    ],
+    [
+     314,
+     336181
+    ],
+    [
+     315,
+     344851
+    ],
+    [
+     316,
+     322771
+    ],
+    [
+     317,
+     322399
+    ],
+    [
+     318,
+     331099
+    ],
+    [
+     319,
+     330727
+    ],
+    [
+     320,
+     339427
+    ],
+    [
+     321,
+     348127
+    ],
+    [
+     322,
+     356827
+    ],
+    [
+     323,
+     304687
+    ],
+    [
+     324,
+     313387
+    ],
+    [
+     325,
+     305923
+    ],
+    [
+     326,
+     314623
+    ],
+    [
+     327,
+     323347
+    ],
+    [
+     328,
+     318469
+    ],
+    [
+     329,
+     327193
+    ],
+    [
+     330,
+     335917
+    ],
+    [
+     331,
+     344641
+    ],
+    [
+     332,
+     353365
+    ],
+    [
+     333,
+     362089
+    ],
+    [
+     334,
+     370813
+    ],
+    [
+     335,
+     379537
+    ],
+    [
+     336,
+     388261
+    ],
+    [
+     337,
+     396985
+    ],
+    [
+     338,
+     358045
+    ],
+    [
+     339,
+     366769
+    ],
+    [
+     340,
+     375493
+    ],
+    [
+     341,
+     376657
+    ],
+    [
+     342,
+     385381
+    ],
+    [
+     343,
+     394136
+    ],
+    [
+     344,
+     392199
+    ],
+    [
+     345,
+     400954
+    ],
+    [
+     346,
+     409709
+    ],
+    [
+     347,
+     418464
+    ],
+    [
+     348,
+     427219
+    ],
+    [
+     349,
+     418252
+    ],
+    [
+     350,
+     427042
+    ],
+    [
+     351,
+     435823
+    ],
+    [
+     352,
+     444622
+    ],
+    [
+     353,
+     453421
+    ],
+    [
+     354,
+     462187
+    ],
+    [
+     355,
+     464939
+    ],
+    [
+     356,
+     459010
+    ],
+    [
+     357,
+     455927
+    ],
+    [
+     358,
+     401940
+    ],
+    [
+     359,
+     410737
+    ],
+    [
+     360,
+     402902
+    ],
+    [
+     361,
+     411699
+    ],
+    [
+     362,
+     420496
+    ],
+    [
+     363,
+     415289
+    ],
+    [
+     364,
+     424086
+    ],
+    [
+     365,
+     432883
+    ],
+    [
+     366,
+     441680
+    ],
+    [
+     367,
+     450477
+    ],
+    [
+     368,
+     459274
+    ],
+    [
+     369,
+     468071
+    ],
+    [
+     370,
+     476868
+    ],
+    [
+     371,
+     485665
+    ],
+    [
+     372,
+     494462
+    ],
+    [
+     373,
+     455883
+    ],
+    [
+     374,
+     464680
+    ],
+    [
+     375,
+     473477
+    ],
+    [
+     376,
+     474714
+    ],
+    [
+     377,
+     483511
+    ],
+    [
+     378,
+     492308
+    ],
+    [
+     379,
+     490521
+    ],
+    [
+     380,
+     499349
+    ],
+    [
+     381,
+     508177
+    ],
+    [
+     382,
+     517005
+    ],
+    [
+     383,
+     525833
+    ],
+    [
+     384,
+     516013
+    ],
+    [
+     385,
+     524841
+    ],
+    [
+     386,
+     533669
+    ],
+    [
+     387,
+     542497
+    ],
+    [
+     388,
+     551325
+    ],
+    [
+     389,
+     560153
+    ],
+    [
+     390,
+     562966
+    ],
+    [
+     391,
+     557430
+    ],
+    [
+     392,
+     551171
+    ],
+    [
+     393,
+     499552
+    ],
+    [
+     394,
+     508413
+    ],
+    [
+     395,
+     500642
+    ],
+    [
+     396,
+     509503
+    ],
+    [
+     397,
+     518364
+    ],
+    [
+     398,
+     513617
+    ],
+    [
+     399,
+     522478
+    ],
+    [
+     400,
+     531339
+    ],
+    [
+     401,
+     540200
+    ],
+    [
+     402,
+     549061
+    ],
+    [
+     403,
+     557922
+    ],
+    [
+     404,
+     566783
+    ],
+    [
+     405,
+     575611
+    ],
+    [
+     406,
+     584439
+    ],
+    [
+     407,
+     593267
+    ],
+    [
+     408,
+     553171
+    ],
+    [
+     409,
+     561999
+    ],
+    [
+     410,
+     570827
+    ],
+    [
+     411,
+     572087
+    ],
+    [
+     412,
+     580915
+    ],
+    [
+     413,
+     589735
+    ],
+    [
+     414,
+     587647
+    ],
+    [
+     415,
+     596467
+    ],
+    [
+     416,
+     605287
+    ],
+    [
+     417,
+     614107
+    ],
+    [
+     418,
+     622927
+    ],
+    [
+     419,
+     613603
+    ],
+    [
+     420,
+     622423
+    ],
+    [
+     421,
+     631274
+    ],
+    [
+     422,
+     640125
+    ],
+    [
+     423,
+     648976
+    ],
+    [
+     424,
+     657827
+    ],
+    [
+     425,
+     666691
+    ],
+    [
+     426,
+     668738
+    ],
+    [
+     427,
+     677586
+    ],
+    [
+     428,
+     686434
+    ],
+    [
+     429,
+     695282
+    ],
+    [
+     430,
+     608262
+    ],
+    [
+     431,
+     617110
+    ],
+    [
+     432,
+     625958
+    ],
+    [
+     433,
+     616662
+    ],
+    [
+     434,
+     625510
+    ],
+    [
+     435,
+     634334
+    ],
+    [
+     436,
+     643182
+    ],
+    [
+     437,
+     652006
+    ],
+    [
+     438,
+     660830
+    ],
+    [
+     439,
+     669654
+    ],
+    [
+     440,
+     678478
+    ],
+    [
+     441,
+     687302
+    ],
+    [
+     442,
+     696150
+    ],
+    [
+     443,
+     658126
+    ],
+    [
+     444,
+     666974
+    ],
+    [
+     445,
+     675822
+    ],
+    [
+     446,
+     677110
+    ],
+    [
+     447,
+     685958
+    ],
+    [
+     448,
+     694806
+    ],
+    [
+     449,
+     693070
+    ],
+    [
+     450,
+     701918
+    ],
+    [
+     451,
+     710159
+    ],
+    [
+     452,
+     718400
+    ],
+    [
+     453,
+     726641
+    ],
+    [
+     454,
+     734882
+    ],
+    [
+     455,
+     743123
+    ],
+    [
+     456,
+     751364
+    ],
+    [
+     457,
+     759564
+    ],
+    [
+     458,
+     767764
+    ],
+    [
+     459,
+     775856
+    ],
+    [
+     460,
+     783948
+    ],
+    [
+     461,
+     792040
+    ],
+    [
+     462,
+     800194
+    ],
+    [
+     463,
+     808348
+    ],
+    [
+     464,
+     816502
+    ],
+    [
+     465,
+     824656
+    ],
+    [
+     466,
+     832810
+    ],
+    [
+     467,
+     840861
+    ],
+    [
+     468,
+     848908
+    ],
+    [
+     469,
+     856955
+    ],
+    [
+     470,
+     810938
+    ],
+    [
+     471,
+     807015
+    ],
+    [
+     472,
+     815020
+    ],
+    [
+     473,
+     823025
+    ],
+    [
+     474,
+     831030
+    ],
+    [
+     475,
+     839035
+    ],
+    [
+     476,
+     847040
+    ],
+    [
+     477,
+     855045
+    ],
+    [
+     478,
+     863050
+    ],
+    [
+     479,
+     871055
+    ],
+    [
+     480,
+     879060
+    ],
+    [
+     481,
+     879883
+    ],
+    [
+     482,
+     863412
+    ],
+    [
+     483,
+     871375
+    ],
+    [
+     484,
+     874136
+    ],
+    [
+     485,
+     882172
+    ],
+    [
+     486,
+     890208
+    ],
+    [
+     487,
+     898244
+    ],
+    [
+     488,
+     906280
+    ],
+    [
+     489,
+     914316
+    ],
+    [
+     490,
+     921012
+    ],
+    [
+     491,
+     928666
+    ],
+    [
+     492,
+     936320
+    ],
+    [
+     493,
+     943974
+    ],
+    [
+     494,
+     951704
+    ],
+    [
+     495,
+     959391
+    ],
+    [
+     496,
+     967078
+    ],
+    [
+     497,
+     974765
+    ],
+    [
+     498,
+     982452
+    ],
+    [
+     499,
+     990139
+    ]
+   ],
+   "standings_over_time": [
+    {
+     "tick": 1,
+     "top": [
+      [
+       "Echipa 13",
+       99400
+      ],
+      [
+       "Byte M3 Pro",
+       78864
+      ],
+      [
+       "Bot 1",
+       76830
+      ],
+      [
+       "Erikobot-1",
+       66770
+      ],
+      [
+       "Bot 8",
+       54661
+      ]
+     ]
+    },
+    {
+     "tick": 20,
+     "top": [
+      [
+       "Echipa 13",
+       111669
+      ],
+      [
+       "Bot 1",
+       109551
+      ],
+      [
+       "Byte M3 Pro",
+       105208
+      ],
+      [
+       "Erikobot-1",
+       100748
+      ],
+      [
+       "Bot 2",
+       72645
+      ]
+     ]
+    },
+    {
+     "tick": 39,
+     "top": [
+      [
+       "Erikobot-1",
+       150751
+      ],
+      [
+       "Echipa 13",
+       148069
+      ],
+      [
+       "Byte M3 Pro",
+       146686
+      ],
+      [
+       "Bot 1",
+       135012
+      ],
+      [
+       "Bot 2",
+       119557
+      ]
+     ]
+    },
+    {
+     "tick": 58,
+     "top": [
+      [
+       "Byte M3 Pro",
+       175292
+      ],
+      [
+       "Bot 1",
+       170085
+      ],
+      [
+       "Erikobot-1",
+       167797
+      ],
+      [
+       "Echipa 13",
+       166806
+      ],
+      [
+       "Bot 2",
+       161943
+      ]
+     ]
+    },
+    {
+     "tick": 77,
+     "top": [
+      [
+       "Bot 2",
+       224228
+      ],
+      [
+       "Bot 1",
+       215477
+      ],
+      [
+       "Andrei",
+       209751
+      ],
+      [
+       "Stefan 2",
+       208286
+      ],
+      [
+       "Byte M3 Pro",
+       197571
+      ]
+     ]
+    },
+    {
+     "tick": 96,
+     "top": [
+      [
+       "Andrei",
+       302310
+      ],
+      [
+       "Stefan 2",
+       281792
+      ],
+      [
+       "Bot 2",
+       255366
+      ],
+      [
+       "Diana 1",
+       246304
+      ],
+      [
+       "Stefan 1",
+       242928
+      ]
+     ]
+    },
+    {
+     "tick": 115,
+     "top": [
+      [
+       "Andrei",
+       338650
+      ],
+      [
+       "Bot 2",
+       321612
+      ],
+      [
+       "Stefan 2",
+       315358
+      ],
+      [
+       "Diana 1",
+       300142
+      ],
+      [
+       "Erikobot-2",
+       293422
+      ]
+     ]
+    },
+    {
+     "tick": 134,
+     "top": [
+      [
+       "Andrei",
+       424466
+      ],
+      [
+       "Stefan 2",
+       383039
+      ],
+      [
+       "Diana 1",
+       359261
+      ],
+      [
+       "Stefan 1",
+       352290
+      ],
+      [
+       "Bot 2",
+       346377
+      ]
+     ]
+    },
+    {
+     "tick": 153,
+     "top": [
+      [
+       "Andrei",
+       460008
+      ],
+      [
+       "Stefan 2",
+       432502
+      ],
+      [
+       "Diana 1",
+       416897
+      ],
+      [
+       "Bot 2",
+       411671
+      ],
+      [
+       "Stefan 1",
+       403522
+      ]
+     ]
+    },
+    {
+     "tick": 172,
+     "top": [
+      [
+       "Andrei",
+       546150
+      ],
+      [
+       "Diana 1",
+       495586
+      ],
+      [
+       "Stefan 2",
+       462817
+      ],
+      [
+       "Bot 2",
+       456544
+      ],
+      [
+       "Erikobot-2",
+       451390
+      ]
+     ]
+    },
+    {
+     "tick": 191,
+     "top": [
+      [
+       "Andrei",
+       632932
+      ],
+      [
+       "Diana 1",
+       571997
+      ],
+      [
+       "Stefan 2",
+       516900
+      ],
+      [
+       "Bot 2",
+       500748
+      ],
+      [
+       "Stefan 1",
+       496110
+      ]
+     ]
+    },
+    {
+     "tick": 210,
+     "top": [
+      [
+       "Andrei",
+       679344
+      ],
+      [
+       "Diana 1",
+       643525
+      ],
+      [
+       "Bot 2",
+       567157
+      ],
+      [
+       "Diana 2",
+       564660
+      ],
+      [
+       "Stefan 2",
+       543547
+      ]
+     ]
+    },
+    {
+     "tick": 229,
+     "top": [
+      [
+       "Andrei",
+       776858
+      ],
+      [
+       "Diana 1",
+       722924
+      ],
+      [
+       "Diana 2",
+       634534
+      ],
+      [
+       "Bot 2",
+       602343
+      ],
+      [
+       "Stefan 1",
+       601376
+      ]
+     ]
+    },
+    {
+     "tick": 248,
+     "top": [
+      [
+       "Andrei",
+       820187
+      ],
+      [
+       "Diana 1",
+       812414
+      ],
+      [
+       "Diana 2",
+       741053
+      ],
+      [
+       "Diana 3",
+       666216
+      ],
+      [
+       "Bot 2",
+       659190
+      ]
+     ]
+    },
+    {
+     "tick": 267,
+     "top": [
+      [
+       "Diana 1",
+       927970
+      ],
+      [
+       "Andrei",
+       909169
+      ],
+      [
+       "Diana 2",
+       829413
+      ],
+      [
+       "Bot 2",
+       716961
+      ],
+      [
+       "Diana 3",
+       714563
+      ]
+     ]
+    },
+    {
+     "tick": 286,
+     "top": [
+      [
+       "Diana 1",
+       1049732
+      ],
+      [
+       "Andrei",
+       997141
+      ],
+      [
+       "Diana 2",
+       922072
+      ],
+      [
+       "Diana 3",
+       799233
+      ],
+      [
+       "Bot 2",
+       765157
+      ]
+     ]
+    },
+    {
+     "tick": 305,
+     "top": [
+      [
+       "Diana 1",
+       1142074
+      ],
+      [
+       "Diana 2",
+       1054814
+      ],
+      [
+       "Andrei",
+       1040558
+      ],
+      [
+       "Diana 3",
+       904355
+      ],
+      [
+       "Bot 2",
+       823135
+      ]
+     ]
+    },
+    {
+     "tick": 324,
+     "top": [
+      [
+       "Diana 1",
+       1263397
+      ],
+      [
+       "Diana 2",
+       1161105
+      ],
+      [
+       "Andrei",
+       1139361
+      ],
+      [
+       "Diana 3",
+       958409
+      ],
+      [
+       "Bot 2",
+       877825
+      ]
+     ]
+    },
+    {
+     "tick": 343,
+     "top": [
+      [
+       "Diana 1",
+       1388678
+      ],
+      [
+       "Diana 2",
+       1270812
+      ],
+      [
+       "Andrei",
+       1200864
+      ],
+      [
+       "Diana 3",
+       1080513
+      ],
+      [
+       "Stefan 1",
+       936468
+      ]
+     ]
+    },
+    {
+     "tick": 362,
+     "top": [
+      [
+       "Diana 1",
+       1537432
+      ],
+      [
+       "Diana 2",
+       1405047
+      ],
+      [
+       "Andrei",
+       1289535
+      ],
+      [
+       "Diana 3",
+       1169805
+      ],
+      [
+       "Bot 2",
+       985147
+      ]
+     ]
+    },
+    {
+     "tick": 381,
+     "top": [
+      [
+       "Diana 1",
+       1678355
+      ],
+      [
+       "Diana 2",
+       1517988
+      ],
+      [
+       "Andrei",
+       1391900
+      ],
+      [
+       "Diana 3",
+       1258903
+      ],
+      [
+       "Stefan 1",
+       1054693
+      ]
+     ]
+    },
+    {
+     "tick": 400,
+     "top": [
+      [
+       "Diana 1",
+       1796770
+      ],
+      [
+       "Diana 2",
+       1650491
+      ],
+      [
+       "Andrei",
+       1447777
+      ],
+      [
+       "Diana 3",
+       1383626
+      ],
+      [
+       "Stefan 1",
+       1138793
+      ]
+     ]
+    },
+    {
+     "tick": 419,
+     "top": [
+      [
+       "Diana 1",
+       1944998
+      ],
+      [
+       "Diana 2",
+       1781286
+      ],
+      [
+       "Andrei",
+       1554854
+      ],
+      [
+       "Diana 3",
+       1449149
+      ],
+      [
+       "Stefan 1",
+       1188016
+      ]
+     ]
+    },
+    {
+     "tick": 438,
+     "top": [
+      [
+       "Diana 1",
+       2061190
+      ],
+      [
+       "Diana 2",
+       1876811
+      ],
+      [
+       "Andrei",
+       1663710
+      ],
+      [
+       "Diana 3",
+       1577251
+      ],
+      [
+       "Stefan 1",
+       1278242
+      ]
+     ]
+    },
+    {
+     "tick": 457,
+     "top": [
+      [
+       "Diana 1",
+       2210665
+      ],
+      [
+       "Diana 2",
+       2027102
+      ],
+      [
+       "Andrei",
+       1726515
+      ],
+      [
+       "Diana 3",
+       1698689
+      ],
+      [
+       "Stefan 1",
+       1333791
+      ]
+     ]
+    },
+    {
+     "tick": 476,
+     "top": [
+      [
+       "Diana 1",
+       2357482
+      ],
+      [
+       "Diana 2",
+       2150333
+      ],
+      [
+       "Andrei",
+       1837152
+      ],
+      [
+       "Diana 3",
+       1785382
+      ],
+      [
+       "Stefan 1",
+       1418362
+      ]
+     ]
+    },
+    {
+     "tick": 495,
+     "top": [
+      [
+       "Diana 1",
+       2500396
+      ],
+      [
+       "Diana 2",
+       2290065
+      ],
+      [
+       "Andrei",
+       1938885
+      ],
+      [
+       "Diana 3",
+       1913229
+      ],
+      [
+       "Stefan 1",
+       1506422
+      ]
+     ]
+    },
+    {
+     "tick": 499,
+     "top": [
+      [
+       "Diana 1",
+       2533645
+      ],
+      [
+       "Diana 2",
+       2321878
+      ],
+      [
+       "Andrei",
+       1962121
+      ],
+      [
+       "Diana 3",
+       1940350
+      ],
+      [
+       "Stefan 1",
+       1524760
+      ]
+     ]
+    }
+   ],
+   "finished": {
+    "t": 1796516030.602,
+    "kind": "game_finished",
+    "game": "practice base",
+    "tick": 500,
+    "rank": 13,
+    "teams": 20,
+    "score": 1001544,
+    "classification": null,
+    "top": [
+     [
+      "Diana 1",
+      2532588,
+      null
+     ],
+     [
+      "Diana 2",
+      2322022,
+      null
+     ],
+     [
+      "Andrei",
+      1967968,
+      null
+     ],
+     [
+      "Diana 3",
+      1942699,
+      null
+     ],
+     [
+      "Stefan 1",
+      1529364,
+      null
+     ]
+    ],
+    "counters": {
+     "decisions": 510,
+     "decision_ms_max": 4.01,
+     "actions_sent": 483,
+     "actions_rejected": 0,
+     "actions_skipped": 0,
+     "deadlines_missed": 0,
+     "uncertain_writes": 0,
+     "agent_errors": 0,
+     "strategy_fallbacks": 0,
+     "bids_accepted": 43,
+     "bids_refused": 103,
+     "resyncs": 6,
+     "games_finished": 1
+    }
+   },
+   "rejected_writes": [
+    {
+     "route": "POST /contracts",
+     "status": 400,
+     "code": null
+    }
+   ],
+   "actions": {
+    "price:ok": 193,
+    "order:ok": 289,
+    "cancel:ok": 1
+   },
+   "counters": null
+  },
+  {
+   "discovered": {},
+   "rounds": 0,
+   "sold": 0,
+   "unsold": 0,
+   "fallbacks": 0,
+   "price_median": null,
+   "price_max": null,
+   "price_min": null,
+   "auction": [],
+   "buyers": [],
+   "spent": [],
+   "ours": [],
+   "bids": [],
+   "balance": [],
+   "standings_over_time": [],
+   "finished": null,
+   "rejected_writes": [],
+   "actions": {},
+   "counters": null
+  }
+ ]
+}

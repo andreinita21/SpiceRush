@@ -68,6 +68,26 @@ def test_a_lost_queue_raises_the_premium_at_that_supplier_only_and_for_a_while()
     assert agent._premium(dataclasses.replace(obs, tick=12 + 51), sup_a) == base
 
 
+def test_the_evidence_of_one_game_does_not_reach_the_next() -> None:
+    """The live bot plays every round of the competition with the same strategy object. Until
+    6 December 2026 a queue lost at tick 480 of one game kept the premium raised from the first tick
+    of the next (``tick - lost`` was negative, so "within the memory"), at every such supplier."""
+    agent = v3()
+    obs = playing_obs()
+    sup = sorted(obs.suppliers)[0]
+    base = agent.cfg.queue_premium
+    for tick in (480, 481, 482):
+        agent.actions(dataclasses.replace(obs, tick=tick, contracts=(queued(obs, sup, signed=480),)))
+    assert agent._premium(dataclasses.replace(obs, tick=482), sup) == 5
+    # The next game: the tick counter starts again.
+    agent.actions(dataclasses.replace(obs, tick=1))
+    assert agent._queue_lost == {} and agent._queued_since == {}
+    assert agent._premium(dataclasses.replace(obs, tick=1), sup) == base
+    # Evidence dated after the present tick is never "fresh", whatever put it there.
+    agent._queue_lost[sup] = 300
+    assert agent._premium(dataclasses.replace(obs, tick=2), sup) == base
+
+
 def test_the_raised_offer_is_still_capped_at_the_next_dearer_list_price() -> None:
     agent = v3()
     obs = playing_obs()
