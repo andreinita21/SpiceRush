@@ -29,9 +29,9 @@ from pathlib import Path
 from typing import Any
 
 import spicebot.sim.game as sim_game
-from arena.apex_bench import AUCTIONS
+from arena.apex_bench import AUCTIONS, FIELDS, SCENARIOS, _split
 from arena.core import base_settings, build_agent, dumps, game_params, make_map, merged_params
-from arena.duel import FIELDS, FOCUS
+from arena.duel import FOCUS
 from arena.fastsim import expand_roster
 from spicebot.core.model import AuctionRules
 from spicebot.rules.engine import Limits, TickReport, World
@@ -351,14 +351,16 @@ def main() -> int:
     ap.add_argument("--beliefs", action="store_true", help="score the focus agent's published beliefs")
     ap.add_argument("--dump", default=None, help="write every trace to this JSON file")
     args = ap.parse_args()
-    field, game_map, auction = args.cell.split(":")
+    field, game_map, auction, scenario = _split(args.cell)
     extra = {k: json.loads(v) for k, v in (item.split("=", 1) for item in args.param)}
     params = merged_params({"map": game_map, "playingTicks": args.ticks, "auctionStrategy": AUCTIONS[auction],
-                            "announceLength": False, "auctionRoundDurationSeconds": 2, **extra})
+                            "announceLength": False, "auctionRoundDurationSeconds": 2, **extra,
+                            **SCENARIOS.get(scenario or "", {})})
     seats = expand_roster([{"kind": "spicebot", "label": FOCUS}, *FIELDS[field]])
     arms = [("A", json.loads(args.a))] + ([("B", json.loads(args.b))] if args.b else [])
-    third = args.ticks // 5
-    phases = ((0, third), (third, 3 * third), (3 * third, args.ticks))
+    length = int(params["playingTicks"])
+    third = length // 5
+    phases = ((0, third), (third, 3 * third), (3 * third, length))
     jobs = []
     for i in range(args.first, args.first + args.games):
         for arm, spec in arms:
