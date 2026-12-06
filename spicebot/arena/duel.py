@@ -65,6 +65,17 @@ FIELDS: dict[str, list[dict[str, Any]]] = {
                    _o("sol_compounder_v2", 2)],
     "frugal19": [_o("claude_plan", 4), _o("gemini_plan", 4), _o("supply_baron", 3), _o("price_warrior", 3),
                  _o("supply_ladder", 3), _o("rating_builder", 2)],
+    # The models added to the arena in December 2026, together: the six Opus rivals, the eight strongest
+    # round-2 OpenAI bots, three rivals that pay little or fight on price and supply, and one copy each
+    # of enhanced_v2 and enhanced_v3 (the bots a new strategy has to beat in the same match).
+    "arena20": [_o(n) for n in ["opus-apex", "opus-panther", "opus-geno", "opus-alpha", "opus-beta", "opus-gamma",
+                                "gpt62_apex_v2", "gpt6_atlas_v2", "gpt6_fortress_v2", "gpt6_vampire_v2", "gpt6_hydra",
+                                "sol_compounder_v2", "sol_capacity_fortress_v2", "gpt62_sovereign_v2",
+                                "kelly_bidder", "price_warrior", "supply_baron"]]
+               + [{"kind": "spicebot", "strategy": "enhanced_v2", "label": "SpiceBot enhanced v2"},
+                  {"kind": "spicebot", "strategy": "enhanced_v3", "label": "SpiceBot enhanced v3"}],
+    "v3copies5": [{"kind": "spicebot", "strategy": "enhanced_v3", "label": "Copie enhanced_v3", "count": 5}]
+                 + [_o(n) for n in HOLDOUT[:6] + CHALLENGERS + DEV[:2]],
 }
 
 

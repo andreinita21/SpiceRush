@@ -306,6 +306,19 @@ blind_share = 0.75           # before any store has been sold, this share of the
 # supplier's queue, offer up to this premium there (still capped at the next dearer list price).
 evidence_premium = 5
 
+# SpiceBot apex_predator = enhanced_v3 (all of [strategy.enhanced_v3], [strategy.enhanced_v2],
+# [strategy.adaptive] and [strategy.baseline] apply) with its decisions rebuilt module by module
+# (src/spicebot/strategy/apex/). Every module has a switch here; switched off, the decision is
+# exactly the one of enhanced_v3. Used only with strategy.name = "apex_predator".
+[strategy.apex_predator]
+# --- supply (src/spicebot/strategy/apex/supply.py; keys start with supply_) ---
+
+# --- pricing (src/spicebot/strategy/apex/pricing.py; keys start with pricing_) ---
+
+# --- auction, one round at a time (src/spicebot/strategy/apex/auction.py; keys start with auction_) ---
+
+# --- auction, rounds open together (src/spicebot/strategy/apex/parallel.py; keys start with parallel_) ---
+
 # SpiceBot enhanced = the adaptive strategy (it reads [strategy.baseline] and [strategy.adaptive];
 # a key repeated here overrides them) with another auction. Used only with strategy.name = "enhanced".
 [strategy.enhanced]

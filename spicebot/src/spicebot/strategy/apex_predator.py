@@ -1,0 +1,53 @@
+"""`apex_predator`: `enhanced_v3` with its decisions rebuilt module by module.
+
+The base is `enhanced_v3` (the prize auction of `enhanced_v2`, the adaptive strategy's shop, the
+supplier premium that rises on evidence). On top of it sit the modules of
+:mod:`spicebot.strategy.apex`; each has a switch in ``[strategy.apex_predator]`` and, switched
+off, leaves the decision of `enhanced_v3` untouched. With every switch off this strategy plays
+exactly like `enhanced_v3`, which is how each module is measured (paired duels, arena/apex_bench.py).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any
+
+from spicebot.config import parse_section
+from spicebot.strategy.apex.auction import AuctionMixin
+from spicebot.strategy.apex.parallel import ParallelMixin
+from spicebot.strategy.apex.pricing import PricingMixin
+from spicebot.strategy.apex.supply import SupplyMixin
+from spicebot.strategy.enhanced_v3 import EnhancedV3Agent, EnhancedV3Config
+
+
+@dataclass(frozen=True, slots=True)
+class ApexPredatorConfig(EnhancedV3Config):
+    # --- supply (keys start with ``supply_``) ---
+
+    # --- pricing (keys start with ``pricing_``) ---
+
+    # --- auction, one round at a time (keys start with ``auction_``) ---
+
+    # --- auction, rounds open together (keys start with ``parallel_``) ---
+
+    @classmethod
+    def from_strategy(cls, strategy: Mapping[str, Any]) -> ApexPredatorConfig:
+        """``[strategy.apex_predator]`` over ``[strategy.enhanced_v3]`` over ``[strategy.enhanced_v2]``
+        over ``[strategy.adaptive]`` over ``[strategy.baseline]``."""
+        merged = {
+            **strategy.get("baseline", {}),
+            **strategy.get("adaptive", {}),
+            **strategy.get("enhanced_v2", {}),
+            **strategy.get("enhanced_v3", {}),
+            **strategy.get("apex_predator", {}),
+        }
+        return parse_section("strategy.apex_predator", cls, merged)
+
+
+class ApexPredatorAgent(AuctionMixin, ParallelMixin, PricingMixin, SupplyMixin, EnhancedV3Agent):
+    name = "apex_predator"
+
+    def __init__(self, cfg: ApexPredatorConfig) -> None:
+        super().__init__(cfg)
+        self.cfg: ApexPredatorConfig = cfg

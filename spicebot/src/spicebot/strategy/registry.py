@@ -11,13 +11,14 @@ from typing import Any
 from spicebot.config import ConfigError, Settings
 from spicebot.core.model import Agent
 from spicebot.strategy.adaptive import AdaptiveAgent, AdaptiveConfig
+from spicebot.strategy.apex_predator import ApexPredatorAgent, ApexPredatorConfig
 from spicebot.strategy.baseline import BaselineAgent, BaselineConfig
 from spicebot.strategy.enhanced import EnhancedAgent, EnhancedConfig
 from spicebot.strategy.enhanced_v2 import EnhancedV2Agent, EnhancedV2Config
 from spicebot.strategy.enhanced_v3 import EnhancedV3Agent, EnhancedV3Config
 from spicebot.strategy.fallback import FallbackAgent
 
-STRATEGIES = ("baseline", "adaptive", "enhanced", "enhanced_v2", "enhanced_v3")
+STRATEGIES = ("baseline", "adaptive", "enhanced", "enhanced_v2", "enhanced_v3", "apex_predator")
 
 
 def make_agent_from(strategy: Mapping[str, Any]) -> Agent:
@@ -39,6 +40,8 @@ def make_agent_from(strategy: Mapping[str, Any]) -> Agent:
         return EnhancedV2Agent(EnhancedV2Config.from_strategy(strategy))
     if name == "enhanced_v3":
         return EnhancedV3Agent(EnhancedV3Config.from_strategy(strategy))
+    if name == "apex_predator":
+        return ApexPredatorAgent(ApexPredatorConfig.from_strategy(strategy))
     raise ConfigError(f"strategy.name: unknown strategy {name!r} (available: {', '.join(STRATEGIES)})")
 
 
