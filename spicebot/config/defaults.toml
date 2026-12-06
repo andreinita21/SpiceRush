@@ -381,7 +381,7 @@ pricing_drift_memory = 0.8     # weight of the past in each store's rating chang
 # Defence of a store whose rating is bleeding (a zone-mate at cost, docs/apex/redteam.md C1): enhanced_v3 values a point
 # at rating_weight (0.5) x today's profit per customer x the customers it brings x the ticks left; a point lost now is
 # lost for every tick left, so a store that loses rating to its price values the point at up to the full product.
-pricing_defend = false        # off = the valuation of enhanced_v3 (applies when the plan is off or cannot decide)
+pricing_defend = true         # measured: +3.7% (6/0) next to two dumpers in real20, +0.3% with no attacker (docs/apex/pricing.md 4.8); off = the valuation of enhanced_v3 (applies when the plan is off or cannot decide)
 pricing_defend_weight = 1.0   # ... the weight once the store loses the whole fulfilment reward a tick (0.004), in proportion below that (under rating_weight: let it go)
 pricing_trace = false          # keep what the plan held every tick (arena probes only)
 

@@ -633,7 +633,10 @@ class PricingMixin:
                 planned = None
             if planned is not None:
                 return planned
-        if cfg.pricing_defend:
+        if cfg.pricing_defend and stock is not None:
+            # The shelf price only: the free plan (``stock is None``) sizes the supply, and a larger
+            # plan on a cash-poor start signs short, dear contracts (measured: one game in six lost
+            # 44% that way, half the units at 31.9 a unit in ticks 0-100).
             value *= self._pricing_defence(obs, store_id)
         return super()._best_for_rating(obs, store_id, pools, stock, unit_cost, plan, rivals, value)  # type: ignore[misc]
 
