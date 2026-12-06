@@ -25,6 +25,7 @@ STRATEGIES = (
     "enhanced",
     "enhanced_v2",
     "enhanced_v3",
+    "4:44_comeback",
     "enhanced_v4",
     "gemini-carbon",
     "gemini_carbon",
@@ -50,7 +51,7 @@ def make_agent_from(strategy: Mapping[str, Any]) -> Agent:
         return EnhancedV2Agent(EnhancedV2Config.from_strategy(strategy))
     if name == "enhanced_v3":
         return EnhancedV3Agent(EnhancedV3Config.from_strategy(strategy))
-    if name == "enhanced_v4":
+    if name in ("4:44_comeback", "enhanced_v4"):  # one strategy, its name and its first name
         return EnhancedV4Agent(EnhancedV4Config.from_strategy(strategy))
     if name in ("gemini-carbon", "gemini_carbon"):
         return GeminiCarbonAgent(GeminiCarbonConfig.from_strategy(strategy))

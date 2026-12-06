@@ -1,4 +1,4 @@
-"""`enhanced_v4` (src/spicebot/strategy/enhanced_v4.py): `gemini-carbon` with a cash-poor start that
+"""`4:44_comeback`, first named `enhanced_v4` (src/spicebot/strategy/enhanced_v4.py): `gemini-carbon` with a cash-poor start that
 grows faster, a first store that is at risk only when rivals can outbid all our cash, and bids
 shaded to what the auction has shown (docs/EXPERIMENTS.md, E47)."""
 
@@ -13,9 +13,10 @@ from spicebot.core.model import AuctionRules, Observation, SubmitContract
 from spicebot.rules.engine import Store, Supplier, World, Zone
 from spicebot.rules.formulas import GameParams
 from spicebot.sim.adapter import observe
-from spicebot.strategy.enhanced_v4 import EnhancedV4Agent
+from spicebot.strategy.enhanced_v4 import ALIAS, NAME, EnhancedV4Agent
+from spicebot.strategy.fallback import FallbackAgent
 from spicebot.strategy.gemini_carbon import GeminiCarbonAgent
-from spicebot.strategy.registry import STRATEGIES, make_agent_from
+from spicebot.strategy.registry import STRATEGIES, make_agent, make_agent_from
 
 P = GameParams(1.5, 3.0, 0.8, 0.02, 0.05, 0.05, 3.0, 0.5, 5.0, 20, 0.1)
 RULES = AuctionRules(100_000, 10, 250, 500, 2, 1, 1_000_000)
@@ -24,7 +25,7 @@ OFF = {"growth_start": False, "cash_risk": False, "shade_to_market": False, "evi
 
 
 def make_v4(**overrides: object) -> EnhancedV4Agent:
-    table = {**STRATEGY, "name": "enhanced_v4", "enhanced_v4": {**STRATEGY["enhanced_v4"], **overrides}}
+    table = {**STRATEGY, "name": NAME, NAME: {**STRATEGY[NAME], **overrides}}
     agent = make_agent_from(table)
     assert isinstance(agent, EnhancedV4Agent)
     return agent
@@ -70,12 +71,28 @@ def two_store_shop(balance: int) -> Observation:
 # --------------------------------------------------------------------------- the strategy itself
 
 
-def test_it_is_registered_and_its_switches_are_on() -> None:
-    assert "enhanced_v4" in STRATEGIES
+def test_it_is_the_strategy_in_use_and_its_switches_are_on() -> None:
+    assert (NAME, ALIAS) == ("4:44_comeback", "enhanced_v4")
+    assert {NAME, ALIAS} <= set(STRATEGIES) and STRATEGY["name"] == NAME
+    assert type(make_agent_from(STRATEGY)) is EnhancedV4Agent and make_agent_from(STRATEGY).name == NAME
     cfg = make_v4().cfg
     assert cfg.growth_start and cfg.cash_risk and cfg.shade_to_market
     assert (cfg.evidence_premium, cfg.risk_margin_rounds) == (2, 3)
     assert carbon().cfg.evidence_premium == 0, "the premium on evidence is enhanced_v4's, not gemini-carbon's"
+
+
+def test_both_names_select_it_and_the_first_name_carries_settings_from_the_environment() -> None:
+    by_alias = make_agent_from({**STRATEGY, "name": ALIAS})
+    assert type(by_alias) is EnhancedV4Agent and by_alias.name == NAME
+    assert by_alias.cfg == make_v4().cfg
+    # SPICEBOT_STRATEGY__ENHANCED_V4__LATE_GUARD=0.5 arrives as a table under the first name
+    # (an environment variable's name cannot hold the colon) and is read over the named table.
+    for name in (NAME, ALIAS):
+        tuned = make_agent_from({**STRATEGY, "name": name, ALIAS: {"late_guard": 0.5}})
+        assert isinstance(tuned, EnhancedV4Agent)
+        assert tuned.cfg.late_guard == 0.5 and tuned.cfg.snipe_prior == make_v4().cfg.snipe_prior
+    live = make_agent(make_settings({"strategy": {"name": NAME}}, profile="simulation"))
+    assert isinstance(live, FallbackAgent) and live.name == NAME
 
 
 def test_only_the_methods_meant_to_change_are_replaced() -> None:

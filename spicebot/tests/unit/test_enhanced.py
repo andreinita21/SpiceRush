@@ -50,11 +50,14 @@ def test_enhanced_parameters_have_no_default_in_code_and_unknown_keys_fail() -> 
         enhanced(prize_split_high=1.5)
 
 
-def test_the_shipped_strategy_is_enhanced_v3_and_the_others_are_chosen_by_name() -> None:
-    # enhanced_v3 on branch openai-arena since 5 December 2026 (docs/EXPERIMENTS.md, E41); before
-    # that enhanced_v2 (E39), and until then "adaptive".
-    assert STRATEGY["name"] == "enhanced_v3"
-    assert type(make_agent_from(STRATEGY)).__name__ == "EnhancedV3Agent"
+def test_the_shipped_strategy_is_4_44_comeback_and_the_others_are_chosen_by_name() -> None:
+    # 4:44_comeback (first named enhanced_v4) on branch openai-arena since 6 December 2026
+    # (docs/EXPERIMENTS.md, E47); before that enhanced_v3 (E41), enhanced_v2 (E39), and until
+    # then "adaptive".
+    assert STRATEGY["name"] == "4:44_comeback"
+    assert type(make_agent_from(STRATEGY)).__name__ == "EnhancedV4Agent"
+    assert type(make_agent_from({**STRATEGY, "name": "enhanced_v4"})).__name__ == "EnhancedV4Agent"
+    assert type(make_agent_from({**STRATEGY, "name": "enhanced_v3"})).__name__ == "EnhancedV3Agent"
     assert type(make_agent_from({**STRATEGY, "name": "enhanced_v2"})).__name__ == "EnhancedV2Agent"
     assert type(make_agent_from({**STRATEGY, "name": "adaptive"})) is AdaptiveAgent
     assert type(make_agent_from({**STRATEGY, "name": "enhanced"})) is EnhancedAgent

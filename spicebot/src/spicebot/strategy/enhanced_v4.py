@@ -1,7 +1,11 @@
-"""`enhanced_v4`: `gemini-carbon` with what five practice matches against other teams' bots showed
-(docs/EXPERIMENTS.md, E47). Three decisions change; each has its own switch in
-``[strategy.enhanced_v4]``, and with all of them off and ``evidence_premium`` 0 the strategy is
-`gemini-carbon`.
+"""`4:44_comeback` (first built as `enhanced_v4`, which stays as an alias): `gemini-carbon` with what
+five practice matches against other teams' bots showed (docs/EXPERIMENTS.md, E47). Three decisions
+change; each has its own switch in ``[strategy."4:44_comeback"]``, and with all of them off and
+``evidence_premium`` 0 the strategy is `gemini-carbon`.
+
+The name has a colon in it, which an environment variable's name cannot carry: a setting given
+through the environment or through an arena spec goes to the alias table, ``[strategy.enhanced_v4]``
+(``SPICEBOT_STRATEGY__ENHANCED_V4__LATE_GUARD=0.5``), which is read over the named one.
 
 1. **A cash-poor start that grows as fast as the leaders' did** (``growth_start``). After the
    auction the bot has a few thousand credits and customers for ten times that. The shop sized
@@ -58,6 +62,11 @@ from spicebot.strategy.adaptive import _EPS, _ROLL_CANCEL_BEFORE_END
 from spicebot.strategy.baseline import BaselineAgent
 from spicebot.strategy.gemini_carbon import GeminiCarbonAgent, GeminiCarbonConfig
 
+#: The strategy's name, and the older one it still answers to (also the table that takes its
+#: settings from the environment, where a colon cannot be written).
+NAME = "4:44_comeback"
+ALIAS = "enhanced_v4"
+
 #: Ticks of prepayment a contract cancelled one tick before its end gets back, before the penalty.
 _ROLL_REFUNDED_TICKS = 2.0
 #: Steps of the search for the return of a contract length (bisection on the discount factor).
@@ -84,21 +93,23 @@ class EnhancedV4Config(GeminiCarbonConfig):
 
     @classmethod
     def from_strategy(cls, strategy: Mapping[str, Any]) -> EnhancedV4Config:
-        """``[strategy.enhanced_v4]`` over ``[strategy.gemini-carbon]`` over ``[strategy.enhanced_v2]``
-        over ``[strategy.adaptive]`` over ``[strategy.baseline]``."""
+        """``[strategy.enhanced_v4]`` (the alias: environment and arena specs) over
+        ``[strategy."4:44_comeback"]`` over ``[strategy.gemini-carbon]`` over
+        ``[strategy.enhanced_v2]`` over ``[strategy.adaptive]`` over ``[strategy.baseline]``."""
         merged = {
             **strategy.get("baseline", {}),
             **strategy.get("adaptive", {}),
             **strategy.get("enhanced_v2", {}),
             **strategy.get("gemini-carbon", {}),
             **strategy.get("gemini_carbon", {}),
-            **strategy.get("enhanced_v4", {}),
+            **strategy.get(NAME, {}),
+            **strategy.get(ALIAS, {}),
         }
-        return parse_section("strategy.enhanced_v4", cls, merged)
+        return parse_section(f"strategy.{NAME}", cls, merged)
 
 
 class EnhancedV4Agent(GeminiCarbonAgent):
-    name = "enhanced_v4"
+    name = NAME
 
     def __init__(self, cfg: EnhancedV4Config) -> None:
         super().__init__(cfg)
