@@ -270,4 +270,140 @@ worst decision 10.2 ms. Full plan and leaders' rule on this cell, and `strong19:
 
 ### Sub-task results at pause
 
-(nothing received before the commit unless text follows here)
+Received after the pause commit 16c33ee: the sub-task on rival bidding (b). The sub-task on the
+worth of cash (a) had NOT reported when this was written: run it again
+(`experiments/apex_auction/real_cash/` holds its unfinished scripts).
+
+#### (b) Rival bidding in the four real auctions (sub-task report, NOT reviewed by me)
+
+Scripts: `experiments/apex_auction/real_bids/` (`lib.py` loader; `rounds.py g7|g12|g13|g17` prints
+the round tables; `prices.py`, `quiet.py`, `timing.py`, `item5.py`, `sunday.py`, `families.py`,
+`teams.py`). I checked a dozen of its figures against my own replay traces and the game 13 tables
+(Diana's 88,039 / 88,088 / 91,358 / 93,417 / 84,863, Stefan 2's 95,312, the 35,750 / 25,700 /
+70,000 fixed bids, 21,542 in the last round of game 13) and they agree; nothing else is verified.
+Its per-team rules are its reading of the bid lists, not fitted models.
+
+Data: 4 matches x 40 rounds, 20/20/20/19 teams, 762/227/402/112 = 1,503 bids. Only accepted bids
+are stored, so a bid that was too low leaves no trace. Smallest bid 1, smallest raise 1. "Top" =
+the best 10 stores of a map by customers (two-zone, except one in game 13), "rest" = the other 30.
+
+Prices, median winning bid by third of the auction (rounds 1-13 / 14-27 / 28-40):
+
+| match | top stores (n) | runner-up on top stores | top: median, min-max | rest | rest sold: median (mean) | rest without a bid | rest under 1k / 5k / 25k |
+|---|---|---|---|---|---|---|---|
+| g7 | 76,385 (3) / 62,226 (4) / 60,663 (3) | 75,422 / 55,349 / 41,326 | 68,862, 45,127-95,312 | 7,966 / 5,924 / 23,750 | 13,730 (20,369) | 2 | 1 / 8 / 16 of 28 |
+| g12 | 67,002 (4) / 47,393 (5) / 15,515 (1) | 63,750 / 38,595 / 11,525 | 59,002, 15,515-84,863 | 1,516 / 32,740 / 8,117 | 10,700 (23,990) | 1 | 3 / 9 / 19 of 29 |
+| g13 | 88,039 (3) / 77,827 (3) / 67,500 (4) | 82,415 / 77,000 / 60,000 | 79,447, 21,542-91,358 | 3,654 / 9,262 / 20,312 | 10,488 (18,854) | 4 | 7 / 11 / 19 of 26 |
+| g17 | 70,000 (5) / 39,818 (2) / 67,642 (3) | 55,710 / 3,406 / 12,848 | 68,070, 11,139-93,417 | 5,070 / 17,506 / 50 | 4,481 (13,974) | 10 | 8 / 10 / 15 of 20 |
+| all | 76,385 (15) / 61,994 (14) / 65,000 (11) | 70,000 / 48,154 / 41,326 | 68,862, 11,139-95,312 | 6,775 / 22,022 / 10,700 | 8,960 (19,764) | 17 | 19 / 38 / 69 of 103 |
+
+* Two-zone stores (47 rounds): median 65,000, quartiles 48,576-79,447. One-zone (113): median
+  5,990, quartiles 351-24,018. Rank correlation of price with customers per match: 0.78, 0.53,
+  0.85, 0.63.
+* Cheap top stores: none under 5,000; 5 of 40 under 25,000 (g12 r26 20,106 and r37 15,515; g13 r40
+  21,542; g17 r21 11,139 and r36 21,052), four of them from round 26 on.
+* Prices fall as the spenders are served. Median price of a top store by the number of teams
+  with a free slot and at least 85,000 when the round opened: 15 or more teams 78,726 (n 12, min
+  62,513); 10-14: 77,827 (n 7); 5-9: 68,070 (n 14, 11,139-90,075); 0-4: 48,681 (n 7, max 67,724).
+  By the number of teams that had already bid 50,000 or more on an earlier top store and still
+  had a slot: 4 or more 77,827 (n 11, min 54,451); 2-3: 64,780 (n 17); 0-1: 35,007 (n 8,
+  11,139-83,627). But 13 of 36 top rounds were won by a team that had shown under 25,000 before,
+  and the price beat every amount shown so far in 16 of 36: past bids bound willingness poorly.
+* Quiet rounds (no bid or under 5,000): 10/10/15/20 of 40 per match. By rank of the store: best
+  ten 0 of 40, 11-20: 8 of 40, 21-30: 23 of 40, 31-40: 24 of 40. Two-zone 1 of 47, one-zone 54 of
+  113. Slots and cash of the rivals did NOT predict them (18/33, 13/33, 17/35, 7/19 by number of
+  teams with a slot and 50,000). The standing bid did: a rest store with under 5,000 standing
+  2 s / 1 s / 0.45 s before the end finished under 5,000 in 55/99, 55/89, 55/71 rounds and at
+  25,000 or more in 20/99, 13/89, 5/71. In g17 a quiet round followed a quiet one 15 of 19 times
+  (other matches 3/10, 4/9, 7/15).
+
+Timing, seconds before the end of the round (every round lasted exactly 10.000 s; the next one
+opens about 250 ms later, in 28 of 156 cases within 10 ms):
+
+| bids | n | q5 | q25 | q50 | q75 | q95 | last 0.12 s | 0.25 s | 0.5 s | 1 s | 2 s |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 1,503 | 0.32 | 3.30 | 6.46 | 8.65 | 9.88 | 1.2 % | 4.2 % | 10.6 % | 16.8 % | 20.7 % |
+| winning | 143 | 0.09 | 0.20 | 0.34 | 0.99 | 8.73 | 11.2 % | 37.8 % | 64.3 % | 76.9 % | 83.9 % |
+| winning, top stores | 40 | 0.03 | 0.20 | 0.34 | 1.73 | 8.72 | 17.5 % | 32.5 % | 70.0 % | 72.5 % | 75.0 % |
+| winning, 25,000 or more | 69 | 0.09 | 0.24 | 0.35 | 1.00 | 7.65 | 14.5 % | 29.0 % | 62.3 % | 75.4 % | 84.1 % |
+
+Per match: median lateness of the winning bid 0.40 / 0.24 / 0.40 / 0.53 s; share inside the last
+0.25 s 36.8 % / 61.5 % / 38.9 % / 6.7 %. Latest accepted bids: 0.001 s (Stefan 2, g7 r2, 95,312),
+0.002 and 0.006 s (g13 r6), 0.023-0.026 s (Stefan 1, three times); in g17 0.174 s. No bid is
+stamped after a round's end.
+
+A bidder who looks 0.45 s before the end and whose bid lands 0.12 s before it:
+
+* The final highest rival bid was above what was in view in 84 of 143 rounds with bids (59 %;
+  per match 22/38, 32/39, 19/36, 11/30); in 10 of those nothing was in view.
+* Size of the gap: q10 602, q25 1,273, median 7,298, q75 21,077, q90 35,598, max 68,215. Relative
+  to the bid in view (74 rounds): q10 7.4 %, q25 15.9 %, median 68.3 %, q75 237.5 %. Top stores
+  (24 of 40 moved): q25 6,195, median 12,234, q75 24,478, q90 36,564; relative q25 9 %, median
+  29 %, q75 70 %, q90 114 %. Rest (60 of 103 moved): q25 851, median 3,954, q75 15,788, q90 27,276.
+* A rival bid landed in the last 0.12 s in 16 of 143 rounds (g7 5, g12 7, g13 4, g17 0; top
+  stores 7 of 40) and raised the high every time: Stefan in 10, Echipa 3, Octabot 2, Diana 1.
+* Adding 10 % / 25 % / 50 % / 100 % to the bid in view on a top store covered the final price in
+  23 / 27 / 29 / 36 of 40 rounds (16 of 40 did not move at all).
+
+What this says about the module's settings (my arithmetic on the quantiles above, not yet tried):
+the share of rounds with a late rival bid is about 0.6 (prior `auction_late_share`, now 0.5; per
+match 0.58, 0.82, 0.53, 0.37, so it must be learned during the auction); of the 27 rounds with
+nothing in view, 10 got a late bid (0.37); a Pareto tail `x^(-1/s)` for the raise over the bid in
+view fits the relative quantiles with s about 0.75 (`auction_raise_spread`, now 1.0), and raises
+on top stores are much smaller (median 29 %) than on the rest. Hypothesis 4: 11 % of the winning
+bids, and Stefan's every time, land after 9.88 s; a final call that lands at 9.88 s would have
+been answered in none of these rounds and beaten by a later bid in 16 of 143.
+
+Bidding rules by team family (names are all the identity there is; lateness = seconds before
+the end of the round):
+
+* Stefan 1/2 (g7, g12, g13; no bid in g17): one bid a round, 0.001-0.114 s before the end, 10 of
+  11 won. Top store first at 66-95 % of cash (76,385; 95,312; 69,225; 66,309; 77,827; 81,067),
+  about 261-277 credits per customer; second store at 77-78 % of the remaining cash three times.
+* Diana 1/2/3 (g12, g13, g17): 44 bids, never earlier than 1.74 s, median lateness 0.52 s. On a
+  top store with a rival bid of 74-86 thousand standing: 84,863 / 88,039 / 88,088 / 91,358 /
+  93,417, that is 7-15 % above it and 85-93 % of cash, 5 of 5 won. With at most 16,000 standing
+  (g17): 66,447 / 67,642 / 68,498 = 73-75 % of cash. Second store mostly 27-35 % of the remaining
+  cash (3,292-3,777 of about 11,900). Order: expensive first in g12 and g13, cheap first in g17.
+* Ioan 1/2 (g7, g12): one bid a round at 0.24-0.42 s. Contested two-zone stores at 6-28 % above
+  the standing bid and 45-60 % of cash; uncontested 2,816-8,985.
+* Andrei (g7, g12 as four bots, g13): a ladder from the first second, a raise about every 0.53 s
+  of 1.3-1.75 times the standing bid, so its limit shows 7 s or more before the end: 60-68
+  thousand in g7, 62-83 in g12, 82-88 in g13 (four lost to one later bid, 88,029 won).
+* Octabot (g7, g12): a raise at about 0.7 s (+3-12 %), sometimes a final at 0.10-0.21 s; cheap
+  store first; top-store limit 90,075 in g7 but 45,851-47,393 in g12.
+* Erikobot 1/2 (g13, g17): 2 credits at about 0.75 s when nobody has bid, otherwise +6 % over the
+  standing bid at 0.73-0.77 s and a final raise of +16-28 % at 0.15-0.18 s.
+* Fixed bots under three names (House in g7, Bot N in g13, Greek letters in g17; identity
+  inferred from amounts and timing): 35,750 at 0.98 s from round 18-19 and 25,700 from round
+  27-29 on any store; 70,000 at 0.33 s on a top store, then 21,000; 1 credit at 0.97 s then a
+  raise at 0.45 s; ladders with a visible limit (about 50,000, 53-54,000, 55,000, 65,000, 38,457,
+  83,565-85,506); 75,422 at 0.34 s; 76,000 at 1.47 s.
+* Echipa 13/14 (all four), Sniper, Q Jumper, Rival Leader: different in every match.
+* Same in every match they played (learnable from one game to the next): Stefan's timing and
+  size, Ioan, Erikobot, the fixed bots, the shape of Andrei's ladder, Diana's timing and her 7-15 %
+  over a high standing bid. Changed: Echipa, Sniper, Q Jumper, Rival Leader, Octabot's limit,
+  Andrei's limit, Diana's order of purchase.
+
+Game 7 against game 12 (same map, different round order): rank correlation of the winning bid by
+store 0.60 (0.62 over the 37 sold in both). Top ten: mean 68,384 against 54,902, correlation
+inside the class 0.04, 8 of 10 within a factor two. Other 30: mean 19,011 against 23,190,
+correlation 0.40, 12 of 30 within a factor two. The same store: #34 (283 customers) 76,385 in
+round 3 against 15,515 in round 37; #25 90,075 against 20,106; #19 (117 customers) 18,499 against
+78,962. So what a store closed at in one game says little about the next; what a class of store
+costs and how each family bids says more.
+
+Counts against the recorded bids only (no reaction modelled):
+
+1. On a top store, 70,000 was above every recorded bid in 21 of 40 rounds, 80,000 in 28, 85,000
+   in 33, 90,000 in 36, 93,500 in 39 (the highest bid ever recorded is 95,312). Rounds 1-13:
+   70,000 wins 5 of 15, 85,000 wins 11 of 15. Rounds 28-40: 70,000 wins 8 of 11, 25,000 wins 3 of 11.
+2. On the other 30 stores, 5,000 was above every recorded bid in 55 of 120 rounds, 10,000 in 71,
+   15,000 in 77, 25,000 in 86. On a one-zone store with under 5,000 standing 0.45 s before the
+   end, 5,000 won 54 of 69 and 10,000 won 60 of 69.
+3. Final score against customers bought: rank correlation 0.66 / 0.74 / 0.39 / 0.95; against cash
+   kept -0.35 / -0.51 / -0.62 / -0.67; mean final rank with a top store 7.8 / 6.6 / 8.6 / 6.2,
+   without 13.2 / 14.4 / 12.4 / 13.4 (confounded by how well each bot plays afterwards).
+
+Not done by the sub-task: fitted formulas for the bid sizes of Stefan and Diana; a second check
+of the per-family wording; any model of how these teams would react to a new bidder.
