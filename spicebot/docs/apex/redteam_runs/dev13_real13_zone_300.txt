@@ -1,0 +1,160 @@
+## practice13, seq, 300 tick-uri, sămânța redteam-dev13, 6 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}
+line-up                        n           loc       scor  loc1  top3  top7  DNQ  1mag cel mai slab | pereche față de real13: loc, scor, mai slab/mai bun
+real13                         6   7.67 ± 3.74     936524    0%   17%   67%   0%   17%  16/  574909
+hostile_plain_real13           6   5.17 ± 3.77    1108682   17%   50%   83%   0%   17%  14/  698969 | -2.50 ± 2.62,  +20.8% ± 22.6%, 1/5
+hostile_zone2_real13           6   9.50 ± 3.27     837117    0%    0%   33%   0%    0%  17/  559874 | +1.83 ± 5.51,   -5.5% ± 25.8%, 4/2
+hostile_predator_real13        6   7.00 ± 4.14     986331    0%   17%   83%   0%   17%  17/  494201 | -0.67 ± 2.19,   +5.6% ± 19.4%, 3/3
+hostile_closer3_real13         6  10.67 ± 4.49     766539    0%    0%   33%   0%   50%  18/  348392 | +3.00 ± 5.50,  -15.8% ± 26.3%, 4/2
+
+### real13: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           1.83     75469       377       206       2.0       0.2       0.0      0.00     21.74        32       0.7      3172       2.0      19.4      37.4      33.7     0.998       0.3       0.7      2453
+  rating Focus: t25 2.95, t50 2.96, t100 2.96, t150 2.92, t200 2.87, t300 2.87
+  scor   Focus: t25 73406, t50 142439, t100 298918, t150 461442, t200 621915, t300 936524
+### real13: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Diana 2                      x1 loc  2.33 scor   1162768 DNQ   0% peste focus  83% plătit  94% magazine 2.00
+  Diana 3                      x1 loc  2.67 scor   1230143 DNQ   0% peste focus  83% plătit  91% magazine 2.00
+  Andrei                       x1 loc  3.83 scor   1154190 DNQ   0% peste focus  83% plătit  83% magazine 1.83
+  Diana 1                      x1 loc  4.67 scor   1133436 DNQ   0% peste focus  83% plătit  77% magazine 1.67
+  Bot 3                        x1 loc  7.67 scor    930670 DNQ   0% peste focus  50% plătit  88% magazine 1.83
+  Focus                        x1 loc  7.67 scor    936524 DNQ   0% peste focus   0% plătit  75% magazine 1.83
+  Echipa 13                    x1 loc  8.67 scor    846853 DNQ   0% peste focus  50% plătit  12% magazine 2.00
+  Bot 4                        x1 loc  8.83 scor    913336 DNQ  17% peste focus  50% plătit  43% magazine 1.33
+  Byte M3 Pro 2                x1 loc  9.17 scor    867188 DNQ   0% peste focus  50% plătit  71% magazine 2.00
+  Bot 8                        x1 loc  9.50 scor    833113 DNQ   0% peste focus  17% plătit  48% magazine 2.00
+  Stefan 2                     x1 loc 11.50 scor    784307 DNQ   0% peste focus  33% plătit  71% magazine 1.00
+  Stefan 1                     x1 loc 11.50 scor    769846 DNQ   0% peste focus  17% plătit  68% magazine 1.00
+  Bot 2                        x1 loc 11.83 scor    747321 DNQ   0% peste focus  17% plătit  61% magazine 2.00
+  Bot 5                        x1 loc 12.50 scor    734151 DNQ   0% peste focus  17% plătit  79% magazine 2.00
+  Bot 1                        x1 loc 12.67 scor    726538 DNQ   0% peste focus  17% plătit   3% magazine 2.00
+  Echipa 14                    x1 loc 14.83 scor    600159 DNQ   0% peste focus  17% plătit   1% magazine 1.83
+  Erikobot-2                   x1 loc 15.67 scor    578426 DNQ   0% peste focus   0% plătit  19% magazine 2.00
+  Erikobot-1                   x1 loc 15.83 scor    599853 DNQ   0% peste focus   0% plătit  22% magazine 2.00
+  Bot 6                        x1 loc 18.83 scor    300114 DNQ   0% peste focus   0% plătit  66% magazine 1.83
+  Bot 7                        x1 loc 19.83 scor     46826 DNQ   0% peste focus   0% plătit  53% magazine 1.83
+
+### hostile_plain_real13: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+hostile_plain                   1.83     72055       361       202       2.8       1.0       0.0      0.00     19.75        78       1.5      1152      37.3      26.7      42.3      34.1     1.000       0.0       2.2      1690
+Focus                           1.83     72922       405       177       3.0       1.2       0.8      0.67     21.59        32       1.0      1453       2.5      19.6      38.0      34.4     0.998       0.3       0.5      2676
+  rating hostile_plain: t25 2.76, t50 2.46, t100 1.86, t150 1.38, t200 1.02, t300 0.97
+  scor   hostile_plain: t25 64791, t50 144746, t100 295794, t150 410293, t200 489360, t300 617382
+  rating Focus: t25 3.00, t50 3.02, t100 3.01, t150 2.96, t200 2.92, t300 2.96
+  scor   Focus: t25 83427, t50 168821, t100 355106, t150 540977, t200 734362, t300 1108682
+  locul lui hostile_plain față de rivalul obișnuit din același loc (6 locuri): loc -0.67 ± 2.89, scor +17528 ± 161284 (+6.4% ± 25.9%)
+### hostile_plain_real13: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Diana 2                      x1 loc  2.50 scor   1281378 DNQ   0% peste focus  50% plătit  93% magazine 2.00
+  Diana 1                      x1 loc  4.33 scor   1107649 DNQ   0% peste focus  50% plătit  78% magazine 1.67
+  Diana 3                      x1 loc  4.33 scor   1127793 DNQ   0% peste focus  67% plătit  91% magazine 1.83
+  Focus                        x1 loc  5.17 scor   1108682 DNQ   0% peste focus   0% plătit  73% magazine 1.83
+  Andrei                       x1 loc  5.17 scor   1135253 DNQ   0% peste focus  50% plătit  81% magazine 1.83
+  Bot 3                        x1 loc  7.50 scor    966205 DNQ   0% peste focus  33% plătit  88% magazine 1.83
+  Bot 8                        x1 loc  8.33 scor    897472 DNQ   0% peste focus  17% plătit  47% magazine 2.00
+  Echipa 13                    x1 loc  9.17 scor    860342 DNQ   0% peste focus  17% plătit  12% magazine 2.00
+  Bot 4                        x1 loc  9.83 scor    877747 DNQ   0% peste focus  33% plătit  47% magazine 1.33
+  Bot 5                        x1 loc 10.17 scor    804196 DNQ   0% peste focus  17% plătit  79% magazine 2.00
+  Bot 2                        x1 loc 10.17 scor    847334 DNQ   0% peste focus  33% plătit  61% magazine 2.00
+  Byte M3 Pro 2                x1 loc 10.83 scor    817341 DNQ   0% peste focus   0% plătit  76% magazine 2.00
+  Stefan 1                     x1 loc 11.17 scor    774526 DNQ   0% peste focus  17% plătit  68% magazine 1.00
+  Stefan 2                     x1 loc 12.50 scor    750498 DNQ   0% peste focus  17% plătit  71% magazine 1.00
+  Bot 1                        x1 loc 13.33 scor    704675 DNQ   0% peste focus  17% plătit   3% magazine 2.00
+  hostile_plain                x1 loc 15.17 scor    617382 DNQ   0% peste focus   0% plătit  72% magazine 1.83
+  Erikobot-2                   x1 loc 15.17 scor    625782 DNQ   0% peste focus   0% plătit  17% magazine 2.00
+  Echipa 14                    x1 loc 16.17 scor    591453 DNQ   0% peste focus   0% plătit   1% magazine 2.00
+  Bot 6                        x1 loc 19.00 scor    257927 DNQ   0% peste focus   0% plătit  57% magazine 1.50
+  Bot 7                        x1 loc 20.00 scor     50643 DNQ   0% peste focus   0% plătit  49% magazine 1.83
+
+### hostile_zone2_real13: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+hostile_dumper                  1.92     64346       312       212       2.7       0.8       0.4      0.67     19.96        62       2.1      2687      68.1      27.0      32.2      33.4     1.000       0.0       1.4      1515
+Focus                           2.00     80128       397       208       2.3       0.3       0.0      1.50     21.88        32       0.8      3768       2.5      18.6      35.8      29.5     0.998       0.3       0.7      2021
+  rating hostile_dumper: t25 2.94, t50 2.88, t100 2.75, t150 2.63, t200 2.50, t300 2.39
+  scor   hostile_dumper: t25 72690, t50 133744, t100 238382, t150 321092, t200 387339, t300 503692
+  contoare hostile_dumper: follow_bids 0.8
+  rating Focus: t25 2.90, t50 2.87, t100 2.71, t150 2.49, t200 2.20, t300 1.23
+  scor   Focus: t25 73244, t50 146394, t100 300086, t150 452409, t200 592031, t300 837117
+  locul lui hostile_dumper față de rivalul obișnuit din același loc (12 locuri): loc +3.83 ± 2.93, scor -219661 ± 130954 (-27.9% ± 15.4%)
+### hostile_zone2_real13: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Diana 2                      x1 loc  3.00 scor   1157120 DNQ   0% peste focus 100% plătit  93% magazine 2.00
+  Diana 3                      x1 loc  3.17 scor   1210952 DNQ   0% peste focus 100% plătit  91% magazine 1.83
+  Andrei                       x1 loc  3.33 scor   1141298 DNQ   0% peste focus 100% plătit  84% magazine 1.83
+  Diana 1                      x1 loc  4.17 scor   1131126 DNQ   0% peste focus 100% plătit  78% magazine 1.67
+  Bot 3                        x1 loc  6.00 scor    993187 DNQ   0% peste focus  67% plătit  88% magazine 1.83
+  Byte M3 Pro 2                x1 loc  8.00 scor    873634 DNQ   0% peste focus  50% plătit  76% magazine 2.00
+  Bot 8                        x1 loc  8.67 scor    869691 DNQ   0% peste focus  33% plătit  47% magazine 2.00
+  Focus                        x1 loc  9.50 scor    837117 DNQ   0% peste focus   0% plătit  80% magazine 2.00
+  Bot 5                        x1 loc 10.33 scor    825563 DNQ   0% peste focus  17% plătit  79% magazine 2.00
+  Stefan 1                     x1 loc 10.33 scor    773798 DNQ   0% peste focus  67% plătit  68% magazine 1.00
+  Bot 4                        x1 loc 10.83 scor    765096 DNQ  17% peste focus  33% plătit  39% magazine 1.17
+  Stefan 2                     x1 loc 11.00 scor    762748 DNQ   0% peste focus  50% plătit  71% magazine 1.00
+  Bot 2                        x1 loc 11.33 scor    799609 DNQ   0% peste focus  33% plătit  61% magazine 2.00
+  Echipa 14                    x1 loc 12.50 scor    725279 DNQ   0% peste focus  33% plătit   0% magazine 2.00
+  Bot 1                        x1 loc 13.00 scor    686487 DNQ   0% peste focus  17% plătit   3% magazine 2.00
+  Erikobot-2                   x1 loc 14.33 scor    590555 DNQ   0% peste focus  17% plătit  17% magazine 2.00
+  hostile_dumper               x2 loc 16.08 scor    503692 DNQ   0% peste focus  17% plătit  64% magazine 1.92
+  Bot 6                        x1 loc 18.50 scor    240113 DNQ   0% peste focus   0% plătit  54% magazine 1.50
+  Bot 7                        x1 loc 19.83 scor     41902 DNQ   0% peste focus   0% plătit  58% magazine 2.00
+
+### hostile_predator_real13: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           1.83     74497       410       178       2.8       1.0       0.7      1.00     21.74        32       0.8      1937       2.0      18.5      36.9      32.6     0.998       0.3       0.4      2277
+hostile_predator                1.83     64591       320       204       2.2       0.3       0.0      0.00     20.60        57       3.5      5182      66.0      24.6      31.9      34.2     1.000       0.0       2.0      2159
+  rating Focus: t25 2.95, t50 2.92, t100 2.77, t150 2.59, t200 2.54, t300 2.63
+  scor   Focus: t25 79809, t50 158000, t100 325904, t150 488094, t200 655588, t300 986331
+  rating hostile_predator: t25 2.88, t50 2.94, t100 3.17, t150 3.38, t200 3.32, t300 3.28
+  scor   hostile_predator: t25 63204, t50 101280, t100 161476, t150 229185, t200 363489, t300 729960
+  contoare hostile_predator: follow_bids 0.5
+  locul lui hostile_predator față de rivalul obișnuit din același loc (6 locuri): loc -3.17 ± 3.14, scor +130107 ± 170158 (+25.9% ± 29.7%)
+### hostile_predator_real13: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Diana 2                      x1 loc  2.17 scor   1268132 DNQ   0% peste focus  83% plătit  93% magazine 2.00
+  Diana 3                      x1 loc  4.17 scor   1120901 DNQ   0% peste focus  67% plătit  91% magazine 1.83
+  Andrei                       x1 loc  4.83 scor   1100320 DNQ   0% peste focus  50% plătit  81% magazine 1.83
+  Diana 1                      x1 loc  5.50 scor   1084443 DNQ   0% peste focus  83% plătit  78% magazine 1.67
+  Focus                        x1 loc  7.00 scor    986331 DNQ   0% peste focus   0% plătit  74% magazine 1.83
+  Bot 4                        x1 loc  7.17 scor    994488 DNQ   0% peste focus  67% plătit  54% magazine 1.67
+  Bot 8                        x1 loc  8.83 scor    855740 DNQ   0% peste focus  33% plătit  47% magazine 2.00
+  Bot 3                        x1 loc  9.50 scor    845402 DNQ   0% peste focus  33% plătit  80% magazine 1.50
+  Bot 2                        x1 loc  9.67 scor    845453 DNQ   0% peste focus  33% plătit  61% magazine 2.00
+  Byte M3 Pro 2                x1 loc  9.67 scor    819764 DNQ   0% peste focus  33% plătit  76% magazine 2.00
+  Stefan 1                     x1 loc 10.67 scor    768676 DNQ   0% peste focus  17% plătit  68% magazine 1.00
+  Echipa 13                    x1 loc 10.83 scor    747243 DNQ   0% peste focus  17% plătit  12% magazine 2.00
+  Bot 5                        x1 loc 10.83 scor    741462 DNQ   0% peste focus  17% plătit  79% magazine 2.00
+  hostile_predator             x1 loc 12.67 scor    729960 DNQ   0% peste focus  17% plătit  65% magazine 1.83
+  Stefan 2                     x1 loc 12.83 scor    735713 DNQ   0% peste focus  17% plătit  71% magazine 1.00
+  Bot 1                        x1 loc 13.33 scor    676834 DNQ   0% peste focus  17% plătit   3% magazine 2.00
+  Erikobot-2                   x1 loc 15.33 scor    588864 DNQ   0% peste focus   0% plătit  17% magazine 2.00
+  Echipa 14                    x1 loc 16.00 scor    593823 DNQ   0% peste focus  17% plătit   1% magazine 2.00
+  Bot 6                        x1 loc 19.00 scor    240334 DNQ   0% peste focus   0% plătit  56% magazine 1.33
+  Bot 7                        x1 loc 20.00 scor     44234 DNQ   0% peste focus   0% plătit  56% magazine 2.00
+
+### hostile_closer3_real13: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           1.50     50588       264       180       4.5       3.0       2.7      0.83     21.34        32       0.2      1064       0.5      23.6      37.6      34.2     0.998       0.2       0.3      2697
+hostile_closer                  1.78     61757       325       190       3.0       1.2       1.0      0.78     19.76        68       0.7       810      31.1      27.9      42.1      34.0     1.000       0.0       1.9      2065
+  rating Focus: t25 3.02, t50 3.05, t100 3.04, t150 2.98, t200 2.92, t300 2.89
+  scor   Focus: t25 92148, t50 148600, t100 272910, t150 394600, t200 520074, t300 766539
+  rating hostile_closer: t25 2.81, t50 2.62, t100 2.21, t150 1.76, t200 1.47, t300 1.41
+  scor   hostile_closer: t25 84528, t50 164372, t100 314394, t150 434039, t200 530991, t300 694086
+  contoare hostile_closer: free_store_bids 1.5, topped 1.0
+  locul lui hostile_closer față de rivalul obișnuit din același loc (18 locuri): loc +2.11 ± 2.92, scor -98372 ± 140164 (-8.0% ± 16.2%)
+### hostile_closer3_real13: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Diana 1                      x1 loc  1.83 scor   1356306 DNQ   0% peste focus 100% plătit  93% magazine 2.00
+  Diana 3                      x1 loc  2.67 scor   1306157 DNQ   0% peste focus 100% plătit  91% magazine 2.00
+  Andrei                       x1 loc  2.83 scor   1297638 DNQ   0% peste focus 100% plătit  66% magazine 2.00
+  Diana 2                      x1 loc  4.17 scor   1170329 DNQ   0% peste focus  83% plătit  93% magazine 2.00
+  Byte M3 Pro 2                x1 loc  8.83 scor    929459 DNQ   0% peste focus  50% plătit  74% magazine 2.00
+  Bot 4                        x1 loc  9.17 scor    889490 DNQ  17% peste focus  50% plătit  50% magazine 1.50
+  Bot 8                        x1 loc  9.17 scor    951754 DNQ   0% peste focus  67% plătit  48% magazine 2.00
+  Bot 1                        x1 loc 10.17 scor    844901 DNQ   0% peste focus  67% plătit   3% magazine 2.00
+  Focus                        x1 loc 10.67 scor    766539 DNQ   0% peste focus   0% plătit  51% magazine 1.50
+  Bot 5                        x1 loc 11.17 scor    825748 DNQ   0% peste focus  33% plătit  79% magazine 2.00
+  Echipa 14                    x1 loc 11.33 scor    795640 DNQ   0% peste focus  33% plătit   0% magazine 2.00
+  Bot 2                        x1 loc 12.00 scor    802540 DNQ   0% peste focus  50% plătit  61% magazine 2.00
+  Stefan 1                     x1 loc 12.17 scor    793219 DNQ   0% peste focus  33% plătit  68% magazine 1.00
+  Stefan 2                     x1 loc 12.17 scor    764317 DNQ   0% peste focus  50% plătit  71% magazine 1.00
+  hostile_closer               x3 loc 12.83 scor    694086 DNQ   0% peste focus  39% plătit  62% magazine 1.78
+  Erikobot-2                   x1 loc 14.50 scor    627259 DNQ   0% peste focus  33% plătit  17% magazine 2.00
+  Bot 6                        x1 loc 18.83 scor    316276 DNQ   0% peste focus   0% plătit  54% magazine 1.83
+  Bot 7                        x1 loc 19.83 scor     51110 DNQ  17% peste focus   0% plătit  49% magazine 1.67
+(107 s)
+detalii: var/arena/redteam/dev13_real13_zone_300.json

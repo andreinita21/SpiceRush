@@ -1,0 +1,160 @@
+## sunday40, seq, 300 tick-uri, sămânța redteam-dev13, 6 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}
+line-up                        n           loc       scor  loc1  top3  top7  DNQ  1mag cel mai slab | pereche față de real20b: loc, scor, mai slab/mai bun
+real20b                        6   4.67 ± 2.00    1230719    0%   33%   83%   0%    0%   8/ 1042915
+hostile_plain_real20b          6   5.00 ± 1.96    1151824    0%   33%   83%   0%    0%   9/  928178 | +0.33 ± 2.19,   -5.9% ±  8.6%, 4/2
+hostile_zone2_real20b          6   9.00 ± 2.48     906539    0%    0%   50%   0%    0%  13/  717611 | +4.33 ± 3.42,  -25.6% ± 10.6%, 6/0
+hostile_predator_real20b       6   6.50 ± 1.94    1078654    0%   17%   67%   0%    0%  10/  900113 | +1.83 ± 2.84,  -11.5% ± 10.3%, 5/1
+hostile_closer3_real20b        6   8.50 ± 1.41     997449    0%    0%   17%   0%    0%  11/  866570 | +3.83 ± 2.45,  -18.4% ±  7.4%, 6/0
+
+### real20b: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     82666       502       167       2.0       0.0       0.0      0.00     21.97        42       2.0      4323       4.8      16.6      37.5      34.2     0.998       0.4       0.7      2397
+  rating Focus: t25 2.92, t50 2.96, t100 3.03, t150 3.06, t200 3.08, t300 3.11
+  scor   Focus: t25 73883, t50 162186, t100 366754, t150 574466, t200 792392, t300 1230719
+### real20b: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Anise House                  x1 loc  3.17 scor   1340730 DNQ   0% peste focus  67% plătit  92% magazine 2.00
+  Nutmeg House                 x1 loc  4.00 scor   1394454 DNQ   0% peste focus  67% plătit  67% magazine 2.00
+  Clove House                  x1 loc  4.17 scor   1275377 DNQ   0% peste focus  67% plătit  55% magazine 2.00
+  Focus                        x1 loc  4.67 scor   1230719 DNQ   0% peste focus   0% plătit  83% magazine 2.00
+  Sumac House                  x1 loc  6.17 scor   1129742 DNQ   0% peste focus  33% plătit  89% magazine 2.00
+  Mace House                   x1 loc  6.67 scor   1150252 DNQ   0% peste focus  33% plătit  91% magazine 2.00
+  Stefan 2                     x1 loc  7.00 scor   1086686 DNQ   0% peste focus   0% plătit  94% magazine 2.00
+  Octabot                      x1 loc  8.50 scor   1033137 DNQ   0% peste focus  33% plătit  91% magazine 2.00
+  Andreea (Andrei era ocupat)  x1 loc  8.50 scor   1083031 DNQ   0% peste focus  33% plătit  27% magazine 2.00
+  Ioan 1                       x1 loc  8.50 scor   1020982 DNQ   0% peste focus  33% plătit  64% magazine 1.33
+  Stefan 1                     x1 loc 10.17 scor    955512 DNQ   0% peste focus   0% plătit  90% magazine 2.00
+  Fennel House                 x1 loc 12.67 scor    810987 DNQ   0% peste focus   0% plătit  61% magazine 2.00
+  Rival Leader                 x1 loc 13.17 scor    802710 DNQ   0% peste focus   0% plătit  28% magazine 2.00
+  Ioan 2                       x1 loc 13.33 scor    757894 DNQ   0% peste focus   0% plătit  70% magazine 1.67
+  Moto1                        x1 loc 14.50 scor    747557 DNQ   0% peste focus   0% plătit  53% magazine 2.00
+  Cardamom House               x1 loc 15.00 scor    699136 DNQ   0% peste focus   0% plătit   6% magazine 2.00
+  Q Jumper                     x1 loc 15.67 scor    568332 DNQ  33% peste focus   0% plătit   7% magazine 1.33
+  Echipa 13                    x1 loc 17.50 scor    623222 DNQ   0% peste focus   0% plătit  17% magazine 2.00
+  Sniper                       x1 loc 18.33 scor    501276 DNQ   0% peste focus   0% plătit   6% magazine 1.50
+  Echipa 14                    x1 loc 18.33 scor    406516 DNQ  33% peste focus   0% plătit   5% magazine 1.17
+
+### hostile_plain_real20b: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     80461       472       171       3.0       1.0       1.0      0.67     21.78        45       1.5      2196       3.5      18.0      37.2      34.5     0.998       0.3       0.7      2400
+hostile_plain                   2.00     79073       435       184       3.3       1.3       0.0      0.00     20.11        80       0.8      1360      12.2      26.4      40.9      34.7     1.000       0.0       1.3      2065
+  rating Focus: t25 2.91, t50 2.95, t100 3.01, t150 3.05, t200 3.06, t300 3.06
+  scor   Focus: t25 74130, t50 156180, t100 346293, t150 548865, t200 750673, t300 1151824
+  rating hostile_plain: t25 2.71, t50 2.56, t100 2.31, t150 2.10, t200 1.96, t300 1.93
+  scor   hostile_plain: t25 61177, t50 154054, t100 342738, t150 503963, t200 648040, t300 918328
+  locul lui hostile_plain față de rivalul obișnuit din același loc (6 locuri): loc -7.83 ± 2.29, scor +417051 ± 132006 (+96.3% ± 51.5%)
+### hostile_plain_real20b: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Nutmeg House                 x1 loc  2.67 scor   1503397 DNQ   0% peste focus  83% plătit  69% magazine 2.00
+  Anise House                  x1 loc  3.17 scor   1290529 DNQ   0% peste focus  83% plătit  92% magazine 2.00
+  Clove House                  x1 loc  3.33 scor   1270293 DNQ   0% peste focus  67% plătit  67% magazine 2.00
+  Focus                        x1 loc  5.00 scor   1151824 DNQ   0% peste focus   0% plătit  80% magazine 2.00
+  Mace House                   x1 loc  5.67 scor   1180911 DNQ   0% peste focus  67% plătit  91% magazine 2.00
+  Stefan 2                     x1 loc  7.83 scor   1036527 DNQ   0% peste focus  17% plătit  94% magazine 2.00
+  Sumac House                  x1 loc  8.33 scor   1005064 DNQ   0% peste focus  33% plătit  88% magazine 2.00
+  Octabot                      x1 loc  8.83 scor   1003679 DNQ   0% peste focus  17% plătit  91% magazine 2.00
+  Stefan 1                     x1 loc  9.00 scor    957096 DNQ   0% peste focus  17% plătit  90% magazine 2.00
+  Andreea (Andrei era ocupat)  x1 loc  9.17 scor    990719 DNQ   0% peste focus   0% plătit  19% magazine 2.00
+  hostile_plain                x1 loc 10.50 scor    918328 DNQ   0% peste focus   0% plătit  79% magazine 2.00
+  Ioan 1                       x1 loc 11.33 scor    909302 DNQ   0% peste focus  17% plătit  60% magazine 1.17
+  Rival Leader                 x1 loc 11.83 scor    876156 DNQ   0% peste focus   0% plătit  37% magazine 2.00
+  Fennel House                 x1 loc 13.17 scor    807732 DNQ   0% peste focus   0% plătit  61% magazine 2.00
+  Ioan 2                       x1 loc 15.00 scor    697820 DNQ   0% peste focus   0% plătit  69% magazine 1.67
+  Moto1                        x1 loc 15.83 scor    674652 DNQ   0% peste focus   0% plătit  49% magazine 1.83
+  Cardamom House               x1 loc 16.33 scor    687664 DNQ   0% peste focus   0% plătit   6% magazine 2.00
+  Echipa 13                    x1 loc 17.00 scor    662099 DNQ   0% peste focus   0% plătit  23% magazine 2.00
+  Q Jumper                     x1 loc 18.00 scor    544811 DNQ   0% peste focus   0% plătit   7% magazine 1.67
+  Echipa 14                    x1 loc 18.00 scor    509265 DNQ  17% peste focus   0% plătit   5% magazine 1.50
+
+### hostile_zone2_real20b: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     77938       450       174       2.0       0.0       0.0      1.83     21.90        46       2.3      5260       6.8      20.0      35.4      27.9     0.998       0.4       0.7      1925
+hostile_dumper                  2.00     80703       391       219       2.8       0.8       0.6      0.33     20.59        67       0.9      1059      29.6      25.9      28.2      34.2     1.000       0.0       1.9      1227
+  rating Focus: t25 2.91, t50 2.89, t100 2.76, t150 2.55, t200 2.25, t300 1.14
+  scor   Focus: t25 76346, t50 155954, t100 320063, t150 484620, t200 641381, t300 906539
+  rating hostile_dumper: t25 2.71, t50 2.72, t100 2.90, t150 3.06, t200 3.13, t300 3.15
+  scor   hostile_dumper: t25 44439, t50 94950, t100 194865, t150 280848, t200 357725, t300 493398
+  contoare hostile_dumper: follow_bids 0.9
+  locul lui hostile_dumper față de rivalul obișnuit din același loc (12 locuri): loc -0.42 ± 2.19, scor -68851 ± 149725 (-3.0% ± 34.0%)
+### hostile_zone2_real20b: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Anise House                  x1 loc  1.67 scor   1382680 DNQ   0% peste focus 100% plătit  92% magazine 2.00
+  Clove House                  x1 loc  2.83 scor   1304672 DNQ   0% peste focus 100% plătit  72% magazine 2.00
+  Nutmeg House                 x1 loc  4.17 scor   1296358 DNQ   0% peste focus  83% plătit  62% magazine 2.00
+  Stefan 2                     x1 loc  5.67 scor   1043507 DNQ   0% peste focus  83% plătit  94% magazine 2.00
+  Andreea (Andrei era ocupat)  x1 loc  5.83 scor   1020386 DNQ   0% peste focus  67% plătit  34% magazine 2.00
+  Octabot                      x1 loc  7.50 scor   1004896 DNQ   0% peste focus  83% plătit  90% magazine 2.00
+  Sumac House                  x1 loc  7.67 scor   1009262 DNQ   0% peste focus  67% plătit  88% magazine 2.00
+  Mace House                   x1 loc  8.17 scor    955699 DNQ   0% peste focus  50% plătit  88% magazine 1.83
+  Stefan 1                     x1 loc  8.83 scor    923861 DNQ   0% peste focus  33% plătit  90% magazine 2.00
+  Focus                        x1 loc  9.00 scor    906539 DNQ   0% peste focus   0% plătit  78% magazine 2.00
+  Fennel House                 x1 loc  9.83 scor    877658 DNQ   0% peste focus  50% plătit  61% magazine 2.00
+  Ioan 1                       x1 loc 12.83 scor    746984 DNQ   0% peste focus  33% plătit  59% magazine 1.00
+  Ioan 2                       x1 loc 12.83 scor    690710 DNQ   0% peste focus  17% plătit  68% magazine 1.50
+  Moto1                        x1 loc 14.17 scor    711278 DNQ   0% peste focus  17% plătit  53% magazine 2.00
+  Cardamom House               x1 loc 14.83 scor    661541 DNQ   0% peste focus   0% plătit   5% magazine 2.00
+  Rival Leader                 x1 loc 16.17 scor    619769 DNQ   0% peste focus  17% plătit  11% magazine 2.00
+  Q Jumper                     x1 loc 16.33 scor    480828 DNQ  33% peste focus   0% plătit   4% magazine 1.33
+  Echipa 14                    x1 loc 16.67 scor    557042 DNQ   0% peste focus   0% plătit   6% magazine 1.83
+  hostile_dumper               x2 loc 17.50 scor    493398 DNQ   0% peste focus   0% plătit  81% magazine 2.00
+
+### hostile_predator_real20b: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     78887       457       173       2.7       0.7       0.7      1.00     21.75        46       2.0      4496       5.3      18.5      36.7      32.9     0.998       0.3       0.6      2299
+hostile_predator                2.00     79390       403       202       2.8       0.8       0.0      0.00     20.85        69       1.7      2782      20.0      22.6      33.3      33.9     1.000       0.0       3.0      1840
+  rating Focus: t25 2.95, t50 2.96, t100 2.95, t150 2.88, t200 2.86, t300 2.87
+  scor   Focus: t25 75577, t50 158253, t100 340894, t150 522626, t200 705811, t300 1078654
+  rating hostile_predator: t25 2.74, t50 2.75, t100 2.92, t150 3.17, t200 3.20, t300 3.23
+  scor   hostile_predator: t25 50739, t50 90175, t100 175078, t150 253440, t200 410996, t300 772571
+  contoare hostile_predator: follow_bids 0.8
+  locul lui hostile_predator față de rivalul obișnuit din același loc (6 locuri): loc -5.17 ± 3.22, scor +271295 ± 194296 (+69.3% ± 63.6%)
+### hostile_predator_real20b: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Nutmeg House                 x1 loc  2.00 scor   1488810 DNQ   0% peste focus 100% plătit  65% magazine 2.00
+  Anise House                  x1 loc  3.33 scor   1289437 DNQ   0% peste focus  83% plătit  92% magazine 2.00
+  Clove House                  x1 loc  3.67 scor   1271158 DNQ   0% peste focus  83% plătit  67% magazine 2.00
+  Mace House                   x1 loc  5.83 scor   1123294 DNQ   0% peste focus  67% plătit  91% magazine 2.00
+  Focus                        x1 loc  6.50 scor   1078654 DNQ   0% peste focus   0% plătit  79% magazine 2.00
+  Stefan 2                     x1 loc  7.67 scor   1040197 DNQ   0% peste focus  33% plătit  94% magazine 2.00
+  Sumac House                  x1 loc  7.83 scor   1014302 DNQ   0% peste focus  33% plătit  88% magazine 2.00
+  Octabot                      x1 loc  8.00 scor   1051560 DNQ   0% peste focus  33% plătit  91% magazine 2.00
+  Ioan 1                       x1 loc  8.50 scor   1049938 DNQ   0% peste focus  33% plătit  60% magazine 1.33
+  Stefan 1                     x1 loc  9.83 scor    894346 DNQ   0% peste focus  33% plătit  90% magazine 2.00
+  Andreea (Andrei era ocupat)  x1 loc 10.33 scor    901664 DNQ   0% peste focus  17% plătit  34% magazine 2.00
+  Rival Leader                 x1 loc 11.33 scor    860391 DNQ   0% peste focus  17% plătit  37% magazine 2.00
+  hostile_predator             x1 loc 13.17 scor    772571 DNQ   0% peste focus   0% plătit  79% magazine 2.00
+  Fennel House                 x1 loc 13.33 scor    766496 DNQ   0% peste focus  17% plătit  61% magazine 2.00
+  Ioan 2                       x1 loc 14.67 scor    683852 DNQ   0% peste focus   0% plătit  69% magazine 1.67
+  Moto1                        x1 loc 14.67 scor    694169 DNQ   0% peste focus   0% plătit  50% magazine 1.83
+  Cardamom House               x1 loc 15.50 scor    673668 DNQ   0% peste focus   0% plătit   6% magazine 2.00
+  Echipa 13                    x1 loc 17.17 scor    634030 DNQ   0% peste focus   0% plătit  23% magazine 2.00
+  Echipa 14                    x1 loc 17.33 scor    447284 DNQ  33% peste focus   0% plătit   5% magazine 1.33
+  Q Jumper                     x1 loc 19.33 scor    441638 DNQ   0% peste focus   0% plătit   6% magazine 1.50
+
+### hostile_closer3_real20b: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+hostile_closer                  2.00     66980       423       159       2.5       0.5       0.5      1.17     20.18        80       0.3       618      19.8      27.2      40.9      34.7     1.000       0.0       2.0      2195
+Focus                           2.00     81812       381       216       6.0       4.0       4.0      0.83     21.50        50       1.3      2715       3.8      19.2      37.4      34.2     0.999       0.2       0.5      2549
+  rating hostile_closer: t25 2.86, t50 2.72, t100 2.46, t150 2.23, t200 2.07, t300 1.99
+  scor   hostile_closer: t25 85324, t50 184892, t100 370666, t150 537007, t200 685102, t300 950604
+  contoare hostile_closer: free_store_bids 1.2, topped 1.3
+  rating Focus: t25 2.99, t50 3.03, t100 3.10, t150 3.13, t200 3.15, t300 3.21
+  scor   Focus: t25 70838, t50 143086, t100 308550, t150 480807, t200 652637, t300 997449
+  locul lui hostile_closer față de rivalul obișnuit din același loc (18 locuri): loc -7.28 ± 2.80, scor +386328 ± 146792 (+154.6% ± 121.8%)
+### hostile_closer3_real20b: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Clove House                  x1 loc  2.33 scor   1371514 DNQ   0% peste focus 100% plătit  78% magazine 2.00
+  Nutmeg House                 x1 loc  2.67 scor   1326913 DNQ   0% peste focus 100% plătit  63% magazine 2.00
+  Anise House                  x1 loc  3.83 scor   1293214 DNQ   0% peste focus  83% plătit  87% magazine 1.83
+  Stefan 2                     x1 loc  6.17 scor   1111702 DNQ   0% peste focus  83% plătit  94% magazine 2.00
+  Sumac House                  x1 loc  6.50 scor   1089872 DNQ   0% peste focus  67% plătit  88% magazine 2.00
+  Focus                        x1 loc  8.50 scor    997449 DNQ   0% peste focus   0% plătit  82% magazine 2.00
+  Stefan 1                     x1 loc  9.17 scor    952335 DNQ   0% peste focus  33% plătit  90% magazine 2.00
+  Mace House                   x1 loc  9.83 scor    935135 DNQ   0% peste focus  33% plătit  80% magazine 1.50
+  hostile_closer               x3 loc  9.89 scor    950604 DNQ   0% peste focus  33% plătit  67% magazine 2.00
+  Andreea (Andrei era ocupat)  x1 loc 10.00 scor    961861 DNQ   0% peste focus  33% plătit  20% magazine 2.00
+  Octabot                      x1 loc 10.17 scor    938509 DNQ   0% peste focus  50% plătit  90% magazine 2.00
+  Ioan 1                       x1 loc 13.67 scor    787596 DNQ   0% peste focus  17% plătit  59% magazine 1.00
+  Fennel House                 x1 loc 13.83 scor    785152 DNQ   0% peste focus   0% plătit  61% magazine 2.00
+  Cardamom House               x1 loc 15.50 scor    716021 DNQ   0% peste focus  17% plătit   6% magazine 2.00
+  Rival Leader                 x1 loc 16.17 scor    736727 DNQ   0% peste focus  17% plătit  12% magazine 2.00
+  Ioan 2                       x1 loc 16.83 scor    625081 DNQ   0% peste focus  17% plătit  68% magazine 1.50
+  Moto1                        x1 loc 17.33 scor    661707 DNQ   0% peste focus   0% plătit  48% magazine 1.83
+  Echipa 14                    x1 loc 17.83 scor    593833 DNQ   0% peste focus   0% plătit   3% magazine 1.67
+(122 s)
+detalii: var/arena/redteam/dev13_real20b_zone_300.json

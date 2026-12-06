@@ -448,6 +448,19 @@ auctionRoundDurationSeconds=10 --map <map> --auction seq --games 16`):
 | `real20b` (Sunday40, game 7) | 0/16, 506 ± 28 | +14 ± 40 | 0/16, **-116 ± 42** | **-70 ± 53** |
 | `realg20` (practice20) | **1/16** (A1: 4 stores of about 141 customers passed unbid), 430 ± 40 | -33 ± 52 | **4/16**, -61 ± 62 (3 / 0) | -4 ± 54 |
 
+Whole games in the same four cells, 300 ticks, 6 per arm, `redteam-dev13` (`dev13_<cell>_zone_300.txt`; score
+paired against the cell without attackers, worse / better):
+
+| cell | plain control | 2 dumpers | predator | 3 closers |
+|---|---|---|---|---|
+| `real13` | +20.8% ± 22.6% (1/5) | -5.5% ± 25.8% | +5.6% ± 19.4% | -15.8% ± 26.3% (one store 3/6) |
+| `real17` | -0.4% ± 29.9% | **-24.6% ± 18.3%** (5/1), rank +4.3 ± 3.1 | -10.7% ± 28.1% | -13.5% ± 32.0% |
+| `real20b` | -5.9% ± 8.6% | **-25.6% ± 10.6%** (6/0), rank +4.3 ± 3.4 | **-11.5% ± 10.3%** (5/1) | **-18.4% ± 7.4%** (6/0), rank +3.8 ± 2.5 |
+| `realg20` | +1.4% ± 12.6% | -6.7% ± 16.3% | -1.5% ± 14.8% | -19.3% ± 28.8%, rank +7.5 ± 6.0 |
+
+In `real13` the seats the attackers take include Bot 6, a real dumper of game 13 (its clone sells at cost):
+taking it out is why the plain control helps us there, and why two more dumpers add little.
+
 Three closers cost us 61-130 customers in every real-field cell; the last-slot hazard (A1) appears in a real
 field too (`realg20`), and three closers make it 4 in 16 in two of the four.
 
