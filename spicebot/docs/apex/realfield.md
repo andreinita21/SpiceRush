@@ -117,8 +117,8 @@ three games (`ladder_caps.py`: 0.851 x q^2.45 x left^-0.40, sd 0.26 in logs; gam
   failures elsewhere, none in code I touched, all from the merge: `test_apex_parallel.py` (2) and
   `test_apex_pricing.py` (1). (An earlier run also failed the timing bound of
   `test_opponents_opus.py::test_a_complete_game_is_reproducible_and_decisions_are_quick`, 10.3 ms against 10 ms,
-  while my replays were running; it passed in the last run.) `ruff check src arena`: only the 5 findings that came
-  with the merge (`arena/campaign.py`, `arena/live.py`, `arena/server.py`).
+  while my replays were running; it passed in the last run.) `ruff check src arena`: only the 6 findings that came
+  with the merges (`arena/campaign.py`, `arena/live.py`, `arena/server.py`, `sim/opponents/challengers.py`).
 
 ### Not done / next
 
