@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from arena.core import PROJECT, VAR
+from arena.duel import FOCUS
 
 ARMS = {
     "apex": {"kind": "spicebot", "strategy": "apex_predator"},
@@ -58,7 +59,7 @@ SAFETY = [
 MINUTES = {"seq1": 5.5, "seq2": 5.5, "par": 6, "default": 6, "A-series": 12, "C-restart": 6, "O-outage": 4.5,
            "B-realtime": 25}
 COUNTERS = ("rejected", "deadlines_missed", "late_bids", "late_actions", "ticks_unseen", "fallbacks", "exceptions",
-            "uncertain_writes", "http_429")
+            "uncertain_writes", "http_429", "withheld_stale")
 
 
 def plan(arms: list[str], seed: str) -> list[tuple[str, str, list[str]]]:
@@ -90,24 +91,35 @@ def snapshot(dest: Path) -> Path:
     return dest / "spicebot"
 
 
+def _focus_games(run: Path) -> list[dict[str, Any]]:
+    """Rank, score and stores of the focus seat in each game of a run, from its match records."""
+    games = []
+    for path in sorted((run / "matches").glob("*.json")):
+        for g in json.loads(path.read_text(encoding="utf-8")).get("games", []):
+            games += [t for t in g.get("teams", []) if t.get("entry") == FOCUS]
+    return games
+
+
 def summary(out: Path, arms: list[str], seed: str) -> str:
     rows: dict[str, dict[str, Any]] = {}
+    games: dict[str, list[dict[str, Any]]] = {}
     for name, _, _ in plan(arms, seed):
         rep = out / name / "report.json"
         if rep.exists():
             rows[name] = json.loads(rep.read_text(encoding="utf-8")).get("summary", {})
+            games[name] = _focus_games(out / name)
     lines = ["| run | games | rank (mean) | score (mean) | " + " | ".join(COUNTERS) + " | invalid games |",
              "|---|---|---|---|" + "---|" * len(COUNTERS) + "---|"]
     for name, s in rows.items():
         lines.append(f"| {name} | {s.get('games', 0)} | {s.get('rank_mean', '')} | {s.get('score_mean', '')} | "
                      + " | ".join(str(s.get(c, "")) for c in COUNTERS) + f" | {s.get('invalid_games', '')} |")
-    lines += ["", "Paired games, rank and score of each arm:", "", "| cell | " + " | ".join(arms) + " |",
-              "|---|" + "---|" * len(arms)]
+    lines += ["", "Paired games: rank, score and stores won by each arm on the same game:", "",
+              "| cell | " + " | ".join(arms) + " |", "|---|" + "---|" * len(arms)]
     for cell, _ in PAIRED:
         cells = []
         for arm in arms:
-            s = rows.get(f"{cell}-{arm}")
-            cells.append(f"{s.get('rank_mean')}, {s.get('score_mean')}" if s else "-")
+            g = games.get(f"{cell}-{arm}") or []
+            cells.append("; ".join(f"#{t.get('rank')}, {t.get('score'):,}, {t.get('stores')} st" for t in g) or "-")
         lines.append(f"| {cell} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
