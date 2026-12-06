@@ -11,9 +11,11 @@ fallback to the baseline strategy.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import os
 import random
+import signal
 import sys
 import time
 from pathlib import Path
@@ -21,7 +23,7 @@ from pathlib import Path
 from arena.core import build_agent
 from spicebot.config import load_settings
 from spicebot.logging_setup import Journal, configure_logging
-from spicebot.runtime.bot import LiveBot
+from spicebot.runtime.bot import Counters, LiveBot
 
 
 def main() -> int:
@@ -54,7 +56,18 @@ def main() -> int:
             return 2
     agent = build_agent(spec, dict(settings.strategy), random.Random(os.environ.get("SPICEBOT_API_KEY", "")), live=True)
     bot = LiveBot(settings, agent, journal=journal)
-    counters = asyncio.run(bot.run())
+
+    async def run() -> Counters:
+        # Stop as `spicebot run` does: after the current step, so the report below is still written.
+        # Without this a bot stopped from the launcher (SIGINT) or by the arena (SIGTERM) left no
+        # summary.json, and a bot that plays game after game is only ever stopped that way.
+        loop = asyncio.get_running_loop()
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            with contextlib.suppress(NotImplementedError):  # event loops on Windows have no signal handlers
+                loop.add_signal_handler(sig, bot.stop)
+        return await bot.run()
+
+    counters = asyncio.run(run())
     summary = {"games": counters.results, **bot.report()}
     Path(settings.var_dir).mkdir(parents=True, exist_ok=True)
     (Path(settings.var_dir) / "summary.json").write_text(json.dumps(summary, default=str, indent=1), encoding="utf-8")
