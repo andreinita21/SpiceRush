@@ -606,7 +606,35 @@ class SupplyBaron(_Challenger):
         return min(own.capacity, math.ceil(units * self.buffer))
 
 
+class GeminiCarbon(BaseOpponent):
+    """500-tick master strategy (`gemini-carbon`) exposed as an Arena challenger."""
+
+    name = "gemini-carbon"
+    description = (
+        "Long-horizon 500-tick strategy over enhanced_v2: shelf-aware credit ceiling, locked-zone bonus, "
+        "deterministic tie-break, slot-safe ZONE_PARALLEL FALLBACK seeds, zone-stats rival tomography, "
+        "uncapped post-tick-1 cheap spice, unpressured list-price ordering, and T-1 cancellation arbitrage"
+    )
+
+    def __init__(self, rng: random.Random) -> None:
+        super().__init__(rng)
+        from pathlib import Path
+        from spicebot.config import load_settings
+        from spicebot.strategy.gemini_carbon import GeminiCarbonAgent, GeminiCarbonConfig
+
+        cfg_dir = Path(__file__).resolve().parents[4] / "config"
+        settings = load_settings("simulation", config_dir=cfg_dir, require_server=False)
+        self._agent = GeminiCarbonAgent(GeminiCarbonConfig.from_strategy(settings.strategy))
+
+    def auction_bid(self, obs: Observation, rnd: RoundInfo, *, final: bool) -> int | None:
+        return self._agent.auction_bid(obs, rnd, final=final)
+
+    def actions(self, obs: Observation) -> list[Action]:
+        return list(self._agent.actions(obs))
+
+
 OPPONENTS: tuple[type[BaseOpponent], ...] = (
+    GeminiCarbon,
     ClaudePlan,
     GeminiPlan,
     Shark,
