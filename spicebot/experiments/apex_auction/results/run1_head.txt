@@ -1,0 +1,6 @@
+arena20:sunday40:seq          12   4.42  4.08  -0.33 ± 1.89    +1.8% ± 11.1%    8/4    25%/ 25%   58%/ 50%   368/ 380   79%/ 76%  2.00/1.83
+strong19:generated:seq       no game (12 failed)
+ERROR None ConfigError: [strategy.apex_predator] unknown setting(s): auction_takeover_share
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-auction/spicebot/arena/fastsim.py", line 79, in play_one
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))

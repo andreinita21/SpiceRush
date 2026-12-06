@@ -62,10 +62,15 @@ _SURPRISE = 0.05
 #: A candidate bid must improve the expected result by this share of the store's worth to replace a
 #: cheaper one: it keeps noise in the estimates from buying a chance with real money.
 _WORTHWHILE = 0.002
-#: The 2 of the quadratic working-capital curve (its premium is premium x (cash - cash^2 / 2 need)).
-_SQUARE_HALF = 2.0
+#: The premium of working capital falls with the square of the cash still missing, so its sum
+#: over the cash in hand is a cube (the integral of that square).
+_CUBE = 3
+#: The square root of two, of the normal distribution written with the error function.
+_ROOT_TWO = math.sqrt(2.0)
 #: Divisor of a bisection, and of the middle of a sorted list.
 _BISECT = 2
+#: Bids tried over a rival bid in view, as raises of it (besides the usual price levels).
+_RAISES: tuple[float, ...] = (0.02, 0.05, 0.1, 0.2, 0.35, 0.6, 1.0, 2.0)
 #: Laplace's rule of succession: after k events in n trials the next one has chance (k + 1) / (n + 2).
 _SUCCESSION = 2
 
@@ -102,6 +107,13 @@ class RivalModel:
             self.paid.setdefault(sale.winner, []).append((sale.value, sale.price, cash_before))
         if seen is not None:
             self.late.append((seen, sale.price))
+
+    def raised(self, quiet: bool | None, prior: float, weight: float) -> float:
+        """Share of the rounds in which the price ended above the bid in view at our final call:
+        of the rounds with nothing in view (``quiet``), of those with a bid in view (``False``) or
+        of all (``None``), counted with ``weight`` rounds' worth of ``prior``."""
+        pairs = [(seen, price) for seen, price in self.late if quiet is None or (seen <= 0) == quiet]
+        return (sum(1 for seen, price in pairs if price > seen) + prior * weight) / (len(pairs) + weight)
 
     def weights(
         self, index: int, value: float, span: float, memory: float, enough: float = 0.0
@@ -148,6 +160,7 @@ class RivalModel:
         margin: float,
         prior: float,
         enough: float,
+        spread: float = 0.0,
     ) -> Prices:
         """What comparable sales say a store of ``value`` goes for, before counting who can pay now.
 
@@ -155,7 +168,9 @@ class RivalModel:
         price levels in between); ``under`` the chance that the price is under each, from the
         sales alone: a past price counts as beaten by a bid above it by ``margin``, and ``prior``
         sales' worth of ignorance says the price may be anything between the cheapest of them and
-        ``cap``; ``then`` is how many rivals could pay each bid at those sales."""
+        ``cap``; ``then`` is how many rivals could pay each bid at those sales. With ``spread`` each
+        past price stands for a log-normal of that standard deviation around it instead of a
+        single amount: the next store of the kind may go for less than any did, or for more."""
         used = self.weights(index, value, span, memory, enough)
         total = sum(w for _, w in used)
         then = [0.0] * len(levels)
@@ -172,9 +187,12 @@ class RivalModel:
         position = 0
         lowest = edges[0][0] if edges else 0.0
         for bid in bids:
-            while position < len(edges) and edges[position][0] < bid:
-                below += edges[position][1]
-                position += 1
+            if spread > 0:
+                below = sum(weight * _lognormal(bid, edge, spread) for edge, weight in edges)
+            else:
+                while position < len(edges) and edges[position][0] < bid:
+                    below += edges[position][1]
+                    position += 1
             unknown = (bid - lowest) / (cap - lowest) if cap > lowest else 1.0
             under.append((below + prior * max(0.0, unknown)) / (total + prior))
             before.append(_at(levels, then, bid) / total if total > 0 else 0.0)
@@ -195,10 +213,14 @@ class RivalModel:
         prior: float,
         power: float,
         enough: float,
+        spread: float = 0.0,
     ) -> list[tuple[int, float]]:
         """Bids worth considering for a store of ``value``, ascending, each with the chance that no
         rival bids as much: :meth:`prices` with the rivals able to pay now (:func:`chances`)."""
-        found = self.prices(index, value, cap, floor, levels, span=span, memory=memory, margin=margin, prior=prior, enough=enough)
+        found = self.prices(
+            index, value, cap, floor, levels, span=span, memory=memory, margin=margin, prior=prior, enough=enough,
+            spread=spread,
+        )
         return chances(found, exposure, levels, cap, power)
 
 
@@ -236,6 +258,15 @@ def chances(
         out.append((bid, best))
     out.append((max(prices.floor, cap + 1), 1.0))
     return out
+
+
+def _lognormal(x: float, median: float, spread: float) -> float:
+    """Chance that a log-normal amount of that ``median`` and log standard deviation is under ``x``."""
+    if median <= 0:
+        return 1.0
+    if x <= 0:
+        return 0.0
+    return _HALVING * (1.0 + math.erf(math.log(x / median) / (spread * _ROOT_TWO)))
 
 
 def _at(levels: Sequence[float], values: Sequence[float], x: float) -> float:
@@ -285,6 +316,7 @@ def plan(
     steps: int,
     takeover: tuple[Sequence[float], float, float] | None = None,
     impatience: float = 0.0,
+    informed: float = 0.0,
 ) -> list[list[float]]:
     """The value of every state before the stores of ``stores`` are sold in that order.
 
@@ -306,6 +338,14 @@ def plan(
     ``impatience`` is the share of what the future promises beyond the present holdings that is
     written off for every round of waiting: the allowance for a plan that is too hopeful (its
     prices are independent draws and its order of stores is known, and both flatter waiting).
+
+    ``informed`` is the share of rounds in which the price is in view before the final bid (no
+    rival bids after our last look). In those the bidder pays what the store goes for and no
+    more, and buys only when that is worth it:
+
+        V(slots, cash) = W + sum over price levels b of  P(price in level b) max(0, gain v + V'(slots - 1, cash - b) - W)
+
+    with W = V'(slots, cash); in the others the bid is sealed, as in the first formula.
     """
     unit = cash / steps if steps > 0 else 0.0
     spent = [worth(i * unit) for i in range(steps + 1)]
@@ -329,15 +369,21 @@ def plan(
                 best = waiting
                 limit = i * unit - keep[slots]
                 if cheapest <= limit:
+                    seen = 0.0
+                    before = 0.0
                     for bid, chance in curve:
                         if bid > limit:
                             break
                         at = (i * unit - bid) / unit
                         j = int(at)
                         after = below[j] + (at - j) * (below[j + 1] - below[j]) if j < steps else below[steps]
-                        expected = waiting + chance * (prize + after - waiting)
-                        if expected > best:
-                            best = expected
+                        surplus = prize + after - waiting
+                        if waiting + chance * surplus > best:
+                            best = waiting + chance * surplus
+                        if surplus > 0:
+                            seen += (chance - before) * surplus
+                        before = chance
+                    best += informed * (waiting + seen - best)
                 if forced > 0 and slots == free and takeover is not None:
                     at = i * (1.0 - takeover[1])
                     j = int(at)
@@ -502,11 +548,17 @@ class AuctionMixin(_Base):
         return usual
 
     def _single_bid(self, obs: Observation, rnd: RoundInfo, store_id: int, free: int) -> int | None:
-        if self.cfg.auction_lookahead:
+        if not self.cfg.auction_lookahead:
+            return super()._single_bid(obs, rnd, store_id, free)
+        if self.cfg.auction_selection:
             amount, known = self._auction_decide(obs, rnd, store_id, free)
-            if known:
-                return amount
-        return super()._single_bid(obs, rnd, store_id, free)
+            return amount if known else super()._single_bid(obs, rnd, store_id, free)
+        # Shading only: the stores and the ceilings of enhanced_v3, the bid of this module under them.
+        usual = super()._single_bid(obs, rnd, store_id, free)
+        if usual is None:
+            return None
+        amount, known = self._auction_decide(obs, rnd, store_id, free, usual)
+        return amount if known and amount is not None else usual
 
     # ------------------------------------------------------------------ what is public
 
@@ -614,16 +666,17 @@ class AuctionMixin(_Base):
         """Score that cash left after the auction is worth: itself, plus what it earns as working
         capital. A team starts by buying goods with what the auction left; short of about
         ``auction_capital_ticks`` ticks of full stock it grows more slowly, and a credit is then
-        worth ``auction_capital_worth`` credits more at nothing, falling in a line to no premium
-        once the need is covered (measured: docs/apex/auction.md)."""
+        worth ``auction_capital_worth`` credits more at nothing, a premium that falls with the
+        square of the share still missing and is gone once the need is covered (measured:
+        docs/apex/auction.md)."""
         need = self.cfg.auction_capital_ticks * customers * obs.params.demand_per_customer * obs.wholesale_mean
         premium = self.cfg.auction_capital_worth
         if need <= 0 or premium <= 0:
             return float
 
         def worth(cash: float) -> float:
-            short = min(cash, need)
-            return cash + premium * (short - short * short / (_SQUARE_HALF * need))
+            missing = max(0.0, 1.0 - cash / need)
+            return cash + premium * need / _CUBE * (1.0 - missing**_CUBE)
 
         return worth
 
@@ -644,6 +697,7 @@ class AuctionMixin(_Base):
             margin=cfg.auction_price_margin,
             prior=cfg.auction_prior_weight,
             enough=cfg.auction_min_evidence,
+            spread=cfg.auction_price_spread,
         )
 
     def _auction_planned(
@@ -691,6 +745,7 @@ class AuctionMixin(_Base):
         rng = random.Random(f"{obs.rounds_closed}/{store_id}")
         orders = max(1, cfg.auction_orders)
         purses = list(opening.rivals.values())
+        informed = 1.0 - self.rivals.raised(None, cfg.auction_late_share, cfg.auction_late_weight)
         for _ in range(orders):
             rng.shuffle(order)
             ahead = Forecast(
@@ -699,7 +754,7 @@ class AuctionMixin(_Base):
             stores = [(v, ahead.curve(bucket, at // ahead.span)) for at, (v, bucket) in enumerate(order)]
             one = plan(
                 stores, free, obs.balance, keep, gain, worth, no_store, cfg.auction_cash_steps, takeover,
-                cfg.auction_impatience,
+                cfg.auction_impatience, informed,
             )
             for slots in range(free + 1):
                 for i, x in enumerate(one[slots]):
@@ -709,17 +764,21 @@ class AuctionMixin(_Base):
         self._auction_plan = _Plan(key, table, curve, gain, worth)
         return self._auction_plan
 
-    def _auction_decide(self, obs: Observation, rnd: RoundInfo, store_id: int, free: int) -> tuple[int | None, bool]:
-        """(bid, known): the bid of this module for the round, or ``known`` false when it has no
-        opinion (not enough comparable sales, standings not usable, something unexpected) and the
-        decision belongs to enhanced_v3."""
+    def _auction_decide(
+        self, obs: Observation, rnd: RoundInfo, store_id: int, free: int, ceiling: int | None = None
+    ) -> tuple[int | None, bool]:
+        """(bid, known): the bid of this module for the round (at most ``ceiling``), or ``known``
+        false when it has no opinion (not enough comparable sales, standings not usable, something
+        unexpected) and the decision belongs to enhanced_v3."""
         try:
-            return self._auction_best(obs, rnd, store_id, free)
+            return self._auction_best(obs, rnd, store_id, free, ceiling)
         except (ArithmeticError, LookupError, ValueError, TypeError):
             self.auction_faults += 1
             return None, False
 
-    def _auction_best(self, obs: Observation, rnd: RoundInfo, store_id: int, free: int) -> tuple[int | None, bool]:
+    def _auction_best(
+        self, obs: Observation, rnd: RoundInfo, store_id: int, free: int, ceiling: int | None
+    ) -> tuple[int | None, bool]:
         rules = obs.auction
         opening = self._auction_open.get(store_id)
         if rules is None or opening is None or opening.index != obs.rounds_closed or free < 1:
@@ -730,33 +789,49 @@ class AuctionMixin(_Base):
         made = self._auction_planned(obs, rnd, store_id, opening, free)
         if made is None:
             return None, False
-        steps = self.cfg.auction_cash_steps
+        cfg = self.cfg
+        steps = cfg.auction_cash_steps
         unit = obs.balance / steps
         stay, below = made.table[free], made.table[free - 1]
         waiting = stay[steps]
         prize = made.gain * value
         seen = rnd.high_bid if rnd.leader not in (None, obs.me) else 0
-        cap = opening.cap
+        limit = min(self._spendable(obs), rules.max_bid, obs.balance)
+        worth = self._worth(obs, rnd)
+        if worth is not None and cfg.auction_worth_cap:
+            limit = min(limit, worth)
+        if ceiling is not None:
+            limit = min(limit, ceiling)
+        # A rival bid lands after our last look in a share of the rounds only (learned as the
+        # auction goes); in the others the bid in view is the price to beat.
+        late = self.rivals.raised(seen <= 0, cfg.auction_late_share, cfg.auction_late_weight)
+        tail = 1.0 / cfg.auction_raise_spread
         under = 0.0  # the chance, before the bid in view was known, that the price ends under it
         for bid, chance in made.curve:
             if bid > seen:
                 break
             under = chance
-        limit = min(self._spendable(obs), rules.max_bid, obs.balance)
-        worth = self._worth(obs, rnd)
-        if worth is not None:
-            limit = min(limit, worth)
+        bids = {bid for bid, _ in made.curve if bid > seen}
+        if seen > 0:
+            bids |= {seen + rules.min_bid, *(math.ceil(seen * (1.0 + raise_)) for raise_ in _RAISES)}
         best, best_bid = waiting, None
-        for bid, chance in made.curve:
-            if bid <= seen:
-                continue
+        position, usual = 0, 0.0
+        for bid in sorted(bids):
             if bid > limit:
                 break
-            if seen > 0:
+            while position < len(made.curve) and made.curve[position][0] <= bid:
+                usual = made.curve[position][1]
+                position += 1
+            if bid > opening.cap:
+                chance = 1.0
+            elif seen > 0:
                 if 1.0 - under > _SURPRISE:
-                    chance = (chance - under) / (1.0 - under)
+                    beyond = 1.0 - (usual - under) / (1.0 - under)
                 else:
-                    chance = min(1.0, (bid - seen) / max(1, cap + 1 - seen))
+                    beyond = 1.0 - min(1.0, (bid - seen) / max(1, opening.cap + 1 - seen))
+                chance = 1.0 - late * min(beyond, (seen / bid) ** tail)
+            else:
+                chance = 1.0 - late * (1.0 - usual)
             at = (obs.balance - bid) / unit
             j = int(at)
             after = below[j] + (at - j) * (below[j + 1] - below[j]) if j < steps else below[steps]
