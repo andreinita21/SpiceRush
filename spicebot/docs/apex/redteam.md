@@ -1,6 +1,26 @@
 # Red team of `apex_predator`: opponents that play against us on purpose
 
-## STATUS (2026-12-06 06:30, checkpoint; branch `apex-redteam`)
+## STATUS (2026-12-06 07:20, after the checkpoint; branch `apex-redteam`, merged `apex-predator` 3080a34)
+
+Since the checkpoint (coordinator, 06:25): the acceptance suite (below, `arena/hostile_acceptance.py`); the
+"not done" list, all on dev seeds:
+- **`enhanced_v4` is destroyed by one supply trap**: -95.1% ± 2.8% (6/0), 212 queued cancels a game (V4b);
+  `apex_predator` is not hurt by the same trap (+1.8% ± 12.6%).
+- The real-field cells as background: three closers cost 61-130 customers in every cell (`real13`, `real17`,
+  `real20b`, `realg20`), one store 4/16 in two of them; two dumpers -24.6% / -25.6% in `real17` / `real20b`;
+  in ZONE_PARALLEL four deniers -184 ± 48 customers in `real13` (R).
+- `strong19`: two dumpers -22.9% ± 4.0% (6/0); `openai2`: nothing measurable.
+- Generated map, ZONE_PARALLEL: four deniers -167 ± 67 customers, one store 10/12; a DNQ with four flooders,
+  24 stores left unsold (A5). Sequential: three closers give one store in 3/6 games.
+- Default, whole games: sniper and deniers, no change of score measured (8 games).
+- Line-ups `hostile_<attack>_<cell>` for `real13`, `real17`, `real20b`, `realg20`; `--map` accepts the practice maps.
+
+In progress: the reference run of the suite on the current `apex_predator` (seed `redteam-accept-ref1`), then
+`enhanced_v3` against the supply trap on the same seed as v4 and apex (dev11).
+
+### The checkpoint STATUS (06:30), unchanged below
+
+#### STATUS (2026-12-06 06:30, checkpoint; branch `apex-redteam`)
 
 Targets: `enhanced_v3`; `apex_predator` with the merged defaults (supply module and `parallel_plan` on,
 `auction_lookahead` off, so its sequential auction is `enhanced_v3`'s); `enhanced_v4` (asked at 04:45).
