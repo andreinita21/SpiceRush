@@ -420,7 +420,24 @@ nothing else heavy meanwhile; one server at a time (port 8080; `--outage` also u
 
 ### 4.2 Results
 
-PENDING.
+Field `arena20` (19 rivals), local server on this machine (load 6 to 13 from other agents). Counters, in
+order: rejected, missed deadlines, late final bids, late answers, ticks unseen, fallbacks, exceptions,
+uncertain writes, HTTP 429. "Valid": the replay agrees with the server and at most 2% of ticks were late.
+
+| run | bot | format | game | rank | score | counters | answer p99 ms | longest decision ms | valid |
+|---|---|---|---|---|---|---|---|---|---|
+| V3A | `enhanced_v3` | practice map SEQ, 500 ms, one process | 1 | 5 | 1,911,196 | all 0 | 265 | 36.3 | yes (1 late tick of 499) |
+| V3A | | | 2 | 10 | 1,343,401 | all 0 | 128 | 36.3 | yes (1) |
+| V3A | | | 3 | 7 | 1,728,444 | all 0 | 224 | 36.3 | yes (2) |
+| V3D | `enhanced_v3` | Default map SEQ, 500 ms | 1 | 1 | 1,034,709 | all 0 | 194 | 34.5 | yes (1) |
+| V3C | `enhanced_v3` | generated map PAR, restart at 120 | | | | | | | not played: my snapshot lacked the server's generator settings; rerun queued |
+| V3B | `enhanced_v3` | practice map SEQ, 2,000 ms, 10 s rounds | | | | | | | PENDING |
+| R1 | `apex_predator` (d076ea8 runtime) | practice map SEQ, 500 ms, one process | 1 | 6 | 1,652,989 | 2 rejected, 1 uncertain (3.3) | 190 | 33.6 | yes (1) |
+| R1 | | | 2 | 3 | 2,065,263 | all 0 | 107 | 33.6 | yes (0) |
+| R2 | `apex_predator` | practice map SEQ, 500 ms, restart at 100 | 1 | 16 | 716,777 | all 0 | 117 | 21.8 | yes (1); one store only (3.4) |
+
+V3A: no counter higher in games 2-3 than in game 1. The `enhanced_v3` runs used the runtime of `09409b9`
+(fixes 3.1 and 3.3); the later fixes (3.2 defects 3-4) act only after an outage.
 
 ## 5. What `gpt62_apex_v2` does better than `enhanced_v3` (simulator)
 
