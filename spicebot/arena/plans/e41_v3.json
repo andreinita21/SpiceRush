@@ -1,0 +1,267 @@
+{
+  "focus": "SpiceBot enhanced_v3",
+  "about": "E41, confirmare: strategia enhanced_v3 din src (enhanced_v2 + prima pe baza de dovezi) si enhanced_v2 in acelasi meci, contra celor 18 boti OpenAI din runda 2 si cei mai buni din runda 1; licitatie paralela si secventiala, 500 de tick-uri.",
+  "scenarios": [
+    {
+      "name": "e41v3-par500",
+      "repeats": 4,
+      "params": {
+        "tickIntervalMs": 500,
+        "auctionRoundDurationSeconds": 2,
+        "playingTicks": 500,
+        "map": "generated",
+        "auctionStrategy": "ZONE_PARALLEL"
+      },
+      "roster": [
+        {
+          "kind": "spicebot",
+          "strategy": "enhanced_v2",
+          "label": "SpiceBot enhanced_v2"
+        },
+        {
+          "kind": "spicebot",
+          "strategy": "enhanced_v3",
+          "label": "SpiceBot enhanced_v3"
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt62_apex_v2",
+          "label": "gpt62_apex_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt62_sovereign_v2",
+          "label": "gpt62_sovereign_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt62_blackout_v2",
+          "label": "gpt62_blackout_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_atlas_v2",
+          "label": "gpt6_atlas_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_fortress_v2",
+          "label": "gpt6_fortress_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_vampire_v2",
+          "label": "gpt6_vampire_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_hydra",
+          "label": "gpt6_hydra",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "astra_merchant_v2",
+          "label": "astra_merchant_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "astra_portfolio_breaker",
+          "label": "astra_portfolio_breaker",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "astra_capacity_raider_v2",
+          "label": "astra_capacity_raider_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "sol_compounder_v2",
+          "label": "sol_compounder_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "sol_capacity_fortress_v2",
+          "label": "sol_capacity_fortress_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "sol_zone_pincer_v2",
+          "label": "sol_zone_pincer_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_atlas",
+          "label": "gpt6_atlas",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "sol_zone_pincer",
+          "label": "sol_zone_pincer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "astra_merchant",
+          "label": "astra_merchant",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_vampire",
+          "label": "gpt6_vampire",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "kelly_bidder",
+          "label": "kelly_bidder",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "e41v3-seq500",
+      "repeats": 2,
+      "params": {
+        "tickIntervalMs": 500,
+        "auctionRoundDurationSeconds": 2,
+        "playingTicks": 500,
+        "map": "generated"
+      },
+      "roster": [
+        {
+          "kind": "spicebot",
+          "strategy": "enhanced_v2",
+          "label": "SpiceBot enhanced_v2"
+        },
+        {
+          "kind": "spicebot",
+          "strategy": "enhanced_v3",
+          "label": "SpiceBot enhanced_v3"
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt62_apex_v2",
+          "label": "gpt62_apex_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt62_sovereign_v2",
+          "label": "gpt62_sovereign_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt62_blackout_v2",
+          "label": "gpt62_blackout_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_atlas_v2",
+          "label": "gpt6_atlas_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_fortress_v2",
+          "label": "gpt6_fortress_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_vampire_v2",
+          "label": "gpt6_vampire_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_hydra",
+          "label": "gpt6_hydra",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "astra_merchant_v2",
+          "label": "astra_merchant_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "astra_portfolio_breaker",
+          "label": "astra_portfolio_breaker",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "astra_capacity_raider_v2",
+          "label": "astra_capacity_raider_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "sol_compounder_v2",
+          "label": "sol_compounder_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "sol_capacity_fortress_v2",
+          "label": "sol_capacity_fortress_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "sol_zone_pincer_v2",
+          "label": "sol_zone_pincer_v2",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_atlas",
+          "label": "gpt6_atlas",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "sol_zone_pincer",
+          "label": "sol_zone_pincer",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "astra_merchant",
+          "label": "astra_merchant",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "gpt6_vampire",
+          "label": "gpt6_vampire",
+          "count": 1
+        },
+        {
+          "kind": "opponent",
+          "name": "kelly_bidder",
+          "label": "kelly_bidder",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

@@ -50,10 +50,12 @@ def test_enhanced_parameters_have_no_default_in_code_and_unknown_keys_fail() -> 
         enhanced(prize_split_high=1.5)
 
 
-def test_the_shipped_strategy_is_enhanced_v2_and_the_others_are_chosen_by_name() -> None:
-    # Since 5 December 2026 (docs/EXPERIMENTS.md, E39); until then it was "adaptive".
-    assert STRATEGY["name"] == "enhanced_v2"
-    assert type(make_agent_from(STRATEGY)).__name__ == "EnhancedV2Agent"
+def test_the_shipped_strategy_is_enhanced_v3_and_the_others_are_chosen_by_name() -> None:
+    # enhanced_v3 on branch openai-arena since 5 December 2026 (docs/EXPERIMENTS.md, E41); before
+    # that enhanced_v2 (E39), and until then "adaptive".
+    assert STRATEGY["name"] == "enhanced_v3"
+    assert type(make_agent_from(STRATEGY)).__name__ == "EnhancedV3Agent"
+    assert type(make_agent_from({**STRATEGY, "name": "enhanced_v2"})).__name__ == "EnhancedV2Agent"
     assert type(make_agent_from({**STRATEGY, "name": "adaptive"})) is AdaptiveAgent
     assert type(make_agent_from({**STRATEGY, "name": "enhanced"})) is EnhancedAgent
     live = make_agent(make_settings({"strategy": {"name": "enhanced"}}, profile="simulation"))

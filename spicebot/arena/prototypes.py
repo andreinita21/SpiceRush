@@ -555,8 +555,117 @@ class PrizeAndSurf(CapSurfPricing, PrizeAuction):
     description = "SpiceBot with the full-budget auction and the price search at the rating ceiling"
 
 
+class QueueJump(EnhancedV2):
+    """`enhanced_v2` whose supplier premium is not capped at the next dearer supplier's list price
+    when that supplier has no free room (E41).
+
+    The shop offers ``queue_premium`` over list at suppliers the market is likely to fill, but never
+    more than the list price of the next dearer supplier: past that, the dearer supplier would be
+    cheaper. Against the round-2 OpenAI bots, which pay +2..+7 and lock the cheap capacity with
+    24-50 tick contracts, the dearer supplier is usually full as well, and the cap leaves our
+    requests behind theirs in every queue. Here the cap counts only dearer suppliers with room."""
+
+    name = "queue_jump"
+    description = "enhanced_v2 with the supplier premium capped only by dearer suppliers that still have room"
+
+    def _order(self, obs, store_id, qty, duration, budget, claimed, held, share, market):  # type: ignore[no-untyped-def]
+        from spicebot.core.model import SubmitContract
+
+        orders: list = []
+        spent = 0
+        left = qty
+        ladder = sorted(obs.suppliers.values(), key=lambda s: (s.price, s.id))
+        cheaper_capacity = 0
+        for i, sup in enumerate(ladder):
+            contested = cheaper_capacity < market * self.cfg.contention_factor
+            cheaper_capacity += sup.capacity
+            if left < self.cfg.min_order_qty:
+                break
+            room = sup.free - claimed.get(sup.id, 0)
+            fair = math.floor(sup.capacity * share * self.cfg.fair_share_factor) - held.get(sup.id, 0)
+            chunk = min(left, room, fair)
+            offer = sup.price
+            if contested and self.cfg.queue_premium > 0:
+                dearer = [s.price for s in ladder[i + 1 :] if s.price > sup.price and s.free - claimed.get(s.id, 0) > 0]
+                ceiling = min(dearer) if dearer else sup.price + self.cfg.queue_premium
+                offer = max(sup.price, min(sup.price + self.cfg.queue_premium, ceiling))
+            affordable = (budget - spent) // (offer * duration) if offer > 0 else chunk
+            chunk = min(chunk, affordable)
+            if chunk < self.cfg.min_order_qty:
+                continue
+            order = SubmitContract(sup.id, store_id, chunk, offer, duration)
+            orders.append(order)
+            spent += order.cost
+            claimed[sup.id] = claimed.get(sup.id, 0) + chunk
+            held[sup.id] = held.get(sup.id, 0) + chunk
+            left -= chunk
+        return orders, spent
+
+
+class PremiumOnEvidence(EnhancedV2):
+    """`enhanced_v2` that raises its premium at a supplier only after a contract of ours stayed in
+    that supplier's queue (E41).
+
+    A fixed premium of 5 instead of 1 wins against the round-2 OpenAI bots (they pay +2..+7) and
+    loses against rivals who pay list price (strong19: worse in 74 of 80 games). The evidence that
+    list + 1 loses a queue is our own: a contract still QUEUED a tick after it could first have
+    activated. That supplier then gets ``high_premium`` for ``memory`` ticks (capped, as always, at
+    the next dearer supplier's list price, unless ``jump`` lifts that cap for full dearer ones)."""
+
+    name = "premium_on_evidence"
+    description = "enhanced_v2 whose supplier premium rises to 5 for 50 ticks at a supplier where our contract stayed queued"
+
+    high_premium = 5
+    memory = 50
+    jump = 0
+
+    def __init__(self, cfg: AdaptiveConfig, **knobs: float) -> None:
+        super().__init__(cfg, **knobs)
+        self._hot: dict[int, int] = {}  # supplier id -> last tick it held one of our contracts in the queue
+
+    def _order(self, obs, store_id, qty, duration, budget, claimed, held, share, market):  # type: ignore[no-untyped-def]
+        from spicebot.core.model import SubmitContract
+
+        for c in obs.contracts:
+            signed = c.end_tick - c.duration
+            if not c.active and obs.tick >= signed + 2:
+                self._hot[c.supplier_id] = obs.tick
+        orders: list = []
+        spent = 0
+        left = qty
+        ladder = sorted(obs.suppliers.values(), key=lambda s: (s.price, s.id))
+        cheaper_capacity = 0
+        for i, sup in enumerate(ladder):
+            contested = cheaper_capacity < market * self.cfg.contention_factor
+            cheaper_capacity += sup.capacity
+            if left < self.cfg.min_order_qty:
+                break
+            room = sup.free - claimed.get(sup.id, 0)
+            fair = math.floor(sup.capacity * share * self.cfg.fair_share_factor) - held.get(sup.id, 0)
+            chunk = min(left, room, fair)
+            offer = sup.price
+            hot = obs.tick - self._hot.get(sup.id, -10**9) <= self.memory
+            premium = int(self.high_premium) if hot else self.cfg.queue_premium
+            if contested and premium > 0:
+                dearer = [s.price for s in ladder[i + 1 :] if s.price > sup.price
+                          and (not self.jump or s.free - claimed.get(s.id, 0) > 0)]
+                ceiling = min(dearer) if dearer else sup.price + premium
+                offer = max(sup.price, min(sup.price + premium, ceiling))
+            affordable = (budget - spent) // (offer * duration) if offer > 0 else chunk
+            chunk = min(chunk, affordable)
+            if chunk < self.cfg.min_order_qty:
+                continue
+            order = SubmitContract(sup.id, store_id, chunk, offer, duration)
+            orders.append(order)
+            spent += order.cost
+            claimed[sup.id] = claimed.get(sup.id, 0) + chunk
+            held[sup.id] = held.get(sup.id, 0) + chunk
+            left -= chunk
+        return orders, spent
+
+
 PROTOTYPES: Mapping[str, type[AdaptiveAgent]] = {
-    cls.name: cls for cls in (PrizeAuction, CapSurfPricing, PrizeAndSurf, EnhancedV2)
+    cls.name: cls for cls in (PrizeAuction, CapSurfPricing, PrizeAndSurf, EnhancedV2, QueueJump, PremiumOnEvidence)
 }
 
 

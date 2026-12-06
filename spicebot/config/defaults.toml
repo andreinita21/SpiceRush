@@ -160,7 +160,7 @@ max_contract_duration_fraction = 0.1
 #                zone-parallel auctions (docs/BOT_MODELS.md); in use since 5 December 2026, after the
 #                organizers said games last about 500 ticks (E38, E39)
 [strategy]
-name = "enhanced_v2"
+name = "enhanced_v3"
 
 [strategy.baseline]
 # --- auction ---
@@ -187,6 +187,8 @@ min_order_qty = 3            # ignore shortfalls smaller than this many units pe
 fair_share_factor = 1.0      # hold at most this multiple of our demand-proportional share of each supplier
 queue_premium = 1            # credits added to the listed price at suppliers that rivals are likely to fill
 contention_factor = 1.5      # a supplier counts as contested while cheaper capacity is below this multiple of market demand
+evidence_premium = 0         # premium at a contested supplier after one of our contracts lost its queue there (0 = off; E41)
+evidence_memory = 50         # ... for this many ticks after the last such loss
 
 # The adaptive strategy = the baseline (it reads [strategy.baseline] too; a key repeated here
 # overrides it) plus the additions below. Each switch can be turned off to measure its effect.
@@ -294,6 +296,15 @@ market_markup = 1.1          # the price to beat: this far above the dearest of 
 market_memory = 5
 visible_markup = 1.05        # ... and this far above the bid visible at the final call
 blind_share = 0.75           # before any store has been sold, this share of the ceiling
+
+# SpiceBot enhanced_v3 = enhanced_v2 (all of [strategy.enhanced_v2], [strategy.adaptive] and
+# [strategy.baseline] apply) with a supplier premium that rises on evidence (E41). In use since
+# 5 December 2026 on branch openai-arena; strategy.name = "enhanced_v2" goes back.
+[strategy.enhanced_v3]
+# Rivals that pay +2..+7 for supplier capacity (the round-2 OpenAI bots, E40) win every queue against
+# list + queue_premium and leave us the dearest suppliers. Once one of our contracts has stayed in a
+# supplier's queue, offer up to this premium there (still capped at the next dearer list price).
+evidence_premium = 5
 
 # SpiceBot enhanced = the adaptive strategy (it reads [strategy.baseline] and [strategy.adaptive];
 # a key repeated here overrides them) with another auction. Used only with strategy.name = "enhanced".

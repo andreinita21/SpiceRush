@@ -1,0 +1,9 @@
+{
+ "url": "https://sap-hackathon-2026.durlea.com",
+ "strategy": "enhanced_v2",
+ "started": 1796511625.209589,
+ "pid": 56249,
+ "once": false,
+ "dir": "var/remote/20261206-010025-enhanced_v2",
+ "collect": true
+}
