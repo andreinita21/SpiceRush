@@ -11,7 +11,8 @@ Targets: `enhanced_v3`; `apex_predator` with the merged defaults (supply module 
   -24.9% ± 18.5% (rank +6.0 ± 3.1). The closers gain 400 thousand over the seat they take: an exploiter.
 - A3, deniers on the Default map, sequential (`redteam-confirm3`, 32 auctions): one store 19/32 -> 30/32, customers
   -51 ± 19 (two deniers), -48 ± 21 (four); the members end with more customers than we hold without them.
-- C1, the zone attack (`redteam-confirm1`): two dumpers -7.6% ± 6.7% at 300 ticks, **-15.7% ± 6.7% at 500**;
+- C1, the zone attack (`redteam-confirm1`): two dumpers -7.6% ± 6.7% at 300 ticks, **-15.7% ± 6.7% at 500**
+  (and -24.8% ± 7.3% in the low-priced `investors19` field, dev9, 6/0);
   predator -10.6% ± 8.2% at 300, -4.0% ± 10.2% at 500; one dumper -14.0% ± 12.9% at 300.
 
 **Explained / dev seeds:**
@@ -37,7 +38,7 @@ the generated map; the real-field cells (merge 5352791) as background: after the
 | A1 | (a) one store | last slot passes stores that close unbid and loses its late bids | one store in 7/74 auctions with no attacker (9.5%, 4.7-18.3%; dev3 2/30, dev4 4/20, confirm2 1/24); a one-store game -54% to -73% of score | dev3, dev4, confirm2 | `EnhancedV2Agent._single_bid`, `_ceiling` (free == 1) | auction |
 | A2 | (a) one store, (b) exploiter | `hostile_closer`: tops every bid for our second store | one store 1/24 -> 8/24 with 3 closers, customers -130 ± 55; whole games: one closer **-16.2% ± 15.5%** (rank +4.5), three **-24.9% ± 18.5%** (rank +6.0); a closer gains +402k over the seat it takes | **confirm2** | same as A1, plus bids that are a function of public data | auction |
 | A3 | (a) DNQ / one store, exploiter | deniers take our rounds by one credit; copies of our bot tie our at-risk bid, which keeps a reserve | Default sequential, 2 deniers: one store 19/32 -> 30/32, customers **-51 ± 19**; members hold more customers than we do; DNQ 1 in 48 per arm (2%, 0.4-11%); Default ZONE_PARALLEL: DNQ 1/12 with 4 deniers (customers -59 ± 36), 1/12 with 2 closers | **confirm3** (DNQ: dev4 only) | bids that are a function of public data; `AdaptiveAgent._first_store_bid` (reserve, `at_the_top` timing); no tie spread in v2/v3 | auction |
-| C1 | (c) griefer | a rival next door selling at cost | two dumpers **-15.7% ± 6.7%** at 500 ticks, -7.6% ± 6.7% at 300; one dumper -14.0% ± 12.9% (300); predator -10.6% ± 8.2% (300), -4.0% ± 10.2% (500) | **confirm1** | `AdaptiveAgent._best_for_rating`, `_learn_rival_prices` | pricing |
+| C1 | (c) griefer | a rival next door selling at cost | in `investors19` two dumpers **-24.8% ± 7.3%** (6/0, dev9); in `arena20` two dumpers **-15.7% ± 6.7%** at 500 ticks, -7.6% ± 6.7% at 300; one dumper -14.0% ± 12.9% (300); predator -10.6% ± 8.2% (300), -4.0% ± 10.2% (500) | **confirm1** | `AdaptiveAgent._best_for_rating`, `_learn_rival_prices` | pricing |
 | V4 | (a) one store | `enhanced_v4` (not our base) loses its second store with no attacker | one store 3/6 with no attacker, 6/6 with 3 closers; rank 10.2 / 14.5 | dev7 only | `shade_to_market` in `strategy/enhanced_v4.py` | (team's v4) |
 | A4 | (a) searched, negative | walls of bids in ZONE_PARALLEL | Sunday40: one store 3/16 with one flooder, customers -17 ± 84; Default: +2 ± 39 (one), -24 ± 37 (four): no effect measured, no DNQ | dev4 | `_choose_in_batch` never bids under a bid in view | parallel |
 
@@ -316,6 +317,21 @@ Mechanism: we keep our price (37.7-38.3) while the zone's sales-weighted price f
 rating term `0.05 x (zoneAvg - price) / zoneAvg` is negative every tick and our rating, which rises to
 4.0 without the attacker, falls to 2.5 by tick 300 next to one dumper. The attackers lose nothing
 against the weak rival whose seat they take (the dumper places as `supply_baron` does; the predator better).
+
+**In a field of legitimate strong rivals that price low** (`investors19`, practice game 20; Sunday40,
+sequential, 300 ticks, 6 games, dev seed `redteam-dev9`, `dev9_investors_sunday_seq_300_v3.txt`):
+
+| line-up | our rank | our score, paired | worse / better | our rating t100 / t300 | one store |
+|---|---|---|---|---|---|
+| investors19 | 2.33 ± 1.20 | 1,677,028 | | 2.85 / 2.58 | 0/6 |
+| plain control | +0.50 ± 0.67 | +0.6% ± 12.0% | 3 / 3 | 2.81 / 2.44 | 0/6 |
+| 2 dumpers | +1.33 ± 1.20 | **-24.8% ± 7.3%** | **6 / 0** | 2.62 / **1.27** | 0/6 |
+| predator | +0.50 ± 1.94 | -8.0% ± 23.3% | 4 / 2 | 2.67 / 2.23 | 0/6 |
+| 3 closers | +1.67 ± 2.80 | -7.9% ± 30.9% | 3 / 3 | 3.01 / 2.77 | 2/6 |
+
+Here our rating falls even without an attacker (we sell at 37.6 in zones at 31.3), and two dumpers take a
+quarter of our score: the zone attack is worst where the field already prices low, which is what the real
+practice matches look like (27-30 in mid-game).
 
 **The decision that fails.** `AdaptiveAgent._best_for_rating` (`strategy/adaptive.py`, inherited by
 `enhanced_v3` and `apex_predator`, whose `pricing_plan` and `pricing_exact_reading` are off by default)
