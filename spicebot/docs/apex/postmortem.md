@@ -1,6 +1,6 @@
 # Post-mortem of game 13 and live hardening of the runtime
 
-## STATUS (6 December 2026, 06:25 EET; checkpoint at 07:00)
+## STATUS (6 December 2026, 06:50 EET; checkpoint at 07:00)
 
 Branch `apex-postmortem`, worktree `/home/razvan/SpiceRush-wt/apex-postmortem`. Merged `apex-predator`
 twice: d076ea8 at the start (fast-forward), e5d892e (`enhanced_v4`) at 04:46 (merge 0205d78, clean).
@@ -55,10 +55,12 @@ are played from a snapshot of a commit, so that a restart in the middle of a gam
 | `postmortem-V3A/V3D/V3B`, `-V3C2` | `enhanced_v3` reference set (V3C failed on my snapshot, rerun as V3C2) | 09409b9 | done (4.2) |
 | `postmortem-O1/O2` | game-13 outage, new and old runtime | 540a366 / d076ea8 | done (3.2) |
 | `postmortem-V4C/V4D/V4A/V4B` | `enhanced_v4`, the same reference set | 540a366 | done (4.2) |
-| `postmortem-B1-blackout-new` | `gpt62_blackout_v2` in focus: the 429 burst live, new runtime (old: game 13's journal) | 540a366 | queued last |
+| `postmortem-B1-blackout-new` | `gpt62_blackout_v2` in focus: the 429 burst live, new runtime (old: game 13's journal) | 540a366 | done (3.1) |
 
-**Next:** the `enhanced_v4` rows and B1 in 4.2 as they finish; message to the coordinator at 07:00.
-After the checkpoint: the same set (4.1, A-D and O) with the integrated `apex_predator` on its final commit.
+Everything I started is stopped; ports 8080 and 8081 are free.
+
+**Next (after the checkpoint):** the same set (4.1: A, B, C, D and O) with the integrated `apex_predator`
+on its final commit, on the final runtime (`5edc9ce` or later).
 
 ---
 
@@ -252,7 +254,11 @@ wants to lead early and bids 5,000 more at the final call):
 Live, the arena20 field does not exercise it: every seat runs our runtime in its own process, and over
 all 20 seats (`postmortem_wip/scripts/field_bids.py`) the predecessor's L1 (3 games, old runtime) had
 411 bid requests and 0 HTTP 429, R1 and R2 (3 games, new runtime) 487 and 0: nobody in that field bids
-before the final call. The live check is `gpt62_blackout_v2` itself in the focus seat (run B1 below).
+before the final call. The live check is `gpt62_blackout_v2` itself in the focus seat (B1: practice map,
+6 s rounds, 30 ticks, new runtime `540a366`): 76 bid requests, 75 accepted, 1 `BID_TOO_LOW`, 0 HTTP 429,
+never two requests closer than 0.509 s (cooldown 0.5 s), its one final bid accepted, two stores. The same
+bot on the old runtime in game 13 (10 s rounds): 146 bids, 52 HTTP 429, 51 `BID_TOO_LOW`. Not a paired
+comparison (other rounds, field and server), but the burst is gone.
 
 **Fix.** One worker sends early bids, one at a time: it waits until a bid can be admitted, then asks the
 agent with the state of that moment and makes the final-call check then. A bid still unanswered counts
