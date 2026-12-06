@@ -401,6 +401,12 @@ practice matches look like (27-30 in mid-game).
 In `openai2` no attack is measurable (we win 4 of 6 games either way; why the dumpers do nothing there was
 not looked into); in `strong19` two dumpers cost us a fifth of the score.
 
+**On a generated map** (`arena20`, sequential, 300 ticks, 6 whole games per arm, `redteam-dev16`,
+`dev16_generated_seq_300.txt`): the plain control itself costs -12.8% ± 10.8% (5 / 1), and no attack separates
+from it: two dumpers -14.3% ± 20.1%, predator -11.8% ± 10.4%, two deniers -16.1% ± 19.0%, three closers
+-16.6% ± 28.1% with **one store in 3 of 6** (no attacker: 0 of 20 auctions on this map, dev6). The closer
+makes the last-slot hazard appear on a map where it does not occur by itself.
+
 **The decision that fails.** `AdaptiveAgent._best_for_rating` (`strategy/adaptive.py`, inherited by
 `enhanced_v3` and `apex_predator`, whose `pricing_plan` and `pricing_exact_reading` are off by default)
 chooses the price between the cost floor and the profit price that maximises profit now plus `value x`
