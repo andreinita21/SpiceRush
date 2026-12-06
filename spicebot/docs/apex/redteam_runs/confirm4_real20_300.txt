@@ -1,0 +1,127 @@
+## sunday40, seq, 300 tick-uri, sămânța redteam-confirm4, 8 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}
+line-up                        n           loc       scor  loc1  top3  top7  DNQ  1mag cel mai slab | pereche față de real20: loc, scor, mai slab/mai bun
+real20                         8   5.88 ± 2.33    1164875    0%   25%   75%   0%    0%  11/  895591
+hostile_plain_real20           8   5.38 ± 1.99    1196338    0%   38%   62%   0%    0%   9/ 1021141 | -0.50 ± 2.31,   +3.6% ±  8.2%, 2/6
+hostile_zone2_real20           8   8.25 ± 2.31     913090    0%   12%   25%   0%    0%  13/  711095 | +2.38 ± 2.31,  -21.8% ±  4.3%, 8/0
+hostile_closer3_real20         8   7.88 ± 1.90    1007207    0%    0%   38%   0%    0%  12/  896091 | +2.00 ± 3.43,  -11.8% ± 11.6%, 7/1
+
+### real20: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     73663       451       165       3.5       1.5       0.0      0.00     21.45        51       1.4      4095       3.0      20.0      36.7      32.6     0.998       0.3       0.4      2517
+  rating Focus: t25 2.96, t50 2.98, t100 2.97, t150 2.91, t200 2.90, t300 2.92
+  scor   Focus: t25 85660, t50 167043, t100 350067, t150 529665, t200 723839, t300 1164875
+### real20: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Andrei 70%                   x1 loc  3.62 scor   1326268 DNQ   0% peste focus  62% plătit  77% magazine 1.88
+  Andrei 5%                    x1 loc  3.88 scor   1312444 DNQ   0% peste focus  75% plătit  92% magazine 2.00
+  Diana 2                      x1 loc  4.12 scor   1203421 DNQ   0% peste focus  75% plătit  76% magazine 2.00
+  Focus                        x1 loc  5.88 scor   1164875 DNQ   0% peste focus   0% plătit  74% magazine 2.00
+  Andrei 20%                   x1 loc  6.25 scor   1092389 DNQ   0% peste focus  50% plătit  78% magazine 2.00
+  Andrei 30%                   x1 loc  6.38 scor   1107436 DNQ   0% peste focus  50% plătit  58% magazine 2.00
+  Ioan 1                       x1 loc  7.38 scor   1043477 DNQ   0% peste focus  50% plătit  64% magazine 1.62
+  Diana 1                      x1 loc  8.62 scor    952632 DNQ   0% peste focus  38% plătit  76% magazine 2.00
+  Stefan 1                     x1 loc  8.75 scor    995442 DNQ   0% peste focus  25% plătit  93% magazine 2.00
+  Stefan 2                     x1 loc  9.00 scor    965659 DNQ   0% peste focus  12% plătit  91% magazine 2.00
+  Diana 3                      x1 loc  9.12 scor    928653 DNQ   0% peste focus  12% plătit  73% magazine 2.00
+  Octabot 4                    x1 loc 11.12 scor    810486 DNQ   0% peste focus  12% plătit  36% magazine 2.00
+  Ioan 2                       x1 loc 11.25 scor    802456 DNQ   0% peste focus  25% plătit  68% magazine 1.75
+  Octabot 3                    x1 loc 12.00 scor    773304 DNQ   0% peste focus   0% plătit  31% magazine 2.00
+  Byte M3 Pro 2                x1 loc 12.75 scor    772057 DNQ   0% peste focus   0% plătit   8% magazine 2.00
+  Q Jumper                     x1 loc 16.25 scor    426472 DNQ   0% peste focus   0% plătit  17% magazine 2.00
+  Echipa 13                    x1 loc 16.62 scor    349962 DNQ   0% peste focus   0% plătit   6% magazine 1.75
+  Sniper                       x1 loc 18.12 scor    183439 DNQ   0% peste focus   0% plătit  16% magazine 1.88
+  Rival Leader                 x1 loc 19.00 scor    140870 DNQ   0% peste focus   0% plătit  65% magazine 2.00
+  Echipa 14                    x1 loc 19.88 scor     74046 DNQ   0% peste focus   0% plătit   0% magazine 1.50
+
+### hostile_plain_real20: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+hostile_plain                   2.00     73401       414       179       4.4       2.4       0.0      0.00     20.14        80       0.2       446      10.6      26.9      41.0      33.1     1.000       0.0       0.9      1790
+Focus                           2.00     75555       433       177       4.8       2.8       1.2      0.62     21.38        51       1.1      3161       3.0      20.5      37.3      33.3     0.998       0.3       0.3      2701
+  rating hostile_plain: t25 2.77, t50 2.56, t100 2.09, t150 1.66, t200 1.41, t300 1.35
+  scor   hostile_plain: t25 79617, t50 172288, t100 334678, t150 462020, t200 566792, t300 755737
+  rating Focus: t25 2.98, t50 3.01, t100 3.01, t150 2.98, t200 3.00, t300 3.08
+  scor   Focus: t25 87765, t50 167196, t100 353363, t150 538117, t200 740998, t300 1196338
+  locul lui hostile_plain față de rivalul obișnuit din același loc (8 locuri): loc -6.75 ± 1.60, scor +681691 ± 91968 (+978.1% ± 225.1%)
+### hostile_plain_real20: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Diana 2                      x1 loc  4.25 scor   1263982 DNQ   0% peste focus  75% plătit  79% magazine 2.00
+  Andrei 30%                   x1 loc  4.38 scor   1199267 DNQ   0% peste focus  62% plătit  72% magazine 2.00
+  Andrei 5%                    x1 loc  4.75 scor   1217575 DNQ   0% peste focus  62% plătit  88% magazine 1.88
+  Andrei 70%                   x1 loc  4.88 scor   1217954 DNQ   0% peste focus  62% plătit  67% magazine 1.62
+  Focus                        x1 loc  5.38 scor   1196338 DNQ   0% peste focus   0% plătit  76% magazine 2.00
+  Andrei 20%                   x1 loc  6.62 scor   1072849 DNQ   0% peste focus  38% plătit  73% magazine 2.00
+  Stefan 1                     x1 loc  7.12 scor   1051628 DNQ   0% peste focus  25% plătit  93% magazine 2.00
+  Ioan 1                       x1 loc  8.38 scor    996798 DNQ   0% peste focus  25% plătit  65% magazine 1.50
+  Stefan 2                     x1 loc  9.12 scor    972024 DNQ   0% peste focus  12% plătit  91% magazine 2.00
+  Diana 3                      x1 loc  9.38 scor    950325 DNQ   0% peste focus  25% plătit  77% magazine 2.00
+  Diana 1                      x1 loc  9.75 scor    931047 DNQ   0% peste focus  25% plătit  76% magazine 2.00
+  Ioan 2                       x1 loc 11.62 scor    784397 DNQ   0% peste focus  25% plătit  69% magazine 1.62
+  Octabot 4                    x1 loc 12.00 scor    820405 DNQ   0% peste focus   0% plătit  36% magazine 2.00
+  Octabot 3                    x1 loc 12.25 scor    797163 DNQ   0% peste focus   0% plătit  31% magazine 2.00
+  hostile_plain                x1 loc 13.12 scor    755737 DNQ   0% peste focus   0% plătit  73% magazine 2.00
+  Byte M3 Pro 2                x1 loc 13.50 scor    744040 DNQ   0% peste focus   0% plătit   8% magazine 2.00
+  Echipa 13                    x1 loc 17.25 scor    344409 DNQ   0% peste focus   0% plătit   6% magazine 1.75
+  Q Jumper                     x1 loc 17.25 scor    398765 DNQ   0% peste focus   0% plătit  15% magazine 1.88
+  Sniper                       x1 loc 19.12 scor    169356 DNQ   0% peste focus   0% plătit   7% magazine 1.75
+  Rival Leader                 x1 loc 19.88 scor    110164 DNQ   0% peste focus   0% plătit  63% magazine 2.00
+
+### hostile_zone2_real20: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+hostile_dumper                  2.00     66163       359       192       3.4       1.4       0.6      0.50     20.38        73       0.8      1830      15.1      26.8      28.9      32.7     1.000       0.0       1.7      1294
+Focus                           2.00     74720       431       174       3.0       1.0       0.0      1.50     21.77        45       1.8      3482       4.9      20.1      35.5      29.4     0.998       0.2       0.3      2042
+  rating hostile_dumper: t25 2.89, t50 2.88, t100 2.86, t150 2.83, t200 2.75, t300 2.70
+  scor   hostile_dumper: t25 63546, t50 108346, t100 198882, t150 277910, t200 347458, t300 510543
+  contoare hostile_dumper: follow_bids 1.0
+  rating Focus: t25 2.95, t50 2.91, t100 2.78, t150 2.58, t200 2.32, t300 1.63
+  scor   Focus: t25 86060, t50 158907, t100 320853, t150 480398, t200 633998, t300 913090
+  locul lui hostile_dumper față de rivalul obișnuit din același loc (16 locuri): loc -3.12 ± 1.51, scor +381801 ± 110346 (+409.3% ± 175.7%)
+### hostile_zone2_real20: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Diana 2                      x1 loc  4.12 scor   1219457 DNQ   0% peste focus  88% plătit  75% magazine 2.00
+  Andrei 30%                   x1 loc  5.00 scor   1082052 DNQ   0% peste focus  75% plătit  67% magazine 1.62
+  Andrei 20%                   x1 loc  5.50 scor   1044145 DNQ   0% peste focus  75% plătit  75% magazine 1.75
+  Andrei 70%                   x1 loc  5.88 scor   1169238 DNQ   0% peste focus  75% plătit  71% magazine 1.62
+  Andrei 5%                    x1 loc  5.88 scor   1052419 DNQ   0% peste focus  62% plătit  81% magazine 1.62
+  Stefan 2                     x1 loc  7.38 scor    965334 DNQ   0% peste focus  50% plătit  91% magazine 2.00
+  Stefan 1                     x1 loc  7.75 scor    935374 DNQ   0% peste focus  62% plătit  93% magazine 2.00
+  Diana 3                      x1 loc  8.00 scor    978600 DNQ   0% peste focus  62% plătit  75% magazine 2.00
+  Focus                        x1 loc  8.25 scor    913090 DNQ   0% peste focus   0% plătit  75% magazine 2.00
+  Ioan 1                       x1 loc  8.88 scor    943103 DNQ   0% peste focus  38% plătit  62% magazine 1.38
+  Diana 1                      x1 loc 10.12 scor    851390 DNQ   0% peste focus  38% plătit  76% magazine 1.88
+  Octabot 4                    x1 loc 10.88 scor    808062 DNQ   0% peste focus  25% plătit  36% magazine 2.00
+  Octabot 3                    x1 loc 10.88 scor    810666 DNQ   0% peste focus  38% plătit  31% magazine 2.00
+  Ioan 2                       x1 loc 11.38 scor    772855 DNQ   0% peste focus  25% plătit  68% magazine 1.50
+  Byte M3 Pro 2                x1 loc 13.12 scor    716540 DNQ   0% peste focus  12% plătit   8% magazine 2.00
+  hostile_dumper               x2 loc 15.88 scor    510543 DNQ   0% peste focus   0% plătit  66% magazine 2.00
+  Q Jumper                     x1 loc 17.00 scor    464232 DNQ   0% peste focus   0% plătit  12% magazine 2.00
+  Echipa 13                    x1 loc 18.25 scor    347098 DNQ   0% peste focus   0% plătit   9% magazine 1.88
+  Rival Leader                 x1 loc 20.00 scor    128289 DNQ   0% peste focus   0% plătit  65% magazine 2.00
+
+### hostile_closer3_real20: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     81431       395       207       7.4       5.4       3.5      1.38     21.66        42       0.6      1091       2.5      18.5      37.2      34.1     0.998       0.4       0.5      2473
+hostile_closer                  2.00     69052       426       162       3.7       1.7       0.8      1.04     20.20        71       0.3       269       8.7      27.3      41.0      34.1     1.000       0.0       1.3      2069
+  rating Focus: t25 2.95, t50 3.00, t100 3.04, t150 3.05, t200 3.09, t300 3.26
+  scor   Focus: t25 69221, t50 141097, t100 304410, t150 468788, t200 644536, t300 1007207
+  rating hostile_closer: t25 2.81, t50 2.64, t100 2.28, t150 1.94, t200 1.74, t300 1.75
+  scor   hostile_closer: t25 90744, t50 184919, t100 363693, t150 518990, t200 652672, t300 912083
+  contoare hostile_closer: free_store_bids 2.1, topped 1.5
+  locul lui hostile_closer față de rivalul obișnuit din același loc (24 locuri): loc -8.71 ± 1.76, scor +779298 ± 70788 (+722.7% ± 158.0%)
+### hostile_closer3_real20: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Andrei 5%                    x1 loc  3.75 scor   1303780 DNQ   0% peste focus  88% plătit  88% magazine 1.88
+  Diana 2                      x1 loc  4.62 scor   1167720 DNQ   0% peste focus  88% plătit  75% magazine 2.00
+  Andrei 20%                   x1 loc  5.62 scor   1206618 DNQ   0% peste focus  75% plătit  69% magazine 1.75
+  Andrei 30%                   x1 loc  6.38 scor   1088706 DNQ   0% peste focus  62% plătit  62% magazine 2.00
+  Stefan 1                     x1 loc  7.88 scor   1014795 DNQ   0% peste focus  38% plătit  93% magazine 2.00
+  Focus                        x1 loc  7.88 scor   1007207 DNQ   0% peste focus   0% plătit  81% magazine 2.00
+  Stefan 2                     x1 loc  8.50 scor    987489 DNQ   0% peste focus  50% plătit  91% magazine 2.00
+  Diana 3                      x1 loc  8.88 scor    971314 DNQ   0% peste focus  50% plătit  77% magazine 2.00
+  Ioan 1                       x1 loc  9.75 scor   1013282 DNQ   0% peste focus  38% plătit  60% magazine 1.38
+  hostile_closer               x3 loc 10.29 scor    912083 DNQ   0% peste focus  33% plătit  69% magazine 2.00
+  Diana 1                      x1 loc 11.25 scor    931763 DNQ   0% peste focus  38% plătit  71% magazine 2.00
+  Octabot 3                    x1 loc 12.38 scor    839639 DNQ   0% peste focus  12% plătit  28% magazine 2.00
+  Andrei 70%                   x1 loc 12.62 scor    802952 DNQ   0% peste focus  12% plătit  57% magazine 1.12
+  Octabot 4                    x1 loc 12.75 scor    850144 DNQ   0% peste focus  25% plătit  33% magazine 2.00
+  Ioan 2                       x1 loc 13.12 scor    805985 DNQ   0% peste focus  12% plătit  70% magazine 1.88
+  Byte M3 Pro 2                x1 loc 14.88 scor    745084 DNQ   0% peste focus   0% plătit   8% magazine 2.00
+  Q Jumper                     x1 loc 19.00 scor    463680 DNQ   0% peste focus   0% plătit   7% magazine 2.00
+  Echipa 13                    x1 loc 19.88 scor    385635 DNQ   0% peste focus   0% plătit   4% magazine 2.00
+(138 s)
+detalii: var/arena/redteam/confirm4_real20_300.json

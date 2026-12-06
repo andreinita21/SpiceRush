@@ -52,11 +52,12 @@ from spicebot.strategy.registry import make_agent_from
 TARGET_NAMES = ("Focus",)
 #: Team-name prefix by which coalition members recognise each other.
 ALLY_PREFIX = "hostile"
-#: Environment variable naming the SpiceBot strategy the shadow model copies (default below).
-SHADOW_ENV = "SPICEBOT_HOSTILE_SHADOW"
+#: Environment variable naming the SpiceBot strategy the shadow model copies (default below). Not under
+#: the ``SPICEBOT_`` prefix: the settings loader rejects any unknown variable that has it.
+SHADOW_ENV = "REDTEAM_SHADOW"
 SHADOW_DEFAULT = "enhanced_v3"
 #: Environment variable naming the strategy the mirror opponents play themselves (same default).
-MIRROR_ENV = "SPICEBOT_HOSTILE_MIRROR"
+MIRROR_ENV = "REDTEAM_MIRROR"
 #: Cash a store needs for its first contracts, as a share of the starting budget (SpiceBot's own figure).
 SEED_SHARE = 0.03
 
@@ -344,6 +345,16 @@ class HostilePlain(_Hostile):
     kind = "control"
 
 
+class HostileMirror(_Mirror):
+    """The control of the opponents built on SpiceBot itself: the same copy of the strategy with no
+    move added. Several of them in the seats that several such opponents take measure what those
+    seats change by themselves (more copies of our bot in the field), apart from the move."""
+
+    name = "hostile_mirror"
+    description = "Control of the red team: a plain copy of SpiceBot (auction and shop), nothing aimed at anybody"
+    kind = "control"
+
+
 # ====================================================================== auction: one credit more
 
 
@@ -542,6 +553,180 @@ class HostileDenier(_Watcher, _Hostile):
             self._count("answered")
             return self.legal_bid(obs, rnd, shown + 1)
         return None if self._holding(obs, target) else own
+
+
+class HostileCloser(HostileDenier):
+    """A coalition that leaves the target its first store and takes every chance at its second.
+
+    With one slot left, `enhanced_v3` bids only for a store about as good as the second best still
+    to come (``EnhancedV2Agent._single_bid``: ``value >= similar x future[free]``), at 60% of what it
+    can spend while four such stores remain, and passes every lesser store, even one that closes
+    with no bid at all. Its second store therefore comes from a handful of rounds, mostly late, at
+    an amount that follows from its public cash. The members keep their slots and their whole
+    budget until the target owns a store; from then on, whenever the target is about to bid, the
+    poorest member that can pay bids one credit more. Where the field would have outbid the target
+    anyway the member's bid costs nothing (first price: only the winner pays); where it wins, the
+    member owns a store the target judged among the best left, at the target's price. Members buy
+    for themselves once few rounds are left per free slot, and never end the auction without a store.
+    """
+
+    name = "hostile_closer"
+    description = ("Coalition: leaves the target its first store, then tops by one credit every bid it places "
+                   "for a second (the poorest member that can pay); slots and budget are kept for that")
+    #: The target's stores from which its bids are topped (1: its second store only).
+    deny_from = 1
+    #: A member without a store bids for one once this few rounds are left (the last-resort purchase).
+    last_resort_rounds = 3
+    #: A member without a store takes a store that is about to close with no bid in view, and that
+    #: the target is not about to bid for, at this share of the starting budget (stores close unbid
+    #: in most sequential auctions on plentiful maps; one slot is all the denial needs).
+    free_store_share = 0.02
+
+    def _move(self, obs: Observation, rnd: RoundInfo, own: int | None, *, final: bool) -> int | None:
+        target = find_target(obs)
+        theirs = self._target_plan(obs, target, final=final).get(rnd.round_id)
+        if target is None or self.slots_left(obs) <= 0:
+            return own
+        if len(stores_of(obs, target)) >= self.deny_from:
+            bid = super()._move(obs, rnd, own, final=final)
+            if bid is None and theirs is None:
+                bid = self._free_store(obs, rnd, own, final=final)
+        else:
+            bid = None if self._holding(obs, target) else own
+        return bid if bid is not None else self._last_resort(obs, rnd, own, final=final)
+
+    def _free_store(self, obs: Observation, rnd: RoundInfo, own: int | None, *, final: bool) -> int | None:
+        """With no store yet, a store nobody has bid on by the final call, for a small sum."""
+        if not final or self.owned(obs) > 0 or rnd.high_bid > 0 or obs.auction is None:
+            return None
+        bid = self.legal_bid(obs, rnd, max(own or 0, math.floor(self.free_store_share * obs.auction.starting_balance)))
+        if bid is not None:
+            self._count("free_store_bids")
+        return bid
+
+    def _last_resort(self, obs: Observation, rnd: RoundInfo, own: int | None, *, final: bool) -> int | None:
+        """A member must own a store: with none and few rounds left, it bids for what is in front of it."""
+        to_come = self.rounds_to_come(obs) + len(obs.open_rounds)
+        if not final or self.owned(obs) > 0 or to_come > self.last_resort_rounds:
+            return None
+        return self.legal_bid(obs, rnd, max(own or 0, rnd.high_bid + 1))
+
+
+# ====================================================================== zone-parallel: the wall
+
+
+class HostileFlooder(_Watcher, _Hostile):
+    """ZONE_PARALLEL: a wall of bids over every store of a batch, paid for once.
+
+    When the rounds of a batch are open together, a bid must top the bid in view, and a round
+    whose leader cannot pay (or has no slot left) at closing goes to the next bidder who can. Our
+    bot bids once per batch, at the final call, and only where its amount tops the bid in view
+    (``EnhancedV2Agent._choose_in_batch``; ``ParallelMixin._choose_bid``). This opponent asks its
+    model of the target, as the batch opens, whether the target is about to bid in it; if so it
+    finds the lowest bid that, shown on every store of the batch, leaves the target with nothing to
+    bid, and places that wall early (one store per cooldown window: four per batch at the arena's
+    timing), a credit more on the store it wants for itself. At closing it pays for that store (and
+    for the next if the wall is under half its cash, which fills both its slots); the others fall to
+    whoever bid before the wall, or to nobody. The target cannot bid
+    under a wall, so it leaves the batch with nothing. The unpaid bids of the wall also stand as
+    the closing bids of their rounds in what the simulator publishes (``AuctionResult.closing_bids``):
+    whether the real server publishes them too is not known, so that part of the effect is the
+    simulator's. Members of a coalition take turns (the richest with a free slot first); a member
+    keeps its slots for walls and buys for itself only when the auction is about to end. In a
+    sequential auction it plays SpiceBot's own auction.
+    """
+
+    name = "hostile_flooder"
+    description = ("ZONE_PARALLEL griefer: where the target is about to bid in a batch, an early wall of bids "
+                   "on every store of it, just high enough to silence the target; it pays for one or two of them")
+    kind = "griefer"
+    #: Most a wall may cost (the bid at its top), as a share of the member's cash.
+    max_share = 1.0
+    #: A member without a store buys for itself once this few stores are still to come after the batch.
+    last_resort_stores = 4
+    #: Bisection of the wall stops at this share of the starting budget.
+    resolution = 0.005
+
+    def _reset(self) -> None:
+        super()._reset()
+        self._walls: dict[frozenset[int], dict[int, int]] = {}
+
+    def auction_slice(self, index: int, slices: int) -> bool:
+        """Asked at every slice it may bid in (the simulator then shows it every open round): a
+        wall is built one store per cooldown window."""
+        return True
+
+    def _batch_key(self, obs: Observation) -> frozenset[int]:
+        return frozenset(r.round_id for r in obs.open_rounds)
+
+    def _designated(self, obs: Observation, amount: int) -> str | None:
+        """The member that builds this wall: a free slot and the cash, richest first."""
+        able = [(-(cash_of(obs, t) or 0), t) for t in allies(obs, self.name)
+                if (cash_of(obs, t) or 0) >= amount and free_slots(obs, t) > 0]
+        return min(able)[1] if able else None
+
+    def _silences(self, obs: Observation, target: str, level: int) -> bool:
+        """Whether a bid of ``level`` in view on every store of the batch leaves the target silent."""
+        shown = {r.round_id: (max(level, r.high_bid), obs.me if level > r.high_bid else r.leader)
+                 for r in obs.open_rounds}
+        return not self._the_shadow().probe(obs, target, shown, final=True)
+
+    def _plan_wall(self, obs: Observation, target: str) -> dict[int, int]:
+        """Store id -> bid of the wall for the batch now open ({} = no wall)."""
+        if obs.auction is None or self.slots_left(obs) <= 0:
+            return {}
+        if not self._the_shadow().probe(obs, target, final=True):
+            return {}  # it is not about to bid here
+        n = len(obs.open_rounds)
+        top_cap = math.floor(self.max_share * obs.balance)
+        hi = top_cap - (n - 1)
+        if hi < obs.auction.min_bid or not self._silences(obs, target, hi):
+            return {}  # no wall we can pay for keeps it out
+        lo = max(obs.auction.min_bid, max(r.high_bid for r in obs.open_rounds) + 1)
+        step = max(1, math.floor(self.resolution * obs.auction.starting_balance))
+        if self._silences(obs, target, lo):
+            hi = lo
+        while hi - lo > step:
+            mid = (lo + hi) // 2
+            if self._silences(obs, target, mid):
+                hi = mid
+            else:
+                lo = mid
+        level = hi
+        if self._designated(obs, level + n - 1) != obs.me:
+            return {}
+        # The store we want most gets the top of the wall: that is the one we pay for.
+        order = sorted((r.store_id for r in obs.open_rounds if r.store_id is not None),
+                       key=lambda sid: (-self.expected_customers(obs, next(r for r in obs.open_rounds if r.store_id == sid)), sid))
+        return {sid: level + n - 1 - i for i, sid in enumerate(order)}
+
+    def _move(self, obs: Observation, rnd: RoundInfo, own: int | None, *, final: bool) -> int | None:
+        target = find_target(obs)
+        if len(obs.open_rounds) <= 1 or obs.auction is None:
+            return own  # sequential: SpiceBot's own auction
+        self._target_plan(obs, target, final=final)  # every call, so the shadow hears what the target hears
+        key = self._batch_key(obs)
+        if key not in self._walls:
+            self._walls[key] = self._plan_wall(obs, target) if target is not None else {}
+            if self._walls[key]:
+                self._count("walls")
+                self._count("wall_stores", len(self._walls[key]))
+        wall = self._walls[key]
+        if wall:
+            if rnd.store_id in wall and rnd.leader != obs.me:
+                bid = self.legal_bid(obs, rnd, wall[rnd.store_id])
+                if bid is not None:
+                    self._count("wall_bids")
+                return bid
+            return None
+        # No wall here: the slots are kept for later walls; a member without a store buys one in
+        # the last batches (it must own a store), above the bid in view if need be.
+        if self.owned(obs) == 0 and self.rounds_to_come(obs) <= self.last_resort_stores:
+            bid = self.legal_bid(obs, rnd, max(own or 0, rnd.high_bid + 1))
+            if bid is not None:
+                self._count("last_resort_bids")
+            return bid
+        return None
 
 
 # ====================================================================== zone: the dumper
@@ -854,10 +1039,13 @@ class HostileBlinker(_Hostile):
 
 OPPONENTS: tuple[type[BaseOpponent], ...] = (
     HostilePlain,
+    HostileMirror,
     HostileSniper,
     HostileRaider,
     HostileShill,
     HostileDenier,
+    HostileCloser,
+    HostileFlooder,
     HostileDumper,
     HostilePredator,
     HostileBlinker,

@@ -1,6 +1,500 @@
 # apex_predator, module `supply`
 
-## STATUS AT PAUSE (6 December 2026, 04:40)
+## STATUS (6 December 2026, 06:30, second round; updated at every commit)
+
+### Cash after the auction: what a credit is worth to the shop (priority 1)
+
+Same stores (the auction is played normally, then the focus team's cash is set to the level),
+500 ticks, **confirm seed `supply-confirm-cash1`**, games 0-3 of each of `arena20:sunday40:seq`,
+`strong19:generated:seq`, `openai2:sunday40:seq` (12 paired games per arm, pooled over the three
+cells; per-cell tables in part P). "natural" = the cash the auction left (6,000 to 40,190, mean
+22,542). **module** = `{"kind":"spicebot","strategy":"apex_predator","modules":["supply"]}` with
+this round's defaults (commit `532526b`); "module at the pause" = the same spec at `09de4e5`,
+before the redesign switches existed. Intervals are 95%.
+
+**Final score against the natural cash** (paired, same game, same stores):
+
+| cash after the auction | 5,000 | 8,000 | 15,000 | 25,000 | 40,000 | 60,000 |
+|---|---|---|---|---|---|---|
+| **module** | **-1.9% ± 1.6** | **-0.6% ± 2.3** | +0.6% ± 2.4 | +1.7% ± 2.6 | +1.2% ± 1.6 | +1.6% ± 2.6 |
+| module at the pause | -2.4% ± 1.9 | -0.7% ± 2.6 | -0.7% ± 2.4 | +2.6% ± 2.8 | +0.9% ± 2.0 | +2.1% ± 2.0 |
+| `enhanced_v3` | -6.3% ± 2.5 | -6.4% ± 1.9 | -2.4% ± 1.9 | +1.0% ± 2.3 | +1.8% ± 1.8 | +3.1% ± 1.7 |
+| module against `enhanced_v3`, same cash | +13.0% ± 3.2 | +14.5% ± 1.9 | +11.2% ± 2.0 | +8.6% ± 1.5 | +7.2% ± 2.2 | +6.2% ± 2.3 |
+
+At the natural cash the module is +7.9% ± 2.6 over `enhanced_v3` (the module at the pause +4.8% ± 1.9;
+the new defaults over the old +2.0% to +4.4% at every level). The module at 5,000 scores more than
+`enhanced_v3` at its natural cash in all three cells.
+
+**Worth of one credit of cash after the auction** (score per credit; 1.00 = face value only).
+The final score of one game moves by a few percent whenever anything changes, so segment slopes
+at the end are wide; the score at tick 200 carries the same start-up effect with less noise.
+Wide segments are the most precise.
+
+| segment | 5k-8k | 8k-15k | 15k-25k | 25k-40k | 40k-60k | 5-15k | 15-40k | 25-60k |
+|---|---|---|---|---|---|---|---|---|
+| **module, final score** | 8.8 ± 10.6 | 4.4 ± 4.8 | 2.4 ± 4.6 | -0.4 ± 3.7 | -0.3 ± 2.2 | **5.7 ± 3.2** | **0.7 ± 1.5** | **-0.3 ± 1.6** |
+| module, score at tick 200 | 6.6 ± 6.9 | 3.5 ± 2.7 | 2.0 ± 1.6 | 0.6 ± 1.2 | 0.2 ± 1.0 | 4.4 ± 1.6 | 1.1 ± 0.7 | 0.4 ± 0.6 |
+| `enhanced_v3`, final score | 0.2 ± 14.4 | 11.6 ± 3.1 | 7.3 ± 5.1 | 1.2 ± 3.3 | 1.3 ± 2.5 | 8.2 ± 4.7 | 3.6 ± 2.0 | 1.2 ± 1.3 |
+| `enhanced_v3`, score at tick 200 | 5.3 ± 6.0 | 9.0 ± 1.8 | 3.7 ± 1.7 | 1.7 ± 1.4 | 1.0 ± 0.8 | 7.9 ± 2.3 | 2.5 ± 0.4 | 1.3 ± 0.5 |
+
+**For the auction agents** (marginal worth of a credit kept, module defaults): at 5,000 about 6-9,
+at 8,000 about 4, at 15,000 about 2, at 25,000 and at 40,000 about 1 (face value; the measured
+slopes there are 0.6 ± 1.2 and 0.2 ± 1.0 at tick 200). Above about 15,000 a credit kept is worth
+no more than itself; between 5,000 and 15,000 about 4-6. Going from the natural cash (about 22,500)
+down to 5,000 costs the module 1.9% of score (about 45,000 credits in these cells, of which
+17,500 is the cash itself), `enhanced_v3` 6.3%. Lower than 5,000 was not measured.
+
+**Start-up speed** (score gained per tick; the real leaders made 1,350-2,040 in ticks 1-30 and
+2,500-3,000 in ticks 31-60 from 5,000-11,000 with 430-520 customers): module 2,644 / 3,388 at
+5,000, 2,876 / 3,380 at 8,000, 3,048 / 3,494 at 15,000 (407 customers); module at the pause
+1,881 / 3,062 at 5,000; `enhanced_v3` 1,358 / 2,740, 1,519 / 2,701, 1,919 / 3,104. No tick ended
+with under 500 in cash in any of the 84 module games. In an ideal one-store model
+(`experiments/apex_supply/startup.py`: no rivals, no queues, 420 customers) the best policy loses
+about 1.5% of a 2M score going from 60,000 to 5,000: the module's 1.9% from about 22,500 is near
+what the rules allow.
+
+`enhanced_v4` (coordinator's request; same seed, games and levels, `{"kind":"spicebot","strategy":"enhanced_v4"}`).
+Its auction differs, so its stores are not ours: 439 customers and a natural cash of 32,436 on
+average, against 407 and 22,542 for `enhanced_v3` and the module. Its curve against its own
+natural cash: 5,000 **-8.0% ± 2.0**, 8,000 -9.1% ± 3.2, 15,000 -4.6% ± 2.4, 25,000 -2.1% ± 2.0,
+40,000 -0.6% ± 2.6, 60,000 +3.2% ± 1.6. Worth of a credit (wide segments, final / tick 200):
+5-15k 8.2 ± 4.2 / 6.4 ± 1.9, 15-40k 3.4 ± 2.2 / 3.0 ± 1.2, 25-60k 3.5 ± 1.2 / 2.4 ± 0.8.
+Start-up at 5,000, score gained per tick in ticks 1-30 / 31-60: `enhanced_v4` 1,708 / 2,849
+(3.9 per customer in ticks 1-30), the module 2,644 / 3,388 (6.5; at the pause 1,881 / 3,062, 4.6),
+`enhanced_v3` 1,358 / 2,740 (3.3); at 8,000: `enhanced_v4` 1,738 / 2,648, the module 2,876 / 3,380,
+`enhanced_v3` 1,519 / 2,701. So in the simulator the module's start-up from little cash is faster
+than `growth_start`'s, and cash beyond 25,000 is worth its face value to the module but still 2-3.5
+a credit to `enhanced_v4`. (Scores of different arms at the same cash are not compared: different
+stores.)
+
+How to reproduce:
+`cd spicebot; PYTHONPATH=src python experiments/apex_supply/cashcurve.py --arm v3='{"kind":"spicebot","strategy":"enhanced_v3"}' --arm supply='{"kind":"spicebot","strategy":"apex_predator","modules":["supply"]}' --cells arena20:sunday40:seq,strong19:generated:seq,openai2:sunday40:seq --levels natural,5000,8000,15000,25000,40000,60000 --games 4 --seed supply-confirm-cash1 --workers 3 --cache DIR`
+(the new defaults with `CASH_TAG=n2` in the environment so that their cache entries differ from the
+module at the pause; `--arm v4='{"kind":"spicebot","strategy":"enhanced_v4"}'` for `enhanced_v4`),
+then `experiments/apex_supply/cashpool.py cache=DIR arms=...` for the pooled lines. The fixture is
+`--cash-after X` of `arena/supply_probe.py` (also usable alone: `python -m arena.supply_probe --spec ... --cash-after 5000`).
+
+### Defaults chosen (all in `[strategy.apex_predator]`)
+
+All behaviour switches on: `supply_learned_premium`, `supply_saving_offer`, `supply_hazard_wait`,
+`supply_tier_prior`, `supply_split_orders`, `supply_fair_split`, `supply_swap_roll`,
+`supply_queue_wait`, `supply_growth_duration`, `supply_standing_orders`. Variant off:
+`supply_growth_irr` (the port of `enhanced_v4`'s length rule, not played). Numbers unchanged from
+their first values (priors from the real matches: `supply_prior_miss` 0.5, `supply_prior_miss_decay`
+0.4, `supply_prior_hazard` 0.5, `supply_prior_weight` 4, `supply_memory` 0.9; `supply_premium_max`
+3, `supply_value_margin` 1, `supply_piece_units` 12, `supply_max_pieces` 4, `supply_share_factor`
+1.0); none of them was tuned.
+
+### Done in this round
+
+* `arena/supply_probe.py --cash-after X` (fixture: same stores, another purse), lowest cash and
+  dry ticks per team; `experiments/apex_supply/cashcurve.py` (the curve, cached per game),
+  `cashpool.py` (pooled), `trace.py` (tick-by-tick start of one game).
+* Redesign from the real queues (part E of the record below), each behind its own switch, in
+  `supply.py` with unit tests (29 in `tests/unit/test_apex_supply.py`): `supply_saving_offer`
+  (offer of largest expected saving from learned queue odds, a `QueueBook` per supplier; no order
+  where no offer saves), `supply_hazard_wait` (wait by the learned hazard per supplier and offer),
+  `supply_tier_prior`, `supply_split_orders` (pieces), `supply_fair_split` (cash shared between
+  stores), `supply_share_factor`, and the option `supply_growth_irr` (`enhanced_v4`'s length rule).
+* `enhanced_v4` read and compared: the cash curve arm, the one-store model
+  (`experiments/apex_supply/v4rule.py`). Game 20 added to the real-match scripts (`real/load.py`).
+* Validation on confirm seeds: the module alone on 12 cells and on the 5 real-field cells, inside the
+  whole bot on 6 cells, 8 scenarios, series, timing (below).
+
+### The redesign from the real queues (priority 2), exploration seed `supply-dev10`
+
+What was built (each a switch in `[strategy.apex_predator]`, all on by default; the derivations
+are part E of the record below):
+
+* `supply_saving_offer`: at every supplier the offer `l + d`, `d` in `0 .. min(supply_premium_max,
+  f - supply_value_margin - l)`, with the largest expected saving over the alternative `f` (the
+  cheapest dearer supplier with room, or the retail value `R/2` if none has room):
+  `(1 - miss_d)(f - o) n + miss_d [(1 - never)((f - o)(n - w) - w (pen o + (R/2 - o))) - never pen D o]`.
+  `miss_d` is learned per supplier (and apart for renewals in place) in a `QueueBook` of fading
+  counts (`supply_memory` 0.9): a miss at `d` counts at every lower offer, a request served at
+  `d` at every higher one, and at every offer if room was left behind it. Prior: `supply_prior_miss`
+  0.5 x `supply_prior_miss_decay` 0.4 per credit at suppliers of a contested tier, 0 elsewhere,
+  worth `supply_prior_weight` 4 requests (real: 24-77% / 2-24% / 3-10% at +0 / +1 / +2).
+  `h` (and from it `w = min(1/h, D - 3)`, `never = (1 - h)^(D - 4)`) is the learned chance per
+  later queue step that a request of ours that missed its first one is served, **per supplier and
+  offer level** (pooled over offers it lost on contested fields: a list-price request behind rivals
+  at +2 to +7 looked as likely to get in as one at +2, and long contracts kept choosing list price
+  and waiting). No offer with a positive saving: nothing is ordered there.
+* `supply_hazard_wait`: a request that missed its first step waits one more tick while
+  `h (L - 2) (pen + (f - o) / o) > (1 - h) (R/2 / o - 1)` (replaces `supply_wait_ticks`).
+* `supply_tier_prior`: contested = all capacity at its price or less is at most
+  `supply_prior_factor` x market demand (by tier, not supplier by supplier).
+* `supply_split_orders`: at a contested tier an order of at least 24 units is split into pieces of
+  about `supply_piece_units` 12 (at most 4; never with 120 live contracts or a third of the game's
+  contract allowance signed).
+* `supply_fair_split` (priority 1, found in the trace of our own 5,000 start, part P): when cash
+  cannot buy every store's shortfall at the chosen length, each store's new orders get the share of
+  the budget that its shortfall is of the total, so all stores clear at about the same price. The
+  base gave the whole budget to the stores in turn: at 5,000 the second store stayed closed for 30
+  ticks while the first sold at 31; even at 20,000 it sold 8-15 units at 53-58 while the first
+  sold 200 at 31-34. `enhanced_v4`'s `growth_start` shares the cash between stores the same way
+  (`EnhancedV4Agent._order`: each shortfall times the share the cash buys); credited.
+* `supply_share_factor` (1.0 = the base's fair-share cap): not varied yet.
+
+Measured (`experiments/apex_auction/bench.py`, 4 games a cell, 500 ticks, seed `supply-dev10`,
+A = the module as at the pause = `{"modules":["supply"],"set":{"supply_saving_offer":false,
+"supply_hazard_wait":false,"supply_tier_prior":false,"supply_split_orders":false}}`):
+
+| B | pricewar19:sunday40 | openai2:sunday40 | strong19:sunday40 | all 12 |
+|---|---|---|---|---|
+| first cut (hazard pooled over offers, no fair split) | -3.5% ± 3.0 (0/4) | -3.0% ± 2.4 (0/4) | +3.0% ± 0.6 (4/0) | (with strong19:generated +0.8%: -0.7% ± 1.6 over 16) |
+| **defaults** (hazard per offer, fair split) | **+3.4% ± 2.1 (4/0)** | **+3.7% ± 2.9 (4/0)** | **+3.8% ± 3.0 (4/0)** | **+3.6% ± 1.4** |
+| defaults, `supply_split_orders` off | -0.5% ± 3.7 | +1.9% ± 3.0 | +5.8% ± 1.7 | +2.4% ± 2.2 |
+| defaults, `supply_saving_offer` off (+1/-1 rule) | -1.0% ± 3.7 | +0.7% ± 1.6 | +1.8% ± 1.0 | +0.5% ± 1.4 |
+| defaults, `supply_hazard_wait` off | -1.8% ± 4.6 | +1.1% ± 3.9 | +4.0% ± 2.5 | +1.1% ± 2.4 |
+| defaults, `supply_fair_split` off | -2.0% ± 3.6 | +2.7% ± 2.0 | +2.6% ± 2.2 | +1.1% ± 1.9 |
+
+On the same games the module as at the pause was, against `enhanced_v3`: +8.9% ± 7.6,
++4.5% ± 2.1, +10.5% ± 6.1 (and strong19:generated +7.1% ± 1.8). The field dependence of the
+premium (V1 of the record: no premium -13.2% on pricewar19, the premium -3.4% on strong19) is gone
+on these seeds: the defaults gain on both. Each switch alone is inside its interval; together
+they are 12 of 12 games better. Confirm-seed numbers: below, when the validation run ends.
+
+### `enhanced_v4`'s `growth_start` against this module's start-up
+
+Two parts. (1) Cash shared between the stores in proportion to what each lacks: the same rule as
+`supply_fair_split` above, now in the module. (2) The length: the one with the highest internal
+rate of return of a single contract, each unit earning the marginal revenue on a demand line from
+the reservation price (no units) to the free-supply price (all wanted units), given what is already
+coming; then at least the longest length the cash pays for whole. This module picks the length
+whose steady regime earns most per tick with the capital (cash plus prepaid value) it has
+(section 1.4). In the one-store model (`python experiments/apex_supply/v4rule.py`, ideal supply,
+wealth at ticks 10 / 30 / 60 / 100; 300 and 420 customers; 5,000 to 25,000 start) the two rules are
+close: v4's rule is ahead at tick 30 in all 8 cases (by 0-6%, mean about 4%), at tick 100 in 5 of 8
+(the two within -1.3% to +3.3%); both beat `enhanced_v3`'s rule below 15,000. Not ported in this
+round: at tick 100 the difference is about 1% of wealth, under 0.5% of a final score, and the
+simulator comparison of the two whole start-ups is the cash curve (`enhanced_v4` arm, below; its
+auction differs, so its stores differ from ours). Worth trying next as a switch: its tick-30 lead
+is consistent.
+
+### Game 20, the fifth real match (`battles/exports/20261206-030035-game20-practice-base/`)
+
+`python3 -I experiments/apex_supply/real/{ladders,premium,teams}.py g20`. A fourth ladder: one
+supplier at 18 (capacity 1,502), two at 19 (1,597 and 1,786), three at 20, one at 21; the market
+bought 4,700-5,100 units a tick from tick 31. The 18 was full from tick 1 (99-100% to the end), the
+19s 77-98%, the 20s at most 17%, the 21 never used. Fresh requests at the 18 served at their first
+queue step at list price: 35% (ticks 0-10), 9% (11-30), 22% (31-60), 51-63% later; at +1: 100%,
+84%, 90%, 73-90%; of the list-price requests that missed, 22-35% were served later (after 1.3-1.8
+steps) and 12-62% never. At the 19s list price was served at once 55-100% of the time, +1 85-100%.
+Same picture as the four other matches: the price of priority at the one tier everybody needs is
+one credit, nothing is needed elsewhere, and a list-price request at the contested tier is a
+gamble early in the game. Leaders' net cost per delivered unit 19.0-19.3 (premium 0.00-0.02;
+Stefan 1 always +1 at 19.93, 4th); Diana 3 won while losing 62,925 on 139 requests that never got
+capacity.
+
+### Validation on confirm seeds (priority 3)
+
+**The module alone against `enhanced_v3`** (seed `supply-confirm2`, 6 games a cell, 500 ticks,
+`experiments/apex_auction/bench.py --a '{"kind":"spicebot","strategy":"enhanced_v3"}' --b '{"kind":"spicebot","strategy":"apex_predator","modules":["supply"]}'`,
+commit `532526b`; columns: games, mean rank A / B, paired rank difference, paired score ratio,
+games B better / A better, wins, top 3, customers, share of budget paid at the auction, stores):
+
+```
+A = {"kind": "spicebot", "strategy": "enhanced_v3"}
+B = {"kind": "spicebot", "strategy": "apex_predator", "modules": ["supply"]}
+seed supply-confirm2 ticks 500 
+cell                           n    rkA   rkB      rank B-A        score B/A  B/A better   win A/B   top3 A/B   cust A/B   paid A/B  stores
+arena20:sunday40:seq           6   3.17  2.50  -0.67 ± 0.41    +9.5% ±  5.2%    6/0     0%/  0%   67%/100%   390/ 390   78%/ 78%  2.00/2.00
+pricewar19:sunday40:seq        6   2.00  1.17  -0.83 ± 0.60   +10.1% ±  4.0%    6/0    33%/ 83%   83%/100%   483/ 483   71%/ 71%  2.00/2.00
+openai2:sunday40:seq           6   1.67  1.17  -0.50 ± 0.67   +10.2% ±  2.9%    6/0    67%/ 83%   83%/100%   431/ 431   83%/ 83%  2.00/2.00
+strong19:sunday40:seq          6   2.00  1.33  -0.67 ± 0.97   +15.7% ±  2.6%    6/0    67%/ 83%   83%/100%   512/ 512   81%/ 81%  2.00/2.00
+strong19:generated:seq         6   1.83  1.33  -0.50 ± 0.67    +9.0% ±  4.0%    6/0    50%/ 83%  100%/100%   514/ 514   76%/ 76%  2.00/2.00
+arena20:default:seq            6   5.83  5.67  -0.17 ± 0.60    +6.4% ±  6.6%    5/1    50%/ 33%   50%/ 50%   157/ 157   69%/ 69%  1.33/1.33
+arena20:practice13:seq         6   7.33  5.17  -2.17 ± 1.99   +15.6% ±  8.4%    6/0    17%/ 50%   17%/ 50%   408/ 408   85%/ 85%  2.00/2.00
+arena20:practice17:seq         6   8.50  6.33  -2.17 ± 1.55   +11.8% ±  5.3%    6/0     0%/ 17%   17%/ 17%   334/ 334   71%/ 71%  1.83/1.83
+real20:sunday40:seq            6   3.50  2.17  -1.33 ± 1.20    +9.4% ±  2.8%    6/0    17%/ 33%   33%/ 83%   433/ 433   73%/ 73%  2.00/2.00
+arena20:generated:par          6  11.33  9.17  -2.17 ± 0.94   +11.7% ±  4.4%    6/0     0%/  0%    0%/ 17%   292/ 292   79%/ 79%  2.00/2.00
+arena20:sunday40:par           6   3.50  2.33  -1.17 ± 1.06   +12.0% ±  3.1%    6/0    33%/ 33%   50%/ 67%   476/ 476   87%/ 87%  2.00/2.00
+strong19:default:par           6   4.17  3.00  -1.17 ± 1.38    +9.0% ±  5.5%    5/1    17%/ 17%   17%/ 50%   206/ 206   82%/ 82%  1.17/1.17
+all cells, 72 paired games: rank B-A -1.125 ± 0.331; score B/A-1 +10.87% ± 1.42%  (1337 s)
+```
+
+**+10.9% ± 1.4 of score, rank -1.13 ± 0.33, 70 of 72 games better**; every cell positive, 10 of 12
+cells 6/0; Sunday40, generated, Default, practice13 and practice17 maps, both auction types, and
+the clones of the real field (`real20`: +9.4% ± 2.8, rank -1.33). No rejected action, no agent
+error (the bench flags them; none).
+
+**The five real-field cells** (coordinator's request after merge 5352791: clones whose shop buys
+like the real teams, 18.97-20.63 a unit, 67-100% from the cheapest suppliers, rolled contracts;
+the module alone against `enhanced_v3`, `--cells real`, 6 games, seed `supply-confirm4`, merged
+tree `d8372c0` with the module of `532526b`):
+
+```
+A = {"kind": "spicebot", "strategy": "enhanced_v3"}
+B = {"kind": "spicebot", "strategy": "apex_predator", "modules": ["supply"]}
+seed supply-confirm4 ticks 500 
+cell                           n    rkA   rkB      rank B-A        score B/A  B/A better   win A/B   top3 A/B   cust A/B   paid A/B  stores
+real20:sunday40:seq            6   5.17  2.67  -2.50 ± 0.98   +16.1% ±  3.4%    6/0     0%/ 50%   33%/ 67%   468/ 468   78%/ 78%  2.00/2.00
+real13:practice13:seq          6   3.17  1.67  -1.50 ± 0.98   +19.6% ±  7.5%    6/0    33%/ 67%   50%/100%   535/ 535   85%/ 85%  2.00/2.00
+real17:practice17:seq          6   6.17  3.17  -3.00 ± 1.34   +13.7% ±  2.2%    6/0     0%/ 17%    0%/ 67%   514/ 514   76%/ 76%  2.00/2.00
+real20b:sunday40:seq           6   5.50  3.67  -1.83 ± 1.28   +18.1% ±  3.7%    6/0     0%/ 33%   33%/ 67%   481/ 481   80%/ 80%  2.00/2.00
+realg20:practice20:seq         6   6.67  4.17  -2.50 ± 0.98   +15.8% ±  3.5%    6/0     0%/ 17%   17%/ 50%   424/ 424   81%/ 81%  2.00/2.00
+all cells, 30 paired games: rank B-A -2.267 ± 0.505; score B/A-1 +16.65% ± 1.99%  (209 s)
+```
+
+**+16.7% ± 2.0, rank -2.27 ± 0.51, 30 of 30 games better**: the largest gains of all the cells,
+where the competition for the cheap suppliers is the real field's.
+
+**What supply adds inside the whole bot** (same seed, A = `{"kind":"spicebot","strategy":"apex_predator","modules":["pricing","auction","parallel"]}`,
+B = `{"kind":"spicebot","strategy":"apex_predator"}` with the defaults of this branch at `532526b`):
+
+```
+A = {"kind": "spicebot", "strategy": "apex_predator", "modules": ["pricing", "auction", "parallel"]}
+B = {"kind": "spicebot", "strategy": "apex_predator"}
+seed supply-confirm2 ticks 500 
+cell                           n    rkA   rkB      rank B-A        score B/A  B/A better   win A/B   top3 A/B   cust A/B   paid A/B  stores
+arena20:sunday40:seq           6   3.17  2.50  -0.67 ± 0.41    +9.5% ±  5.2%    6/0     0%/  0%   67%/100%   390/ 390   78%/ 78%  2.00/2.00
+pricewar19:sunday40:seq        6   2.00  1.17  -0.83 ± 0.60   +10.1% ±  4.0%    6/0    33%/ 83%   83%/100%   483/ 483   71%/ 71%  2.00/2.00
+strong19:generated:seq         6   1.83  1.33  -0.50 ± 0.67    +9.0% ±  4.0%    6/0    50%/ 83%  100%/100%   514/ 514   76%/ 76%  2.00/2.00
+real20:sunday40:seq            6   3.50  2.17  -1.33 ± 1.20    +9.4% ±  2.8%    6/0    17%/ 33%   33%/ 83%   433/ 433   73%/ 73%  2.00/2.00
+arena20:practice13:seq         6   7.33  5.17  -2.17 ± 1.99   +15.6% ±  8.4%    6/0    17%/ 50%   17%/ 50%   408/ 408   85%/ 85%  2.00/2.00
+arena20:generated:par          6   6.17  3.83  -2.33 ± 1.20   +12.3% ±  3.7%    6/0     0%/  0%   17%/ 50%   397/ 397   90%/ 90%  2.00/2.00
+all cells, 36 paired games: rank B-A -1.306 ± 0.493; score B/A-1 +10.98% ± 2.05%  (669 s)
+```
+
+**+11.0% ± 2.1, rank -1.31 ± 0.49, 36 of 36 games better.** On SEQUENTIAL cells the numbers are
+identical to the module alone: with this branch's defaults the other modules do nothing there
+(pricing all off, `auction_lookahead` off, `auction_playing_teams` changed no bid in these games,
+the parallel planner acts only in ZONE_PARALLEL), so A plays exactly like `enhanced_v3`. The
+informative cell is `arena20:generated:par`, where the parallel planner spends 90% of the budget
+for 397 customers: supply adds +12.3% ± 3.7 there (6/0), the case priority 1 is about.
+
+**Scenarios** (hidden settings; the module alone against `enhanced_v3`, 3 games each, seed
+`supply-confirm3`):
+
+```
+A = {"kind": "spicebot", "strategy": "enhanced_v3"}
+B = {"kind": "spicebot", "strategy": "apex_predator", "modules": ["supply"]}
+seed supply-confirm3 ticks 500 
+cell                           n    rkA   rkB      rank B-A        score B/A  B/A better   win A/B   top3 A/B   cust A/B   paid A/B  stores
+arena20:sunday40:seq@pen50     3   7.33  3.67  -3.67 ± 6.23   +32.5% ± 42.6%    3/0     0%/  0%   33%/ 67%   334/ 334   70%/ 70%  2.00/2.00
+arena20:sunday40:seq@pen0      3   4.33  3.67  -0.67 ± 0.65   +10.3% ±  0.8%    3/0    33%/ 33%   33%/ 33%   415/ 415   77%/ 77%  2.00/2.00
+arena20:sunday40:seq@dur05     3   2.67  2.33  -0.33 ± 0.65    +4.3% ±  6.7%    2/1    33%/ 33%   67%/ 67%   333/ 333   80%/ 80%  2.00/2.00
+arena20:sunday40:seq@dur25     3  11.33  4.67  -6.67 ± 3.97   +45.9% ± 34.0%    3/0     0%/  0%    0%/ 67%   370/ 370   85%/ 85%  2.00/2.00
+arena20:sunday40:seq@short     3   3.33  2.33  -1.00 ± 1.96    +9.6% ±  3.4%    3/0    33%/ 33%   67%/100%   434/ 434   82%/ 82%  2.00/2.00
+arena20:sunday40:seq@long      3   2.00  1.33  -0.67 ± 0.65    +7.4% ±  9.5%    2/1    33%/ 67%  100%/100%   434/ 434   83%/ 83%  2.00/2.00
+arena20:sunday40:seq@cash50    3   1.67  1.00  -0.67 ± 0.65   +11.5% ±  1.4%    3/0    33%/100%  100%/100%   413/ 413   87%/ 87%  2.00/2.00
+arena20:generated:seq@suppliers4   3   7.33  7.00  -0.33 ± 0.65   +10.2% ±  2.2%    3/0     0%/  0%   67%/ 67%   359/ 359   70%/ 70%  1.67/1.67
+all cells, 24 paired games: rank B-A -1.750 ± 1.187; score B/A-1 +16.47% ± 8.08%  (649 s)
+```
+
+No error and no rejected action in any scenario; every scenario positive on average, 22 of 24
+games better. The two games lost are one at `@dur05` (contracts at most 5% of the game) and one
+at `@long` (1,000 ticks). With 3 games the intervals are wide; `@pen50` and `@dur25` are large
+because `enhanced_v3` collapsed in some of those games (ranks 7.3 and 11.3).
+
+**Same agent object over rounds** (`python -m arena.apex_series --a '{"kind":"spicebot","strategy":"apex_predator"}' --b <same> --keep b --cells arena20:sunday40:seq --series 2 --seed supply-confirm-series`):
+a kept object against fresh ones, 2 series of 3 rounds: all 6 games identical. What the module
+learns sits in `SupplyKnowledge` (queue books, hazards per supplier and offer, `full_since`) and is
+reset when a new game starts; it is the part worth carrying to the next round on the same map.
+
+**Decision time of the whole bot** (`python -m arena.apex_timing --spec '{"kind":"spicebot","strategy":"apex_predator"}' --games 2 --seed supply-confirm-timing`):
+tick decisions mean 3.89 ms, p95 7.28, p99 8.12, worst 9.12 ms (arena20:sunday40:seq, 1,080
+decisions); 3.91 / 7.00 / 7.87 / 8.67 ms on arena20:generated:par. Budget: p99 under 40 ms, worst
+under 150 ms.
+
+### What failed or is unsure, risks, when to switch off
+
+* Failed: the first cut of `supply_saving_offer` with the queue hazard pooled over offers lost
+  3.0-3.5% on the contested fields (`pricewar19`, `openai2`, 0 of 8 games better) against the
+  module as at the pause; fixed by learning the hazard per offer level. The +1/-1 premium rule of
+  the first round stays in the code behind `supply_saving_offer = false`.
+* `supply_share_factor` was not varied (1.0 = the base); `supply_growth_irr` (the port of
+  `enhanced_v4`'s length rule) is off and was never played in the simulator; copies of the bot in
+  one game (`apexcopies5`) were not run in this round: by construction the offer never exceeds
+  `f - supply_value_margin` and nothing is ordered where no offer saves, so copies cannot bid each
+  other above the value, but that is not measured.
+* The cash curve has 4 games a cell (12 pooled): the end-of-game slopes are wide; the tick-200
+  slopes and the wide segments are the reliable part. Levels under 5,000 were not measured. It is
+  measured with the simulator's opponents and with `enhanced_v3`'s pricing; the real leaders sell
+  higher while goods are scarce, which would make a credit of early cash worth more, not less.
+* What depends on the simulator: the queue odds the module learns are learned in each game from
+  its own requests, so they hold for any field; the priors (50% miss at list price at a contested
+  tier, 0.4 decay per credit, hazard 0.5) come from the five real matches. The simulated rivals
+  cancel a queued request after two ticks; the real ones wait and roll in place, which makes the
+  real queue move more (hazard 25-60% at list price): the hazard rule then waits longer, as it should.
+* Pieces raise the number of contracts (live cap 120 of the server's 256, and no pieces once a
+  third of the 5,000-contract allowance is used). Switch `supply_split_orders` off if a server
+  enforces a lower contract limit.
+* `supply_fair_split` holds cash back from the first store when capital binds. If one store's
+  demand estimate is badly wrong its share is mis-spent for a few ticks; with plenty of cash it
+  changes nothing (unit-tested: identical orders).
+* Every behaviour falls back to the `enhanced_v3` decision on any exception (`_supply_errors`; 0 in
+  the 336 games of the cash curves, with no rejected action and no agent error).
+
+### In progress / next (06:30)
+
+Nothing of mine is running. Unit suite on the merged tree (`d8372c0`): about 1,880 passed, 3
+xfail, 4 failed, none of them in this module's files: `test_opponents_opus.py::...[11-blind-parallel]`
+(known); `test_apex_parallel.py::test_a_new_first_lot_is_a_new_auction_even_if_nothing_closed_before`
+and `::test_it_bids_once_per_lot_at_the_final_call_and_within_its_means` (auction phase, where this
+module does nothing; they fail before this round's second merge too); and
+`test_apex_pricing.py::test_with_the_plan_off_every_decision_is_the_one_of_enhanced_v3`, which
+compares `apex_predator` with every other module's defaults on against `enhanced_v3` (the supply
+defaults change the decisions; brief 2b asks such tests to switch the other modules off, e.g.
+`switched_off()`). `tests/unit/test_apex_supply.py`, `test_apex_predator.py` and
+`test_hardcoding_audit.py` pass. `ruff check src arena`: the 6 old findings in `arena/campaign.py`,
+`arena/live.py`, `arena/server.py`, `sim/opponents/challengers.py` (not mine); none in my files.
+
+Next, in order of worth:
+1. More games on the cash curve (8 a cell) and a level under 5,000 (2,500), so the auction can see
+   where the shop starts to fail.
+2. Measure `supply_growth_irr` (the port of `enhanced_v4`'s length rule; it is ahead by about 4% at
+   tick 30 in the one-store model).
+3. `supply_share_factor` 1 / 2 / 4 with pieces and waiting (the leaders hold 85-100% of their units
+   at the cheapest tier; we hold 73-78%).
+4. Copies of the bot in one game (`apexcopies5`), to measure that copies do not bid each other up.
+5. Carrying `SupplyKnowledge` to the next round on the same map (kept apart for that; not built).
+
+### P. Cash curve per cell, and the trace behind `supply_fair_split`
+
+Per-cell output of `cashcurve.py` (module as at the pause, `enhanced_v3`; seed
+`supply-confirm-cash1`, games 0-3; columns: score, paired ratio to the natural cash, score gained
+per tick in ticks 1-30 / 31-60 / 61-100, lowest cash, ticks ending under 500, net cost per
+delivered unit):
+
+```
+
+arena20:sunday40:seq  v3  games 4  natural cash after the auction 27,082 (min 13,316, max 40,190)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  1,724,589                      1,744   2,335   2,930    7,016       0.0    0/4       21.42
+     5,000  1,603,749    -7.2% ±  6.3        938   1,978   2,315    1,523       0.0    0/4       21.61
+     8,000  1,608,474    -7.2% ±  3.1      1,118   2,053   2,410    2,418       0.0    0/4       21.69
+    15,000  1,683,796    -2.5% ±  0.9      1,563   2,501   2,671    4,844       0.0    0/4       21.55
+    25,000  1,746,795    +1.0% ±  6.9      1,698   2,460   2,913    7,404       0.0    0/4       21.34
+    40,000  1,769,709    +2.3% ±  2.6      1,968   2,547   2,971    9,450       0.0    0/4       21.15
+    60,000  1,783,446    +3.2% ±  2.1      1,831   2,680   3,034   12,534       0.0    0/4       21.21
+  worth of a credit (final score per credit of starting cash): 5k-8k  1.57 ± 30.42; 8k-15k 10.76 ± 4.90; 15k-25k  6.30 ± 12.96; 25k-40k  1.53 ± 8.93; 40k-60k  0.69 ± 2.04
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  4.81 ± 6.93; 8k-15k  6.32 ± 2.05; 15k-25k  2.25 ± 1.46; 25k-40k  1.87 ± 1.12; 40k-60k  1.12 ± 0.36
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k  7.36 ± 11.99; 8k-15k  9.52 ± 4.29; 15k-25k  2.17 ± 4.84; 25k-40k  2.36 ± 4.18; 40k-60k  0.88 ± 1.12
+
+arena20:sunday40:seq  supply  games 4  natural cash after the auction 27,082 (min 13,316, max 40,190)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  1,784,255                      2,102   2,805   3,049    4,152       0.0    0/4       20.12
+     5,000  1,741,553    -2.8% ±  2.7      1,693   2,548   3,139    1,580       0.0    0/4       20.11
+     8,000  1,803,790    +0.6% ±  3.9      2,062   2,705   3,116    2,471       0.0    0/4       20.18
+    15,000  1,808,434    +1.1% ±  3.3      2,323   2,749   3,217    4,190       0.0    0/4       20.30
+    25,000  1,908,149    +6.5% ±  7.0      2,213   2,902   3,278    4,503       0.0    0/4       20.08
+    40,000  1,795,768    +0.1% ±  5.3      1,905   2,704   3,165    4,152       0.0    0/4       20.13
+    60,000  1,831,708    +2.9% ±  4.1      1,742   2,721   3,172    4,900       0.0    0/4       20.01
+  worth of a credit (final score per credit of starting cash): 5k-8k 20.75 ± 18.42; 8k-15k  0.66 ± 3.70; 15k-25k  9.97 ± 7.69; 25k-40k -7.49 ± 7.14; 40k-60k  1.80 ± 3.05
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  5.95 ± 4.54; 8k-15k  2.89 ± 0.72; 15k-25k  1.37 ± 1.60; 25k-40k -0.31 ± 1.09; 40k-60k  0.80 ± 1.57
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k 12.53 ± 9.76; 8k-15k  2.58 ± 1.35; 15k-25k  2.72 ± 2.92; 25k-40k -2.23 ± 3.74; 40k-60k  0.99 ± 2.11
+  supply against v3, same cash: natural +3.6% ± 1.9; 5k +8.9% ± 9.3; 8k +12.3% ± 1.6; 15k +7.4% ± 1.5; 25k +9.3% ± 6.7; 40k +1.4% ± 4.3; 60k +3.4% ± 4.1
+
+strong19:generated:seq  v3  games 4  natural cash after the auction 24,064 (min 15,000, max 33,001)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  2,513,888                      3,016   4,066   4,844    8,019       0.0    0/4       21.28
+     5,000  2,332,497    -7.3% ±  0.8      1,935   3,791   4,017    1,526       0.0    0/4       21.76
+     8,000  2,377,483    -5.5% ±  2.4      2,157   3,570   4,194    2,431       0.0    0/4       21.69
+    15,000  2,446,531    -2.7% ±  2.7      2,588   3,951   4,479    5,148       0.0    0/4       21.61
+    25,000  2,512,635    -0.1% ±  0.9      3,137   3,955   4,781    8,038       0.0    0/4       21.35
+    40,000  2,513,185    -0.1% ±  2.9      3,390   3,950   4,772   12,984       0.0    0/4       21.52
+    60,000  2,563,567    +2.0% ±  1.4      3,456   4,294   4,632   15,610       0.0    0/4       21.15
+  worth of a credit (final score per credit of starting cash): 5k-8k 15.00 ± 21.37; 8k-15k  9.86 ± 3.70; 15k-25k  6.61 ± 5.46; 25k-40k  0.04 ± 3.95; 40k-60k  2.52 ± 2.96
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  3.38 ± 8.23; 8k-15k  6.10 ± 2.01; 15k-25k  3.87 ± 1.88; 25k-40k  1.47 ± 1.23; 40k-60k  1.33 ± 0.63
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k  5.11 ± 4.32; 8k-15k  7.73 ± 1.55; 15k-25k  4.51 ± 1.14; 25k-40k  1.59 ± 0.97; 40k-60k  1.16 ± 1.28
+
+strong19:generated:seq  supply  games 4  natural cash after the auction 24,064 (min 15,000, max 33,001)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  2,691,299                      3,406   4,473   5,044    4,702       0.0    0/4       19.90
+     5,000  2,568,141    -4.6% ±  2.5      2,255   3,982   4,451    1,030       0.2    1/4       19.93
+     8,000  2,578,728    -4.3% ±  2.1      2,566   3,890   4,731    1,584       0.0    0/4       19.95
+    15,000  2,653,242    -1.5% ±  1.5      3,223   4,261   4,848    3,254       0.0    0/4       19.91
+    25,000  2,691,969    -0.0% ±  1.1      3,481   4,274   4,840    4,877       0.0    0/4       20.02
+    40,000  2,714,145    +0.7% ±  2.1      3,260   4,480   5,021    4,185       0.0    0/4       19.86
+    60,000  2,743,640    +1.9% ±  1.0      3,069   4,687   4,864    4,166       0.0    0/4       19.79
+  worth of a credit (final score per credit of starting cash): 5k-8k  3.53 ± 14.70; 8k-15k 10.64 ± 3.54; 15k-25k  3.87 ± 4.83; 25k-40k  1.48 ± 2.48; 40k-60k  1.47 ± 2.06
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  6.92 ± 7.69; 8k-15k  6.08 ± 4.19; 15k-25k  1.78 ± 2.71; 25k-40k  1.45 ± 0.70; 40k-60k  0.71 ± 0.56
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k  4.16 ± 7.09; 8k-15k  9.43 ± 2.40; 15k-25k  1.28 ± 4.11; 25k-40k  2.34 ± 1.25; 40k-60k  0.71 ± 0.84
+  supply against v3, same cash: natural +7.1% ± 1.8; 5k +10.2% ± 2.2; 8k +8.5% ± 2.8; 15k +8.5% ± 2.1; 25k +7.2% ± 0.9; 40k +8.0% ± 1.2; 60k +7.0% ± 0.6
+
+openai2:sunday40:seq  v3  games 4  natural cash after the auction 16,480 (min 6,000, max 27,248)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  2,197,970                      1,597   2,554   3,528    5,573       0.0    0/4       21.53
+     5,000  2,103,975    -4.4% ±  4.9      1,202   2,450   3,161    1,523       0.0    0/4       21.66
+     8,000  2,055,875    -6.6% ±  4.8      1,284   2,478   3,224    2,414       0.0    0/4       21.62
+    15,000  2,154,773    -2.0% ±  5.7      1,607   2,859   3,565    4,806       0.0    0/4       21.70
+    25,000  2,245,146    +2.0% ±  2.4      2,009   3,084   3,497    7,744       0.0    0/4       21.51
+    40,000  2,274,162    +3.3% ±  3.3      2,316   2,722   3,928   10,740       0.0    0/4       21.38
+    60,000  2,286,834    +4.2% ±  4.6      2,123   3,004   3,762   12,124       0.0    0/4       21.29
+  worth of a credit (final score per credit of starting cash): 5k-8k -16.03 ± 16.81; 8k-15k 14.13 ± 7.48; 15k-25k  9.04 ± 9.14; 25k-40k  1.93 ± 4.25; 40k-60k  0.63 ± 7.41
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  2.93 ± 5.04; 8k-15k  5.97 ± 2.38; 15k-25k  2.61 ± 1.68; 25k-40k  2.04 ± 0.66; 40k-60k  0.80 ± 0.34
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k  3.57 ± 15.11; 8k-15k  9.63 ± 3.47; 15k-25k  4.40 ± 1.90; 25k-40k  1.18 ± 0.84; 40k-60k  0.97 ± 1.86
+
+openai2:sunday40:seq  supply  games 4  natural cash after the auction 16,480 (min 6,000, max 27,248)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  2,282,522                      2,089   3,091   3,356    3,774       0.0    0/4       20.45
+     5,000  2,282,423    +0.1% ±  3.6      1,695   2,655   3,821    1,540       0.0    0/4       20.15
+     8,000  2,312,714    +1.5% ±  5.6      1,906   2,766   3,711    2,538       0.0    0/4       20.28
+    15,000  2,239,212    -1.8% ±  6.7      2,219   2,876   3,801    4,512       0.0    0/4       20.49
+    25,000  2,314,442    +1.5% ±  2.9      2,043   2,883   3,975    4,618       0.0    0/4       20.23
+    40,000  2,324,051    +1.8% ±  2.8      2,094   3,382   3,892    4,172       0.0    0/4       20.31
+    60,000  2,313,862    +1.6% ±  4.8      1,746   3,030   3,995    4,421       0.0    0/4       20.16
+  worth of a credit (final score per credit of starting cash): 5k-8k 10.10 ± 14.53; 8k-15k -10.50 ± 5.69; 15k-25k  7.52 ± 8.77; 25k-40k  0.64 ± 3.98; 40k-60k -0.51 ± 4.31
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  2.76 ± 8.38; 8k-15k  3.32 ± 3.50; 15k-25k  1.19 ± 0.61; 25k-40k  1.88 ± 0.89; 40k-60k  0.15 ± 0.69
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k  6.65 ± 10.92; 8k-15k  1.67 ± 2.34; 15k-25k  1.53 ± 1.69; 25k-40k  1.56 ± 1.77; 40k-60k  0.73 ± 0.99
+  supply against v3, same cash: natural +3.7% ± 4.6; 5k +8.6% ± 2.8; 8k +12.7% ± 3.1; 15k +3.9% ± 0.9; 25k +3.1% ± 1.7; 40k +2.1% ± 4.4; 60k +1.0% ± 3.0
+```
+
+The module with this round's defaults (`CASH_TAG=n2`, same seed and games):
+
+```
+
+arena20:sunday40:seq  supply  games 4  natural cash after the auction 27,082 (min 13,316, max 40,190)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  1,876,398                      2,366   2,813   3,049    3,572       0.0    0/4       19.75
+     5,000  1,835,244    -1.8% ±  2.7      2,326   2,850   3,084    1,600       0.0    0/4       19.64
+     8,000  1,877,008    +0.1% ±  2.5      2,434   2,870   3,148    2,495       0.0    0/4       19.79
+    15,000  1,865,692    -0.2% ±  2.3      2,479   2,807   3,344    4,186       0.0    0/4       19.67
+    25,000  1,911,198    +2.2% ±  6.1      2,483   2,914   3,267    3,921       0.0    0/4       19.57
+    40,000  1,905,672    +1.4% ±  3.1      2,257   2,991   3,255    3,591       0.0    0/4       19.68
+    60,000  1,940,962    +4.1% ±  4.4      2,140   2,929   3,268    5,119       0.0    0/4       19.70
+  worth of a credit (final score per credit of starting cash): 5k-8k 13.92 ± 21.59; 8k-15k -1.62 ± 9.30; 15k-25k  4.55 ± 13.85; 25k-40k -0.37 ± 10.43; 40k-60k  1.76 ± 3.57
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  3.13 ± 3.97; 8k-15k  2.04 ± 0.61; 15k-25k  1.03 ± 1.12; 25k-40k  0.67 ± 1.33; 40k-60k  0.76 ± 1.38
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k  9.57 ± 3.01; 8k-15k  0.30 ± 1.62; 15k-25k  2.53 ± 4.88; 25k-40k  0.40 ± 3.29; 40k-60k  1.16 ± 1.45
+
+strong19:generated:seq  supply  games 4  natural cash after the auction 24,064 (min 15,000, max 33,001)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  2,768,542                      3,806   4,595   5,151    5,541       0.0    0/4       19.75
+     5,000  2,677,165    -3.4% ±  1.2      3,289   4,463   4,850    1,541       0.0    0/4       19.78
+     8,000  2,684,795    -3.1% ±  1.6      3,521   4,437   5,000    2,495       0.0    0/4       19.87
+    15,000  2,741,847    -0.9% ±  0.9      3,779   4,473   5,023    4,694       0.0    0/4       19.80
+    25,000  2,767,055    -0.1% ±  0.8      3,833   4,872   4,874    6,491       0.0    0/4       19.80
+    40,000  2,762,535    -0.3% ±  1.3      3,781   4,965   4,931    6,384       0.0    0/4       19.76
+    60,000  2,698,921    -2.4% ±  3.3      3,517   4,706   4,878    4,964       0.0    0/4       20.17
+  worth of a credit (final score per credit of starting cash): 5k-8k  2.54 ± 6.81; 8k-15k  8.15 ± 6.92; 15k-25k  2.52 ± 2.43; 25k-40k -0.30 ± 0.98; 40k-60k -3.18 ± 4.19
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  5.05 ± 4.49; 8k-15k  2.40 ± 1.86; 15k-25k  1.76 ± 1.59; 25k-40k  1.24 ± 1.35; 40k-60k  0.11 ± 1.56
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k  0.87 ± 11.65; 8k-15k  4.42 ± 3.76; 15k-25k  2.13 ± 1.68; 25k-40k  1.05 ± 1.16; 40k-60k -0.89 ± 2.02
+
+openai2:sunday40:seq  supply  games 4  natural cash after the auction 16,480 (min 6,000, max 27,248)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  2,314,959                      2,670   3,013   3,385    3,910       0.0    0/4       20.31
+     5,000  2,303,575    -0.4% ±  3.5      2,318   2,850   3,064    1,541       0.0    0/4       20.31
+     8,000  2,333,374    +1.1% ±  6.2      2,673   2,833   3,332    2,500       0.0    0/4       20.28
+    15,000  2,379,746    +3.1% ±  6.7      2,884   3,200   3,414    4,590       0.0    0/4       20.31
+    25,000  2,380,357    +3.2% ±  5.6      2,775   2,878   3,540    4,859       0.0    0/4       20.10
+    40,000  2,374,449    +2.6% ±  3.6      2,675   3,031   3,621    4,636       0.0    0/4       20.16
+    60,000  2,384,404    +3.0% ±  3.9      2,486   3,087   3,324    5,364       0.0    0/4       20.01
+  worth of a credit (final score per credit of starting cash): 5k-8k  9.93 ± 25.35; 8k-15k  6.62 ± 6.66; 15k-25k  0.06 ± 4.63; 25k-40k -0.39 ± 6.55; 40k-60k  0.50 ± 1.92
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  7.94 ± 11.47; 8k-15k  3.96 ± 4.45; 15k-25k  0.21 ± 2.05; 25k-40k  1.32 ± 0.68; 40k-60k  0.21 ± 1.36
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k  9.46 ± 17.82; 8k-15k  5.79 ± 6.71; 15k-25k  1.26 ± 1.10; 25k-40k  0.26 ± 1.78; 40k-60k  0.32 ± 1.10
+```
+
+Trace (`experiments/apex_supply/trace.py`, arena20:sunday40:seq, seed supply-dev9, game 0, two
+stores, 25 large and 37 small): with 5,000 the module signed 36 units x 19 x 5 at tick 0 for store
+25 and sold them at 56-60; store 37 got nothing until after tick 30 (closed price 124) while store
+25's price fell to 31 by tick 20. `enhanced_v3` at 5,000 did the same on 3-tick contracts and
+opened store 37 at tick 19. At the natural 20,176 the module supplied store 37 from tick 3 but with
+8-36 units, priced 47-60, while store 25 sold 200-236 at 30-34: the base hands the round's budget
+to the stores in turn. Hence `supply_fair_split`.
+
+## Record at the pause of the first round (6 December 2026, 04:40)
 
 Paused on the coordinator's instruction. No process of mine is running. Everything needed to go on
 is in this file and on branch `apex-supply` (worktree `/home/razvan/SpiceRush-wt/apex-supply`):

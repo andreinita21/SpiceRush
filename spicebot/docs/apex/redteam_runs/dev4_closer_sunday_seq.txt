@@ -1,0 +1,18 @@
+sunday40, seq, 300 tick-uri, sămânța redteam-dev4, 20 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+arena20                  n= 20 DNQ   0 ( 0.0% [0.0, 16.1])  one store   4 (20.0% [8.1, 41.6])  customers   338 ±  46  paid  69219
+    one-store games: 6.0 stores closed unbid while the focus held one (potential 116 customers each); focus bids lost with one store 6.0
+hostile_closer19         n= 20 DNQ   0 ( 0.0% [0.0, 16.1])  one store   7 (35.0% [18.1, 56.7])  customers   313 ±  58  paid  65181  paired customers -24 ± 49, stores fewer/more 3/0
+    one-store games: 5.6 stores closed unbid while the focus held one (potential 116 customers each); focus bids lost with one store 6.6
+    hostile_closer         stores 1.45 customers   295 paid  72001 cash  27999 topped 4.7
+hostile_closer2_19       n= 20 DNQ   0 ( 0.0% [0.0, 16.1])  one store   7 (35.0% [18.1, 56.7])  customers   296 ±  55  paid  65315  paired customers -42 ± 56, stores fewer/more 3/0
+    one-store games: 6.3 stores closed unbid while the focus held one (potential 117 customers each); focus bids lost with one store 5.4
+    hostile_closer #1      stores 1.35 customers   302 paid  79765 cash  20235 topped 4.2
+    hostile_closer #2      stores 1.05 customers   252 paid  68126 cash  31874 topped 0.8
+hostile_closer3_19       n= 20 DNQ   0 ( 0.0% [0.0, 16.1])  one store   9 (45.0% [25.8, 65.8])  customers   276 ±  56  paid  60390  paired customers -62 ± 53, stores fewer/more 5/0
+    one-store games: 6.9 stores closed unbid while the focus held one (potential 115 customers each); focus bids lost with one store 5.4
+    hostile_closer #1      stores 1.25 customers   312 paid  71923 cash  28077 topped 4.2
+    hostile_closer #2      stores 1.05 customers   231 paid  62381 cash  37619 topped 0.9
+    hostile_closer #3      stores 1.15 customers   256 paid  76902 cash  23098 topped 0.6
+(500 s)
+detalii: var/arena/redteam/dev4_closer_sunday_seq.json

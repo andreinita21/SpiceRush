@@ -1,0 +1,21 @@
+== dev6_base_fields_sunday_seq_v3 06:13:04
+sunday40, seq, 500 tick-uri, sămânța redteam-dev6, 20 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+openai2                  n= 20 DNQ   0 ( 0.0% [0.0, 16.1])  one store   0 ( 0.0% [0.0, 16.1])  customers   414 ±  23  paid  81675
+    bids refused by the auction (same-slice races included): Focus 2.35/auction
+strong19                 n= 20 DNQ   0 ( 0.0% [0.0, 16.1])  one store   0 ( 0.0% [0.0, 16.1])  customers   547 ±  16  paid  83085  paired customers +133 ± 30, stores fewer/more 0/0
+    bids refused by the auction (same-slice races included): Focus 1.35/auction
+(13 s)
+== dev6_base_arena_generated_seq_v3 06:13:17
+generated, seq, 500 tick-uri, sămânța redteam-dev6, 20 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+arena20                  n= 20 DNQ   0 ( 0.0% [0.0, 16.1])  one store   0 ( 0.0% [0.0, 16.1])  customers   398 ±  26  paid  78686
+    bids refused by the auction (same-slice races included): Focus 6.40/auction
+(157 s)
+== dev6_base_real20_sunday_seq_v3 06:15:54
+sunday40, seq, 500 tick-uri, sămânța redteam-dev6, 12 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+real20                   n= 12 DNQ   0 ( 0.0% [0.0, 24.3])  one store   0 ( 0.0% [0.0, 24.3])  customers   448 ±  34  paid  75845
+    bids refused by the auction (same-slice races included): Focus 2.83/auction
+(2 s)
+== done 06:15:56

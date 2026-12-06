@@ -36,7 +36,9 @@ from spicebot.sim.auction import SEQUENTIAL, ZONE_PARALLEL
 from spicebot.sim.game import GameConfig, run_game
 
 AUCTIONS = {"seq": SEQUENTIAL, "par": ZONE_PARALLEL}
-CHECKPOINTS = (10, 30, 60, 100, 200, 300, 400)
+CHECKPOINTS = (5, 10, 20, 30, 45, 60, 100, 150, 200, 300, 400)
+#: Cash under this after a tick counts as a dry tick (less than one tick of a small order).
+DRY = 500
 PERIODS = ((0, 10), (11, 30), (31, 60), (61, 150), (151, 300), (301, 100_000))
 
 
@@ -58,6 +60,8 @@ class RecordingWorld(World):
         self.willing: dict[str, int] = defaultdict(int)
         self.short_ticks: dict[str, int] = defaultdict(int)
         self.revenue_log: dict[str, int] = defaultdict(int)
+        self.min_cash: dict[str, tuple[int, int]] = {}  # team -> (lowest cash after a tick, that tick)
+        self.dry_ticks: dict[str, int] = defaultdict(int)  # team -> ticks ended with less than DRY cash
         RecordingWorld.current = self
 
     def submit_contract(self, team: str, supplier_id: int, store_id: int, qty: int, price: int, duration: int):  # type: ignore[no-untyped-def]
@@ -92,6 +96,10 @@ class RecordingWorld(World):
             self.willing[owner] += st.willing
             self.revenue_log[owner] += st.revenue
             self.short_ticks[owner] += st.willing > 0 and st.sold < target * st.willing
+        for t, cash in self.balance.items():
+            if t not in self.min_cash or cash < self.min_cash[t][0]:
+                self.min_cash[t] = (cash, self.tick)
+            self.dry_ticks[t] += cash < DRY
         if self.tick in CHECKPOINTS or self.finished:
             self.cash_log[self.tick] = {t: (self.balance[t], self.score(t)) for t in self.balance}
         return report
@@ -193,6 +201,9 @@ def _team_sheet(world: RecordingWorld, team: str) -> dict[str, Any]:
             }
             for (lo, hi), v in sorted(durations.items())
         },
+        "min_cash": world.min_cash.get(team, (0, 0))[0],
+        "min_cash_tick": world.min_cash.get(team, (0, 0))[1],
+        "dry_ticks": world.dry_ticks[team],
         "cash": {str(t): row[team][0] for t, row in sorted(world.cash_log.items())},
         "score": {str(t): row[team][1] for t, row in sorted(world.cash_log.items())},
     }
@@ -229,7 +240,24 @@ def play(job: dict[str, Any]) -> dict[str, Any]:
     for idx in order:
         seat = seats[idx]
         agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
-    result = run_game(game_map, agents, config, random.Random(f"{seed}/game"))
+    focus_team = next(seat["team"] for seat in seats if seat["entry"] == FOCUS)
+    natural: dict[str, int] = {}
+    original = sim_game.run_auction
+    cash_after = job.get("cash_after")
+
+    def auction_then_cash(world, agents, *a, **kw):  # type: ignore[no-untyped-def]
+        out = original(world, agents, *a, **kw)
+        natural["cash"] = world.balance[focus_team]
+        if cash_after is not None:
+            # Same stores, another purse: the focus team starts the shop with ``cash_after``.
+            world.balance[focus_team] = int(cash_after)
+        return out
+
+    sim_game.run_auction = auction_then_cash
+    try:
+        result = run_game(game_map, agents, config, random.Random(f"{seed}/game"))
+    finally:
+        sim_game.run_auction = original
     world = RecordingWorld.current
     assert world is not None
     teams = [t.team for t in result.ranking()] if job.get("all_teams") else [FOCUS]
@@ -264,6 +292,7 @@ def play(job: dict[str, Any]) -> dict[str, Any]:
         if 0 < t <= len(world.used_log)
     }
     return {"index": job["index"], "seed": seed, "sheets": sheets, "cheap_usage": usage,
+            "natural_cash": natural.get("cash"), "cash_after": cash_after,
             "suppliers": sorted((s.price, s.capacity) for s in world.suppliers.values())}
 
 
@@ -309,6 +338,7 @@ def render(label: str, sheets: list[dict[str, Any]]) -> str:
         f"{100 * _mean([v['delivered'] for v in vs]):.0f}%"
         for k, vs in sorted(periods.items(), key=lambda x: int(x[0].split('-')[0]))))
     ticks = sorted({int(t) for s in sheets for t in s["cash"]})
+    lines.append(f"  lowest cash {m('min_cash'):,.0f} (tick {m('min_cash_tick'):.0f}), ticks under {DRY} cash {m('dry_ticks'):.0f}")
     lines.append("  cash:  " + "  ".join(f"t{t} {_mean([s['cash'][str(t)] for s in sheets if str(t) in s['cash']]):,.0f}" for t in ticks))
     lines.append("  score: " + "  ".join(f"t{t} {_mean([s['score'][str(t)] for s in sheets if str(t) in s['score']]):,.0f}" for t in ticks))
     lines.append(f"  rejected actions {sum(s['rejected'] for s in sheets)}, errors {sum(s['errors'] for s in sheets)}, "
@@ -321,7 +351,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Supply mechanism of one spec in the focus seat of simulated games")
     ap.add_argument("--spec", action="append", required=True, help="focus spec (JSON); repeat to compare on the same games")
     ap.add_argument("--field", default="pricewar19", choices=sorted(FIELDS))
-    ap.add_argument("--map", default="sunday40", choices=("generated", "default", "sunday40"))
+    ap.add_argument("--map", default="sunday40", help="generated, default, sunday40, practice13, practice17")
     ap.add_argument("--auction", default="seq", choices=sorted(AUCTIONS))
     ap.add_argument("--ticks", type=int, default=500)
     ap.add_argument("--games", type=int, default=8)
@@ -331,6 +361,7 @@ def main() -> int:
     ap.add_argument("--param", action="append", default=[], help="another game parameter, key=value (JSON)")
     ap.add_argument("--ledger", action="store_true", help="keep every contract of the listed teams in the --out file")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--cash-after", type=int, default=None, help="the focus team's cash once the auction is over (same stores)")
     args = ap.parse_args()
     extra = {k: json.loads(v) for k, v in (item.split("=", 1) for item in args.param)}
     params = merged_params({"map": args.map, "playingTicks": args.ticks, "auctionStrategy": AUCTIONS[args.auction],
@@ -344,7 +375,8 @@ def main() -> int:
             if s["entry"] == FOCUS:
                 s["spec"] = spec
         jobs = [{"index": i, "seed": f"{args.seed}/{cell}/{args.ticks}/g{i}", "seats": seats, "params": params,
-                 "all_teams": args.all_teams, "ledger": args.ledger} for i in range(args.games)]
+                 "all_teams": args.all_teams, "ledger": args.ledger, "cash_after": args.cash_after}
+                for i in range(args.games)]
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
             games = list(pool.map(play, jobs))
         report["specs"][raw] = games
