@@ -301,13 +301,40 @@ stale contracts mirror). In the steady state nothing changes: the next decision 
 next contracts event. Test: tick 0's order in flight during tick 1's decision is sent once; the next one
 goes out at tick 2.
 
-### 3.4 Restart in the middle of a game (live: PENDING)
+### 3.4 Restart in the middle of a game (live: R2)
 
 What the runtime does (code): a process that starts after the lobby (`_saw_pre_playing` false) does not
 act at tick 0, reads the world, its stores and their prices over REST, gets contracts with the stream's
 snapshot, and withholds orders and cancellations until a contracts event has arrived. The strategy object
-is new: whatever it learned during the game (estimates, its own price and supply history) starts again
-from the observation.
+is new: whatever it learned during the game starts again from the observation.
+
+Live, `postmortem-R2-apex-restart100` (integrated `apex_predator`, practice map SEQUENTIAL, 500 ms ticks,
+the process killed with SIGKILL at tick 100 and started again 3 s later): every counter zero (no
+rejected action, no exception, no fallback, no 429), back at tick 109 (9 ticks of 500 ms missed: 3 s down,
+1.5 s to start and read the world). The harness's measure, compared with the same measure at the same
+ticks in R1's two uninterrupted games:
+
+| game | contracted units after / before | profit per tick, ticks 60-100 then 119-159 | ratio |
+|---|---|---|---|
+| R2, restarted at 100 | 120 / 101 = 1.19 (not ordered twice) | 1,072 then 1,410 | 1.32 |
+| R1 game 1, uninterrupted | 238 / 238 = 1.00 | 3,258 then 3,221 | 0.99 |
+| R1 game 2, uninterrupted | 366 / 369 = 0.99 | 3,342 then 3,593 | 1.08 |
+
+What the new process did in its first ticks (its journal and the server's log): at tick 109 it cancelled 5 of
+its 9 live contracts and set its price to 40 (32 before the kill); at tick 110 it set 33 and ordered 37 units
+a tick for 50 ticks (35,150), 8 more at tick 111; prices 32-35 afterwards, as before the kill. Two of the
+cancellations (contracts 1041 and 1042, signed at tick 60 for 50 ticks) are the normal roll one tick before
+the end. The other three (1417, 1486, 1489, signed at ticks 91 and 96, 22 units a tick) were 13 to 18 ticks
+old: the new object re-planned the supply it found, at a cost of 20% of what was left of them (about 3,000
+to 4,300 depending on whether they were queued or active; the server's log does not say). The price of 40
+cost one tick of sales (74 sold instead of 101). The shelf never ran short (stock 346, 273, 221 at ticks
+109, 112, 150). Verdict: it continues sensibly; the restart costs about 9 ticks of decisions (prices and
+contracts persist meanwhile) and a few thousand credits of re-planning.
+
+This game is a poor reference for anything else: the bot won one store only (rank 16, 716,777), unrelated to
+the restart at tick 100. In a field that bids at the final call, 5 of its 8 final bids met `BID_TOO_LOW` (a
+rival's higher bid landed first; the bot saw a high bid of 0 each time) and two more were outbid; it won
+round 12 (22,894). For the auction module, not the runtime.
 
 ### 3.5 Same object for a second game (live: R1)
 
@@ -317,7 +344,30 @@ write); no counter worse in game 2 than in game 1. Game 2's first contracts were
 1's were 6, with similar cash after the auction (10,792 and 12,906 at tick 1) and other stores; whether
 that comes from the agent object kept from game 1 is being checked in the simulator (`apex_series`).
 
-### 3.6 Decision time (PENDING)
+### 3.6 Decision time
+
+The live budget is `playing.decision_fraction` 0.6 of the tick interval for all the actions of a tick,
+HTTP included: 1,200 ms at the real 2,000 ms tick (also the Java server's own default), 300 ms at the
+arena's local default of 500 ms.
+
+Simulator (`arena.apex_timing`, 3 games per cell, seed `postmortem-timing`, this machine under a load of
+about 12 from other agents; `postmortem_wip/out/timing_*.txt`), integrated `apex_predator` (d076ea8, all
+modules at their defaults), ms:
+
+| cell | tick decisions | mean | p95 | p99 | max | auction decisions max |
+|---|---|---|---|---|---|---|
+| arena20, practice map, SEQUENTIAL | 1,620 | 6.57 | 9.15 | 12.64 | 20.95 | 4.67 |
+| arena20, generated map, ZONE_PARALLEL | 1,552 | 6.57 | 9.26 | 10.45 | 20.95 | 4.58 |
+| arena20, Default map, SEQUENTIAL | 1,572 | 6.05 | 9.31 | 16.38 | 22.97 | 0.73 |
+
+Live (`apex_live`, the bot's own counters and journal): longest decision 33.6 ms (R1, two games) and 21.8 ms
+(R2); time from a tick's event to the server's answer to the last action, 99th percentile: 190 ms (R1
+game 1, the slow start of 3.3), 107 ms (R1 game 2), 117 ms (R2).
+
+Left of the budget at the 99th percentile of the answer time: at 500 ms ticks 300 - 107 to 190 = 110 to
+193 ms; at 2,000 ms ticks 1,200 - 190 = about 1,000 ms, of which the strategy uses at most 34 ms. The
+answer time is dominated by HTTP, not by the decision. `enhanced_v3` and `enhanced_v4` for comparison:
+PENDING.
 
 ## 4. Live validation: the reference set with `enhanced_v3` (PENDING)
 
