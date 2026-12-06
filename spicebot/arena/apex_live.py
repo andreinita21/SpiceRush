@@ -580,6 +580,15 @@ def team_path(rep: xray.Replay, events: list[xray.LogEvent], team: str) -> dict[
     }
 
 
+def _ratio(path: dict[str, Any], key: str, a: int, b: int, c: int, d: int, ticks: int) -> float | None:
+    """Mean of ``path[key]`` over ticks a..b against its mean over c..d (None without data)."""
+    def mean(lo: int, hi: int) -> float | None:
+        vals = path.get(key, [])[max(0, lo):min(ticks, hi) + 1]
+        return sum(vals) / len(vals) if vals else None
+    after, before = mean(a, b), mean(c, d)
+    return round(after / before, 2) if after is not None and before else None
+
+
 def restart_measures(path: dict[str, Any], kill: int, back: int, ticks: int) -> dict[str, Any]:
     """Was the bot sane after the restart: supply not ordered twice, profit per tick as before."""
     def slope(a: int, b: int) -> float | None:
@@ -588,11 +597,15 @@ def restart_measures(path: dict[str, Any], kill: int, back: int, ticks: int) -> 
 
     before_qty = path["live_qty"][max(0, kill - 1)]
     after = [path["live_qty"][k] for k in range(min(ticks, back + 3), min(ticks, back + 30) + 1)]
+    # The median, not the maximum: contracts just ordered count while they wait in the queue, so
+    # one tick of re-ordering made a peak of 1.44x in V3C2 with deliveries equal to sales.
+    typical = statistics.median(after) if after else None
     pre, post = slope(kill - 40, kill), slope(back + 10, back + 50)
     return {
         "killed_tick": kill, "back_tick": back,
         "contracted_units_before": before_qty, "contracted_units_after_max": max(after) if after else None,
-        "supply_ratio_after": round(max(after) / before_qty, 2) if after and before_qty else None,
+        "supply_ratio_after": round(typical / before_qty, 2) if typical is not None and before_qty else None,
+        "delivered_ratio_after": _ratio(path, "delivered", back + 3, back + 30, kill - 28, kill, ticks),
         "wasted_before_40": sum(path["wasted"][max(0, kill - 40):kill]),
         "wasted_after_40": sum(path["wasted"][back:min(ticks, back + 40)]),
         "profit_per_tick_before": round(pre) if pre is not None else None,

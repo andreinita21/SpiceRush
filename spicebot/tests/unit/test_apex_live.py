@@ -130,6 +130,11 @@ def test_limits_and_a_bad_restart_are_findings() -> None:
     assert "ordered twice" in " ".join(apex_live.findings({**base, "restart": r}, focus_restart=True))
     sane = apex_live.restart_measures({**path, "live_qty": [300] * 201}, kill=100, back=104, ticks=200)
     assert apex_live.findings({**base, "restart": sane}, focus_restart=True) == []
+    # V3C2: one tick of queued re-orders (597 against 444 the ticks around it) is not supply ordered twice.
+    blip = [416] * 142 + [597] + [444] * 58
+    once = apex_live.restart_measures({**path, "live_qty": blip, "delivered": [400] * 201}, kill=120, back=129, ticks=200)
+    assert once["supply_ratio_after"] == pytest.approx(1.07, abs=0.01) and once["delivered_ratio_after"] == 1.0
+    assert apex_live.findings({**base, "restart": once}, focus_restart=True) == []
 
 
 def test_a_traced_game_explains_its_own_score() -> None:
