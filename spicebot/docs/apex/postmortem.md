@@ -498,12 +498,15 @@ What the ten ticks after the restart add, and where the supply module's own memo
 (`postmortem_wip/out/restart_supply.txt`):
 
 * 9 queued contracts cancelled for queue patience (cost 18,830 of the 34,741), all at suppliers 2 and 3
-  (the cheap, contested ones). Two kinds. (a) Contracts the old object had left waiting on purpose
-  (aged 12 to 21 ticks): `supply_queue_wait` lets a queued contract wait longer before the base's
-  `queue_patience_ticks` (2) starts to run, but the base's clock (`_queued_since`) starts for the fresh
-  object at the first tick it sees them, and two ticks later it cancels them. (b) Its own new orders
-  (aged 3 to 7 ticks), placed without the per-supplier knowledge the old object had built
-  (`SupplyKnowledge.premium`, `full_since`, `lost`, `_queue_lost`; e.g. premium +3 at suppliers 2 and 3).
+  (the cheap, contested ones). Two kinds. (a) 4 contracts the old object was keeping in the queue on
+  purpose (aged 12 to 21 ticks, at supplier 2 of the practice map): every queued contract it held at the
+  restart was in `_supply_waiting`, most of them standing requests in `_supply_standing`, and their
+  base queue clocks (`_queued_since`) were reset every tick so that the base's `queue_patience_ticks` (2)
+  never ran out. The fresh object has neither set; its clock starts at the first sight, and two ticks
+  later it cancels them. (b) 5 of its own new orders
+  (aged 3 to 7 ticks), at list price (18-19) at the suppliers where the old object had learned to offer +3
+  (`SupplyKnowledge.premium`; also `full_since`, `lost`, `_queue_lost`, all empty in the fresh object):
+  supplier 2 on the practice map, supplier 3 on generated map g1. They lost the queue and were given up.
   This is the part the supply module can repair from what it finds: a queued contract found at the
   first decision, with its age, says that its supplier was full and that it was meant to wait.
 * 7 trims of contracts 5 ticks old (10,882): the fresh object re-orders at tick 101 and trims again while
