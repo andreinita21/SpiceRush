@@ -264,10 +264,16 @@ def test_a_request_of_ours_already_in_that_queue_takes_the_slot_first() -> None:
     agent = only("supply_swap_roll")
     obs, ending, cheap = renewal_case(agent)
     waiting = contract(obs, 7_002, cheap, signed=obs.tick - 1, qty=12, start=None)
-    obs = dataclasses.replace(obs, contracts=(ending, waiting))
-    agent.actions(obs)
+    agent.actions(dataclasses.replace(obs, contracts=(ending, waiting)))
     swap = next(s for s in agent._supply_swaps if s.contract.id == ending.id)
-    assert swap.units == ending.qty - waiting.qty
+    assert swap.units == ending.qty - waiting.qty and agent._supply_fed == {waiting.id}
+    # One that does not fit in the slot, or offers less than the successor, does not get it.
+    for other in (dataclasses.replace(waiting, qty=ending.qty + 1),
+                  dataclasses.replace(waiting, price=swap.offer - 1)):
+        agent = only("supply_swap_roll")
+        agent.actions(dataclasses.replace(obs, contracts=(ending, other)))
+        swap = next(s for s in agent._supply_swaps if s.contract.id == ending.id)
+        assert swap.units == ending.qty and agent._supply_fed == set()
 
 
 # --------------------------------------------------------------------------- waiting in the queue

@@ -120,6 +120,7 @@ class SupplyMixin:
         self._supply_stand_new: set[tuple[int, int, int, int]] = set()
         self._supply_standing: dict[int, int] = {}  # queued standing request -> its supplier
         self._supply_swaps: list[_Swap] = []  # of the decision in progress
+        self._supply_fed: set[int] = set()  # requests of ours that a renewal of this decision hands its slot to
         self._supply_waiting: set[int] = set()  # queued contracts that wait instead of being cancelled
         self._supply_tied_memo: dict[tuple[int, bool], float] = {}
 
@@ -133,6 +134,7 @@ class SupplyMixin:
             self._supply_new_game()
         self._supply_tick = obs.tick
         self._supply_swaps = []
+        self._supply_fed = set()
         try:
             self._supply_observe(obs)
             return super().actions(obs)  # type: ignore[misc]
@@ -322,23 +324,27 @@ class SupplyMixin:
             room = sup.free - claimed.get(sup.id, 0)
             fair = math.floor(sup.capacity * share * cfg.fair_share_factor) - held.get(sup.id, 0)
             chunk = min(left, room, fair)
-            if chunk < cfg.min_order_qty:
-                continue
-            offer = self._supply_offer(obs, sup, chunk, claimed, renewal=False)
-            length = duration
-            if stand is not None and offer >= stand[1] + cfg.supply_standing_gain:
-                # Capacity that a request waiting in line may soon replace is bought for a short time.
-                length = min(duration, max(cfg.min_duration, cfg.supply_dear_duration))
-            if offer > 0:
-                chunk = min(chunk, (budget - spent) // (offer * length))
-            if chunk < cfg.min_order_qty:
-                continue
-            order = SubmitContract(sup.id, store_id, chunk, offer, length)
-            orders.append(order)
-            spent += order.cost
-            claimed[sup.id] = claimed.get(sup.id, 0) + chunk
-            held[sup.id] = held.get(sup.id, 0) + chunk
-            left -= chunk
+            if chunk >= cfg.min_order_qty:
+                offer = self._supply_offer(obs, sup, chunk, claimed, renewal=False)
+                length = duration
+                if stand is not None and offer >= stand[1] + cfg.supply_standing_gain:
+                    # Capacity that a request waiting in line may soon replace is bought for a short time.
+                    length = min(duration, max(cfg.min_duration, cfg.supply_dear_duration))
+                if offer > 0:
+                    chunk = min(chunk, (budget - spent) // (offer * length))
+                if chunk >= cfg.min_order_qty:
+                    order = SubmitContract(sup.id, store_id, chunk, offer, length)
+                    orders.append(order)
+                    spent += order.cost
+                    claimed[sup.id] = claimed.get(sup.id, 0) + chunk
+                    held[sup.id] = held.get(sup.id, 0) + chunk
+                    left -= chunk
+            if cfg.supply_standing_orders and left >= cfg.min_order_qty:
+                # What is still needed goes to a dearer supplier: this one, now without room, is
+                # where a request can wait (if nothing cheaper is).
+                found = self._supply_stand_offer(obs, sup, claimed)
+                if found is not None and (stand is None or found < stand[1]):
+                    stand = (sup, found)
         if stand is not None:
             request = self._supply_stand(obs, store_id, stand, orders, duration, budget - spent)
             if request is not None:
@@ -348,27 +354,33 @@ class SupplyMixin:
 
     # ------------------------------------------------------------------ standing in line
 
-    def _supply_stand_at(self, obs: Observation, claimed: dict[int, int]) -> tuple[SupplierInfo, int] | None:
-        """The supplier without room where a request of ours should wait for capacity, and its
-        offer: the cheapest one, unless requests left there have been given up too often."""
+    def _supply_stand_offer(self, obs: Observation, sup: SupplierInfo, claimed: dict[int, int]) -> int | None:
+        """What a request waiting at ``sup`` offers, or ``None`` if none should wait there: the
+        supplier has room (an ordinary order gets it) or requests left there were given up too often."""
         cfg = self.cfg  # type: ignore[attr-defined]
         known = self._supply_known
+        if sup.free - claimed.get(sup.id, 0) >= cfg.min_order_qty:
+            return None
+        if known.stood_in_vain.get(sup.id, 0) - known.stood.get(sup.id, 0) >= cfg.supply_standing_failures:
+            return None
+        # Never more than a renewal offers: a request in line must not take the slot of a contract
+        # that is being renewed (two bots doing this to each other would only bid themselves up).
+        return min(
+            sup.price + cfg.supply_standing_premium,
+            self._supply_offer(obs, sup, cfg.min_order_qty, claimed, renewal=True),
+        )
+
+    def _supply_stand_at(self, obs: Observation, claimed: dict[int, int]) -> tuple[SupplierInfo, int] | None:
+        """The supplier without room where a request of ours should wait for capacity, and its
+        offer: the cheapest one, and among equals the one where fewest of ours already wait."""
         ours: dict[int, int] = {}
         for sup_id in self._supply_standing.values():
             ours[sup_id] = ours.get(sup_id, 0) + 1
         best: tuple[int, int, int] | None = None
         for sup in obs.suppliers.values():
-            if sup.free - claimed.get(sup.id, 0) >= cfg.min_order_qty:
-                continue  # it has room: an ordinary order gets it
-            failures = known.stood_in_vain.get(sup.id, 0) - known.stood.get(sup.id, 0)
-            if failures >= cfg.supply_standing_failures:
+            offer = self._supply_stand_offer(obs, sup, claimed)
+            if offer is None:
                 continue
-            # Never more than a renewal offers: a request in line must not take the slot of a contract
-            # that is being renewed (two bots doing this to each other would only bid themselves up).
-            offer = min(
-                sup.price + cfg.supply_standing_premium,
-                self._supply_offer(obs, sup, cfg.min_order_qty, claimed, renewal=True),
-            )
             key = (offer, ours.get(sup.id, 0), sup.id)
             if best is None or key < best:
                 best = key
@@ -457,10 +469,10 @@ class SupplyMixin:
         cfg = self.cfg  # type: ignore[attr-defined]
         taken = set(out) | already_cancelled
         budget = math.floor(obs.balance * cfg.max_cash_share)
-        queued: dict[int, int] = {}  # supplier -> units of ours already waiting in its queue
+        waiters: dict[int, list[ContractInfo]] = {}  # supplier -> requests of ours waiting in its queue
         for c in obs.contracts:
             if not c.active and c.id not in taken:
-                queued[c.supplier_id] = queued.get(c.supplier_id, 0) + c.qty
+                waiters.setdefault(c.supplier_id, []).append(c)
         for c in sorted(obs.contracts, key=lambda c: c.id):
             if c.id in taken or not super()._retiring(obs, c, _END_BEFORE_TICKS):  # type: ignore[misc]
                 continue
@@ -470,14 +482,21 @@ class SupplyMixin:
                 duration = self._supply_successor_length(obs, c, budget)
                 if sup is None or duration is None or duration < cfg.supply_swap_min_duration:
                     continue  # no cash for a successor of a useful length: it runs out
-                # A request of ours that already waits there is older than any successor: the
-                # slot goes to it, and only what it leaves needs a new contract.
-                fed = min(c.qty, queued.get(sup.id, 0))
-                queued[sup.id] = queued.get(sup.id, 0) - fed
-                units = c.qty - fed
                 offer = self._supply_offer(obs, sup, c.qty, {}, renewal=True)
+                # A request of ours that already waits there at no lower an offer is older than any
+                # successor: if it fits, the slot goes to it, and only what it leaves needs a contract.
+                room = c.qty + sup.free
+                fed = []
+                for waiter in sorted(waiters.get(sup.id, ()), key=lambda w: (-w.price, w.id)):
+                    if waiter.price >= offer and waiter.qty <= room:
+                        room -= waiter.qty
+                        fed.append(waiter)
+                units = min(c.qty, room)
                 if offer * units * duration > budget:
                     continue
+                for waiter in fed:
+                    waiters[sup.id].remove(waiter)
+                    self._supply_fed.add(waiter.id)
                 budget -= offer * units * duration
                 self._supply_swaps.append(_Swap(c, offer, units))
                 self._supply_known.renewed[sup.id] = self._supply_known.renewed.get(sup.id, 0) + 1
@@ -496,7 +515,8 @@ class SupplyMixin:
         # A standing request is not supply until it has capacity: nothing is planned around it.
         return total - sum(
             c.qty for c in contracts
-            if not c.active and c.id in self._supply_standing and c.end_tick >= obs.tick + lead
+            if not c.active and c.id in self._supply_standing and c.id not in self._supply_fed
+            and c.end_tick >= obs.tick + lead
         )
 
     # ------------------------------------------------------------------ how long

@@ -25,8 +25,9 @@ from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 import spicebot.sim.game as sim_game
+from arena.apex_bench import FIELDS
 from arena.core import base_settings, build_agent, game_params, make_map, merged_params
-from arena.duel import FIELDS, FOCUS
+from arena.duel import FOCUS
 from arena.fastsim import expand_roster
 from spicebot.core.model import AuctionRules
 from spicebot.rules.engine import ACTIVE, QUEUED, Limits, World
