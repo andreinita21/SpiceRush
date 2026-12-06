@@ -1,0 +1,25 @@
+game13: auction check, 10 auction(s) 'realfield-confirm', real order of the stores
+rk team           seat                 stores r/s   paid real -> sim (sd)        customers real -> sim (sd)
+ 1 Diana 1        real_diana13         2/2.0   91,791 ->  93,152 ( 1,238)    520 ->  513 ( 50)
+ 2 Diana 2        real_diana13         2/2.0   91,865 ->  93,354 ( 1,696)    507 ->  510 ( 80)
+ 3 Andrei         real_andrei          2/2.0   88,521 ->  75,156 (18,484)    444 ->  445 ( 54)
+ 4 Diana 3        real_diana13         2/2.0   91,892 ->  93,528 ( 1,575)    449 ->  527 ( 31)
+ 5 Stefan 1       real_stefan13        1/1.0   77,827 ->  83,979 ( 1,933)    281 ->  293 ( 17)
+ 6 Bot 2          real_fixed35         2/2.0   61,450 ->  61,450 (     0)    288 ->  292 ( 48)
+ 7 Stefan 2       real_stefan13        1/1.0   81,067 ->  84,124 ( 1,780)    338 ->  293 ( 17)
+ 8 Erikobot-2     real_erikobot        2/2.0   71,615 ->  14,917 (22,276)    304 ->  223 ( 37)
+ 9 Bot 1          real_scavenger       2/2.0    4,375 ->   2,095 ( 1,729)    237 ->  209 ( 25)
+10 Echipa 14      real_echipa14_late   2/2.0   59,655 ->     754 (    79)    298 ->  218 ( 50)
+11 Byte M3 Pro    gpt62_apex_v2        2/2.0   21,136 ->  74,978 ( 3,126)    254 ->  306 ( 32)
+12 Bot 5          real_bot5            2/2.0   78,880 ->  78,880 (     0)    376 ->  374 ( 24)
+13 Byte M3 Pro 2  gpt62_blackout_v2    2/2.0   84,171 ->  60,460 (13,204)    338 ->  341 ( 49)
+14 Bot 4          real_bot4            1/2.0   65,000 ->  55,569 (12,182)    261 ->  376 ( 51)
+15 Bot 8          real_bot8            2/2.0   43,482 ->  46,436 ( 2,256)    251 ->  284 ( 29)
+16 Erikobot-1     real_erikobot        2/2.0   33,230 ->  10,399 (20,984)    340 ->  211 ( 41)
+17 Echipa 13      real_echipa13_late   2/1.7      600 ->     148 (   192)    188 ->  210 ( 89)
+18 Bot 3          real_bot3            1/2.0   70,000 ->  91,000 (     0)    180 ->  401 ( 65)
+19 Bot 6          real_bot6            2/2.0   77,500 ->  57,808 (13,362)    336 ->  367 ( 34)
+20 Bot 7          real_bot7            2/1.6   43,084 ->  37,441 (22,507)    512 ->  310 (119)
+closing prices, sum by third of the auction (real -> sim mean): rounds 1-13: 385,872 -> 412,896 | rounds 14-26: 378,210 -> 377,614 | rounds 27-40: 473,059 -> 325,119
+total paid: 1,237,141 -> 1,115,629; stores without a winner: 4 -> 2.7; sold under 1,000: 7 -> 9.3
+top four, customers real -> sim: Diana 1 520 -> 513, Diana 2 507 -> 510, Andrei 444 -> 445, Diana 3 449 -> 527
