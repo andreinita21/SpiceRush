@@ -1,0 +1,19 @@
+default, seq, 300 tick-uri, sămânța redteam-confirm3, 32 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+arena20                  n= 32 DNQ   0 ( 0.0% [0.0, 10.7])  one store  19 (59.4% [42.3, 74.5])  customers   172 ±  19  paid  70908
+    one-store games: 0.0 stores closed unbid while the focus held one (potential 0 customers each); focus bids lost with one store 6.5
+    bids refused by the auction (same-slice races included): Focus 15.44/auction
+hostile_coalition2_19    n= 32 DNQ   0 ( 0.0% [0.0, 10.7])  one store  30 (93.8% [79.9, 98.3])  customers   121 ±  13  paid  63204  paired customers -51 ± 19, stores fewer/more 12/1
+    one-store games: 0.0 stores closed unbid while the focus held one (potential 0 customers each); focus bids lost with one store 6.0
+    hostile_denier #1      stores 1.78 customers   198 paid  80978 cash  19022 topped 12.8
+    hostile_denier #2      stores 1.47 customers   169 paid  76919 cash  23081 topped 4.6
+    bids refused by the auction (same-slice races included): Focus 17.84/auction, hostile_denier #1 8.66/auction, hostile_denier #2 2.66/auction
+hostile_coalition19      n= 32 DNQ   0 ( 0.0% [0.0, 10.7])  one store  30 (93.8% [79.9, 98.3])  customers   124 ±  13  paid  74005  paired customers -48 ± 21, stores fewer/more 13/2
+    one-store games: 0.0 stores closed unbid while the focus held one (potential 0 customers each); focus bids lost with one store 3.8
+    hostile_denier #1      stores 1.88 customers   205 paid  80249 cash  19751 topped 10.3
+    hostile_denier #2      stores 1.75 customers   199 paid  84354 cash  15646 topped 3.6
+    hostile_denier #3      stores 1.66 customers   188 paid  84618 cash  15382 topped 3.1
+    hostile_denier #4      stores 1.53 customers   168 paid  77842 cash  22158 topped 2.8
+    bids refused by the auction (same-slice races included): Focus 17.75/auction, hostile_denier #1 6.19/auction, hostile_denier #2 1.59/auction, hostile_denier #3 1.50/auction, hostile_denier #4 1.31/auction
+(314 s)
+detalii: var/arena/redteam/confirm3_default_seq_v3.json

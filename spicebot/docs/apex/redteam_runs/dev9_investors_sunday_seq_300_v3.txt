@@ -1,0 +1,92 @@
+## sunday40, seq, 300 tick-uri, sămânța redteam-dev9, 6 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}
+line-up                        n           loc       scor  loc1  top3  top7  DNQ  1mag cel mai slab | pereche față de investors19: loc, scor, mai slab/mai bun
+investors19                    6   2.33 ± 1.20    1677028   33%   83%  100%   0%    0%   5/ 1127760
+hostile_plain_investors        6   2.83 ± 0.94    1646425    0%   83%  100%   0%    0%   5/ 1243889 | +0.50 ± 0.67,   +0.6% ± 12.0%, 3/3
+hostile_zone2_investors        6   3.67 ± 1.87    1258678   17%   67%  100%   0%    0%   7/  949093 | +1.33 ± 1.20,  -24.8% ±  7.3%, 6/0
+hostile_predator_investors     6   2.83 ± 1.38    1456096   17%   67%  100%   0%    0%   5/ 1303693 | +0.50 ± 1.94,   -8.0% ± 23.3%, 4/2
+hostile_closer3_investors      6   4.00 ± 2.63    1463316   17%   50%   83%   0%   33%  10/  813038 | +1.67 ± 2.80,   -7.9% ± 30.9%, 3/3
+
+### investors19: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     72108       701       106       2.7       0.7       0.0      0.00     21.83        39       1.5      4360       3.0      18.4      37.6      31.3     0.998       0.4       0.4      2322
+  rating Focus: t25 2.92, t50 2.92, t100 2.85, t150 2.76, t200 2.67, t300 2.58
+  scor   Focus: t25 124070, t50 261872, t100 554153, t150 836368, t200 1118674, t300 1677028
+### investors19: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Focus                        x1 loc  2.33 scor   1677028 DNQ   0% peste focus   0% plătit  72% magazine 2.00
+  human_leader                 x4 loc  9.71 scor    917203 DNQ  17% peste focus   8% plătit   7% magazine 1.17
+  house_leader                 x5 loc 10.53 scor    828041 DNQ  17% peste focus   7% plătit   9% magazine 1.13
+  rating_investor              x7 loc 11.57 scor    773148 DNQ  19% peste focus  10% plătit   8% magazine 1.14
+  high_pricer                  x3 loc 11.72 scor    701089 DNQ   0% peste focus   0% plătit  11% magazine 2.00
+
+### hostile_plain_investors: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     75617       699       109       3.5       1.5       1.2      0.83     21.76        43       1.0      1655       2.0      17.8      37.5      31.7     0.998       0.4       0.5      2289
+hostile_plain                   2.00     74452       708       108       4.3       2.3       0.0      0.00     20.27        83       0.3       200       9.2      27.2      41.1      32.2     1.000       0.0       1.5      2135
+  rating Focus: t25 2.94, t50 2.92, t100 2.81, t150 2.68, t200 2.57, t300 2.44
+  scor   Focus: t25 114006, t50 253222, t100 546169, t150 843884, t200 1114778, t300 1646425
+  rating hostile_plain: t25 2.81, t50 2.70, t100 2.40, t150 2.10, t200 1.86, t300 1.69
+  scor   hostile_plain: t25 86105, t50 244438, t100 576070, t150 864692, t200 1121430, t300 1576501
+  locul lui hostile_plain față de rivalul obișnuit din același loc (6 locuri): loc -8.67 ± 2.41, scor +945757 ± 477431 (+149.6% ± 74.7%)
+### hostile_plain_investors: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Focus                        x1 loc  2.83 scor   1646425 DNQ   0% peste focus   0% plătit  76% magazine 2.00
+  hostile_plain                x1 loc  4.17 scor   1576501 DNQ   0% peste focus  50% plătit  74% magazine 2.00
+  high_pricer                  x2 loc 10.25 scor    819708 DNQ   0% peste focus   8% plătit  11% magazine 2.00
+  human_leader                 x4 loc 10.46 scor    809372 DNQ  17% peste focus   0% plătit  20% magazine 1.08
+  house_leader                 x5 loc 11.33 scor    792806 DNQ  10% peste focus  10% plătit  19% magazine 1.07
+  rating_investor              x7 loc 12.00 scor    733449 DNQ  14% peste focus  10% plătit  20% magazine 1.10
+
+### hostile_zone2_investors: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+hostile_dumper                  1.92     66180       505       139       3.6       1.7       0.4      0.17     20.57        75       0.8       995      24.2      25.5      27.3      32.5     1.000       0.0       1.7      1226
+Focus                           2.00     69639       623       113       3.7       1.7       0.3      1.83     21.89        45       1.8      4608       5.0      19.9      36.0      28.3     0.998       0.3       0.4      1924
+  rating hostile_dumper: t25 2.86, t50 2.93, t100 3.11, t150 3.25, t200 3.27, t300 3.20
+  scor   hostile_dumper: t25 69201, t50 125764, t100 254529, t150 378108, t200 483135, t300 674569
+  contoare hostile_dumper: follow_bids 1.2
+  rating Focus: t25 2.93, t50 2.84, t100 2.62, t150 2.37, t200 2.07, t300 1.27
+  scor   Focus: t25 120887, t50 235889, t100 481304, t150 698463, t200 900390, t300 1258678
+  locul lui hostile_dumper față de rivalul obișnuit din același loc (12 locuri): loc -0.25 ± 3.78, scor +5051 ± 281045 (+9.6% ± 46.3%)
+### hostile_zone2_investors: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Focus                        x1 loc  3.67 scor   1258678 DNQ   0% peste focus   0% plătit  70% magazine 2.00
+  human_leader                 x4 loc  9.71 scor    806885 DNQ   8% peste focus  12% plătit  32% magazine 1.08
+  house_leader                 x5 loc 10.77 scor    769968 DNQ  13% peste focus  17% plătit  26% magazine 1.07
+  rating_investor              x7 loc 11.12 scor    706360 DNQ  14% peste focus  14% plătit  33% magazine 1.05
+  high_pricer                  x1 loc 11.67 scor    673121 DNQ   0% peste focus   0% plătit  11% magazine 2.00
+  hostile_dumper               x2 loc 12.08 scor    674569 DNQ   0% peste focus  17% plătit  66% magazine 1.92
+
+### hostile_predator_investors: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+hostile_predator                2.00     72266       581       135       3.7       1.7       0.0      0.00     21.19        68       0.7      1190      17.5      21.8      29.5      32.9     1.000       0.0       3.1      1823
+Focus                           2.00     73696       684       108       3.2       1.2       0.8      1.67     21.76        45       1.0      3501       3.0      18.0      36.5      30.4     0.998       0.4       0.4      2064
+  rating hostile_predator: t25 2.87, t50 2.99, t100 3.37, t150 3.78, t200 4.13, t300 4.27
+  scor   hostile_predator: t25 71846, t50 129490, t100 233940, t150 327426, t200 461790, t300 1101871
+  contoare hostile_predator: follow_bids 1.3
+  rating Focus: t25 2.93, t50 2.88, t100 2.67, t150 2.43, t200 2.27, t300 2.23
+  scor   Focus: t25 115122, t50 244255, t100 521511, t150 776714, t200 1005348, t300 1456096
+  locul lui hostile_predator față de rivalul obișnuit din același loc (6 locuri): loc -5.17 ± 3.22, scor +471127 ± 418469 (+73.9% ± 57.4%)
+### hostile_predator_investors: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Focus                        x1 loc  2.83 scor   1456096 DNQ   0% peste focus   0% plătit  74% magazine 2.00
+  hostile_predator             x1 loc  7.67 scor   1101871 DNQ   0% peste focus  17% plătit  72% magazine 2.00
+  high_pricer                  x2 loc 10.25 scor    758612 DNQ   0% peste focus   0% plătit  11% magazine 2.00
+  rating_investor              x7 loc 11.05 scor    785704 DNQ  10% peste focus  12% plătit  26% magazine 1.17
+  human_leader                 x4 loc 11.08 scor    736257 DNQ  21% peste focus  12% plătit  20% magazine 1.00
+  house_leader                 x5 loc 11.47 scor    722595 DNQ  10% peste focus   7% plătit  23% magazine 1.03
+
+### hostile_closer3_investors: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH     nearH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+hostile_closer                  1.94     48474       530        91       5.7       3.8       0.9      1.06     20.46        74       0.3       480       9.6      27.5      41.1      32.9     1.000       0.0       0.9      2195
+Focus                           1.67     67052       596       119       9.2       7.5       3.0      0.50     21.86        35       0.8      1235       2.2      20.1      38.5      32.6     0.998       0.2       0.7      2410
+  rating hostile_closer: t25 2.95, t50 2.84, t100 2.50, t150 2.12, t200 1.81, t300 1.57
+  scor   hostile_closer: t25 139917, t50 273015, t100 516878, t150 729872, t200 910284, t300 1212847
+  contoare hostile_closer: free_store_bids 3.7, topped 1.3
+  rating Focus: t25 3.02, t50 3.04, t100 3.01, t150 2.92, t200 2.85, t300 2.77
+  scor   Focus: t25 117910, t50 249185, t100 508246, t150 764885, t200 1007921, t300 1463316
+  locul lui hostile_closer față de rivalul obișnuit din același loc (18 locuri): loc -4.94 ± 3.20, scor +416807 ± 250063 (+79.0% ± 39.6%)
+### hostile_closer3_investors: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Focus                        x1 loc  4.00 scor   1463316 DNQ   0% peste focus   0% plătit  67% magazine 1.67
+  hostile_closer               x3 loc  6.00 scor   1212847 DNQ   0% peste focus  39% plătit  48% magazine 1.94
+  high_pricer                  x1 loc  8.50 scor    970014 DNQ   0% peste focus  33% plătit  11% magazine 2.00
+  house_leader                 x5 loc 10.37 scor    896544 DNQ   3% peste focus  10% plătit  57% magazine 1.17
+  rating_investor              x7 loc 12.19 scor    719714 DNQ  12% peste focus  12% plătit  54% magazine 1.02
+  human_leader                 x3 loc 14.11 scor    584498 DNQ  11% peste focus   6% plătit  53% magazine 0.94
+(78 s)
+detalii: var/arena/redteam/dev9_investors_sunday_seq_300_v3.json

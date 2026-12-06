@@ -117,25 +117,32 @@ FIELDS: dict[str, list[dict[str, Any]]] = {
 FIELD_PARAMS: dict[str, dict[str, Any]] = {name: {"auctionRoundDurationSeconds": 10} for name in ("real20", "real13", "real17", "real20b", "realg20")}
 
 
-def _hostile(base: str, swaps: dict[str, str]) -> list[dict[str, Any]]:
-    """Line-up ``base`` with the rivals labelled by the keys of ``swaps`` replaced, seat for seat, by
-    the hostile opponents named by the values (group ``hostile``, sim/opponents/hostile.py). A name
-    used several times gets numbered labels, so every seat keeps its own team name."""
-    wanted = dict(swaps)
-    copies = {name: sum(1 for v in swaps.values() if v == name) for name in swaps.values()}
+def _hostile(base: str, swaps: list[tuple[str, str]]) -> list[dict[str, Any]]:
+    """Line-up ``base`` with the rivals labelled by the first element of each pair of ``swaps``
+    replaced, seat for seat, by the hostile opponent named by the second (group ``hostile``,
+    sim/opponents/hostile.py). An entry that seats several copies gives up one copy per pair, and the
+    hostile seat follows it. A name used several times gets numbered labels, so every seat keeps its
+    own team name."""
+    wanted: dict[str, list[str]] = {}
+    for label, name in swaps:
+        wanted.setdefault(label, []).append(name)
+    copies = {name: sum(1 for _, v in swaps if v == name) for _, name in swaps}
     seen: dict[str, int] = {}
     out = []
     for entry in FIELDS[base]:
         label = entry.get("label") or entry.get("name")
-        name = wanted.pop(label, None) if int(entry.get("count", 1)) == 1 else None
-        if name is None:
-            out.append(entry)
-            continue
-        seen[name] = seen.get(name, 0) + 1
-        out.append({"kind": "opponent", "name": name,
-                    "label": name if copies[name] == 1 else f"{name} #{seen[name]}", "count": 1})
+        names = wanted.pop(label, [])
+        count = int(entry.get("count", 1))
+        if len(names) > count:
+            raise ValueError(f"{base}: {label} seats {count}, {len(names)} asked")
+        if count > len(names):
+            out.append({**entry, "count": count - len(names)} if names else entry)
+        for name in names:
+            seen[name] = seen.get(name, 0) + 1
+            out.append({"kind": "opponent", "name": name,
+                        "label": name if copies[name] == 1 else f"{name} #{seen[name]}", "count": 1})
     if wanted:
-        raise ValueError(f"{base}: no single seat labelled {sorted(wanted)}")
+        raise ValueError(f"{base}: no seat labelled {sorted(wanted)}")
     return out
 
 
@@ -146,16 +153,24 @@ WEAK = {
     "arena20": ["supply_baron", "opus-beta", "opus-alpha", "opus-apex"],
     "openai2": ["astra_portfolio_breaker", "gpt6_vampire", "astra_merchant_v2", "astra_capacity_raider_v2"],
     "strong19": ["kelly_bidder", "rating_builder", "shark", "market_controller"],
+    # Practice game 20's field (E47): a background of legitimate strong rivals; the attackers take the
+    # seats of the teams priced out of their zones first, then of the copies of the human leader.
+    "investors19": ["high_pricer", "high_pricer", "human_leader", "human_leader"],
+    # The clones of practice game 12 (realfield): the attackers take the seats of the last four of its
+    # final ranking. Play these line-ups with the real 10 s rounds (--param auctionRoundDurationSeconds=10).
+    "real20": ["Echipa 14", "Sniper", "Rival Leader", "Echipa 13"],
 }
-COPY = {"arena20": "SpiceBot enhanced v3", "openai2": "SpiceBot adaptive"}
+COPY = {"arena20": "SpiceBot enhanced v3", "openai2": "SpiceBot adaptive", "real20": "Byte M3 Pro 2"}
 #: Hostile opponents built on SpiceBot itself.
-MIRRORS = ("hostile_sniper", "hostile_shill", "hostile_raider")
+MIRRORS = ("hostile_sniper", "hostile_shill", "hostile_raider", "hostile_mirror")
 #: Suffix of the line-up names per base line-up.
-SUFFIX = {"arena20": "19", "openai2": "_openai", "strong19": "_strong"}
+SUFFIX = {"arena20": "19", "openai2": "_openai", "strong19": "_strong", "investors19": "_investors", "real20": "_real20"}
 #: Attacks: line-up name -> the hostile opponents that enter.
 ATTACKS = {
     "plain": ("hostile_plain",),
     "plain4": ("hostile_plain",) * 4,
+    "copy": ("hostile_mirror",),
+    "copy3": ("hostile_mirror",) * 3,
     "auction": ("hostile_sniper",),
     "raid": ("hostile_raider",),
     "raid3": ("hostile_raider",) * 3,
@@ -168,6 +183,12 @@ ATTACKS = {
     "coalition2": ("hostile_denier",) * 2,
     "coalition3": ("hostile_denier",) * 3,
     "coalition": ("hostile_denier",) * 4,
+    "closer": ("hostile_closer",),
+    "closer2": ("hostile_closer",) * 2,
+    "closer3": ("hostile_closer",) * 3,
+    "flood": ("hostile_flooder",),
+    "flood2": ("hostile_flooder",) * 2,
+    "flood4": ("hostile_flooder",) * 4,
     "mix": ("hostile_sniper", "hostile_dumper", "hostile_blinker", "hostile_denier"),
 }
 
@@ -175,14 +196,15 @@ ATTACKS = {
 def hostile_field(base: str, names: tuple[str, ...]) -> list[dict[str, Any]]:
     """``base`` with the opponents ``names`` seated: one built on SpiceBot takes the seat of the
     plain copy of our bot, the others the weakest ordinary rivals."""
-    swaps: dict[str, str] = {}
+    swaps: list[tuple[str, str]] = []
     weak = iter(WEAK[base])
     copy_free = True
     for name in names:
         if name in MIRRORS and copy_free and base in COPY:
-            swaps[COPY[base]], copy_free = name, False
+            swaps.append((COPY[base], name))
+            copy_free = False
         else:
-            swaps[next(weak)] = name
+            swaps.append((next(weak), name))
     return _hostile(base, swaps)
 
 
