@@ -14,16 +14,19 @@ import json
 from typing import Any
 
 import httpx
-from test_bot_lifecycle import ME, FakeServer, NoStream, Scripted, stream_event
+from test_bot_lifecycle import ME, OWN, FakeServer, NoStream, Scripted, stream_event
 
 from conftest import fixture_json, make_settings, run
+from spicebot.api import contract as c
 from spicebot.api.client import ApiClient
 from spicebot.api.models import AuctionEvent, GameStateSnapshot
 from spicebot.api.sse import SignalKind, StreamSignal
-from spicebot.core.model import Observation, RoundInfo
+from spicebot.core.model import Observation, RoundInfo, SetPrice, SubmitContract
 from spicebot.runtime.bot import LiveBot
 from spicebot.runtime.state import GameState
 from spicebot.util.timeutil import FakeClock
+
+OWN_STORE = OWN[0]
 
 #: Event-loop turns given to the tasks before the virtual clock moves (a request through the
 #: mock transport takes a handful).
@@ -364,3 +367,45 @@ def test_an_auction_seen_from_its_start_counts_no_missed_round() -> None:
 
     run(scenario())
     assert bot.state.rounds_missed_before == 0 and bot.state.observation().rounds_closed == 0
+
+
+# --------------------------------------------------------------------------- overlapping decisions
+
+
+def test_orders_the_agent_cannot_see_yet_are_not_ordered_again() -> None:
+    """Live run R1, game 1: the orders of tick 0 took 425 ms on a loaded server; the decision of
+    tick 1 ran meanwhile, did not see them (no contracts event showed them yet) and sent the same
+    three orders again (one accepted twice, two refused for want of cash)."""
+    clock = VirtualClock()
+    server = AuctionServer(clock, one_way_s=0.2)  # 400 ms an answer
+    server.phase = "PLAYING"
+    order = SubmitContract(supplier_id=1, store_id=OWN_STORE, qty=10, price=19, duration=6)
+    agent = Scripted([order, SetPrice(OWN_STORE, 40)])
+    bot = auction_bot(server, agent, clock)
+    for s in server.stores.values():
+        s["owner"] = None
+    server.stores[OWN_STORE]["owner"] = ME
+
+    def orders() -> int:  # the contract-length probe of the start of PLAYING is not an order
+        return sum(1 for b in server.sent("POST", "/contracts") if b["quantityPerTick"] == order.qty)
+
+    async def scenario() -> None:
+        await clock.drive(bot._discover(full=True))
+        bot.state.balance = 90_000
+        bot.state.phase = c.PHASE_PLAYING
+        first = asyncio.ensure_future(bot._act(deadline=None))  # tick 0, from _begin_playing
+        await clock.run_until(clock.monotonic() + 0.1)
+        bot.state.tick, bot._contracts_tick = 1, 1  # tick 1 and its contracts event arrive
+        await clock.drive(bot._act(deadline=None))  # the orders of tick 0 are still on their way
+        await clock.drive(first)
+        assert orders() == 1, "ordered once"
+        await clock.drive(bot._act(deadline=None))  # still tick 1: the order was accepted during it
+        assert orders() == 1
+        bot.state.tick, bot._contracts_tick = 2, 2  # the contracts event of tick 2 shows the order
+        await clock.drive(bot._act(deadline=None))
+        assert orders() == 2, "the next order goes out as usual"
+
+    run(scenario())
+    prices = server.sent("PUT", "/stores/")
+    assert prices, "prices were never held back"
+    assert bot.counters.actions_rejected == 0

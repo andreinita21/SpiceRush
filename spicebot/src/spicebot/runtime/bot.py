@@ -106,6 +106,10 @@ class LiveBot:
         #: has been reconnected since (then rounds may have opened and closed unseen).
         self._lobby_seen_wall_ms: float | None = None
         self._reconnected_since_lobby = False
+        #: Orders sent and not answered yet, and the first tick whose contracts event is sure to
+        #: show every order accepted so far: until then the agent cannot see them in its state.
+        self._orders_in_flight = 0
+        self._orders_visible_from_tick = -1
         self._background: set[asyncio.Task[Any]] = set()
         self._generation = 0
         self._discovered_generation = -1
@@ -381,6 +385,7 @@ class LiveBot:
         self._reconnected_since_lobby = False
         self._pending_tick = None
         self._decided_tick = self._contracts_tick = -1
+        self._orders_visible_from_tick = -1
         self._last_tick_at = None
         self._calibrated = False
         self._next_identify = 0.0
@@ -900,18 +905,25 @@ class LiveBot:
         took_ms = (self.clock.monotonic() - started) * 1000.0
         self.counters.decisions += 1
         self.counters.decision_ms_max = max(self.counters.decision_ms_max, took_ms)
-        if st.phase == c.PHASE_PLAYING and self._contracts_tick < st.tick - 1 and st.tick > 0:
-            # Our view of live contracts is stale (missed events): ordering could double supply and
-            # cancelling could hit a contract that has become active since. Prices are always safe.
+        stale = st.phase == c.PHASE_PLAYING and self._contracts_tick < st.tick - 1 and st.tick > 0
+        # Orders of an earlier decision that the agent cannot see yet: still unanswered, or accepted
+        # after the contracts event it was given was made. Game R1 of the post-mortem: the orders of
+        # tick 0 took 425 ms, the decision of tick 1 did not see them and ordered the same again.
+        unseen = self._orders_in_flight > 0 or self._contracts_tick < self._orders_visible_from_tick
+        if stale or unseen:
+            # Our view of live contracts is stale (missed events, or orders it does not show yet):
+            # ordering could double supply and cancelling could hit a contract that has become
+            # active since. Prices are always safe.
             kept = [a for a in actions if isinstance(a, SetPrice)]
             self.counters.actions_skipped += len(actions) - len(kept)
             if len(kept) != len(actions):
                 event(
                     log,
-                    logging.WARNING,
-                    "orders_withheld_stale_contracts",
+                    logging.WARNING if stale else logging.INFO,
+                    "orders_withheld_stale_contracts" if stale else "orders_withheld_unseen_orders",
                     tick=st.tick,
                     contracts_tick=self._contracts_tick,
+                    in_flight=self._orders_in_flight,
                 )
             actions = kept
         if actions:
@@ -992,6 +1004,18 @@ class LiveBot:
             self._record("cancel", a, "ok")
 
     async def _do_order(self, a: SubmitContract, deadline: float | None) -> None:
+        self._orders_in_flight += 1
+        try:
+            await self._send_order(a, deadline)
+        finally:
+            self._orders_in_flight -= 1
+
+    def _note_order_may_exist(self) -> None:
+        """An order was accepted (or may have been) now: the contracts event of the next tick is
+        the first one sure to show it."""
+        self._orders_visible_from_tick = max(self._orders_visible_from_tick, self.state.tick + 1)
+
+    async def _send_order(self, a: SubmitContract, deadline: float | None) -> None:
         st = self.state
         try:
             await self.api.submit_contract(
@@ -1009,6 +1033,7 @@ class LiveBot:
             # Never resend a payment blindly. Ask the server for the balance; the next contracts
             # event shows whether the contract exists.
             self.counters.uncertain_writes += 1
+            self._note_order_may_exist()
             event(log, logging.WARNING, "order_uncertain", error=str(exc), cost=a.cost)
             self._record("order", a, "uncertain", error=str(exc))
             await self._refresh_identity()
@@ -1025,6 +1050,7 @@ class LiveBot:
             self._record("order", a, "failed", error=str(exc))
         else:
             self.counters.actions_sent += 1
+            self._note_order_may_exist()
             st.note_spent(a.cost)
             self._record("order", a, "ok")
 
