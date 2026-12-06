@@ -571,7 +571,16 @@ of its inputs and nothing else, so that with every switch off the decision is `e
    `pricing_follow_limit` (0.8) up `enhanced_v3` decides for that store; while cash cannot pay the
    longest contract for the plan's units the supply plan is `enhanced_v3`'s (`pricing_cash_guard`);
    any arithmetic or lookup error, a missing zone or no rival: `enhanced_v3` (`super()`).
-4. **State.** Everything is reset when the tick goes back (a new game with the same object); what
+4. **The defence of a bleeding rating** (`pricing_defend`, `pricing_defend_weight`,
+   `_pricing_defence`; added at 06:40 for the red team's zone attack). Only on the shelf price
+   (the call with the stock known), never on the plan that sizes supply: `enhanced_v3`'s value of a
+   point is multiplied by `(rating_weight + s x (pricing_defend_weight - rating_weight)) /
+   rating_weight`, where `s = min(1, -drift / 0.004)` is the share of the fulfilment reward the
+   store's own rating is losing a tick (`drift` = its rating change, averaged with
+   `pricing_drift_memory`). A store whose rating holds or rises keeps v3's value exactly. Weight 1.0
+   is the full product of the frozen-field co-state (a point lost now is missing on every tick left);
+   v3's 0.5 is measured best where ratings rise on their own.
+5. **State.** Everything is reset when the tick goes back (a new game with the same object); what
    could be carried to the next round is kept apart in `PricingKnowledge` (nothing is carried).
 
 ## 4. Measurements since the resume
@@ -1117,6 +1126,11 @@ the price rule, is what keeps us above the zone.
   biased up where rivals run out, which makes the plan cut less, not more.
 * Decision time: the module adds about 2 to 4 ms a tick on average (sec. 4.7); the worst tick is the
   first one of a store with no plan yet (a full set of sweeps).
+
+* `pricing_defend` raises the value of a point only while the store's own rating falls; it then
+  lowers the shelf price. Where the zone follows (the arena) that buys little; with the supply plan
+  left out it has cost nothing measurable without an attacker (sec. 4.8). Its first version, which
+  also enlarged the supply plan, lost 44% in one cash-poor game: never let it touch supply sizing.
 
 ## 7. Open questions
 
