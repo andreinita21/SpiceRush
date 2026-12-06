@@ -18,7 +18,9 @@ Since the checkpoint (coordinator, 06:25): the acceptance suite (below, `arena/h
 - **The suite's reference run on the current `apex_predator`: DNQ in 4 of 16 Default ZONE_PARALLEL auctions
   with four deniers** (A3 at four times v3's rate); two dumpers -24.8% ± 9.3% in `real20`, -11.9% ± 7.9% in `arena20`.
 
-In progress: `enhanced_v3` against the supply trap on the same seed as v4 and apex (dev11).
+- `enhanced_v3` against the same supply trap (dev11): +2.6% ± 10.8%: only v4 collapses.
+
+Nothing in progress. Next: the suite on the integrated commit with the coordinator's seed prefix.
 
 ### The checkpoint STATUS (06:30), unchanged below
 
@@ -622,7 +624,9 @@ cycle; cap what queue patience may burn per 100 ticks.
 `REDTEAM_SHADOW=apex_predator`, `dev11_apex_supply_sunday_seq_300.txt`): one blinker **+1.8% ± 12.6%** (2 / 4), four
 -2.7% ± 8.6% (3 / 3): no effect measured. Its queued cancels rise from 5.2 to 19.8 a game (lost 7,454 -> 37,312)
 and its unit cost from 20.20 to 20.50, but its supply module absorbs the trap (profit per customer 3,505 against
-3,179 without it). The integrated bot's supply is robust where v4's collapses.
+3,179 without it). The integrated bot's supply is robust where v4's collapses. `enhanced_v3` on the same seed
+(`dev11_v3_supply_sunday_seq_300.txt`): one blinker +2.6% ± 10.8% (2 / 4), four -10.5% ± 13.9% (4 / 2): not
+measurably hurt either. The trap is specific to v4's supply.
 
 ### P. `apex_predator` with its merged defaults attacked (dev, before the checkpoint)
 
