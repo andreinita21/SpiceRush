@@ -312,6 +312,21 @@ evidence_premium = 5
 # exactly the one of enhanced_v3. Used only with strategy.name = "apex_predator".
 [strategy.apex_predator]
 # --- supply (src/spicebot/strategy/apex/supply.py; keys start with supply_) ---
+supply_learned_premium = true   # a premium over list price only where that supplier's queue has shown it is needed (off = enhanced_v3: queue_premium / evidence_premium wherever contention_factor says)
+supply_premium_start = 1        # ... the premium before any evidence, at the suppliers the market cannot do without; the others start at list price
+supply_prior_factor = 1.25      # ... "cannot do without": cheapest first, the capacity up to and including the supplier is at most this many times the market's demand
+supply_premium_step = 1         # ... credits added each time an order of ours misses its first queue step there
+supply_premium_max = 3          # ... the premium never exceeds this
+supply_premium_patience = 3     # ... and comes down by one after this many orders in a row that activated with room to spare behind them
+supply_value_margin = 1         # ... an offer stays this many credits under the list price of the cheapest dearer supplier with room (0 = may equal it, as in enhanced_v3)
+supply_swap_roll = true         # a contract at a supplier with no room is renewed there: cancelled and signed again in one decision (off = the base's roll, whose successor goes where there is room)
+supply_swap_premium = 0         # ... premium of such a renewal; one more after each renewal that lost its slot, up to supply_premium_max
+supply_swap_min_duration = 8    # ... only when the successor runs at least this long: the slice misses one delivery per cycle
+supply_queue_wait = true        # a queued contract waits longer for capacity before the base's queue_patience_ticks starts to run, and one that activated late is always ended a tick before its end (off = enhanced_v3)
+supply_wait_ticks = 4           # ... this many ticks after it was signed
+supply_wait_min_left = 3        # ... while it still has this many ticks to run
+supply_wait_cash_share = 0.25   # ... and while the waiting contracts together lock at most this share of the cash
+supply_growth_duration = true   # short of capital: the contract length whose steady regime earns most per tick (off = enhanced_v3: the length that buys most units valued at the reservation price)
 
 # --- pricing (src/spicebot/strategy/apex/pricing.py; keys start with pricing_) ---
 
