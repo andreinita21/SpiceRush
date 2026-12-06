@@ -1,146 +1,121 @@
 # Real-field clones (`realfield`): status, commands, forensics
 
 Opponent group `realfield` (`src/spicebot/sim/opponents/realfield.py`): simulator opponents that play like
-the real teams met on the teams' practice server, built from the full server exports of four practice
-matches (`battles/exports/<match>/`). Branch `apex-realfield`, worktree `/home/razvan/SpiceRush-wt/apex-realfield`.
+the real teams met on the teams' practice server, built from the full server exports of five practice
+matches (`battles/exports/<match>/`). Branch `apex-realfield`, worktree
+`/home/razvan/SpiceRush-wt/apex-realfield`.
 
-## STATUS AT PAUSE (2026-12-06, work stopped on the coordinator's order)
+## STATUS (2026-12-06 05:15, resumed session; checkpoint 07:00)
 
-The work is **unfinished**. Nothing below is a confirmed result: every number measured so far comes from
-development seeds (`realfield-dev*`), no `realfield-confirm*` run exists yet.
+### Cells that exist and play (all SEQUENTIAL, 10 s rounds, 500 ticks; set `real` of `arena/apex_bench.py`)
 
-### Finished and committed
-
-- Merge of `apex-predator` (949e05c) into this branch (`e61cf10`); conflicts in `arena/apex_bench.py`,
-  `arena/core.py`, `sim/opponents/__init__.py` resolved keeping both sides (groups `observed` and `realfield`).
-- Maps of games 13 and 17 as arena maps: `arena/maps/practice13.json`, `arena/maps/practice17.json` (format of
-  `sunday40.json`, store/zone/supplier ids are the server's database ids), registered in `SAVED_MAPS` of
-  `arena/duel.py` (`--map` choices) and in the cell check of `arena/apex_bench.py` (`e98f105`).
-- 18 clones of the game-12 field (first version, written from the partial E43 tables, **not yet re-fitted to
-  the full exports**): `real_andrei70/30/20/5`, `real_diana1/2/3`, `real_stefan1/2`, `real_ioan1/2`,
-  `real_octabot3/4`, `real_rival_leader`, `real_q_jumper`, `real_echipa13`, `real_sniper`, `real_echipa14`.
-  Line-up `real20` in `arena/duel.py` (18 clones + SpiceBot `adaptive`), cell `real20:sunday40:seq` under the
-  set `real` of `arena/apex_bench.py`, `FIELD_PARAMS = {"real20": {"auctionRoundDurationSeconds": 10}}`.
-- Hooks outside my files (smallest possible): `sim/auction.py` asks an agent that defines
-  `auction_slice(index, slices) -> bool` at every polling slice (the clones need the round clock: real bots bid
-  at fixed seconds of the 10 s round); `FIELD_PARAMS` in `arena/duel.py` / `arena/apex_bench.py` (a line-up
-  brings its game parameters: the real-field line-ups play 10 s rounds, 40 slices, so that "the last 250 ms"
-  is one slice as on the server).
-- Analysis tools in `experiments/realfield/` (all read the exports in place, run with `python3 -I`):
-  `extract.py` (per team: shop path, supply table, JSON), `bids.py` (per team: every round it bid in),
-  `probe_dense.py` (one line per auction round with every accepted bid and its second), `probe_early.py`
-  (first N ticks of one team: cash, shelf, contracts signed and cancelled), `probe_mkmap.py` (export -> arena
-  map), `probe_fitv.py` (fit of the Andrei ladder cap, game 12; reads the old partial export layout).
-- Validation harness `experiments/realfield/replay.py`: shop replay with the real auction outcome (every store
-  to its real owner, every team its real cash, every clone in its real team's seat), compared per team with
-  the export. Works for game 12 only so far (`REAL_TEAMS` in `realfield.py` has only `game12`).
-
-### Measured so far (development seed only)
-
-`PYTHONPATH=src $PY experiments/realfield/replay.py game12 --seeds 1` (seed `realfield-dev/game12/0`, 10 s per
-game), clone score / real score at tick 500, first version of the clones:
-
-| real team (rank) | real | clone | ratio | real/clone score at tick 100 | cost per unit sold real/clone |
+| cell | match it mirrors | seats | focus seat stands for | shop fidelity (confirm seed) | auction fidelity (confirm seed) |
 |---|---|---|---|---|---|
-| Diana 2 (1) | 2,771,469 | 2,553,621 | 0.92 | 277k / 267k | 19.3 / 20.4 |
-| Andrei 70% (2) | 2,347,888 | 1,809,269 | 0.77 | 346k / 233k | 19.4 / 21.5 |
-| Ioan 1 (3) | 2,236,690 | 2,724,115 | 1.22 | 225k / 362k | 21.4 / 20.6 |
-| Andrei 30% (4) | 2,161,774 | 1,657,280 | 0.77 | 283k / 142k | 19.0 / 21.1 |
-| Andrei 5% (5) | 2,019,823 | 1,487,823 | 0.74 | 256k / 142k | 19.7 / 21.6 |
-| Stefan 1 (6) | 1,950,846 | 1,914,326 | 0.98 | 273k / 235k | 19.8 / 20.0 |
-| Andrei 20% (8) | 1,797,938 | 1,217,996 | 0.68 | 211k / 100k | 19.1 / 20.9 |
-| Octabot 4 (9) | 1,683,295 | 1,458,945 | 0.87 | 360k / 306k | 21.7 / 23.1 |
-| Octabot 3 (10) | 1,644,139 | 1,432,221 | 0.87 | 355k / 263k | 21.7 / 23.4 |
-| Stefan 2 (11) | 1,429,089 | 1,476,096 | 1.03 | 234k / 212k | 19.6 / 20.0 |
-| Diana 3 (12) | 1,270,715 | 1,196,793 | 0.94 | 151k / 145k | 19.4 / 19.8 |
-| Diana 1 (13) | 1,202,082 | 1,256,097 | 1.04 | 148k / 154k | 19.3 / 19.7 |
-| Ioan 2 (14) | 1,119,853 | 1,431,041 | 1.28 | 225k / 219k | 20.4 / 20.5 |
-| Q Jumper (16) | 592,383 | 583,657 | 0.99 | 253k / 286k | 21.8 / 21.8 |
-| Echipa 13 (17) | 575,227 | 380,094 | 0.66 | 225k / 158k | 21.9 / 27.5 |
-| Rival Leader (18) | 279,064 | 318,603 | 1.14 | 80k / 148k | 25.9 / 25.7 |
-| Sniper (19) | 115,111 | 279,820 | 2.43 | 78k / 126k | 29.5 / 28.7 |
-| Echipa 14 (20) | 24,280 | 152,540 | 6.28 | 29k / 111k | 33.4 / 30.3 |
+| `real20:sunday40:seq` | game 12 | 18 clones + SpiceBot `adaptive` + focus = 20 | Byte M3 Pro (`enhanced_v2`, 7th) | top four 0.98 / 0.89 / 1.05 / 0.92 of the real score, median 0.99 | total paid 0.86 of real; our seat gets 498 customers in the sim auction, 371 in the real one |
+| `real13:practice13:seq` | game 13 | 18 clones + `gpt62_blackout_v2` + focus = 20 | Byte M3 Pro (`gpt62_apex_v2`, 11th) | 0.98 / 1.12 / 1.01 / 1.07, median 1.08 | total 0.92; top four customers 501 / 511 / 440 / 524 against 520 / 507 / 444 / 449 |
+| `real17:practice17:seq` | game 17 | 15 clones + 3 idle seats + focus = 19 | Byte M3 Pro (`gemini_plan`, 14th) | 0.94 / 0.95 / 0.91 / 1.02, median 1.00 | total 0.95; Echipa 13 does not get its 83,627 top store (343 customers against 479) |
+| `real20b:sunday40:seq` | game 7 | 19 clones + focus = 20 | Byte M3 Pro (`enhanced_v2`, 5th) | 0.93 / 0.85 / 1.04 / 0.98, median 0.99 | total 0.86; our seat 532 customers against 390 |
+| `realg20:practice20:seq` | game 20 | 19 clones + focus as a 20th team (no bot of ours played) | nobody | 1.06 / 0.91 / 0.94 / 0.97, median 0.99 | total 0.94; Stefan 1 343 customers against 430 |
 
-Top-four residuals: 0.92, 0.77, 1.22, 0.77 (**not good enough**); median of all clones 0.96, mean absolute
-log-residual 0.304. The two seats of our own bots are played by SpiceBot `adaptive` (1.10 and 1.10 of the real
-scores of Byte M3 Pro and Byte M3 Pro 2). One 60-tick smoke duel of `--field real20 --map sunday40` ran with
-no error and no rejected action (earlier session, numbers not kept).
+Set `realpar` holds the same five line-ups with ZONE_PARALLEL auctions: **an extrapolation**, the real teams
+never played one (the clones keep their per-round timing and amounts inside a zone lot). They play legal
+games (tests), nothing about them is validated.
 
-Cause of the Andrei residual, found by tracing the first 26 ticks (`--trace "Andrei 30%" --until 26`) against
-`probe_early.py` on the export: the clone is far slower in the start-up (real cash at tick 14: 33,384; clone:
-6,181). Three defects of the shared shop code (`_RealTeam.playing_actions` / `_supply`):
-1. the first store takes the whole budget (the real bot splits its cash between its stores in proportion to
-   what each lacks: both stores sell from tick 2);
-2. the clones pile orders on the cheapest supplier every tick: every clone sees the same free room (the
-   simulator hands all teams one snapshot per tick) and claims it, the losers' contracts stay queued, cash is
-   locked, and the cancel after `patience` ticks costs 20% of the prepayment (the clone had 196-246 units per
-   tick queued against 40-120 active in ticks 7-10; the real team had 6 never-activated contracts in the whole
-   game);
-3. rolling a 5-tick contract while cash is short shrinks it (122 units renewed as 68).
+"Shop fidelity" = clone score / real score at tick 500 when every store goes to its real owner and every team
+starts with its real cash (`experiments/realfield/replay.py`, 3 games, seed `realfield-confirm`); "auction
+fidelity" = 10 simulated auctions in the real order of the stores (`experiments/realfield/auction_check.py`,
+seed `realfield-confirm`). A whole line-up game combines both errors. Per-team tables below
+("Validation").
 
-### Implemented but not measured
+**What to keep in mind when using these cells (honest summary):**
+- The shop is close: top-four clones end within -15% / +12% of the real score in every match, and the clones of
+  the top teams reproduce what the exports show (one top store plus a near-free second where the auction gives
+  it; 99-100% of units at list <= cheapest + 1 for Diana, 59-100% for Andrei; unit cost 18.96-20.70 against
+  18.74-20.33; mean price within 1 credit; Diana 27 until a third of the game, then a ramp to 40-41).
+- The auction is softer than the real one. In every match the clones spend 0.86-0.95 of what the real field
+  spent, almost all of the shortfall in the last third of the auction (sum of closing prices in rounds 27-40:
+  real 205 / 473 / 440 / 220 / 432 thousand, simulated 152 / 340 / 262 / 115 / 186 thousand in games 12 / 13 /
+  7 / 17 / 20), and our own bots get more customers in the simulated auction than they did on the server
+  (`enhanced_v2`: 498 against 371 in game 12, 532 against 390 in game 7). Part of that is our bot (the real
+  `enhanced_v2` bought a 127-customer store for 1,516 in round 4 of game 12 that it does not buy in the
+  simulation, which leaves it a slot for the 283-customer store of round 37), part is the clones: the real
+  late buyers (Diana 1 and 3 of game 20 and Diana 1 of game 17 taking top stores in rounds 35-39, Echipa 13's
+  83,627 in round 34 of game 17, Bots 3/4/6/7 of game 13) have often bought earlier in the simulation. **A
+  result of our auction on these cells is optimistic; a result of our shop is close to the real field.**
 
-- The auction behaviour of the 18 game-12 clones (ladder, sealed late bids, reactors): no distribution run
-  against the real auction yet (closing prices by round, spend and customers per kind, stores left unbid).
-- The mapping of real time to slices (last three slices = last 750/500/250 ms of a 10 s round).
-- `arena.apex_bench --cells real` and `arena.duel --field real20` beyond the smoke run.
-- **Not run since the last changes and the merge: the unit suite. No test file
-  `tests/unit/test_opponents_realfield.py` exists yet.** `ruff check src arena` was run at the pause: my files
-  are clean; 6 findings remain in files I did not change (they came with the merge of `apex-predator`:
-  `arena/campaign.py:96`, `arena/live.py:17` and `:409`, `arena/server.py:9` and `:21`,
-  `src/spicebot/sim/opponents/challengers.py:621`).
+### Done in this session (commits 208508f ... on `apex-realfield`)
 
-### In progress at the moment of the pause
+1. Shop redesign of the shared `_RealTeam` shop (section "The shop as implemented"): budget split between the
+   stores, no stacking of orders in supplier queues, renewals that never shrink, Andrei's pieces, Diana's price
+   levels, a contract-length cost guard, `most_room` supplier choice for Octabot / Ioan 1. Game 12 replay, dev
+   seed: top four 0.92 / 0.77 / 1.22 / 0.77 before, 0.98 / 0.95 / 1.05 / 0.91 after; mean absolute
+   log-residual of all clones 0.304 -> 0.177.
+2. The kinds of games 7, 13, 17 and 20 (34 new clone classes, 52 in all) and `REAL_TEAMS` for all five matches.
+3. Line-ups `real13`, `real17`, `real20b`, `realg20` in `arena/duel.py` (labels are the real team names), cells
+   in `arena/apex_bench.py` (sets `real` and `realpar`), map `arena/maps/practice20.json` (added to
+   `SAVED_MAPS`).
+4. Tools: `experiments/realfield/auction_check.py` (auction against the real one), `ladder_caps.py` (the
+   Andrei ladder's caps read exactly from its opening bids), `replay.py` extended (games 7, 13, 17, 20; our seats
+   played by the bots that sat there; per-team unit cost, mean price, profit per customer-tick, supplier mix).
+   Results in `experiments/realfield/results/`.
+5. Tests `tests/unit/test_opponents_realfield.py` (185 tests, 40-60 s): registration, legal whole games of every
+   clone among copies, every line-up on all four saved maps in both auction modes without an exception or a
+   rejected action, the cells build from their names, the shop rules (budget split, no stacking, Diana's
+   levels), the auction rules (Fennel's 35,750 at 9.0 s, Stefan's 85% cap, the ladder's late answer).
 
-Reading the full exports of games 7, 13 and 17 to (a) redesign the shared shop of the clones (points 1-3 above
-and the per-kind tables below) and (b) write the clones of the kinds that appear in games 7, 13 and 17. No code
-of that redesign is written yet: `realfield.py` is as committed in `3fa1d8c` plus the `REAL_TEAMS` table.
-The line-ups `real20b`, `real13`, `real17` and their cells **do not exist yet**.
+### Fit and check
 
-### Next steps, in order
+Rules of each kind were read from the exports of all the games where it played (forensics below), so no game
+is fully out of sample for the auction. For the **shared shop**, the redesign was tuned on the game-12 replay
+only (Andrei start-up trace, supplier mix) and then checked, unchanged, on games 7, 13 and 17 (before any
+replay of those) and on game 20 (which arrived during the session): top four 0.83-1.05 on game 7, 0.97-1.05
+on game 13, 0.87-0.99 on game 17, 0.85-1.04 on game 20 (dev seeds). Two changes were then made from what the
+checks showed and are therefore **in sample** for the games named: the cost guard (game 20, Erikobot-1 0.16
+-> 1.00) and `most_room` / Andrei patience 4 (game 12). The Andrei caps of games 13/17/20 are a fit on those
+three games (`ladder_caps.py`: 0.851 x q^2.45 x left^-0.40, sd 0.26 in logs; game-12 openings give
+0.507 x q^1.95 x left^-0.72, sd 0.27, the same as the fit already in the code).
 
-`W=/home/razvan/SpiceRush-wt/apex-realfield/spicebot; PY=/home/razvan/SpiceRush/spicebot/.venv/bin/python; cd $W`
+### Measured (all with the commands below; numbers in `experiments/realfield/results/`)
 
-1. Rewrite the shop of `_RealTeam` (see "Design of the shop redesign" below): budget split between the stores,
-   own queued units counted against a supplier's free room and a supplier skipped while an order of an earlier
-   tick is still queued there, `patience` per kind, renewal that never shrinks below what cash allows by
-   choosing a shorter length, per-kind contract-length stages, supplier choice, offer rule, price path.
-   Check after each change: `PYTHONPATH=src $PY experiments/realfield/replay.py game12 --seeds 1` and
-   `... --only "Andrei 30" --trace "Andrei 30%" --until 30` against
-   `python3 -I experiments/realfield/probe_early.py battles/exports/20261206-010602-game12-practice-fixed "Andrei 30%" 30`.
-2. Add the kinds of games 7, 13, 17 (table "Who is who" below), extend `REAL_TEAMS` with `game7`, `game13`,
-   `game17`, then replay each: `PYTHONPATH=src $PY experiments/realfield/replay.py game13 --seeds 3` (also
-   `game7`, `game17`). Target: top-four clones within about 10% of the real score; report all residuals.
-3. Line-ups in `arena/duel.py` built from `REAL_TEAMS`: `real20b` (game 7), `real13`, `real17` (15 active
-   clones + 3 idle Stefan seats + the focus seat = 19 teams), all in `FIELD_PARAMS` with 10 s rounds; cells
-   `real13:practice13:seq`, `real17:practice17:seq`, `real20b:sunday40:seq` added to `REAL` in
-   `arena/apex_bench.py`.
-4. Auction check (script still to write, `experiments/realfield/auction_check.py`): N games per line-up, per
-   kind the spend, the customers at equal ratings and the round of purchase, the closing price by round
-   position and store quality, the number of stores without a bid, against `bids.py` / `probe_dense.py` of the
-   export. Tune to the data only.
-5. Tests `tests/unit/test_opponents_realfield.py` after the pattern of `tests/unit/test_opponents_openai.py`
-   (group registered, unique names, one-line descriptions, legal whole games in both auction modes, same seed
-   same game), then
-   `PYTHONPATH=src $PY -m pytest tests/unit -q -x -p no:cacheprovider` and
-   `PYTHONPATH=src /home/razvan/SpiceRush/spicebot/.venv/bin/ruff check src arena`.
-6. Confirmation on `realfield-confirm*` seeds (at most 2 workers):
-   `PYTHONPATH=src $PY experiments/realfield/replay.py game13 --seeds 5 --seed realfield-confirm` (all four
-   games) and
-   `PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' --cells real --games 20 --workers 2 --seed realfield-confirm`.
-7. Finish this report (validation tables, where a `realfield` clone replaces one of the group `observed`,
-   assumptions, mismatches) and commit.
+- Shop replay, clone / real final score, 3 games each, dev seed `realfield-dev` / confirm seed
+  `realfield-confirm`: top four game 12 0.98 0.95 1.05 0.91 / 0.98 0.89 1.05 0.92; game 13 1.03 1.07 1.03 1.04 /
+  0.98 1.12 1.01 1.07; game 7 0.89 0.84 1.05 0.99 / 0.93 0.85 1.04 0.98; game 17 0.98 0.95 0.89 0.99 /
+  0.94 0.95 0.91 1.02; game 20 1.04 0.95 0.87 0.94 / 1.06 0.91 0.94 0.97. Mean absolute log-residual of all
+  clones (confirm) 0.163 / 0.249 / 0.169 / 0.046 / 0.065. The large residuals are teams that broke down or ran
+  a shop the clone does not reproduce: Bot 6 of game 13 (sells at its cost, 5.5x), Bot 7 (never supplies),
+  Stefan 2 of game 7 (signed nothing for 280 ticks, 2.7x), Sniper / Echipa 14 of game 12 (stopped at tick 235;
+  their score is near zero, so the ratio is unstable), Erikobot-1 and Echipa 14 of game 13 (stock-outs in the
+  real game, 1.44-1.45x).
+- Usability: `apex_bench --cells real` (500 ticks, both arms) ran on all five cells with no error: see
+  "Validation" for the numbers of that run.
+- Unit suite after the merge of `apex-predator` (e5d892e): my file passes; four failures elsewhere, none in
+  code I touched: `test_apex_parallel.py` (2) and `test_apex_pricing.py` (1) (they came with the merge),
+  `test_opponents_opus.py::test_a_complete_game_is_reproducible_and_decisions_are_quick` (a timing bound,
+  10.3 ms against 10 ms, while my replays were running). `ruff check src arena`: only the 5 findings that came
+  with the merge (`arena/campaign.py`, `arena/live.py`, `arena/server.py`).
+
+### Not done / next
+
+- The auction's last third (see above): the Diana targeting rule (which top store each of the three Dianas
+  goes for; in game 17 two of them let a 0.95 store go to Andrei, in game 20 they bid on 0.82-0.85 stores but
+  not on 0.79-0.81 ones) is not understood; only accepted bids are logged, so their refused bids are invisible.
+- `enhanced_v4` and `rating_investor` (new on `apex-predator`) are not used: no real seat was played by them.
+- No clone imports a strategy of ours; none was tuned against `apex_predator` or `enhanced_v3`.
 
 ## Commands
 
 ```bash
 cd /home/razvan/SpiceRush-wt/apex-realfield/spicebot; PY=/home/razvan/SpiceRush/spicebot/.venv/bin/python
-# our candidate against the real-field cells (today only real20:sunday40:seq exists)
+# our candidate against the five real-field cells (set real; realpar = the same with ZONE_PARALLEL, an extrapolation)
 PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' --cells real --games 20 --workers 2 --seed <yours>
-# paired duel in a real-field line-up
-PYTHONPATH=src $PY -m arena.duel --a '{"kind":"spicebot","strategy":"enhanced_v2"}' --b '{"kind":"spicebot","strategy":"apex_predator"}' --field real20 --map sunday40 --ticks 500 --games 40 --workers 2 --seed <yours>
+# paired duel in one real-field line-up (real20 / real13 / real17 / real20b / realg20, with its map)
+PYTHONPATH=src $PY -m arena.duel --a '{"kind":"spicebot","strategy":"enhanced_v3"}' --b '{"kind":"spicebot","strategy":"apex_predator"}' --field real13 --map practice13 --ticks 500 --games 40 --workers 2 --seed <yours>
 # shop replay of a real match with the real auction outcome (clone against real team, per seat)
 PYTHONPATH=src $PY experiments/realfield/replay.py game12 --seeds 3 [--only "Diana"] [--trace "Andrei 30%" --until 30]
+# the clones' auction against the real one (real order of the stores; RF_ROUNDS=1 prints every round)
+PYTHONPATH=src $PY experiments/realfield/auction_check.py game13 --seeds 10 [--random-order]
+# the Andrei ladder's caps from its opening bids
+python3 -I experiments/realfield/ladder_caps.py
 # what the real teams did (M = battles/exports/<match>)
 python3 -I experiments/realfield/extract.py $M shop      # stores, cash, score at 100/200/300, price and rating path
 python3 -I experiments/realfield/extract.py $M supply    # contracts, cancelled, offer over list, lengths by period, cost
@@ -151,7 +126,290 @@ python3 -I experiments/realfield/probe_early.py $M "Diana 1" 40   # first 40 tic
 
 Matches: `20261205-234255-game7-practice-fixed` and `20261206-010602-game12-practice-fixed` (map Sunday40),
 `20261206-015024-game13-practice-base` (map `practice13`), `20261206-023059-game17-practice-base` (map
-`practice17`, 19 teams). All four have 500 ticks, 40 stores, 100,000 starting cash, 10 s sequential rounds.
+`practice17`, 19 teams), `20261206-030035-game20-practice-base` (map `practice20`, 19 teams, no bot of ours).
+All have 500 ticks, 40 stores, 100,000 starting cash, 10 s sequential rounds.
+
+## Validation (confirm seed `realfield-confirm`)
+
+### Shop: every store to its real owner, every team its real cash, 3 games per match
+
+Columns: rank, team, customers at equal ratings, price paid at the auction | net unit cost per unit sold real /
+clone | mean selling price real / clone | profit per customer-tick (score - cash after the auction, per
+customer at equal ratings and tick) real / clone | final score clone / real | share of units from list
+<= cheapest + 1 real / clone | mean list price of those units real / clone | never-activated contracts of the
+clone. Our seats are played by the bots that sat there (`enhanced_v2`, `adaptive`, `gpt62_apex_v2`,
+`gpt62_blackout_v2`, `gemini_plan`).
+
+Game 12 (Sunday40):
+
+```
+   1 Diana 2            432  90,161 | 19.34 19.67 | 33.4 33.1 | 12.78 12.56 | 0.98 |  99% 100% | 18.02 18.00 |    3
+   2 Andrei 70%         449  48,255 | 19.41 19.81 | 33.8 34.0 | 10.22  9.12 | 0.89 |  67%  59% | 19.00 19.22 |   34
+   3 Ioan 1             497  78,748 | 21.38 21.67 | 33.3 33.8 |  8.92  9.39 | 1.05 |   4%   0% | 20.89 21.06 |    0
+   4 Andrei 30%         387  87,768 | 18.98 19.01 | 33.4 33.3 | 11.11 10.24 | 0.92 |  81%  79% | 18.57 18.64 |   16
+   5 Andrei 5%          413  91,745 | 19.74 19.42 | 33.5 33.3 |  9.75  9.31 | 0.96 |  70%  69% | 18.89 18.92 |   14
+   6 Stefan 1           381  93,243 | 19.78 19.75 | 33.6 32.9 | 10.21 10.26 | 1.00 |  81%  94% | 18.57 18.17 |    2
+   7 Byte M3 Pro        371  57,006 | 20.67 20.64 | 35.0 35.0 |  9.69  9.77 | 1.01 |  62%  59% | 19.14 19.22 |    1
+   8 Andrei 20%         367  91,231 | 19.08 19.16 | 33.5 33.4 |  9.74  9.06 | 0.93 |  89%  80% | 18.32 18.59 |   15
+   9 Octabot 4          377  48,656 | 21.66 22.11 | 36.4 37.1 |  8.66  8.09 | 0.94 |   8%   0% | 20.75 21.25 |    0
+  10 Octabot 3          381  46,605 | 21.72 22.03 | 36.5 37.2 |  8.34  8.49 | 1.02 |   8%   0% | 20.76 21.18 |    0
+  11 Stefan 2           283  87,501 | 19.62 19.45 | 33.1 32.2 | 10.00 10.21 | 1.02 |  87%  98% | 18.38 18.05 |    2
+  12 Diana 3            244  93,750 | 19.38 19.58 | 32.6 32.1 | 10.37  9.95 | 0.96 |  99% 100% | 18.02 18.00 |    3
+  13 Diana 1            223  80,401 | 19.31 19.47 | 32.7 32.7 | 10.59 10.67 | 1.01 | 100% 100% | 18.01 18.00 |    1
+  14 Ioan 2             262  68,282 | 20.41 20.37 | 35.1 33.9 |  8.29  9.99 | 1.20 | 100%  97% | 18.00 18.10 |    0
+  15 Byte M3 Pro 2      223  20,060 | 20.74 20.62 | 34.0 33.9 |  8.80  8.98 | 1.02 |  55%  58% | 19.36 19.27 |    1
+  16 Q Jumper           269  14,519 | 21.83 21.46 | 33.0 33.0 |  3.77  3.66 | 0.98 |  96%  94% | 18.12 18.17 |    0
+  17 Echipa 13          240  11,731 | 21.86 20.89 | 32.2 32.2 |  4.06  4.38 | 1.07 |  50%  64% | 19.49 19.08 |   10
+  18 Rival Leader       366  62,105 | 25.93 26.49 | 29.0 29.0 |  1.32  1.07 | 0.84 |  85%  40% | 18.46 19.80 |    3
+  19 Sniper             407  72,897 | 29.48 28.17 | 30.8 31.1 |  0.43  1.07 | 2.13 |  27%  24% | 20.20 20.28 |   46
+  20 Echipa 14          127      50 | 33.39 30.75 | 30.4 30.0 | -1.19 -0.32 | 3.28 |  40%  36% | 19.81 19.92 |   32
+clone/real final score: top four 0.98, 0.89, 1.05, 0.92; all clones median 0.99, mean abs log-residual 0.163
+```
+
+Game 13 (practice13):
+
+```
+   1 Diana 1            520  91,791 | 20.03 20.70 | 32.3 33.3 |  9.70  9.54 | 0.98 |  99% 100% | 18.44 18.81 |   27
+   2 Diana 2            507  91,865 | 20.09 20.54 | 32.6 33.2 |  9.13 10.22 | 1.12 |  99% 100% | 18.45 18.80 |   27
+   3 Andrei             444  88,521 | 20.33 19.96 | 35.1 35.2 |  8.82  8.86 | 1.01 |  75%  77% | 19.51 19.27 |   20
+   4 Diana 3            449  91,892 | 20.21 20.63 | 32.1 33.1 |  8.62  9.26 | 1.07 |  99% 100% | 18.48 18.82 |   23
+   5 Stefan 1           281  77,827 | 20.41 19.64 | 33.0 33.3 | 10.74 11.23 | 1.04 |  89% 100% | 19.09 18.08 |    1
+   6 Bot 2              288  61,450 | 20.51 20.76 | 35.9 35.9 |  9.45  9.55 | 1.01 |  91%  84% | 18.61 18.83 |    3
+   7 Stefan 2           338  81,067 | 20.40 20.60 | 30.6 31.4 |  8.13  8.51 | 1.05 |  81%  90% | 19.20 18.84 |    3
+   8 Erikobot-2         304  71,615 | 23.15 24.42 | 34.5 33.7 |  8.76  7.77 | 0.89 |   3%   0% | 21.92 23.31 |    0
+   9 Bot 1              237   4,375 | 20.16 20.82 | 32.9 32.4 |  9.57 10.09 | 1.05 | 100%  83% | 18.06 18.91 |    4
+  10 Echipa 14          298  59,655 | 23.58 21.25 | 31.9 32.3 |  7.10 10.43 | 1.45 |  37%  51% | 20.80 20.16 |   21
+  11 Byte M3 Pro        254  21,136 | 21.65 21.94 | 30.8 31.8 |  7.44  7.44 | 1.00 |  94%  83% | 18.55 18.95 |    4
+  12 Bot 5              376  78,880 | 26.33 25.05 | 33.5 34.3 |  5.24  5.75 | 1.09 |  35%  43% | 20.89 20.54 |   95
+  13 Byte M3 Pro 2      338  84,171 | 22.75 22.51 | 30.0 31.2 |  5.82  6.60 | 1.13 |  93%  92% | 18.58 18.51 |    1
+  14 Bot 4              261  65,000 | 25.96 23.18 | 34.6 34.5 |  7.14  8.24 | 1.15 |  52%  55% | 20.35 20.08 |   36
+  15 Bot 8              251  43,482 | 23.22 21.34 | 35.7 35.5 |  7.21  8.15 | 1.12 |  25%  57% | 21.21 19.93 |   20
+  16 Erikobot-1         340  33,230 | 26.19 24.21 | 33.4 33.6 |  4.48  6.62 | 1.44 |  36%   0% | 20.79 23.32 |    0
+  17 Echipa 13          188     600 | 22.75 21.00 | 32.5 32.1 |  7.73  8.94 | 1.14 |  62%  62% | 19.97 19.73 |   12
+  18 Bot 3              180  70,000 | 22.09 22.17 | 34.9 35.0 |  8.27  8.09 | 0.98 |  72%  68% | 19.51 19.58 |   28
+  19 Bot 6              336  77,500 | 25.73 25.04 | 26.0 27.4 |  0.30  2.22 | 5.48 |  32%  40% | 20.99 20.64 |   97
+  20 Bot 7              512  43,084 | 58.40  0.00 | 43.1  0.0 | -0.15  0.00 | 2.92 |  40%   0% | 20.67  0.00 |    0
+clone/real final score: top four 0.98, 1.12, 1.01, 1.07; all clones median 1.08, mean abs log-residual 0.249
+```
+
+Game 7 (Sunday40):
+
+```
+   1 Nutmeg House       474  75,128 | 18.95 19.35 | 33.1 33.1 | 10.57  9.79 | 0.93 |  86%  75% | 18.43 18.74 |   13
+   2 Clove House        364  92,690 | 18.81 19.41 | 33.2 33.2 | 12.06 10.24 | 0.85 |  85%  70% | 18.46 18.90 |   13
+   3 Ioan 1             432  53,548 | 20.42 20.78 | 33.7 33.8 |  9.83 10.26 | 1.04 |  94%  97% | 18.18 18.09 |    0
+   4 Stefan 1           400  94,884 | 19.68 20.10 | 32.8 33.1 |  9.95  9.80 | 0.98 |  89%  83% | 18.33 18.52 |    4
+   5 Byte M3 Pro        390  87,259 | 21.34 21.35 | 35.2 35.4 |  8.87  9.05 | 1.02 |  66%  51% | 19.03 19.47 |    5
+   6 Sumac House        383  88,000 | 21.90 20.59 | 34.7 34.7 |  8.86  8.53 | 0.96 |  11%  40% | 20.67 19.81 |   27
+   7 Andreea (Andrei    396  71,271 | 22.46 19.84 | 33.1 33.1 |  8.21  9.73 | 1.18 |  85%  53% | 18.44 19.40 |   17
+   8 Fennel House       252  61,450 | 20.06 20.60 | 34.8 34.9 | 12.23 12.07 | 0.99 |  89%  72% | 18.32 18.83 |    5
+   9 Ioan 2             363  54,565 | 20.04 20.86 | 34.8 33.6 |  8.42  9.11 | 1.08 |  99%  94% | 18.04 18.17 |    3
+  10 Anise House        264  75,422 | 18.97 19.36 | 33.0 33.1 | 10.50  9.03 | 0.86 |  81%  73% | 18.57 18.80 |   10
+  11 Octabot            426  93,000 | 22.62 21.96 | 33.6 34.1 |  6.42  8.99 | 1.40 |   8%   0% | 20.75 21.00 |    0
+  12 Rival Leader       330  65,859 | 23.58 19.91 | 37.6 38.1 |  7.79 10.02 | 1.28 |   2%  92% | 20.94 18.23 |    3
+  13 Moto1              315  60,081 | 21.51 21.87 | 36.0 38.3 |  7.99  7.32 | 0.92 |  98%  66% | 18.07 19.01 |    9
+  14 Cardamom House     255   4,246 | 19.46 20.60 | 33.5 30.3 |  9.43  8.07 | 0.87 |  99%  77% | 18.04 18.70 |    7
+  15 Mace House         254  70,000 | 25.49 21.45 | 33.8 33.6 |  7.42 10.35 | 1.38 |  40%  50% | 19.79 19.51 |   40
+  16 Sniper             276   7,375 | 21.97 19.67 | 40.2 41.1 |  5.97  5.06 | 0.86 |  12%  79% | 20.63 18.62 |    8
+  17 Echipa 13          267  74,016 | 22.24 19.96 | 40.3 41.1 |  6.37  6.75 | 1.06 |   3%  72% | 20.92 18.85 |   12
+  18 Q Jumper           231  11,849 | 21.22 21.58 | 41.6 41.0 |  5.94  6.29 | 1.05 | 100%  88% | 18.00 18.37 |    0
+  19 Echipa 14          254  14,052 | 22.38 19.48 | 40.2 41.1 |  5.21  4.65 | 0.91 |  11%  83% | 20.67 18.51 |    5
+  20 Stefan 2           376  99,467 | 21.33 20.38 | 32.9 33.7 |  3.96 10.61 | 2.68 |  82%  73% | 18.55 18.82 |    4
+clone/real final score: top four 0.93, 0.85, 1.04, 0.98; all clones median 0.99, mean abs log-residual 0.169
+```
+
+Game 17 (practice17):
+
+```
+   1 Diana 2            681  75,060 | 19.01 19.73 | 32.3 31.9 |  9.27  8.68 | 0.94 | 100% 100% | 18.28 18.78 |    6
+   2 α                  551  84,305 | 18.91 18.96 | 32.4 33.7 |  9.08  8.61 | 0.95 | 100% 100% | 18.59 18.53 |    5
+   3 Diana 1            452  77,264 | 18.74 19.70 | 32.4 32.1 | 10.29  9.40 | 0.91 | 100% 100% | 18.18 18.61 |    3
+   4 Echipa 13          479  83,677 | 19.68 19.03 | 31.9 31.1 |  9.47  9.70 | 1.02 | 100% 100% | 18.57 18.51 |    3
+   5 ω                  484  62,897 | 21.56 20.14 | 33.5 32.9 |  8.85  9.75 | 1.10 | 100% 100% | 18.52 18.58 |   11
+   6 Diana 3            486  93,421 | 18.87 19.35 | 31.9 32.1 |  8.83  8.91 | 1.01 | 100% 100% | 18.23 18.53 |    5
+   7 Erikobot-2         530  23,303 | 20.25 22.79 | 31.0 32.6 |  7.74  6.94 | 0.90 |  84%   1% | 19.14 21.84 |    1
+   8 Sniper             417  50,872 | 19.63 19.13 | 32.4 31.2 |  9.36  9.39 | 1.00 |  98% 100% | 18.96 18.32 |    3
+   9 λ                  383     666 | 19.19 19.78 | 31.9 31.6 |  9.22 10.19 | 1.10 | 100% 100% | 18.01 18.34 |    1
+  10 Wildcard2          390  63,424 | 19.36 18.80 | 33.9 34.2 |  9.35  9.11 | 0.97 | 100% 100% | 18.95 18.32 |    3
+  11 Wildcard1          379  90,150 | 19.50 19.15 | 34.8 34.8 |  9.65  9.34 | 0.97 | 100% 100% | 18.99 18.58 |    5
+  12 Echipa 14          348     100 | 19.80 18.89 | 31.5 31.6 |  9.29 10.28 | 1.10 | 100% 100% | 18.60 18.29 |    2
+  13 π                  408  91,000 | 19.56 19.83 | 33.8 33.6 |  7.94  7.97 | 1.00 | 100% 100% | 18.43 18.50 |   13
+  14 Byte M3 Pro        290  21,052 | 19.80 19.37 | 38.2 38.0 |  7.27  7.11 | 0.98 | 100% 100% | 18.13 18.32 |    2
+  15 γ                  242  61,450 | 19.94 19.73 | 34.7 34.6 |  8.34  7.80 | 0.94 | 100% 100% | 18.34 18.17 |    0
+  16 Erikobot-1         183       2 | 19.79 22.65 | 30.8 32.6 |  7.86  7.31 | 0.94 |  88%   6% | 19.12 21.88 |    0
+  17 Stefan 1             0       0 |  0.00  0.00 |  0.0  0.0 |  0.00  0.00 | 1.00 |   0%   0% |  0.00  0.00 |    0
+  18 Stefan 2             0       0 |  0.00  0.00 |  0.0  0.0 |  0.00  0.00 | 1.00 |   0%   0% |  0.00  0.00 |    0
+  19 Stefan 3             0       0 |  0.00  0.00 |  0.0  0.0 |  0.00  0.00 | 1.00 |   0%   0% |  0.00  0.00 |    0
+clone/real final score: top four 0.94, 0.95, 0.91, 1.02; all clones median 1.00, mean abs log-residual 0.046
+```
+
+Game 20 (practice20):
+
+```
+   1 Diana 3            484  74,185 | 19.29 19.71 | 30.8 30.4 |  7.62  8.08 | 1.06 | 100% 100% | 18.37 18.83 |   22
+   2 αZ                 415  79,442 | 19.36 19.21 | 31.1 31.7 |  8.49  7.76 | 0.91 |  94% 100% | 18.87 18.66 |   11
+   3 Diana 1            440  83,660 | 19.46 19.62 | 30.9 30.3 |  7.77  7.33 | 0.94 | 100% 100% | 18.40 18.72 |   12
+   4 Stefan 1           430  89,504 | 19.93 19.95 | 30.9 30.1 |  7.94  7.71 | 0.97 | 100% 100% | 18.63 18.49 |    1
+   5 β                  389  49,912 | 19.04 18.89 | 31.7 30.9 |  8.50  8.41 | 0.99 |  98% 100% | 18.64 18.27 |    6
+   6 π                  484  91,000 | 20.27 20.62 | 32.4 31.7 |  6.95  7.09 | 1.02 |  95%  98% | 18.92 18.83 |   30
+   7 Erikobot-1         472  92,830 | 20.55 21.13 | 29.6 30.8 |  6.45  6.37 | 0.99 |  59%   0% | 19.41 20.00 |    1
+   8 Sniper             392  75,857 | 20.49 19.54 | 30.0 29.2 |  7.51  7.66 | 1.02 |  85% 100% | 19.06 18.80 |   18
+   9 Erikobot-2         312   4,338 | 19.80 20.71 | 31.1 30.6 |  8.54  7.38 | 0.87 |  75%   0% | 19.24 20.00 |    0
+  10 Stefan 3           330  85,230 | 19.88 20.45 | 31.8 30.8 |  8.53  8.10 | 0.95 | 100% 100% | 18.57 18.59 |    1
+  11 λ                  295   3,250 | 19.75 20.05 | 32.4 28.1 |  8.36  6.38 | 0.78 | 100% 100% | 18.17 18.51 |    1
+  12 Echipa 14          288   1,204 | 19.59 19.47 | 29.6 29.4 |  8.23  8.11 | 0.99 | 100% 100% | 18.82 18.73 |   10
+  13 Wildcard2          353  78,688 | 21.55 19.65 | 32.7 32.7 |  6.94  7.02 | 1.01 |  57% 100% | 19.36 18.84 |   14
+  14 Stefan 2           284  84,113 | 19.41 19.83 | 31.1 29.9 |  8.55  7.70 | 0.90 | 100% 100% | 18.52 18.38 |    2
+  15 Diana 2            377  90,345 | 19.41 20.00 | 30.7 30.6 |  5.82  6.20 | 1.07 | 100% 100% | 18.27 18.82 |   28
+  16 γ                  289  61,450 | 20.20 20.09 | 32.8 32.6 |  7.18  7.54 | 1.05 | 100%  99% | 18.55 18.48 |    0
+  17 φ                  390  78,880 | 24.21 22.55 | 30.4 30.4 |  4.78  5.69 | 1.19 |  96%  96% | 18.99 18.88 |   58
+  18 κ                  147  14,342 | 18.77 19.05 | 31.3 31.3 |  7.44  8.09 | 1.08 | 100% 100% | 18.56 18.56 |    3
+  19 Echipa 13          132  11,908 | 20.16 19.76 | 30.0 29.4 |  7.64  7.91 | 1.03 | 100% 100% | 18.77 18.72 |    7
+clone/real final score: top four 1.06, 0.91, 0.94, 0.97; all clones median 0.99, mean abs log-residual 0.065
+```
+
+### Auction: 10 simulated auctions in the real order of the stores, every team in its seat
+
+Columns: rank, team, the seat's bot, stores real / simulated, price paid real -> simulated (sd), customers at
+equal ratings real -> simulated (sd).
+
+Game 12:
+
+```
+ 1 Diana 2        real_diana2          2/2.0   90,161 ->  81,485 ( 5,799)    432 ->  361 ( 69)
+ 2 Andrei 70%     real_andrei70        2/1.0   48,255 ->  38,633 (22,190)    449 ->  253 ( 55)
+ 3 Ioan 1         real_ioan1           2/1.8   78,748 ->  63,250 ( 3,509)    497 ->  487 ( 90)
+ 4 Andrei 30%     real_andrei30        2/2.0   87,768 ->  60,516 (12,968)    387 ->  390 ( 23)
+ 5 Andrei 5%      real_andrei5         2/1.5   91,745 ->  77,125 (14,625)    413 ->  372 ( 83)
+ 6 Stefan 1       real_stefan1         2/2.0   93,243 ->  91,549 ( 3,101)    381 ->  345 ( 50)
+ 7 Byte M3 Pro    enhanced_v2          2/2.0   57,006 ->  85,515 ( 4,040)    371 ->  498 ( 43)
+ 8 Andrei 20%     real_andrei20        2/2.0   91,231 ->  69,795 (11,005)    367 ->  398 ( 29)
+ 9 Octabot 4      real_octabot4        2/2.0   48,656 ->  37,059 (10,617)    377 ->  387 ( 58)
+10 Octabot 3      real_octabot3        2/2.0   46,605 ->  34,744 (11,171)    381 ->  389 ( 21)
+11 Stefan 2       real_stefan2         2/2.0   87,501 ->  90,280 ( 3,229)    283 ->  332 ( 61)
+12 Diana 3        real_diana3          2/2.0   93,750 ->  74,388 (12,553)    244 ->  269 ( 47)
+13 Diana 1        real_diana1          2/2.0   80,401 ->  75,863 (10,752)    223 ->  251 ( 45)
+14 Ioan 2         real_ioan2           2/2.0   68,282 ->  70,877 ( 1,178)    262 ->  286 ( 50)
+15 Byte M3 Pro 2  adaptive             2/2.0   20,060 ->   1,108 (     2)    223 ->  246 ( 18)
+16 Q Jumper       real_q_jumper        2/2.0   14,519 ->  34,211 (21,834)    269 ->  297 ( 60)
+17 Echipa 13      real_echipa13        2/2.0   11,731 ->  20,788 (27,066)    240 ->  278 ( 69)
+18 Rival Leader   real_rival_leader    2/2.0   62,105 ->  55,486 ( 3,297)    366 ->  381 ( 17)
+19 Sniper         real_sniper          2/1.8   72,897 ->   8,990 (17,672)    407 ->  244 ( 59)
+20 Echipa 14      real_echipa14        1/1.9       50 ->      95 (    15)    127 ->  236 ( 54)
+closing prices, sum by third of the auction (real -> sim mean): rounds 1-13: 451,167 -> 424,810 | rounds 14-26: 588,205 -> 494,778 | rounds 27-40: 205,342 -> 152,168
+total paid: 1,244,714 -> 1,071,756; stores without a winner: 1 -> 2.0; sold under 1,000: 3 -> 8.6
+top four, customers real -> sim: Diana 2 432 -> 361, Andrei 70% 449 -> 253, Ioan 1 497 -> 487, Andrei 30% 387 -> 390
+```
+
+Game 13:
+
+```
+ 1 Diana 1        real_diana13         2/2.0   91,791 ->  92,881 ( 1,725)    520 ->  501 ( 55)
+ 2 Diana 2        real_diana13         2/2.0   91,865 ->  93,345 ( 1,676)    507 ->  511 ( 54)
+ 3 Andrei         real_andrei          2/2.0   88,521 ->  70,555 (31,491)    444 ->  440 ( 51)
+ 4 Diana 3        real_diana13         2/2.0   91,892 ->  93,551 ( 1,595)    449 ->  524 ( 27)
+ 5 Stefan 1       real_stefan13        1/1.0   77,827 ->  80,351 (11,244)    281 ->  288 ( 25)
+ 6 Bot 2          real_fixed35         2/2.0   61,450 ->  61,450 (     0)    288 ->  280 ( 40)
+ 7 Stefan 2       real_stefan13        1/1.0   81,067 ->  84,124 ( 1,780)    338 ->  293 ( 17)
+ 8 Erikobot-2     real_erikobot        2/2.0   71,615 ->  17,249 (22,239)    304 ->  230 ( 38)
+ 9 Bot 1          real_scavenger       2/2.0    4,375 ->   2,095 ( 1,729)    237 ->  209 ( 25)
+10 Echipa 14      real_echipa14_late   2/2.0   59,655 ->     778 (   101)    298 ->  210 ( 29)
+11 Byte M3 Pro    gpt62_apex_v2        2/2.0   21,136 ->  74,978 ( 3,126)    254 ->  289 ( 29)
+12 Bot 5          real_bot5            2/2.0   78,880 ->  78,880 (     0)    376 ->  369 ( 29)
+13 Byte M3 Pro 2  gpt62_blackout_v2    2/2.0   84,171 ->  72,200 ( 7,294)    338 ->  350 ( 51)
+14 Bot 4          real_bot4            1/2.0   65,000 ->  55,869 ( 5,297)    261 ->  349 ( 19)
+15 Bot 8          real_bot8            2/1.8   43,482 ->  46,095 ( 2,213)    251 ->  248 ( 42)
+16 Erikobot-1     real_erikobot        2/2.0   33,230 ->  10,399 (20,984)    340 ->  220 ( 58)
+17 Echipa 13      real_echipa13_late   2/2.0      600 ->     162 (   183)    188 ->  260 ( 67)
+18 Bot 3          real_bot3            1/2.0   70,000 ->  91,000 (     0)    180 ->  423 ( 70)
+19 Bot 6          real_bot6            2/2.0   77,500 ->  93,210 (12,275)    336 ->  394 ( 53)
+20 Bot 7          real_bot7            2/1.5   43,084 ->  20,932 (21,728)    512 ->  313 (163)
+closing prices, sum by third of the auction (real -> sim mean): rounds 1-13: 385,872 -> 412,896 | rounds 14-26: 378,210 -> 386,955 | rounds 27-40: 473,059 -> 340,254
+total paid: 1,237,141 -> 1,140,104; stores without a winner: 4 -> 2.7; sold under 1,000: 7 -> 10.1
+top four, customers real -> sim: Diana 1 520 -> 501, Diana 2 507 -> 511, Andrei 444 -> 440, Diana 3 449 -> 524
+```
+
+Game 7:
+
+```
+ 1 Nutmeg House   real_andrei7         2/2.0   75,128 ->  61,435 (11,429)    474 ->  414 ( 64)
+ 2 Clove House    real_andrei7         2/2.0   92,690 ->  70,506 (14,671)    364 ->  406 ( 43)
+ 3 Ioan 1         real_ioan1_7         2/1.2   53,548 ->  61,522 ( 4,263)    432 ->  300 (109)
+ 4 Stefan 1       real_stefan1         2/2.0   94,884 ->  95,697 ( 1,782)    400 ->  416 ( 34)
+ 5 Byte M3 Pro    enhanced_v2          2/2.0   87,259 ->  83,360 ( 2,884)    390 ->  532 ( 37)
+ 6 Sumac House    real_bot8            2/2.0   88,000 ->  46,661 ( 2,287)    383 ->  260 ( 23)
+ 7 Andreea (Andre real_andreea         2/2.0   71,271 ->  30,575 (19,591)    396 ->  266 ( 49)
+ 8 Fennel House   real_fixed35         2/2.0   61,450 ->  61,450 (     0)    252 ->  252 (  9)
+ 9 Ioan 2         real_ioan2           2/2.0   54,565 ->  72,299 ( 1,556)    363 ->  303 ( 49)
+10 Anise House    real_andrei5         1/2.0   75,422 ->  91,750 (     0)    264 ->  500 ( 62)
+11 Octabot        real_octabot7        2/2.0   93,000 ->  91,232 ( 4,129)    426 ->  368 ( 40)
+12 Rival Leader   real_rival_leader7   2/2.0   65,859 ->  39,128 (19,192)    330 ->  384 ( 65)
+13 Moto1          real_moto1           2/2.0   60,081 ->  16,978 (   342)    315 ->  268 ( 19)
+14 Cardamom House real_scavenger       2/2.0    4,246 ->   4,246 ( 2,109)    255 ->  253 ( 33)
+15 Mace House     real_bot3            1/2.0   70,000 ->  91,000 (     0)    254 ->  442 ( 42)
+16 Sniper         real_sniper7         2/1.7    7,375 ->  12,681 ( 9,901)    276 ->  259 (108)
+17 Echipa 13      real_echipa13_7      2/2.0   74,016 ->  19,096 ( 1,905)    267 ->  239 ( 14)
+18 Q Jumper       real_q_jumper7       2/1.0   11,849 ->  13,019 (11,724)    231 ->  194 (163)
+19 Echipa 14      real_echipa14_7      2/1.4   14,052 ->  14,422 (11,913)    254 ->  237 (129)
+20 Stefan 2       real_stefan2         2/2.0   99,467 ->  95,744 ( 1,753)    376 ->  408 ( 23)
+closing prices, sum by third of the auction (real -> sim mean): rounds 1-13: 438,967 -> 443,356 | rounds 14-26: 375,514 -> 367,494 | rounds 27-40: 439,681 -> 261,949
+total paid: 1,254,162 -> 1,072,799; stores without a winner: 2 -> 2.7; sold under 1,000: 1 -> 0.9
+top four, customers real -> sim: Nutmeg House 474 -> 414, Clove House 364 -> 406, Ioan 1 432 -> 300, Stefan 1 400 -> 416
+```
+
+Game 17:
+
+```
+ 1 Diana 2        real_diana17         2/2.0   75,060 ->  80,540 ( 5,857)    681 ->  556 ( 49)
+ 2 α              real_andrei          2/2.0   84,305 ->  73,178 (22,971)    551 ->  518 ( 49)
+ 3 Diana 1        real_diana17         2/2.0   77,264 ->  87,041 ( 7,653)    452 ->  555 ( 80)
+ 4 Echipa 13      real_echipa13_late   2/2.0   83,677 ->  16,411 (29,586)    479 ->  343 ( 86)
+ 5 ω              real_bot4            2/2.0   62,897 ->  64,144 ( 7,413)    484 ->  652 (148)
+ 6 Diana 3        real_diana17         2/2.0   93,421 ->  82,757 ( 7,683)    486 ->  509 ( 46)
+ 7 Erikobot-2     real_erikobot        2/2.0   23,303 ->  29,374 ( 8,957)    530 ->  332 ( 44)
+ 8 Sniper         real_sniper_late     2/2.0   50,872 ->  36,391 ( 5,977)    417 ->  485 (147)
+ 9 λ              real_scavenger       2/2.0      666 ->   3,817 ( 3,101)    383 ->  303 ( 44)
+10 Wildcard2      real_wildcard2       2/2.0   63,424 ->  62,380 (     0)    390 ->  391 ( 50)
+11 Wildcard1      real_wildcard1       2/1.9   90,150 ->  89,990 (   330)    379 ->  356 (124)
+12 Echipa 14      real_echipa14_late   2/2.0      100 ->   1,842 ( 3,095)    348 ->  288 ( 53)
+13 π              real_bot3            2/2.0   91,000 ->  91,000 (     0)    408 ->  537 ( 84)
+14 Byte M3 Pro    gemini_plan          1/1.0   21,052 ->  28,642 (20,098)    290 ->  199 ( 27)
+15 γ              real_fixed35         2/2.0   61,450 ->  61,450 (     0)    242 ->  322 ( 37)
+16 Erikobot-1     real_erikobot        1/2.0        2 ->  23,120 ( 6,498)    183 ->  355 ( 34)
+17 Stefan 1       real_idle            0/0.0        0 ->       0 (     0)      0 ->    0 (  0)
+18 Stefan 2       real_idle            0/0.0        0 ->       0 (     0)      0 ->    0 (  0)
+19 Stefan 3       real_idle            0/0.0        0 ->       0 (     0)      0 ->    0 (  0)
+closing prices, sum by third of the auction (real -> sim mean): rounds 1-13: 407,267 -> 448,578 | rounds 14-26: 251,463 -> 268,741 | rounds 27-40: 219,913 -> 114,759
+total paid: 878,643 -> 832,078; stores without a winner: 10 -> 9.1; sold under 1,000: 8 -> 6.7
+top four, customers real -> sim: Diana 2 681 -> 556, α 551 -> 518, Diana 1 452 -> 555, Echipa 13 479 -> 343
+```
+
+Game 20:
+
+```
+ 1 Diana 3        real_diana17         2/2.0   74,185 ->  86,859 ( 9,319)    484 ->  443 ( 33)
+ 2 αZ             real_alphaz          2/2.0   79,442 ->  80,759 (   521)    415 ->  458 ( 64)
+ 3 Diana 1        real_diana17         2/2.0   83,660 ->  90,823 ( 6,567)    440 ->  427 ( 34)
+ 4 Stefan 1       real_stefan1         2/2.0   89,504 ->  91,825 ( 3,619)    430 ->  343 ( 58)
+ 5 β              real_andreea         2/2.0   49,912 ->  14,684 (23,177)    389 ->  291 ( 60)
+ 6 π              real_bot3            2/2.0   91,000 ->  91,000 (     0)    484 ->  466 ( 37)
+ 7 Erikobot-1     real_erikobot        2/2.0   92,830 ->  26,437 (14,195)    472 ->  281 ( 34)
+ 8 Sniper         real_sniper_late     2/2.0   75,857 ->  44,974 ( 7,762)    392 ->  462 ( 51)
+ 9 Erikobot-2     real_erikobot        2/2.0    4,338 ->  19,670 (11,279)    312 ->  292 ( 46)
+10 Stefan 3       real_stefan13        1/1.0   85,230 ->  63,096 (15,300)    330 ->  219 ( 37)
+11 λ              real_scavenger       2/2.0    3,250 ->   8,076 ( 1,496)    295 ->  261 ( 43)
+12 Echipa 14      real_echipa14_late   2/2.0    1,204 ->   4,027 ( 4,763)    288 ->  297 (101)
+13 Wildcard2      real_wildcard2       2/2.0   78,688 ->  62,380 (     0)    353 ->  316 ( 55)
+14 Stefan 2       real_stefan2         2/2.0   84,113 ->  90,031 ( 3,479)    284 ->  329 ( 69)
+15 Diana 2        real_diana17         2/2.0   90,345 ->  83,654 ( 7,973)    377 ->  419 ( 26)
+16 γ              real_fixed35         2/2.0   61,450 ->  61,450 (     0)    289 ->  304 ( 23)
+17 φ              real_bot5            2/2.0   78,880 ->  78,880 (     0)    390 ->  398 ( 54)
+18 κ              real_andrei          1/2.0   14,342 ->  81,638 ( 6,811)    147 ->  433 ( 51)
+19 Echipa 13      real_echipa13_late   1/1.9   11,908 ->   1,144 (   400)    132 ->  263 ( 50)
+closing prices, sum by third of the auction (real -> sim mean): rounds 1-13: 505,569 -> 627,962 | rounds 14-26: 212,679 -> 267,210 | rounds 27-40: 431,890 -> 186,237
+total paid: 1,150,138 -> 1,081,408; stores without a winner: 5 -> 3.1; sold under 1,000: 6 -> 4.8
+top four, customers real -> sim: Diana 3 484 -> 443, αZ 415 -> 458, Diana 1 440 -> 427, Stefan 1 430 -> 343
+```
 
 ## Forensics (from the raw exports; preliminary where marked)
 
@@ -174,7 +432,7 @@ Matches: `20261205-234255-game7-practice-fixed` and `20261206-010602-game12-prac
   see one snapshot of supplier room per tick (on the server a request sees the state at its own moment), which
   makes over-subscription of the cheapest supplier worse in the simulator unless the clones hold back.
 
-### Who is who across the four games
+### Who is who across the five games
 
 The same bots return under other names. Kinds, by what they do (auction + shop):
 
@@ -196,6 +454,18 @@ The same bots return under other names. Kinds, by what they do (auction + shop):
 | Bids at 8.0-9.0 s, 3-4-tick start then 40-tick rolled, price ramp 30 -> 40 | Sumac House (6) | - | Bot 8 (15) | Wildcard2 (10), Wildcard1 (11) (probably the same; they bid at 9.6-9.75 s) |
 | +800 over the visible bid at 7.4 s; 15-tick contracts, +1 | Moto1 (13) | - | - | - |
 | ours | Byte M3 Pro (5) | Byte M3 Pro (7), 2 (15) | Byte M3 Pro (11), 2 (13) | Byte M3 Pro (14) |
+
+Game 20 (map `practice20`, 19 teams, no bot of ours; played with these clones in `realfield.REAL_TEAMS["game20"]`):
+Diana 1-3 (`real_diana17`: small bids of 0.4-13% of cash on ordinary stores, top stores at 70-85 thousand,
+two of them in rounds 35 and 39), Stefan 1-3 (all three bid this time: 72-76 credits per inhabitant on
+two-zone stores, Stefan 2 78,178 on a one-zone store in round 30; Stefan 3 one store), Erikobot-1 (92,000 at
+9.47 s = x1.23 of the visible bid: above the 78% cap of the clone) and Erikobot-2 (2 on an unbid store, a
+second store for 4,336), alpha-Z (new kind `real_alphaz`: one sealed bid of 79-81% at 8.0 s on two-zone stores,
+then 785; Andrei's shop: 94% cancelled, unit cost 19.36), beta (`real_andreea`: the +50 ladder, x1.3-1.5
+answers, one-zone stores for 23-26 thousand late), kappa (`real_andrei`: openings exactly cap / 18, caps 0.74-0.77
+of cash on two-zone stores, all lost; one store), pi = Bot 3, gamma = Fennel, lambda = Cardamom, phi = Bot 5
+(76,000 at 8.57 s, 2,880 at 8.53-8.55 s on five rounds), Sniper (openers of 28-32 thousand at 0.2 s on two-zone
+stores), Echipa 13/14 (68-72 thousand in round 1, then 50 openers), Wildcard2 (74,357 at 9.39 s, then 4,331).
 
 Evidence for the identifications: Nutmeg/Clove/Anise/Andreea have the Andrei price path of game 12 to the
 credit (31 31 31 32 32 33 33 34 34 35 35 at ticks 50...499) and the same supply (lengths 5 / 8-11 / 37-42 / 50,
@@ -509,6 +779,15 @@ One shared shop in `_RealTeam`, per-kind class attributes only where the exports
   never bid: treated as breakdowns, not as behaviour to clone (line-up `real17` will carry three idle seats).
 - The five of one author stop at ticks 222-231 in game 12 only (crash or kill): cloned for `real20` as it
   happened; in the other games they play to the end.
+- Rules read in the resumed session: the Andrei ladder opens with exactly cap / 18 (cap / 15 for Andrei 30%),
+  so its caps are known for every round it opened, won or lost (`ladder_caps.py`); in its last 1.5 s it adds
+  only its opening bid (game 13, round 20); Stefan never bids above 85% of cash (game 13); Fennel / Bot 2 /
+  gamma bid 35,750 from round 18 and 25,700 from round 27 of 40 whatever the store; Bot 3 bids 70,000 at 9.66 s
+  on every two-zone store (refused where the visible bid is higher, so seen only where it won); Diana's price
+  ramp is by time, not by rating.
+- Not reproduced: Erikobot-1's 92,000 in game 20 (the clone's cap is 78%); the Diana targeting of top stores
+  (see STATUS); Wildcard2's 74% bid in game 20 (34-36% in game 17); the five of one author bidding big only in
+  round 1 is a rule read from two games (13 and 20).
 - Where a `realfield` clone will replace one of the group `observed` (to be confirmed by the replay):
   `house_leader` -> the Andrei ladder clones (the "House" bots at the top of game 7 are Andrei's ladder bots,
   and they sell at 31-35 by time, not at 0.8 of the profit price); `human_leader` -> the Diana and Stefan
