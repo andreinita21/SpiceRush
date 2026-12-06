@@ -87,6 +87,8 @@ FIELDS: dict[str, list[dict[str, Any]]] = {
     # The field of the practice matches as the exports show it (E42, E43): leaders that sell at 0.7-0.8
     # of the profit price and hold the cheap suppliers, and a tail of teams priced out of their zones.
     "observed19": [_o("house_leader", 7), _o("human_leader", 5), _o("high_pricer", 5), _o("zone_average_follower", 2)],
+    # Practice game 20 (E47): a third of the field sells at 0.64 of the profit price until mid-game.
+    "investors19": [_o("rating_investor", 7), _o("house_leader", 5), _o("human_leader", 4), _o("high_pricer", 3)],
     "frugal19": [_o("claude_plan", 4), _o("gemini_plan", 4), _o("supply_baron", 3), _o("price_warrior", 3),
                  _o("supply_ladder", 3), _o("rating_builder", 2)],
     # The models added to the arena in December 2026, together: the six Opus rivals, the eight strongest

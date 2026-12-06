@@ -51,8 +51,8 @@ def base_settings() -> Any:
 APEX_MODULES = ("supply", "pricing", "auction", "parallel")
 APEX_PREFIXES = tuple(f"{m}_" for m in APEX_MODULES)
 
-SPICEBOT_STRATEGIES = ("adaptive", "enhanced", "enhanced_v2", "enhanced_v3", "apex_predator", "gemini-carbon",
-                       "gemini_carbon")
+SPICEBOT_STRATEGIES = ("adaptive", "enhanced", "enhanced_v2", "enhanced_v3", "enhanced_v4", "apex_predator",
+                       "gemini-carbon", "gemini_carbon")
 
 
 def strategy_table(spec: dict[str, Any], strategy: dict[str, Any]) -> dict[str, Any]:
