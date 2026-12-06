@@ -1,7 +1,7 @@
 """`4:44_comeback` (first built as `enhanced_v4`, which stays as an alias): `gemini-carbon` with what
 five practice matches against other teams' bots showed (docs/EXPERIMENTS.md, E47). Three decisions
-change; each has its own switch in ``[strategy."4:44_comeback"]``, and with all of them off and
-``evidence_premium`` 0 the strategy is `gemini-carbon`.
+change; each has its own switch in ``[strategy."4:44_comeback"]``, and with all of them off,
+``evidence_premium`` 0 and ``parallel_seed_share`` 0.025 the strategy is `gemini-carbon`.
 
 The name has a colon in it, which an environment variable's name cannot carry: a setting given
 through the environment or through an arena spec goes to the alias table, ``[strategy.enhanced_v4]``
@@ -44,8 +44,11 @@ through the environment or through an arena spec goes to the alias table, ``[str
    in the last moments). What is saved stays for the other slot, whose ceiling is all the cash
    that is left.
 
-The supplier premium on evidence (E41, ``evidence_premium``) is on at 2 credits: it costs nothing
-where nobody contests the queues and holds the cheap suppliers where somebody does (E45).
+Two settings of the strategies underneath are changed as well. The supplier premium on evidence
+(E41, ``evidence_premium``) is on at 2 credits: it costs nothing where nobody contests the queues
+and holds the cheap suppliers where somebody does (E45). And `gemini-carbon`'s early seed bids in
+zone-parallel batches are off (``parallel_seed_share`` 0): against the round-2 OpenAI bots they
+cost 46 customers a game, and on the other fields they change nothing (E47).
 """
 
 from __future__ import annotations

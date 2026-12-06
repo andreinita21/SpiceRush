@@ -21,7 +21,13 @@ from spicebot.strategy.registry import STRATEGIES, make_agent, make_agent_from
 P = GameParams(1.5, 3.0, 0.8, 0.02, 0.05, 0.05, 3.0, 0.5, 5.0, 20, 0.1)
 RULES = AuctionRules(100_000, 10, 250, 500, 2, 1, 1_000_000)
 STRATEGY = make_settings(profile="simulation").strategy
-OFF = {"growth_start": False, "cash_risk": False, "shade_to_market": False, "evidence_premium": 0}
+OFF = {
+    "growth_start": False,
+    "cash_risk": False,
+    "shade_to_market": False,
+    "evidence_premium": 0,
+    "parallel_seed_share": 0.025,  # gemini-carbon's own
+}
 
 
 def make_v4(**overrides: object) -> EnhancedV4Agent:
@@ -79,6 +85,8 @@ def test_it_is_the_strategy_in_use_and_its_switches_are_on() -> None:
     assert cfg.growth_start and cfg.cash_risk and cfg.shade_to_market
     assert (cfg.evidence_premium, cfg.risk_margin_rounds) == (2, 3)
     assert carbon().cfg.evidence_premium == 0, "the premium on evidence is enhanced_v4's, not gemini-carbon's"
+    # No early seed bids in zone-parallel batches (E47); gemini-carbon keeps its own.
+    assert cfg.parallel_seed_share == 0.0 and carbon().cfg.parallel_seed_share == 0.025
 
 
 def test_both_names_select_it_and_the_first_name_carries_settings_from_the_environment() -> None:

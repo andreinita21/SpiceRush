@@ -126,10 +126,11 @@ Trei strategii construite una peste alta, toate peste `enhanced_v2`:
   - **Primul magazin în pericol (`cash_risk`):** numai când rivalii care pot oferi mai mult decât toți banii noștri sunt aproape cât rundele rămase. Înainte ajungea ca rivalii să aibă locuri libere, ceea ce era adevărat din prima rundă cu echipe în lobby care nu joacă (jocurile 7 și 12).
   - **Oferta (`shade_to_market`, o rundă pe rând):** magazinele și plafoanele lui `enhanced_v2`, dar oferta este prețul de bătut plus o acoperire, până la cât au costat magazinele comparabile din licitația curentă; spre plafon doar când nu mai urmează magazine la fel de bune. Acoperirea este 35% din acest spațiu unde rundele se închid la oferta care se vedea, și tot spațiul unde magazinele comparabile s-au închis peste ea (rivali care licitează în ultima clipă). Ce se economisește rămâne pentru al doilea magazin.
   - **Prima la furnizori:** 2 în loc de 5 (E45).
+  - **Licitația paralelă:** cea din `enhanced_v2`; ofertele-sămânță ale lui `gemini-carbon` sunt oprite (`parallel_seed_share = 0`), fiindcă ocupau un loc cu un magazin mediocru. Față de `enhanced_v2` în paralel: +3,7% … +8,7% pe cinci terenuri (37–40 din 40 de jocuri), +31,7% contra copiilor lui, +2,1% ± 4,1 contra boților OpenAI.
   - **Pe licitațiile reale reluate** (98 de locuri, cinci meciuri): 550 de clienți pentru 88.288, față de 465 pentru 85.090 la `enhanced_v2` și `gemini-carbon` (443 și 439 cu echipele numărate în lobby, cum au jucat de fapt), 523 la `opus-beta` și 342 media echipelor reale.
-  - **În simulator, față de `enhanced_v2`** (40 de jocuri pereche pe teren): +8,3% (observed19), +40,6% (pricewar19), +10,7% și +20,6% (strong19, două hărți), +18,7% (v2copies5), +8,6% (investors19); în licitația paralelă contra boților OpenAI, +2,0% ± 7,6.
+  - **În simulator, față de `enhanced_v2`** (40 de jocuri pereche pe teren): +8,3% (observed19), +40,6% (pricewar19), +10,7% și +20,6% (strong19, două hărți), +18,7% (v2copies5), +8,6% (investors19); vezi mai sus pentru licitația paralelă.
   - **Live pe serverul oficial local** (versiunea finală, 3 meciuri de 500 de tick-uri cu 20 de echipe): locurile 1, 2 și 4; 0 erori, 0 termene ratate. Profit pe client și tick 10,92 (șase meciuri), față de 9,93 la `enhanced_v2`.
-  - **Ce nu știm:** nu a jucat pe un server real cu alte echipe; loturile paralele sunt cele din `gemini-carbon`, neschimbate; contra unor rivali care licitează toți în ultima clipă licitația nouă nu aduce nimic peste cea veche (nici nu pierde).
+  - **Ce nu știm:** nu a jucat pe un server real cu alte echipe; contra unor rivali care licitează toți în ultima clipă licitația nouă nu aduce nimic peste cea veche (nici nu pierde).
 
 ## 2. Modelele rivale din arenă
 

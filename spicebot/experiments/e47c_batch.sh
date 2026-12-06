@@ -4,7 +4,7 @@
 #   -> var/arena/e47p/*.json
 set -u
 W=${1:-8}; G=${2:-40}
-OUT=var/arena/e47p; mkdir -p $OUT
+OUT=${OUT:-var/arena/e47p}; mkdir -p $OUT
 V2='{"kind":"spicebot","strategy":"enhanced_v2"}'
 GC='{"kind":"spicebot","strategy":"gemini-carbon"}'
 V4='{"kind":"spicebot","strategy":"4:44_comeback"}'

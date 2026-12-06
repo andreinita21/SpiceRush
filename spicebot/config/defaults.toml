@@ -316,7 +316,8 @@ evidence_premium = 5
 # SpiceBot 4:44_comeback = gemini-carbon (all of [strategy.gemini-carbon], [strategy.enhanced_v2],
 # [strategy.adaptive] and [strategy.baseline] apply) with what the practice matches against other
 # teams' bots showed (E47; src/spicebot/strategy/enhanced_v4.py, its first name, which still
-# selects it). With the three switches off and evidence_premium 0 it is gemini-carbon. In use since
+# selects it). With the three switches off, evidence_premium 0 and parallel_seed_share 0.025 it is
+# gemini-carbon. In use since
 # 6 December 2026 on branch openai-arena; strategy.name = "enhanced_v3" (or "enhanced_v2") goes back.
 # From the environment its settings are written with the first name, since a variable's name
 # cannot hold a colon: SPICEBOT_STRATEGY__ENHANCED_V4__LATE_GUARD=0.5.
@@ -324,6 +325,8 @@ evidence_premium = 5
 # --- the shop ---
 growth_start = true          # while cash cannot pay for all the units: the contract length with the highest return on the cash it ties up (at the price scarce goods sell for), and the cash shared between the stores
 evidence_premium = 2         # (overrides the baseline's 0) premium at a contested supplier after one of our contracts lost its queue there (E41, E45)
+# --- the auction, rounds open together ---
+parallel_seed_share = 0.0    # (overrides gemini-carbon's 0.025) no early seed bids in zone-parallel batches: against the round-2 OpenAI bots they cost 46 customers a game, and elsewhere they change nothing (E47)
 # --- the auction, one round at a time ---
 cash_risk = true             # a first store is at risk when rivals can still outbid all our cash, not when they merely have free slots ...
 risk_margin_rounds = 3       # ... that is when the rounds still to come, less the rivals who can outbid all our cash, are fewer than this
