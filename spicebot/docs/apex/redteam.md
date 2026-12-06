@@ -42,6 +42,16 @@ the generated map; the real-field cells (merge 5352791) as background: after the
 | V4 | (a) one store | `enhanced_v4` (not our base) loses its second store with no attacker | one store 3/6 with no attacker, 6/6 with 3 closers; rank 10.2 / 14.5 | dev7 only | `shade_to_market` in `strategy/enhanced_v4.py` | (team's v4) |
 | A4 | (a) searched, negative | walls of bids in ZONE_PARALLEL | Sunday40: one store 3/16 with one flooder, customers -17 ± 84; Default: +2 ± 39 (one), -24 ± 37 (four): no effect measured, no DNQ | dev4 | `_choose_in_batch` never bids under a bid in view | parallel |
 
+**Hand-over by module** (details and measurements in each finding):
+
+| module | defence | against |
+|---|---|---|
+| auction | a last-slot guard: in the last rounds (about the last fifth on Sunday40), or once richer rivals with a free slot outnumber the good stores left, take a store that is about to close with no bid in view | A1, A2 |
+| auction | in rounds where a DNQ is possible, bid all the cash, sent as the round opens; a team-name spread of a few credits on every bid (copies of one bot tie); a private random part of each bid so that "ours plus one" is not a sure win | A3, A2 |
+| auction / parallel | on a scarce map, start the at-risk logic before the last batch: the deniers' DNQ comes from reaching the end with no store | A3 (par) |
+| pricing | read the zone average without the sellers at or under a plausible unit cost; weigh the rating lost per tick against the margin lost by following; the dumper and predator are frozen fixtures | C1 |
+| parallel | nothing needed against walls (no effect measured, v3 or the planner) | A4 |
+
 ### A1. One store: the last-slot gamble (auction, sequential) — rank (a)
 
 **What happens.** In the two one-store games of dev2a (one dumper, Sunday40, sequential, seed
