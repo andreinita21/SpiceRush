@@ -9,6 +9,7 @@ MATCHES = {
     "g12": "20261206-010602-game12-practice-fixed",
     "g13": "20261206-015024-game13-practice-base",
     "g17": "20261206-023059-game17-practice-base",
+    "g20": "20261206-030035-game20-practice-base",
 }
 
 

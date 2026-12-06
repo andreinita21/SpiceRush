@@ -11,7 +11,11 @@ of an unused tick that a cancellation gives back (0.8 with the documented 20% pe
 * So a queued contract that is cancelled after two ticks (the base) throws away a fifth of its
   whole price for nothing: the same loss is the worst that waiting can bring, and a contract that
   activates ``k`` ticks late and is ended one tick before its end has wasted only
-  ``(1 - kept) k c``. ``supply_queue_wait`` lets it wait and buys its units elsewhere meanwhile.
+  ``(1 - kept) k c``. ``supply_queue_wait`` lets it wait; with ``supply_hazard_wait`` a request
+  that missed its first queue step waits one more tick while ``h (L - 2) (pen + (f - o) / o)``
+  exceeds ``(1 - h) m``: ``h`` the learned chance per step that a waiting request of ours is
+  served there, ``L`` the ticks it has left, ``f`` the alternative price, ``m`` the margin its
+  missing units lose.
 * An ACTIVE contract is never displaced, and capacity that is cancelled goes to the queue before
   anybody sees it free. A contract at a full supplier is therefore renewed at that supplier by
   cancelling it and signing its successor in the same decision (``supply_swap_roll``): only
@@ -20,8 +24,20 @@ of an unused tick that a cancellation gives back (0.8 with the documented 20% pe
   which at a full supplier sends it to a dearer one and shows the cheap capacity to everybody.
 * A premium buys priority in one supplier's queue and nothing else. It is paid only where that
   queue has shown that list price loses (``supply_learned_premium``), starting from a prior (the
-  suppliers the market cannot do without), and never above what the capacity is worth: the list
-  price of the next dearer supplier that has room.
+  suppliers the market cannot do without, judged by price tier with ``supply_tier_prior``), and
+  never above what the capacity is worth: the list price of the next dearer supplier that has room.
+  With ``supply_saving_offer`` the offer is the one of largest expected saving over that
+  alternative, from the learned chance that each offer misses the first queue step (a
+  ``QueueBook`` per supplier) and the hazard of the later steps; where no offer is expected to
+  save anything nothing is ordered (so copies of this bot stop bidding each other up at the value).
+* The queue skips a request that does not fit, so at a contested supplier an order is split into
+  pieces of about ``supply_piece_units`` (``supply_split_orders``): what fits gets in.
+* Units bought dear may get a request that waits in the queue of a full cheaper supplier
+  (``supply_standing_orders``); it is not counted as supply until it has capacity.
+* When cash cannot buy every store's shortfall, each store's orders get the share of the budget
+  that its shortfall is of the total (``supply_fair_split``): all stores then clear at about the
+  same price, where the next unit earns as much in each. The base hands the budget to the stores
+  in turn and leaves the last ones empty (``enhanced_v4``'s ``growth_start`` shares it the same way).
 * Short of capital, the contract length that earns most per tick is the one whose steady regime
   the capital can carry: ``q = K / (price x tied(D))`` units, each earning the price that clears
   ``q`` less ``price x overhead(D)`` (``supply_growth_duration``). The base values every unit at
@@ -53,14 +69,60 @@ _JUDGED_AFTER_TICKS = FIRST_DELIVERY_AFTER_TICKS
 _END_BEFORE_TICKS = 1
 #: The shortest contract that still delivers when it is ended one tick before its end tick.
 SHORTEST_ROLLED_DURATION = FIRST_DELIVERY_AFTER_TICKS + _END_BEFORE_TICKS
+#: The price the units of a store are valued at when weighing a premium or a wait: half the
+#: reservation price, where revenue is largest (the real leaders settle at 27-32 on Sunday40, R/2 = 31).
+_RETAIL_SHARE_OF_RESERVATION = 0.5
+#: A request that has missed its first queue step can be served at the earliest at the next one.
+_STEPS_AFTER_A_MISS = 1
+#: Bisection halves the interval.
+_HALF = 0.5
+#: Bisection steps for the rate of return of one contract (2^-30 of the discount factor: exact enough).
+_IRR_STEPS = 30
+#: An order is split only if it makes at least this many pieces (one piece is the order itself).
+_FEWEST_PIECES = 2
 #: The switches of this module; with all of them off it does not touch a decision.
 _SWITCHES = (
     "supply_learned_premium",
+    "supply_saving_offer",
+    "supply_hazard_wait",
+    "supply_tier_prior",
+    "supply_split_orders",
+    "supply_fair_split",
     "supply_swap_roll",
     "supply_queue_wait",
     "supply_growth_duration",
     "supply_standing_orders",
 )
+#: Switches that choose between two forms of a behaviour above (they do nothing alone); off by default.
+_VARIANTS = ("supply_growth_irr",)
+
+
+@dataclass(slots=True)
+class QueueBook:
+    """How requests of ours fared at one supplier's first queue step, by credits over list price
+    (index = premium). Counts fade (``supply_memory``) so that what was learned long ago weighs less.
+    A miss at a premium is a miss at every lower one; a request served at a premium would have been
+    served at every higher one, and at every premium if room was left over behind it."""
+
+    served: list[float]
+    missed: list[float]
+
+    @classmethod
+    def empty(cls, levels: int) -> QueueBook:
+        return cls([0.0] * levels, [0.0] * levels)
+
+    def record(self, premium: int, served: bool, *, spare: bool, memory: float) -> None:
+        top = len(self.served) - 1
+        premium = max(0, min(top, premium))
+        for i in range(top + 1):
+            self.served[i] *= memory
+            self.missed[i] *= memory
+        if served:
+            for i in range(0 if spare else premium, top + 1):
+                self.served[i] += 1.0
+        else:
+            for i in range(premium + 1):
+                self.missed[i] += 1.0
 
 
 @dataclass(slots=True)
@@ -86,6 +148,13 @@ class SupplyKnowledge:
     #: supplier id -> standing requests that got capacity, and that were given up in the queue
     stood: dict[int, int] = field(default_factory=dict)
     stood_in_vain: dict[int, int] = field(default_factory=dict)
+    #: supplier id -> first queue steps of fresh orders, and of renewals in place, by premium
+    book: dict[int, QueueBook] = field(default_factory=dict)
+    renew_book: dict[int, QueueBook] = field(default_factory=dict)
+    #: (supplier id, premium) -> queue steps waited (after a missed first one) and how many of them
+    #: served the request: behind rivals who pay more, a list-price request waits longer than one at +2
+    waited_steps: dict[tuple[int, int], float] = field(default_factory=dict)
+    waited_served: dict[tuple[int, int], float] = field(default_factory=dict)
 
 
 @dataclass(slots=True)
@@ -123,6 +192,11 @@ class SupplyMixin:
         self._supply_fed: set[int] = set()  # requests of ours that a renewal of this decision hands its slot to
         self._supply_waiting: set[int] = set()  # queued contracts that wait instead of being cancelled
         self._supply_tied_memo: dict[tuple[int, bool], float] = {}
+        #: requests of ours that missed their first queue step: contract id -> (supplier, premium, signed, last tick seen queued)
+        self._supply_queue_track: dict[int, tuple[int, int, int, int]] = {}
+        self._supply_contested: frozenset[int] = frozenset()  # suppliers of a contested price tier (this decision)
+        #: (tick, units per tick, budget) of the last length asked for: all stores' shortfalls this decision
+        self._supply_round: tuple[int, int, int] | None = None
 
     # ------------------------------------------------------------------ the decision
 
@@ -185,6 +259,17 @@ class SupplyMixin:
             renewal = c.id in self._supply_renewal_ids
             book = known.swap_premium if renewal else known.premium
             on_time = c.start_tick is not None and c.start_tick <= signed + _FIRST_QUEUE_STEP_AFTER_TICKS
+            books = known.renew_book if renewal else known.book
+            queue_book = books.get(sup.id)
+            if queue_book is None:
+                queue_book = books[sup.id] = QueueBook.empty(cfg.supply_premium_max + 1)
+            queue_book.record(c.price - sup.price, on_time, spare=not renewal and sup.free >= c.qty,
+                              memory=cfg.supply_memory)
+            level = self._supply_level(c.price - sup.price)
+            if not on_time and c.start_tick is None:
+                self._supply_queue_track[c.id] = (sup.id, level, signed, obs.tick)
+            elif not on_time and c.start_tick is not None:
+                self._supply_count_wait((sup.id, level), c.start_tick - signed - _FIRST_QUEUE_STEP_AFTER_TICKS, served=True)
             if not on_time:
                 # Somebody with a better offer, or an older request at the same offer, took the room.
                 known.lost[sup.id] = known.lost.get(sup.id, 0) + 1
@@ -202,6 +287,17 @@ class SupplyMixin:
                     if known.spare[sup.id] >= cfg.supply_premium_patience and book.get(sup.id, 0) > 0:
                         book[sup.id] -= 1
                         known.spare[sup.id] = 0
+        # Requests that missed their first step: each later step they waited, and whether it served them.
+        for cid, (sup_id, level, signed, last) in list(self._supply_queue_track.items()):
+            c = by_id.get(cid)
+            if c is not None and not c.active:
+                self._supply_queue_track[cid] = (sup_id, level, signed, obs.tick)
+                continue
+            del self._supply_queue_track[cid]
+            if c is not None and c.start_tick is not None:
+                self._supply_count_wait((sup_id, level), c.start_tick - signed - _FIRST_QUEUE_STEP_AFTER_TICKS, served=True)
+            else:  # given up (by us) or expired in the queue
+                self._supply_count_wait((sup_id, level), last - signed - _FIRST_QUEUE_STEP_AFTER_TICKS, served=False)
         self._supply_renewals = {r for r in self._supply_renewals if r[3] > obs.tick}
         self._supply_stand_new = {r for r in self._supply_stand_new if r[3] > obs.tick}
 
@@ -218,12 +314,16 @@ class SupplyMixin:
             return
         allowance = cfg.supply_wait_cash_share * obs.balance
         for c in sorted(obs.contracts, key=lambda c: (c.id not in self._supply_standing, c.id)):
-            if c.active or c.end_tick - obs.tick < cfg.supply_wait_min_left:
+            if c.active or (not cfg.supply_hazard_wait and c.end_tick - obs.tick < cfg.supply_wait_min_left):
                 continue
-            if c.id not in self._supply_standing and (
-                not cfg.supply_queue_wait or obs.tick - (c.end_tick - c.duration) > cfg.supply_wait_ticks
-            ):
-                continue  # waited long enough: the base's patience runs from here
+            if c.id not in self._supply_standing:
+                if not cfg.supply_queue_wait:
+                    continue
+                if cfg.supply_hazard_wait:
+                    if not self._supply_worth_waiting(obs, c):
+                        continue  # the base's patience runs from here
+                elif obs.tick - (c.end_tick - c.duration) > cfg.supply_wait_ticks:
+                    continue  # waited long enough: the base's patience runs from here
             locked = c.price * c.qty * c.duration
             if locked > allowance:
                 continue
@@ -231,6 +331,117 @@ class SupplyMixin:
             self._supply_waiting.add(c.id)
             # The base cancels a queued contract once this clock has run for queue_patience_ticks.
             self._queued_since[c.id] = obs.tick  # type: ignore[attr-defined]
+
+    def _supply_level(self, premium: int) -> int:
+        return max(0, min(self.cfg.supply_premium_max, premium))  # type: ignore[attr-defined]
+
+    def _supply_count_wait(self, key: tuple[int, int], steps: int, *, served: bool) -> None:
+        """``steps`` queue steps waited after a missed first one by a request at (supplier,
+        premium) ``key``; the last of them served it if ``served``. Fades like the queue books."""
+        if steps <= 0:
+            return
+        known = self._supply_known
+        memory = self.cfg.supply_memory  # type: ignore[attr-defined]
+        known.waited_steps[key] = known.waited_steps.get(key, 0.0) * memory + steps
+        known.waited_served[key] = known.waited_served.get(key, 0.0) * memory + (1.0 if served else 0.0)
+
+    def _supply_hazard(self, sup_id: int, premium: int) -> float:
+        """Chance per queue step that a request of ours at list + ``premium`` that missed its first
+        step is served at a later one."""
+        cfg = self.cfg  # type: ignore[attr-defined]
+        known = self._supply_known
+        key = (sup_id, self._supply_level(premium))
+        weight = cfg.supply_prior_weight
+        steps = known.waited_steps.get(key, 0.0)
+        return (known.waited_served.get(key, 0.0) + cfg.supply_prior_hazard * weight) / (steps + weight)
+
+    def _supply_retail(self, obs: Observation) -> float:
+        return _RETAIL_SHARE_OF_RESERVATION * reservation_price(obs.params.demand_elasticity_k, obs.wholesale_mean)
+
+    def _supply_penalty(self, obs: Observation) -> float:
+        return obs.params.contract_cancel_penalty_percent / 100.0
+
+    def _supply_alternative(self, obs: Observation, sup: SupplierInfo, units: int, claimed: dict[int, int]) -> float:
+        """What the units cost if this supplier does not serve them: the list price of the cheapest
+        dearer supplier with room for them, or (none has room) the price they would have sold at."""
+        dearer = [s.price for s in obs.suppliers.values()
+                  if s.price > sup.price and s.free - claimed.get(s.id, 0) >= units]
+        return float(min(dearer)) if dearer else max(float(sup.price), self._supply_retail(obs))
+
+    def _supply_worth_waiting(self, obs: Observation, c: ContractInfo) -> bool:
+        """One more tick in line for a request that missed its first queue step pays when the chance
+        ``h`` that the next step serves it, times what being served then saves over the ``L - 2``
+        deliveries left (the refund of the waited ticks and the gap to the alternative supplier),
+        beats the margin its units lose meanwhile: ``h (L - 2) (pen + (f - o) / o) > (1 - h) m``."""
+        sup = obs.suppliers.get(c.supplier_id)
+        if sup is None or c.price <= 0:
+            return False
+        if obs.tick < c.end_tick - c.duration + _JUDGED_AFTER_TICKS:
+            return True  # its first queue step is not judged yet: the base's patience would cut it short
+        left = c.end_tick - obs.tick - FIRST_DELIVERY_AFTER_TICKS
+        if left <= 0:
+            return False
+        h = self._supply_hazard(sup.id, c.price - sup.price)
+        offer = float(c.price)
+        f = self._supply_alternative(obs, sup, c.qty, {})
+        margin = max(0.0, self._supply_retail(obs) / offer - 1.0)
+        return h * left * (self._supply_penalty(obs) + max(0.0, f - offer) / offer) > (1.0 - h) * margin
+
+    def _supply_miss(self, sup_id: int, premium: int, *, renewal: bool) -> float:
+        """Chance that a request at list price + ``premium`` misses its first queue step here."""
+        cfg = self.cfg  # type: ignore[attr-defined]
+        known = self._supply_known
+        book = (known.renew_book if renewal else known.book).get(sup_id)
+        prior = 0.0
+        if sup_id in self._supply_contested:
+            prior = cfg.supply_prior_miss * cfg.supply_prior_miss_decay ** premium
+        weight = cfg.supply_prior_weight
+        if book is None or premium >= len(book.served):
+            return prior
+        served, missed = book.served[premium], book.missed[premium]
+        return (missed + prior * weight) / (missed + served + weight)
+
+    def _supply_deliveries(self, duration: int) -> int:
+        cfg = self.cfg  # type: ignore[attr-defined]
+        rolled = bool(cfg.roll_contracts) and duration >= cfg.min_roll_duration
+        return duration - FIRST_DELIVERY_AFTER_TICKS + 1 - (_END_BEFORE_TICKS if rolled else 0)
+
+    def _supply_best_offer(
+        self, obs: Observation, sup: SupplierInfo, units: int, duration: int, claimed: dict[int, int],
+        *, renewal: bool,
+    ) -> int | None:
+        """The offer at ``sup`` with the largest expected saving per unit over the alternative ``f``,
+        or ``None`` when no offer saves anything (then nothing is ordered there). With ``n``
+        deliveries, a miss chance ``miss_d`` at list + ``d``, the hazard ``h`` of the later steps
+        (``w = min(1/h, D - 3)`` steps waited, ``never = (1 - h)^(D - 4)``) and the margin ``m`` a
+        missing unit loses: ``(1 - miss_d)(f - o) n + miss_d [(1 - never)((f - o)(n - w) - w (pen + m) o)
+        - never pen D o]``. A premium is paid on every tick and buys only the wait it avoids."""
+        cfg = self.cfg  # type: ignore[attr-defined]
+        f = self._supply_alternative(obs, sup, units, claimed)
+        top = max(0, min(cfg.supply_premium_max, math.floor(f) - cfg.supply_value_margin - sup.price))
+        n = self._supply_deliveries(duration)
+        if n <= 0:
+            return None
+        pen = self._supply_penalty(obs)
+        retail = self._supply_retail(obs)
+        # Served after ``w`` more steps, a request still delivers ``D - 3 - w`` times (rolled): it
+        # can wait at most ``D - 3`` steps, of which the first after the miss is its first chance.
+        longest_wait = float(max(0, duration - SHORTEST_ROLLED_DURATION))
+        best: tuple[float, int] | None = None
+        for d in range(top + 1):
+            offer = sup.price + d
+            miss = self._supply_miss(sup.id, d, renewal=renewal)
+            h = self._supply_hazard(sup.id, d)
+            waited = min(1.0 / h, longest_wait) if h > 0 else longest_wait
+            never = (1.0 - h) ** max(0, duration - SHORTEST_ROLLED_DURATION - _STEPS_AFTER_A_MISS)
+            margin = max(0.0, retail - offer)
+            late = (f - offer) * max(0.0, n - waited) - waited * (pen * offer + margin)
+            saving = (1.0 - miss) * (f - offer) * n + miss * ((1.0 - never) * late - never * pen * duration * offer)
+            if best is None or saving > best[0]:
+                best = (saving, offer)
+        if best is None or best[0] <= 0:
+            return None
+        return best[1]
 
     # ------------------------------------------------------------------ which supplier, what offer
 
@@ -243,19 +454,39 @@ class SupplyMixin:
         first, is less than the market buys), nothing at the others, which will have room."""
         cfg = self.cfg  # type: ignore[attr-defined]
         known = self._supply_known
-        through = 0
-        for sup in self._supply_ladder_of(obs):
-            through += sup.capacity
-            needed = through <= market * cfg.supply_prior_factor
-            known.premium.setdefault(sup.id, cfg.supply_premium_start if needed else 0)
+        contested: set[int] = set()
+        if cfg.supply_tier_prior:
+            # By price tier: a supplier is needed when all the capacity at its price or less is.
+            tiers: dict[int, int] = {}
+            for sup in obs.suppliers.values():
+                tiers[sup.price] = tiers.get(sup.price, 0) + sup.capacity
+            through = 0
+            for price in sorted(tiers):
+                through += tiers[price]
+                if through <= market * cfg.supply_prior_factor:
+                    contested.update(s.id for s in obs.suppliers.values() if s.price == price)
+        else:
+            through = 0
+            for sup in self._supply_ladder_of(obs):
+                through += sup.capacity
+                if through <= market * cfg.supply_prior_factor:
+                    contested.add(sup.id)
+        self._supply_contested = frozenset(contested)
+        for sup in obs.suppliers.values():
+            known.premium.setdefault(sup.id, cfg.supply_premium_start if sup.id in contested else 0)
 
     def _supply_offer(
-        self, obs: Observation, sup: SupplierInfo, units: int, claimed: dict[int, int], *, renewal: bool
-    ) -> int:
-        """List price plus the premium this supplier's queue has asked for so far, kept under what
-        the capacity is worth: ``supply_value_margin`` below the list price of the cheapest dearer
-        supplier that has room for the same units now."""
+        self, obs: Observation, sup: SupplierInfo, units: int, claimed: dict[int, int], *, renewal: bool,
+        duration: int,
+    ) -> int | None:
+        """The offer at ``sup``, or ``None`` if nothing should be ordered there. With
+        ``supply_saving_offer`` the offer of largest expected saving; otherwise list price plus the
+        premium this supplier's queue has asked for so far, kept under what the capacity is worth:
+        ``supply_value_margin`` below the list price of the cheapest dearer supplier that has room
+        for the same units now."""
         cfg = self.cfg  # type: ignore[attr-defined]
+        if cfg.supply_saving_offer:
+            return self._supply_best_offer(obs, sup, units, duration, claimed, renewal=renewal)
         known = self._supply_known
         if renewal:
             premium = known.swap_premium.get(sup.id, cfg.supply_swap_premium)
@@ -308,6 +539,8 @@ class SupplyMixin:
             self._supply_renewals.add((old.supplier_id, store_id, units, obs.tick + duration))
             spent += order.cost
             left -= units
+        if cfg.supply_fair_split:
+            budget = spent + self._supply_store_allowance(obs, qty, duration, budget - spent, spent)
         if not cfg.supply_learned_premium:
             more, cost = super()._order(  # type: ignore[misc]
                 obs, store_id, left, duration, budget - spent, claimed, held, share, market
@@ -315,17 +548,20 @@ class SupplyMixin:
             return [*orders, *more], spent + cost
         # The rest goes to the suppliers with room, cheapest offer first.
         self._supply_set_priors(obs, market)
-        offers = {s.id: self._supply_offer(obs, s, cfg.min_order_qty, claimed, renewal=False)
+        offers = {s.id: self._supply_offer(obs, s, cfg.min_order_qty, claimed, renewal=False, duration=duration)
                   for s in obs.suppliers.values()}
-        stand = self._supply_stand_at(obs, claimed) if cfg.supply_standing_orders else None
-        for sup in sorted(obs.suppliers.values(), key=lambda s: (offers[s.id], s.price, s.id)):
+        stand = self._supply_stand_at(obs, claimed, duration) if cfg.supply_standing_orders else None
+        ladder = [s for s in obs.suppliers.values() if offers[s.id] is not None]
+        for sup in sorted(ladder, key=lambda s: (offers[s.id], s.price, s.id)):
             if left < cfg.min_order_qty:
                 break
             room = sup.free - claimed.get(sup.id, 0)
-            fair = math.floor(sup.capacity * share * cfg.fair_share_factor) - held.get(sup.id, 0)
+            fair = math.floor(sup.capacity * share * cfg.supply_share_factor) - held.get(sup.id, 0)
             chunk = min(left, room, fair)
+            offer = None
             if chunk >= cfg.min_order_qty:
-                offer = self._supply_offer(obs, sup, chunk, claimed, renewal=False)
+                offer = self._supply_offer(obs, sup, chunk, claimed, renewal=False, duration=duration)
+            if offer is not None:
                 length = duration
                 if stand is not None and offer >= stand[1] + cfg.supply_standing_gain:
                     # Capacity that a request waiting in line may soon replace is bought for a short time.
@@ -333,16 +569,17 @@ class SupplyMixin:
                 if offer > 0:
                     chunk = min(chunk, (budget - spent) // (offer * length))
                 if chunk >= cfg.min_order_qty:
-                    order = SubmitContract(sup.id, store_id, chunk, offer, length)
-                    orders.append(order)
-                    spent += order.cost
+                    for size in self._supply_pieces(obs, sup, chunk):
+                        order = SubmitContract(sup.id, store_id, size, offer, length)
+                        orders.append(order)
+                        spent += order.cost
                     claimed[sup.id] = claimed.get(sup.id, 0) + chunk
                     held[sup.id] = held.get(sup.id, 0) + chunk
                     left -= chunk
             if cfg.supply_standing_orders and left >= cfg.min_order_qty:
                 # What is still needed goes to a dearer supplier: this one, now without room, is
                 # where a request can wait (if nothing cheaper is).
-                found = self._supply_stand_offer(obs, sup, claimed)
+                found = self._supply_stand_offer(obs, sup, claimed, duration)
                 if found is not None and (stand is None or found < stand[1]):
                     stand = (sup, found)
         if stand is not None:
@@ -352,9 +589,30 @@ class SupplyMixin:
                 spent += request.cost
         return orders, spent
 
+    def _supply_pieces(self, obs: Observation, sup: SupplierInfo, units: int) -> list[int]:
+        """``units`` split into pieces of about ``supply_piece_units`` at a supplier of a contested
+        tier: a request activates only if all of it fits and the queue skips what does not, so with
+        less room left than the order a single contract gets nothing and pieces get what fits (real
+        matches: 1-5 units served at once at list price 87-97% of the time, 13-20 units 50-66%).
+        Never once many contracts are live or much of the game's contract allowance is spent."""
+        cfg = self.cfg  # type: ignore[attr-defined]
+        if (
+            not cfg.supply_split_orders
+            or sup.id not in self._supply_contested
+            or units < _FEWEST_PIECES * cfg.supply_piece_units
+            or len(obs.contracts) >= cfg.supply_split_live_limit
+            or self._contracts_signed >= cfg.supply_split_budget_share * cfg.contract_budget  # type: ignore[attr-defined]
+        ):
+            return [units]
+        count = min(cfg.supply_max_pieces, units // cfg.supply_piece_units)
+        size, extra = divmod(units, count)
+        return [size + (i < extra) for i in range(count)]
+
     # ------------------------------------------------------------------ standing in line
 
-    def _supply_stand_offer(self, obs: Observation, sup: SupplierInfo, claimed: dict[int, int]) -> int | None:
+    def _supply_stand_offer(
+        self, obs: Observation, sup: SupplierInfo, claimed: dict[int, int], duration: int
+    ) -> int | None:
         """What a request waiting at ``sup`` offers, or ``None`` if none should wait there: the
         supplier has room (an ordinary order gets it) or requests left there were given up too often."""
         cfg = self.cfg  # type: ignore[attr-defined]
@@ -365,12 +623,14 @@ class SupplyMixin:
             return None
         # Never more than a renewal offers: a request in line must not take the slot of a contract
         # that is being renewed (two bots doing this to each other would only bid themselves up).
-        return min(
-            sup.price + cfg.supply_standing_premium,
-            self._supply_offer(obs, sup, cfg.min_order_qty, claimed, renewal=True),
-        )
+        renewal = self._supply_offer(obs, sup, cfg.min_order_qty, claimed, renewal=True, duration=duration)
+        if renewal is None:
+            return None
+        return min(sup.price + cfg.supply_standing_premium, renewal)
 
-    def _supply_stand_at(self, obs: Observation, claimed: dict[int, int]) -> tuple[SupplierInfo, int] | None:
+    def _supply_stand_at(
+        self, obs: Observation, claimed: dict[int, int], duration: int
+    ) -> tuple[SupplierInfo, int] | None:
         """The supplier without room where a request of ours should wait for capacity, and its
         offer: the cheapest one, and among equals the one where fewest of ours already wait."""
         ours: dict[int, int] = {}
@@ -378,7 +638,7 @@ class SupplyMixin:
             ours[sup_id] = ours.get(sup_id, 0) + 1
         best: tuple[int, int, int] | None = None
         for sup in obs.suppliers.values():
-            offer = self._supply_stand_offer(obs, sup, claimed)
+            offer = self._supply_stand_offer(obs, sup, claimed, duration)
             if offer is None:
                 continue
             key = (offer, ours.get(sup.id, 0), sup.id)
@@ -447,6 +707,9 @@ class SupplyMixin:
                 # A short successor misses too large a share of its deliveries (one per cycle).
                 length = self._supply_successor_length(obs, c, math.floor(obs.balance * cfg.max_cash_share))
                 plan = length is not None and length >= cfg.supply_swap_min_duration
+                if plan and cfg.supply_saving_offer and sup is not None and length is not None:
+                    # ... and only when some offer there is expected to save over the alternative.
+                    plan = self._supply_offer(obs, sup, c.qty, {}, renewal=True, duration=length) is not None
             self._supply_plan[c.id] = plan
         return plan
 
@@ -482,7 +745,9 @@ class SupplyMixin:
                 duration = self._supply_successor_length(obs, c, budget)
                 if sup is None or duration is None or duration < cfg.supply_swap_min_duration:
                     continue  # no cash for a successor of a useful length: it runs out
-                offer = self._supply_offer(obs, sup, c.qty, {}, renewal=True)
+                offer = self._supply_offer(obs, sup, c.qty, {}, renewal=True, duration=duration)
+                if offer is None:
+                    offer = c.price  # planned as a renewal: keep what the old contract paid
                 # A request of ours that already waits there at no lower an offer is older than any
                 # successor: if it fits, the slot goes to it, and only what it leaves needs a contract.
                 room = c.qty + sup.free
@@ -521,7 +786,27 @@ class SupplyMixin:
 
     # ------------------------------------------------------------------ how long
 
+    def _supply_store_allowance(self, obs: Observation, qty: int, duration: int, left: int, spent: int) -> int:
+        """What one store's new orders may spend of what is ``left`` this decision. When the round's
+        budget cannot buy every store's shortfall at the chosen length, each store gets the share of
+        it that its shortfall is of the total: every store then holds about the same share of its
+        demand, so all clear at about the same price, where the next unit earns as much in each
+        (on a linear demand curve the marginal revenue is ``R (1 - 2 q / pool)``). The base hands
+        the whole budget to the stores in turn, which leaves the last ones empty while the first
+        sells cheap."""
+        round_ = self._supply_round
+        if round_ is None or round_[0] != obs.tick or round_[1] <= 0 or not obs.suppliers:
+            return left
+        _, units, budget = round_
+        cheapest = min(s.price for s in obs.suppliers.values())
+        if units * cheapest * duration <= budget:
+            return left  # capital does not bind: nothing to share out
+        return max(0, min(left, math.floor(budget * qty / units) - spent))
+
     def _duration(self, obs: Observation, units_per_tick: int = 0, budget: int = 0) -> int | None:
+        if units_per_tick > 0:
+            # The last call in a decision before its orders is the base's, for all stores' shortfalls.
+            self._supply_round = (obs.tick, units_per_tick, budget)
         duration = super()._duration(obs, units_per_tick, budget)  # type: ignore[misc]
         if duration is None or self._supply_bypass or units_per_tick <= 0 or not obs.suppliers:
             return duration
@@ -576,6 +861,9 @@ class SupplyMixin:
         capital = obs.balance + sum(c.price * c.qty * max(0, c.end_tick - obs.tick) for c in obs.contracts)
         if capital >= price * self._supply_tied(obs, longest) * wanted:
             return None  # the capital carries everything at the longest length
+        if cfg.supply_growth_irr:
+            return self._supply_irr_length(obs, units_per_tick, budget, price, reservation, pool,
+                                           wanted - units_per_tick, longest)
         best: tuple[float, int] | None = None
         for length in range(cfg.min_duration, longest + 1):
             units = min(float(wanted), capital / (price * self._supply_tied(obs, length)))
@@ -590,3 +878,49 @@ class SupplyMixin:
         while length > cfg.min_duration and budget // (price * length) < cfg.min_order_qty:
             length -= 1
         return length
+
+    def _supply_irr_length(
+        self, obs: Observation, units_per_tick: int, budget: int, price: int, reservation: float, pool: int,
+        coming: int, longest: int,
+    ) -> int | None:
+        """``enhanced_v4``'s ``growth_start`` length (the team's rule, ported): the length whose one
+        contract returns most per tick on the cash it ties up, each unit earning its marginal revenue
+        on our stores' demand line ``p(q) = R (1 - q / pool)`` given the ``coming`` units already
+        bought; then at least the longest length the budget pays for whole."""
+        cfg = self.cfg  # type: ignore[attr-defined]
+        kept = 1.0 - self._supply_penalty(obs)
+
+        def sells_at(units: float) -> float:
+            return reservation * max(0.0, 1.0 - units / pool)
+
+        def rate(length: int) -> float:
+            units = min(units_per_tick, budget // (price * length))
+            if units < cfg.min_order_qty:
+                return -1.0
+            revenue = (sells_at(coming + units) * (coming + units) - sells_at(coming) * coming) / units
+            rolled = bool(cfg.roll_contracts) and length >= cfg.min_roll_duration
+            last = length - (_END_BEFORE_TICKS if rolled else 0)
+            refund = (_END_BEFORE_TICKS + 1) * kept * price if rolled else 0.0
+            if last < FIRST_DELIVERY_AFTER_TICKS:
+                return -1.0
+            paid = float(price * length)
+
+            def back(v: float) -> float:
+                return revenue * sum(v**k for k in range(FIRST_DELIVERY_AFTER_TICKS, last + 1)) + refund * v**last
+
+            if back(1.0) <= paid:
+                return -1.0
+            low, high = 0.0, 1.0
+            for _ in range(_IRR_STEPS):
+                mid = (low + high) * _HALF
+                if back(mid) < paid:
+                    low = mid
+                else:
+                    high = mid
+            return 1.0 / high - 1.0
+
+        best = max(range(cfg.min_duration, longest + 1), key=lambda length: (rate(length), length))
+        if rate(best) <= 0:
+            return None
+        whole = budget // max(1, units_per_tick * price)  # the longest contract that pays for every unit
+        return max(best, min(whole, longest))

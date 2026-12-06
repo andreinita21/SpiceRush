@@ -89,8 +89,10 @@ def cancels(actions: Any) -> set[int]:
 
 def test_the_switches_are_the_on_off_keys_of_the_module_and_all_are_on_by_default() -> None:
     keys = STRATEGY["apex_predator"]
-    assert set(SWITCHES) == {k for k, v in keys.items() if k.startswith("supply_") and isinstance(v, bool)}
+    assert set(SWITCHES) | set(supply._VARIANTS) == {
+        k for k, v in keys.items() if k.startswith("supply_") and isinstance(v, bool)}
     assert all(keys[k] is True for k in SWITCHES)
+    assert all(keys[k] is False for k in supply._VARIANTS)  # not measured yet
 
 
 def test_with_its_switches_off_every_decision_is_the_one_of_enhanced_v3() -> None:
@@ -208,15 +210,15 @@ def test_an_offer_stays_under_the_list_price_of_the_next_supplier_with_room() ->
     cheap = ladder(obs)[0]
     dearer = min(s.price for s in obs.suppliers.values() if s.price > cheap.price)
     agent._supply_known.premium[cheap.id] = agent.cfg.supply_premium_max + dearer  # absurdly high
-    offer = agent._supply_offer(obs, cheap, 5, {}, renewal=False)
+    offer = agent._supply_offer(obs, cheap, 5, {}, renewal=False, duration=20)
     assert offer == max(cheap.price, dearer - agent.cfg.supply_value_margin)
     # Nothing dearer has room: the premium alone decides.
     full = with_suppliers(obs, **{f"s{s.id}": -1 for s in obs.suppliers.values() if s.id != cheap.id})
     agent._supply_known.premium[cheap.id] = 2
-    assert agent._supply_offer(full, cheap, 5, {}, renewal=False) == cheap.price + 2
+    assert agent._supply_offer(full, cheap, 5, {}, renewal=False, duration=20) == cheap.price + 2
     # No premium, no cap to apply.
     agent._supply_known.premium[cheap.id] = 0
-    assert agent._supply_offer(obs, cheap, 5, {}, renewal=False) == cheap.price
+    assert agent._supply_offer(obs, cheap, 5, {}, renewal=False, duration=20) == cheap.price
 
 
 # --------------------------------------------------------------------------- renewing in place
@@ -384,9 +386,9 @@ def test_a_supplier_where_requests_were_given_up_gets_no_more_of_them() -> None:
     full = [s for s in obs.suppliers.values() if s.free <= 0]
     for s in full:
         agent._supply_known.stood_in_vain[s.id] = agent.cfg.supply_standing_failures
-    assert agent._supply_stand_at(obs, {}) is None
+    assert agent._supply_stand_at(obs, {}, 20) is None
     agent._supply_known.stood[full[0].id] = 1
-    stand = agent._supply_stand_at(obs, {})
+    stand = agent._supply_stand_at(obs, {}, 20)
     assert stand is not None and stand[0].id == full[0].id
 
 
@@ -433,3 +435,158 @@ def test_without_what_it_needs_the_length_is_the_base_one() -> None:
         obs, stores={i: dataclasses.replace(s, zone_ids=None) for i, s in obs.stores.items()})
     assert agent._duration(unknown, 150, 7_000) == base._duration(unknown, 150, 7_000)
     assert agent._supply_growth_length(unknown, 150, 7_000) is None
+
+
+# --------------------------------------------------------------------------- the redesign from the real queues
+
+
+def test_a_queue_book_counts_a_miss_at_every_lower_offer_and_a_win_at_every_higher_one() -> None:
+    book = supply.QueueBook.empty(4)
+    book.record(1, False, spare=False, memory=1.0)
+    assert book.missed == [1, 1, 0, 0] and book.served == [0, 0, 0, 0]
+    book.record(2, True, spare=False, memory=1.0)
+    assert book.served == [0, 0, 1, 1]
+    book.record(3, True, spare=True, memory=0.5)  # room left behind it: list price would have done
+    assert book.served == [1, 1, 1.5, 1.5] and book.missed == [0.5, 0.5, 0, 0]
+    book.record(9, False, spare=False, memory=1.0)  # beyond the cap: counted at the cap
+    assert book.missed == [1.5, 1.5, 1, 1]
+
+
+def test_the_offer_by_expected_saving_pays_only_what_the_queue_has_asked_for() -> None:
+    agent = only("supply_learned_premium", "supply_saving_offer", "supply_tier_prior")
+    obs = playing_obs()
+    cheap = ladder(obs)[0]
+    # Not a supplier the market needs, nothing learned: list price.
+    agent._supply_contested = frozenset()
+    assert agent._supply_offer(obs, cheap, 5, {}, renewal=False, duration=20) == cheap.price
+    # A contested one whose queue rejects list price every time and serves +1: +1.
+    agent._supply_contested = frozenset({cheap.id})
+    book = agent._supply_known.book[cheap.id] = supply.QueueBook.empty(agent.cfg.supply_premium_max + 1)
+    for _ in range(12):
+        book.record(0, False, spare=False, memory=1.0)
+        book.record(1, True, spare=False, memory=1.0)
+    dearer = min(s.price for s in obs.suppliers.values() if s.price > cheap.price)
+    if dearer - agent.cfg.supply_value_margin > cheap.price:
+        assert agent._supply_offer(obs, cheap, 5, {}, renewal=False, duration=8) == cheap.price + 1
+    # A queue that serves list price as well: back to list price.
+    for _ in range(40):
+        book.record(0, True, spare=True, memory=agent.cfg.supply_memory)
+    assert agent._supply_offer(obs, cheap, 5, {}, renewal=False, duration=8) == cheap.price
+    # Never at or above the list price of the next supplier with room, however much list price misses.
+    for _ in range(40):
+        book.record(agent.cfg.supply_premium_max, False, spare=False, memory=1.0)
+    offer = agent._supply_best_offer(obs, cheap, 5, 20, {}, renewal=False)
+    assert offer is None or offer <= max(cheap.price, dearer - agent.cfg.supply_value_margin)
+
+
+def test_no_order_where_no_offer_is_expected_to_save_anything() -> None:
+    agent = only("supply_learned_premium", "supply_saving_offer")
+    obs = playing_obs()
+    cheap = ladder(obs)[0]
+    agent._supply_contested = frozenset({cheap.id})
+    book = agent._supply_known.book[cheap.id] = supply.QueueBook.empty(agent.cfg.supply_premium_max + 1)
+    for _ in range(50):
+        book.record(agent.cfg.supply_premium_max, False, spare=False, memory=1.0)  # every offer misses
+    for d in range(agent.cfg.supply_premium_max + 1):  # and nobody behind a miss is ever served
+        agent._supply_known.waited_steps[(cheap.id, d)] = 500.0
+    assert agent._supply_hazard(cheap.id, 0) < 0.01
+    assert agent._supply_best_offer(obs, cheap, 5, 30, {}, renewal=False) is None
+
+
+def test_a_request_that_missed_its_step_waits_by_the_learned_hazard() -> None:
+    agent = only("supply_queue_wait", "supply_hazard_wait")
+    obs = playing_obs()
+    cheap = ladder(obs)[0]
+    long_one = contract(obs, 8_101, cheap, signed=10, duration=40, start=None)
+    short_one = contract(obs, 8_102, cheap, signed=10, duration=6, start=None)
+    o = dataclasses.replace(obs, tick=12, contracts=(long_one, short_one))
+    # With the prior hazard a long request is worth its place in line, one about to end is not.
+    assert agent._supply_worth_waiting(o, long_one) is True
+    assert agent._supply_worth_waiting(dataclasses.replace(o, tick=14), short_one) is False
+    # Where nobody behind a miss gets served, even the long one gives up.
+    agent._supply_known.waited_steps[(cheap.id, 0)] = 400.0
+    assert agent._supply_worth_waiting(o, long_one) is False
+
+
+def test_waited_steps_and_late_service_are_learned_per_supplier() -> None:
+    agent = only("supply_learned_premium", "supply_queue_wait", "supply_hazard_wait")
+    obs = playing_obs()
+    cheap = ladder(obs)[0]
+    queued = contract(obs, 8_201, cheap, signed=10, duration=30, start=None)
+    for tick in (11, 12, 13):
+        agent.actions(dataclasses.replace(obs, tick=tick, contracts=(queued,)))
+    served = dataclasses.replace(queued, start_tick=14, status="ACTIVE")
+    agent.actions(dataclasses.replace(obs, tick=14, contracts=(served,)))
+    known = agent._supply_known
+    assert known.waited_served[(cheap.id, 0)] == 1.0 and known.waited_steps[(cheap.id, 0)] == 14 - 10 - 1
+    # Learned for its own offer only: a request at +1 there still starts from the prior.
+    assert agent._supply_hazard(cheap.id, 1) == agent.cfg.supply_prior_hazard
+    assert known.book[cheap.id].missed[0] > 0
+
+
+def test_a_price_tier_is_contested_as_a_whole() -> None:
+    agent = only("supply_learned_premium", "supply_tier_prior")
+    obs = playing_obs()
+    market = agent._market_demand(obs)
+    agent._supply_set_priors(obs, market)
+    by_price: dict[int, set[bool]] = {}
+    for sup in obs.suppliers.values():
+        by_price.setdefault(sup.price, set()).add(sup.id in agent._supply_contested)
+    assert all(len(flags) == 1 for flags in by_price.values())
+
+
+def test_an_order_at_a_contested_supplier_is_split_into_pieces_that_fit() -> None:
+    agent = only("supply_learned_premium", "supply_split_orders")
+    obs = playing_obs()
+    cheap = ladder(obs)[0]
+    agent._supply_contested = frozenset({cheap.id})
+    piece = agent.cfg.supply_piece_units
+    pieces = agent._supply_pieces(obs, cheap, 5 * piece + 3)
+    assert sum(pieces) == 5 * piece + 3 and len(pieces) == min(agent.cfg.supply_max_pieces, 5)
+    assert max(pieces) - min(pieces) <= 1
+    assert agent._supply_pieces(obs, cheap, 2 * piece - 1) == [2 * piece - 1]  # too small to split
+    agent._supply_contested = frozenset()
+    assert agent._supply_pieces(obs, cheap, 5 * piece) == [5 * piece]  # nobody fights over it
+    agent._supply_contested = frozenset({cheap.id})
+    agent._contracts_signed = agent.cfg.contract_budget  # the game's allowance is nearly spent
+    assert agent._supply_pieces(obs, cheap, 5 * piece) == [5 * piece]
+
+
+def test_short_of_cash_every_store_gets_its_share_of_the_budget() -> None:
+    agent = only("supply_fair_split")
+    base = only()
+    obs = playing_obs(balance=4_000)
+    mine, theirs = orders(agent.actions(obs)), orders(base.actions(obs))
+    assert mine and theirs
+    round_ = agent._supply_round
+    assert round_ is not None and round_[0] == obs.tick
+    budget = round_[2]
+    assert sum(o.cost for o in mine) <= budget  # it only shares out what the round has
+    # Every store the base supplies is supplied, and none is left out that the base would supply.
+    assert {o.store_id for o in theirs} <= {o.store_id for o in mine}
+    # With plenty of cash nothing is held back: the same orders as the base.
+    rich = playing_obs(balance=10_000_000)
+    assert orders(only("supply_fair_split").actions(rich)) == orders(only().actions(rich))
+
+
+def test_the_allowance_is_the_store_share_of_a_budget_that_binds() -> None:
+    agent = only("supply_fair_split")
+    obs = playing_obs()
+    cheapest = min(s.price for s in obs.suppliers.values())
+    agent._supply_round = (obs.tick, 100, 50 * cheapest * 10)  # half of what 100 units for 10 ticks cost
+    assert agent._supply_store_allowance(obs, 25, 10, 10**9, 0) == 25 * 50 * cheapest * 10 // 100
+    assert agent._supply_store_allowance(obs, 25, 10, 10**9, 1_000) == 25 * 50 * cheapest * 10 // 100 - 1_000
+    assert agent._supply_store_allowance(obs, 25, 10, 7, 0) == 7  # never more than is left
+    agent._supply_round = (obs.tick, 100, 100 * cheapest * 10)  # enough for everything
+    assert agent._supply_store_allowance(obs, 25, 10, 10**9, 0) == 10**9
+
+
+def test_the_ported_v4_length_rule_is_never_the_shortest_when_cash_allows_more() -> None:
+    agent = only("supply_growth_duration", supply_growth_irr=True)
+    obs = playing_obs(balance=6_000)
+    budget = int(obs.balance * agent.cfg.max_cash_share)
+    length = agent._duration(obs, 300, budget)
+    assert length is not None and agent.cfg.min_duration <= length <= (obs.max_contract_duration or 50)
+    rich = playing_obs(balance=10_000_000)
+    assert agent._duration(rich, 300, int(rich.balance * agent.cfg.max_cash_share)) == only()._duration(
+        rich, 300, int(rich.balance * agent.cfg.max_cash_share))
