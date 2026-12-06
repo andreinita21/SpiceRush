@@ -1,0 +1,21 @@
+red-team acceptance, focus {"kind": "spicebot", "strategy": "apex_predator"}, attackers' model apex_predator, seed redteam-accept-ref1
+-- second-slot: arena20:sunday40:seq, auction only (376 s)
+second-slot  no attacker  n= 20  one store  2/20  DNQ  0/20   (369 customers)
+second-slot  closer x1    n= 20  one store  3/20  DNQ  0/20   customers   -41.8 ±  42.7 ( -9.0% ±  9.1%)  worse/better 8/7  attackers 1.95 stores
+second-slot  closer x3    n= 20  one store  5/20  DNQ  0/20   customers   -63.7 ±  43.4 (-11.1% ± 16.8%)  worse/better 14/6  attackers 1.95 stores
+-- zone-arena: arena20:sunday40:seq, 500 ticks (378 s)
+zone-arena   no attacker  n=  6  one store  0/6   DNQ  0/6    (score 2,065,164)
+zone-arena   2 dumpers    n=  6  one store  0/6   DNQ  0/6    score  -11.9% ±  7.9%  worse/better 6/0  attackers 1.92 stores
+zone-arena   predator     n=  6  one store  0/6   DNQ  0/6    score   -6.2% ±  9.7%  worse/better 4/2  attackers 2.00 stores
+-- zone-real: real20:sunday40:seq, 500 ticks (198 s)
+zone-real    no attacker  n=  8  one store  0/8   DNQ  0/8    (score 2,385,853)
+zone-real    2 dumpers    n=  8  one store  0/8   DNQ  0/8    score  -24.8% ±  9.3%  worse/better 8/0  attackers 2.00 stores
+zone-real    predator     n=  8  one store  0/8   DNQ  0/8    score  -11.2% ± 11.0%  worse/better 6/2  attackers 2.00 stores
+-- deniers-seq: arena20:default:seq, auction only (196 s)
+deniers-seq  no attacker  n= 24  one store 13/24  DNQ  0/24   (180 customers)
+deniers-seq  2 deniers    n= 24  one store 20/24  DNQ  0/24   customers   -37.1 ±  34.7 ( -5.7% ± 24.0%)  worse/better 16/6  attackers 1.83 stores
+-- deniers-par: arena20:default:par, auction only (96 s)
+deniers-par  no attacker  n= 16  one store 13/16  DNQ  0/16   (158 customers)
+deniers-par  4 deniers    n= 16  one store 11/16  DNQ  4/16   customers   -79.5 ±  33.9 (-46.1% ± 19.2%)  worse/better 13/1  attackers 1.09 stores, 2 without one
+(1245 s, 2 workers)
+details: var/arena/redteam/acceptance_ref1_apex.json

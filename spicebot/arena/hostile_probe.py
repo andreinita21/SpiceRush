@@ -42,7 +42,7 @@ from arena.core import (
     merged_params,
     validate_spec,
 )
-from arena.duel import FIELDS, FOCUS
+from arena.duel import FIELDS, FOCUS, SAVED_MAPS
 from arena.fastsim import expand_roster
 from spicebot.api.contract import CLASS_DNQ
 from spicebot.core.model import AuctionRules, CancelContract, SetPrice, SubmitContract
@@ -671,7 +671,7 @@ def main() -> int:
     ap.add_argument("--focus", default='{"kind": "spicebot", "strategy": "enhanced_v3"}')
     ap.add_argument("--base", default="arena20", choices=sorted(FIELDS))
     ap.add_argument("--hostile", default="", help="line-up-uri ostile, separate prin virgulă")
-    ap.add_argument("--map", default="sunday40", choices=("generated", "default", "sunday40"))
+    ap.add_argument("--map", default="sunday40", choices=("generated", "default", *SAVED_MAPS))
     ap.add_argument("--auction", default="seq", choices=sorted(AUCTIONS))
     ap.add_argument("--ticks", type=int, default=300)
     ap.add_argument("--games", type=int, default=12)

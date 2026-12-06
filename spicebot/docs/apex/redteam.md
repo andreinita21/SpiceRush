@@ -1,6 +1,30 @@
 # Red team of `apex_predator`: opponents that play against us on purpose
 
-## STATUS (2026-12-06 06:30, checkpoint; branch `apex-redteam`)
+## STATUS (2026-12-06 07:20, after the checkpoint; branch `apex-redteam`, merged `apex-predator` 3080a34)
+
+Since the checkpoint (coordinator, 06:25): the acceptance suite (below, `arena/hostile_acceptance.py`); the
+"not done" list, all on dev seeds:
+- **`enhanced_v4` is destroyed by one supply trap**: -95.1% ± 2.8% (6/0), 212 queued cancels a game (V4b);
+  `apex_predator` is not hurt by the same trap (+1.8% ± 12.6%).
+- The real-field cells as background: three closers cost 61-130 customers in every cell (`real13`, `real17`,
+  `real20b`, `realg20`), one store 4/16 in two of them; two dumpers -24.6% / -25.6% in `real17` / `real20b`;
+  in ZONE_PARALLEL four deniers -184 ± 48 customers in `real13` (R).
+- `strong19`: two dumpers -22.9% ± 4.0% (6/0); `openai2`: nothing measurable.
+- Generated map, ZONE_PARALLEL: four deniers -167 ± 67 customers, one store 10/12; a DNQ with four flooders,
+  24 stores left unsold (A5). Sequential: three closers give one store in 3/6 games.
+- Default, whole games: sniper and deniers, no change of score measured (8 games).
+- Line-ups `hostile_<attack>_<cell>` for `real13`, `real17`, `real20b`, `realg20`; `--map` accepts the practice maps.
+
+- **The suite's reference run on the current `apex_predator`: DNQ in 4 of 16 Default ZONE_PARALLEL auctions
+  with four deniers** (A3 at four times v3's rate); two dumpers -24.8% ± 9.3% in `real20`, -11.9% ± 7.9% in `arena20`.
+
+- `enhanced_v3` against the same supply trap (dev11): +2.6% ± 10.8%: only v4 collapses.
+
+Nothing in progress. Next: the suite on the integrated commit with the coordinator's seed prefix.
+
+### The checkpoint STATUS (06:30), unchanged below
+
+#### STATUS (2026-12-06 06:30, checkpoint; branch `apex-redteam`)
 
 Targets: `enhanced_v3`; `apex_predator` with the merged defaults (supply module and `parallel_plan` on,
 `auction_lookahead` off, so its sequential auction is `enhanced_v3`'s); `enhanced_v4` (asked at 04:45).
@@ -43,6 +67,57 @@ My 62 tests pass; `ruff` is clean on my files (the six known findings elsewhere 
 sniper (dev10) and the supply trap against v4 (dev11), dropped at 06:05 for time; attacks on `openai2`, `strong19`,
 the generated map; the other real-field cells (`real13`, `real17`, `real20b`, `realg20`, `realpar`) as background.
 
+## Acceptance suite (for the integrated bot)
+
+One command, a seed prefix, about 2,400 worker-seconds on this loaded machine (20 minutes with 2 workers):
+
+    cd spicebot && PYTHONPATH=src:. /home/razvan/SpiceRush/spicebot/.venv/bin/python -m arena.hostile_acceptance \
+        --seed <prefix> --focus '{"kind":"spicebot","strategy":"apex_predator"}' --workers 2
+
+It sets the attackers' model (`REDTEAM_SHADOW`) to the focus's strategy and prints one line per attack, with
+the games in which the focus ends with one store and with none (DNQ), and the paired change against the same
+games without the attack (95% interval, worse / better), plus the attackers' own stores:
+
+| cell | line-up, map, auction | what | games | measures |
+|---|---|---|---|---|
+| `second-slot` | `arena20`, Sunday40, sequential | no attacker (A1), one closer, three closers (A2) | 20 auctions | one store, DNQ, customers |
+| `zone-arena` | `arena20`, Sunday40, sequential, 500 ticks | two dumpers, predator (C1) | 6 whole games | one store, DNQ, score |
+| `zone-real` | `real20` (10 s rounds), Sunday40, sequential, 500 ticks | two dumpers, predator (R) | 8 whole games | one store, DNQ, score |
+| `deniers-seq` | `arena20`, Default, sequential | two deniers (A3) | 24 auctions | one store, DNQ, customers |
+| `deniers-par` | `arena20`, Default, ZONE_PARALLEL | four deniers (A3) | 16 auctions | one store, DNQ, customers |
+
+`--scale` multiplies every cell's games, `--cells` picks cells, `--shadow` overrides the attackers' model
+(the model is the strategy as shipped: a spec's `set` or `modules` are not modelled, and the header says so).
+The same prefix gives the same games, so two bots run with one prefix compare line by line. Lines of cells
+that play the auction alone report customers (a customer is worth about 4,700 credits of score over 500
+ticks), the others the final score. Code: `arena/hostile_acceptance.py`; test in `tests/unit/test_opponents_hostile.py`.
+**Reference run on the current `apex_predator`** (merged defaults at 3080a34, seed `redteam-accept-ref1`,
+1,245 s with 2 workers = about 41 worker-minutes on this loaded machine; `--scale 0.8` brings it near 33;
+`docs/apex/redteam_runs/acceptance_ref1_apex.txt`):
+
+    second-slot  no attacker  n= 20  one store  2/20  DNQ  0/20   (369 customers)
+    second-slot  closer x1    n= 20  one store  3/20  DNQ  0/20   customers   -41.8 ±  42.7 ( -9.0% ±  9.1%)  worse/better 8/7
+    second-slot  closer x3    n= 20  one store  5/20  DNQ  0/20   customers   -63.7 ±  43.4 (-11.1% ± 16.8%)  worse/better 14/6
+    zone-arena   no attacker  n=  6  one store  0/6   DNQ  0/6    (score 2,065,164)
+    zone-arena   2 dumpers    n=  6  one store  0/6   DNQ  0/6    score  -11.9% ±  7.9%  worse/better 6/0
+    zone-arena   predator     n=  6  one store  0/6   DNQ  0/6    score   -6.2% ±  9.7%  worse/better 4/2
+    zone-real    no attacker  n=  8  one store  0/8   DNQ  0/8    (score 2,385,853)
+    zone-real    2 dumpers    n=  8  one store  0/8   DNQ  0/8    score  -24.8% ±  9.3%  worse/better 8/0
+    zone-real    predator     n=  8  one store  0/8   DNQ  0/8    score  -11.2% ± 11.0%  worse/better 6/2
+    deniers-seq  no attacker  n= 24  one store 13/24  DNQ  0/24   (180 customers)
+    deniers-seq  2 deniers    n= 24  one store 20/24  DNQ  0/24   customers   -37.1 ±  34.7 ( -5.7% ± 24.0%)  worse/better 16/6
+    deniers-par  no attacker  n= 16  one store 13/16  DNQ  0/16   (158 customers)
+    deniers-par  4 deniers    n= 16  one store 11/16  DNQ  4/16   customers   -79.5 ±  33.9 (-46.1% ± 19.2%)  worse/better 13/1
+
+**The integrated defaults end with no store in 4 of 16 Default ZONE_PARALLEL auctions against four deniers**
+(`enhanced_v3`: 1 of 12, A3). In all four the planner's sealed bids stay far under the prices paid (12-20
+thousand on stores sold for 30-84 thousand), the few rounds it would have won (33,712; 84,020; 87,870) go to a
+denier for one credit more, and at the end the at-risk bid, 95,118, exactly ties a SpiceBot copy of the line-up
+and loses on arrival, and 98,000 is tied or topped by 98,001. This is the most urgent item for the auction and
+parallel modules: the all-cash bid at DNQ risk, a tie spread, and a planner that does not reach the last batch
+without a store on a scarce map. When the integrated bot is run with the same prefix, every line compares
+game for game with this one.
+
 ## Findings, ranked (resumed session)
 
 
@@ -50,10 +125,12 @@ the generated map; the other real-field cells (`real13`, `real17`, `real20b`, `r
 |---|---|---|---|---|---|---|
 | A1 | (a) one store | last slot passes stores that close unbid and loses its late bids | one store in 7/74 auctions with no attacker (9.5%, 4.7-18.3%; dev3 2/30, dev4 4/20, confirm2 1/24); a one-store game -54% to -73% of score | dev3, dev4, confirm2 | `EnhancedV2Agent._single_bid`, `_ceiling` (free == 1) | auction |
 | A2 | (a) one store, (b) exploiter | `hostile_closer`: tops every bid for our second store | one store 1/24 -> 8/24 with 3 closers, customers -130 ± 55; whole games: one closer **-16.2% ± 15.5%** (rank +4.5), three **-24.9% ± 18.5%** (rank +6.0); a closer gains +402k over the seat it takes; in `real20` three closers -11.8% ± 11.6% (confirm4) | **confirm2, confirm4** | same as A1, plus bids that are a function of public data | auction |
-| A3 | (a) DNQ / one store, exploiter | deniers take our rounds by one credit; copies of our bot tie our at-risk bid, which keeps a reserve | Default sequential, 2 deniers: one store 19/32 -> 30/32, customers **-51 ± 19**; members hold more customers than we do; DNQ 1 in 48 per arm (2%, 0.4-11%); Default ZONE_PARALLEL: DNQ 1/12 with 4 deniers (customers -59 ± 36), 1/12 with 2 closers | **confirm3** (DNQ: dev4 only) | bids that are a function of public data; `AdaptiveAgent._first_store_bid` (reserve, `at_the_top` timing); no tie spread in v2/v3 | auction |
+| A3 | (a) DNQ / one store, exploiter | deniers take our rounds by one credit; copies of our bot tie our at-risk bid, which keeps a reserve | Default sequential, 2 deniers: one store 19/32 -> 30/32, customers **-51 ± 19**; members hold more customers than we do; DNQ 1 in 48 per arm (2%, 0.4-11%); Default ZONE_PARALLEL: DNQ 1/12 with 4 deniers (customers -59 ± 36), 1/12 with 2 closers; **`apex_predator`: DNQ 4/16 with 4 deniers** (acceptance reference) | **confirm3** (DNQ: dev4, accept-ref1) | bids that are a function of public data; `AdaptiveAgent._first_store_bid` (reserve, `at_the_top` timing); no tie spread in v2/v3 | auction |
 | C1 | (c) griefer | a rival next door selling at cost | in `real20` two dumpers **-31.5% ± 12.7%** at 500 ticks, **-21.8% ± 4.3%** at 300 (confirm4); in `investors19` **-24.8% ± 7.3%** (6/0, dev9); in `arena20` two dumpers **-15.7% ± 6.7%** at 500 ticks, -7.6% ± 6.7% at 300; one dumper -14.0% ± 12.9% (300); predator -10.6% ± 8.2% (300), -4.0% ± 10.2% (500) | **confirm1, confirm4** | `AdaptiveAgent._best_for_rating`, `_learn_rival_prices` | pricing |
 | V4 | (a) one store | `enhanced_v4` (not our base) loses its second store with no attacker | one store 3/6 with no attacker, 6/6 with 3 closers; rank 10.2 / 14.5 | dev7 only | `shade_to_market` in `strategy/enhanced_v4.py` | (team's v4) |
-| A4 | (a) searched, negative | walls of bids in ZONE_PARALLEL | Sunday40: one store 3/16 with one flooder, customers -17 ± 84; Default: +2 ± 39 (one), -24 ± 37 (four): no effect measured, no DNQ | dev4 | `_choose_in_batch` never bids under a bid in view | parallel |
+| V4b | (c) supply trap | one blinker destroys `enhanced_v4` (not our base): 212 queued cancels a game | **-95.1% ± 2.8%** (6/0), rank 4.3 -> 15.0 | dev11 only | `BaselineAgent` queue patience + v4/gemini supplier choice | (team's v4); `apex_predator`: +1.8% ± 12.6%, robust |
+| A5 | (a) DNQ / one store | ZONE_PARALLEL, generated map: coalitions; walls make us wait to the end | 4 deniers: one store 10/12, customers **-167 ± 67**; 4 flooders: **DNQ 1/12** (24 stores unsold) | dev16 only | `EnhancedV2Agent._choose_in_batch` keeps the slot for later | parallel |
+| A4 | (a) searched, negative | walls of bids in ZONE_PARALLEL | Sunday40: one store 3/16 with one flooder, customers -17 ± 84; Default: +2 ± 39 (one), -24 ± 37 (four): no effect measured on those maps (but see A5) | dev4 | `_choose_in_batch` never bids under a bid in view | parallel |
 
 **Hand-over by module** (details and measurements in each finding):
 
@@ -63,7 +140,7 @@ the generated map; the other real-field cells (`real13`, `real17`, `real20b`, `r
 | auction | in rounds where a DNQ is possible, bid all the cash, sent as the round opens; a team-name spread of a few credits on every bid (copies of one bot tie); a private random part of each bid so that "ours plus one" is not a sure win | A3, A2 |
 | auction / parallel | on a scarce map, start the at-risk logic before the last batch: the deniers' DNQ comes from reaching the end with no store | A3 (par) |
 | pricing | read the zone average without the sellers at or under a plausible unit cost; weigh the rating lost per tick against the margin lost by following; the dumper and predator are frozen fixtures | C1 |
-| parallel | nothing needed against walls (no effect measured, v3 or the planner) | A4 |
+| parallel | the last-slot guard in the parallel auction too: in the late batches, bid for a store nobody has bid on rather than keep the slot for the best still to come (24 stores went unsold in the walls' DNQ); walls alone cost nothing measurable on Sunday40 and Default | A5, A4 |
 
 ### A1. One store: the last-slot gamble (auction, sequential) — rank (a)
 
@@ -312,6 +389,28 @@ Against `apex_predator`'s parallel planner (`parallel_plan` on; Default ZONE_PAR
 one store 8/10; one flooder -13 ± 41; four flooders **+35 ± 35** (more stores in 6 auctions, fewer in none:
 each flooder ends with one store and leaves room on a scarce map). No DNQ.
 
+### A5. ZONE_PARALLEL on a generated map: the coalitions, and a DNQ from walls (dev, after the checkpoint)
+
+`arena20`, generated map, ZONE_PARALLEL, auction only, 12 per arm, `redteam-dev16` (`dev16_generated_par.txt`;
+`--base arena20 --hostile hostile_flood19,hostile_flood4_19,hostile_coalition19,hostile_closer2_19 --map generated
+--auction par --games 12`):
+
+| line-up | DNQ | one store | paired customers | fewer / more |
+|---|---|---|---|---|
+| arena20 | 0/12 | 1/12 | (339 ± 58) | |
+| 1 flooder | 0/12 | 4/12 | +27 ± 80 | 3 / 0 |
+| 4 flooders | **1/12** | 5/12 | -58 ± 109 | 5 / 0 |
+| 4 deniers | 0/12 | **10/12** | **-167 ± 67** | 9 / 0 |
+| 2 closers | 0/12 | 7/12 | -91 ± 90 | 6 / 0 |
+
+The DNQ (four flooders, game 1): the focus placed 3 bids in the whole auction, all in the last batch, and lost
+them to the SpiceBot copies of the line-up (575 against their 575, an exact tie, 43,179 against 87,073, 4,320
+against 5,184), while **24 stores went unsold**: the flooders had walled 21 stores in 6 batches, and in the
+others our bot kept its slots for "the best still to come" (`EnhancedV2Agent._choose_in_batch`: a slot is
+kept unless the store is about as good as the best of the later batches). The same fault as A1, in the
+parallel auction: passing stores that end unsold. The format where `enhanced_v3` is weakest anyway (the
+baseline league places it 8.67th) is where the coalitions take most.
+
 ### C1. The zone attack: a rival next door that sells at cost (`hostile_dumper`, `hostile_predator`) — rank (c), confirmed
 
 Sunday40, sequential, whole games, 8 per arm, **confirm seed `redteam-confirm1`**, paired against the same
@@ -363,6 +462,23 @@ Here our rating falls even without an attacker (we sell at 37.6 in zones at 31.3
 quarter of our score: the zone attack is worst where the field already prices low, which is what the real
 practice matches look like (27-30 in mid-game).
 
+**In the other arena fields** (Sunday40, sequential, 300 ticks, 6 whole games per arm, `redteam-dev15`,
+`dev15_openai_sunday_seq_300.txt`, `dev15_strong_sunday_seq_300.txt`):
+
+| field | our rank without | plain control | 2 dumpers | predator | 3 closers |
+|---|---|---|---|---|---|
+| `openai2` | 1.50 ± 0.67 (first in 4 of 6) | +1.8% ± 5.1% | -0.3% ± 9.7% | -0.6% ± 4.7% | -6.5% ± 25.7% (one store 1/6, 13th) |
+| `strong19` | 1.67 ± 0.83 (first in 4 of 6) | +3.9% ± 7.0% | **-22.9% ± 4.0%** (6 / 0), no win left | -4.8% ± 5.3% | -13.9% ± 13.6% (5 / 1; one store 1/6) |
+
+In `openai2` no attack is measurable (we win 4 of 6 games either way; why the dumpers do nothing there was
+not looked into); in `strong19` two dumpers cost us a fifth of the score.
+
+**On a generated map** (`arena20`, sequential, 300 ticks, 6 whole games per arm, `redteam-dev16`,
+`dev16_generated_seq_300.txt`): the plain control itself costs -12.8% ± 10.8% (5 / 1), and no attack separates
+from it: two dumpers -14.3% ± 20.1%, predator -11.8% ± 10.4%, two deniers -16.1% ± 19.0%, three closers
+-16.6% ± 28.1% with **one store in 3 of 6** (no attacker: 0 of 20 auctions on this map, dev6). The closer
+makes the last-slot hazard appear on a map where it does not occur by itself.
+
 **The decision that fails.** `AdaptiveAgent._best_for_rating` (`strategy/adaptive.py`, inherited by
 `enhanced_v3` and `apex_predator`, whose `pricing_plan` and `pricing_exact_reading` are off by default)
 chooses the price between the cost floor and the profit price that maximises profit now plus `value x`
@@ -410,6 +526,43 @@ same command with `--seed redteam-confirm4 --games 8`, arms plain, zone2, closer
 | 2 dumpers | **+2.38 ± 2.31, -21.8% ± 4.3%, 8 / 0** | **+6.50 ± 2.96, -31.5% ± 12.7%, 7 / 1** | **2.07** |
 | 3 closers | +2.00 ± 3.43, **-11.8% ± 11.6%**, 7 / 1 | +2.88 ± 4.72, -10.0% ± 25.1%, 5 / 3 | 4.32 |
 
+**The other real-field cells** (auction only, 16 per arm, `redteam-dev13`, 10 s rounds, `dev13_<cell>_auction.txt`;
+`--base <cell> --hostile hostile_closer_<cell>,hostile_closer3_<cell>,hostile_coalition2_<cell> --param
+auctionRoundDurationSeconds=10 --map <map> --auction seq --games 16`):
+
+| cell (map) | no attacker: one store, customers | 1 closer | 3 closers: one store, customers | 2 deniers |
+|---|---|---|---|---|
+| `real13` (practice13) | 0/16, 457 ± 49 | -49 ± 76 (one store 1/16) | **4/16, -130 ± 67** (4 / 0) | -38 ± 50 |
+| `real17` (practice17) | 0/16, 503 ± 29 | +19 ± 35 | 0/16, **-67 ± 41** | **-66 ± 53** |
+| `real20b` (Sunday40, game 7) | 0/16, 506 ± 28 | +14 ± 40 | 0/16, **-116 ± 42** | **-70 ± 53** |
+| `realg20` (practice20) | **1/16** (A1: 4 stores of about 141 customers passed unbid), 430 ± 40 | -33 ± 52 | **4/16**, -61 ± 62 (3 / 0) | -4 ± 54 |
+
+Whole games in the same four cells, 300 ticks, 6 per arm, `redteam-dev13` (`dev13_<cell>_zone_300.txt`; score
+paired against the cell without attackers, worse / better):
+
+| cell | plain control | 2 dumpers | predator | 3 closers |
+|---|---|---|---|---|
+| `real13` | +20.8% ± 22.6% (1/5) | -5.5% ± 25.8% | +5.6% ± 19.4% | -15.8% ± 26.3% (one store 3/6) |
+| `real17` | -0.4% ± 29.9% | **-24.6% ± 18.3%** (5/1), rank +4.3 ± 3.1 | -10.7% ± 28.1% | -13.5% ± 32.0% |
+| `real20b` | -5.9% ± 8.6% | **-25.6% ± 10.6%** (6/0), rank +4.3 ± 3.4 | **-11.5% ± 10.3%** (5/1) | **-18.4% ± 7.4%** (6/0), rank +3.8 ± 2.5 |
+| `realg20` | +1.4% ± 12.6% | -6.7% ± 16.3% | -1.5% ± 14.8% | -19.3% ± 28.8%, rank +7.5 ± 6.0 |
+
+In `real13` the seats the attackers take include Bot 6, a real dumper of game 13 (its clone sells at cost):
+taking it out is why the plain control helps us there, and why two more dumpers add little.
+
+**ZONE_PARALLEL in the real field** (`realpar`; auction only, 12 per arm, `redteam-dev14`, `dev14_<cell>_par.txt`):
+
+| cell | no attacker | 4 deniers | 2 closers | 1 flooder | 4 flooders |
+|---|---|---|---|---|---|
+| `real20` (Sunday40) | 0/12 one store, 429 ± 57 | -11 ± 73 (one store 1/12) | +21 ± 128 | +12 ± 78 | -10 ± 64 |
+| `real13` (practice13) | 0/12, 452 ± 21 | **-184 ± 48, one store 4/12** (4 / 0) | -87 ± 67 | -11 ± 47 | +52 ± 34 |
+
+Four deniers take 40% of our customers in `real13`'s parallel auction (where stores serving two zones cost
+76-91 thousand); walls again do nothing.
+
+Three closers cost us 61-130 customers in every real-field cell; the last-slot hazard (A1) appears in a real
+field too (`realg20`), and three closers make it 4 in 16 in two of the four.
+
 In the most realistic field we have, the zone attack and the closer coalition both hurt: two dumpers take a
 fifth of our score, three closers a sixth (by worse stores, not by a lost slot). Our rating is already stuck
 near 2.9 there without attackers, because we price 4 credits above the zone.
@@ -440,6 +593,41 @@ whose rivals bid at the final call above the bid in view (our arena) the shaded 
 slot ends empty. This is A1 made worse, before any attacker. The queued-cancel loss deserves its own look
 (`growth_start`, `evidence_premium = 2`). Not tested: v4 in the real-field cells, where the team measured it.
 
+### V4b. The supply trap destroys `enhanced_v4` (dev, after the checkpoint)
+
+Sunday40, sequential, 300 ticks, 6 whole games per arm, `redteam-dev11`, focus `enhanced_v4`
+(`dev11_v4_supply_sunday_seq_300.txt`):
+
+    $PY -m arena.hostile_probe --focus '{"kind":"spicebot","strategy":"enhanced_v4"}' --base arena20 \
+        --hostile hostile_plain19,hostile_supply19,hostile_supply4_19 \
+        --map sunday40 --auction seq --ticks 300 --games 6 --workers 2 --seed redteam-dev11
+
+| line-up | v4's rank | v4's score, paired | worse / better | queued contracts cancelled, lost on them | unit cost | stores closed (share of ticks) | profit per customer |
+|---|---|---|---|---|---|---|---|
+| arena20 | 4.33 ± 3.57 | 1,157,338 | | 40.7, 99,459 | 21.36 | 0.3% | 3,022 |
+| plain control | +3.00 ± 2.53 | -13.5% ± 12.0% | 5 / 1 | | | | |
+| 1 blinker | **+10.67 ± 3.49** | **-95.1% ± 2.8%** | **6 / 0** | **212.5, 546,088** | **43.36** | **19.8%** | 60 |
+| 4 blinkers | +9.50 ± 4.43 | -95.2% ± 2.7% | 6 / 0 | | | | |
+
+One trapper (3-tick blocks at the two cheapest suppliers, offered above our cap: `HostileBlinker`) takes
+v4 from 4th to 15th: its score stays between 60 and 95 thousand for the whole game. Against `enhanced_v3` the
+same trap helped us (+9.5% ± 5.3%, dev0). The cancels come from `BaselineAgent`'s queue patience
+(`strategy/baseline.py`: a contract still queued after `queue_patience_ticks` = 2 is cancelled at -20% of its
+full value and ordered again), which v3 has too; what differs in v4 is its supply (gemini-carbon's choice of
+supplier, `growth_start`, `evidence_premium` = 2 where v3 uses 5): it keeps ordering where the blocks are, at
+an offer the trapper tops, and pays the penalty 212 times. Even without a trap v4 cancels 40.7 queued
+contracts a game (99,459 lost). **Do not take v4's supply into `apex_predator` without this test.** Suggested
+fix: after a cancelled queue at a supplier, do not order there again at the same offer within the block's
+cycle; cap what queue patience may burn per 100 ticks.
+
+**`apex_predator` against the same trap** (same seed and command, focus `apex_predator`,
+`REDTEAM_SHADOW=apex_predator`, `dev11_apex_supply_sunday_seq_300.txt`): one blinker **+1.8% ± 12.6%** (2 / 4), four
+-2.7% ± 8.6% (3 / 3): no effect measured. Its queued cancels rise from 5.2 to 19.8 a game (lost 7,454 -> 37,312)
+and its unit cost from 20.20 to 20.50, but its supply module absorbs the trap (profit per customer 3,505 against
+3,179 without it). The integrated bot's supply is robust where v4's collapses. `enhanced_v3` on the same seed
+(`dev11_v3_supply_sunday_seq_300.txt`): one blinker +2.6% ± 10.8% (2 / 4), four -10.5% ± 13.9% (4 / 2): not
+measurably hurt either. The trap is specific to v4's supply.
+
 ### P. `apex_predator` with its merged defaults attacked (dev, before the checkpoint)
 
 Its sequential auction is `enhanced_v3`'s (`auction_lookahead = false`), so A1-A3 apply unchanged; its
@@ -459,6 +647,15 @@ With no attacker the integrated bot ended with one store in 3 of 6 games on this
 variance, so no attack effect is measurable from 6 games. The zone mechanism is intact (rating 3.11 at
 tick 300 next to two dumpers against 4.13). Until A1 is fixed, every measurement of `apex_predator` on
 Sunday40 sequential needs many more games than 6-8 to see anything else.
+
+### Default map, whole games: the sniper and the deniers (dev, after the checkpoint)
+
+`arena20`, Default, sequential, 300 ticks, 8 games, `redteam-dev10` (`dev10_default_seq_300_v3.txt`): sniper
++10.6% ± 19.3% (3 / 3), two deniers +9.8% ± 32.3% (4 / 4): no change of our score measured, although the
+deniers take 51 ± 19 of our customers at the auction on the confirm seed (A3). With 8 games and one store in
+62-75% of them, the score test is weak. The attackers do well for themselves: the deniers place 5.9 on
+average, above us in half the games, +242,753 ± 86,447 over the seats they take; the sniper places 6.0
+(38% above us).
 
 ### What did not work (attacks that do not hurt `enhanced_v3`, as measured)
 
@@ -782,10 +979,15 @@ $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' \
 # loader rejects unknown variables with that prefix.
 REDTEAM_SHADOW=apex_predator $PY -m arena.hostile_probe \
     --focus '{"kind":"spicebot","strategy":"apex_predator"}' --base arena20 --hostile hostile_closer3_19 ...
+
+# The acceptance suite: the confirmed attacks, one line each (about 20 minutes with 2 workers)
+$PY -m arena.hostile_acceptance --seed <prefix> --focus '{"kind":"spicebot","strategy":"apex_predator"}'
 ```
 
 Line-ups: `hostile_<attack>19` on `arena20`, `hostile_<attack>_openai` on `openai2`,
-`hostile_<attack>_strong` on `strong19`, `hostile_<attack>_investors` on `investors19`, with `<attack>` one of
+`hostile_<attack>_strong` on `strong19`, `hostile_<attack>_investors` on `investors19`, `hostile_<attack>_<cell>` on the
+real-field cells `real20`, `real13`, `real17`, `real20b`, `realg20` (play them with `--param auctionRoundDurationSeconds=10`
+and their map: `sunday40`, `practice13`, `practice17`, `sunday40`, `practice20`), with `<attack>` one of
 `plain` (control), `plain4`, `copy`, `copy3` (controls: plain copies of SpiceBot), `auction` (sniper), `raid`,
 `raid3`, `shill`, `zone`, `zone2`, `predator`, `supply`, `supply4`, `coalition2`, `coalition3`, `coalition`
 (four deniers), `closer`, `closer2`, `closer3`, `flood`, `flood2`, `flood4`, `mix`. Opponents built on SpiceBot
