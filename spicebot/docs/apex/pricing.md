@@ -3,8 +3,8 @@
 ## STATUS (resumed 6 December 2026, 04:17; this update 05:35)
 
 Resumed from the STATUS AT PAUSE below (kept as the hand-over of the first session). Branch
-`apex-pricing`, merged with `apex-predator` at 04:20 (d076ea8) and 04:50 (e5d892e: game 20,
-`rating_investor`, `investors19`, `enhanced_v4`).
+`apex-pricing`, merged with `apex-predator` at 04:20 (d076ea8), 04:50 (e5d892e: game 20,
+`rating_investor`, `investors19`, `enhanced_v4`) and 05:58 (5352791: the five real-field cells).
 
 **Defaults: every pricing switch stays OFF** (`pricing_plan`, `pricing_exact_reading`,
 `pricing_top_reading`); with them off the module is `enhanced_v3` (unit test). Nothing measured in
@@ -32,7 +32,7 @@ with exact reading, v3 +2.8% / +1.9% over as played.
 of `pricewar19:default`: the zone average 0.7 lower, the extra rating paid for by the lower price)
 and the units it adds cost more (+0.35 to +1.08 a delivered unit, two thirds of the loss there, a
 supply interaction). The real leaders do NOT follow their zones (`following` on five exports: slope
-0.0 +/- 0.1 for Nutmeg, Clove, Diana 2, Andrei, Diana 1, αZ; our own bots 0.33 to 0.79), which is the
+-0.10 to +0.16 for Nutmeg, Clove, Diana 2, Andrei, Diana 1, αZ; our own bots 0.33 to 0.79), which is the
 case the laboratory and the replays describe. Which world the competition is cannot be settled
 here; the simulator says "no effect", not "harm".
 
@@ -62,7 +62,8 @@ lab's four copies do not race: each earns 1.4% (plan) to 11.2% (exact reading, x
 **Next** (if the coordinator wants more): decide by policy, not by the simulator, whether the real
 field answers; if one wants the plan on in a real match, PXT7 is the configuration
 (`{"pricing_plan":true,"pricing_exact_reading":true,"pricing_top_reading":true,"pricing_value_weight":0.7}`),
-measured never to lose more than noise in the simulator and to gain against non-reacting fields.
+no effect measured in the simulator (alone +0.3% +/- 1.0%, inside the integrated bot -0.1% +/- 1.0%),
++3.0% over v3 in the game-20 winners' seats with the rivals frozen, +1 to +8% in the laboratory.
 
 ## STATUS AT PAUSE (6 December 2026, about 04:05; paused on the user's request; hand-over of the first session)
 
