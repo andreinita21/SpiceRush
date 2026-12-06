@@ -570,6 +570,49 @@ alone, with v3's biased fit (1 to 3 credits too dear), stays the most robust arm
 field loses. The exact reading adds nothing in the lab on average; its gain is in the real replay
 with frozen rivals (STATUS AT PAUSE, `replay`), which is the case most favourable to it.
 
+### 4.2 Full simulator, the module alone against `enhanced_v3`
+
+    cd spicebot; PY=/home/razvan/SpiceRush/spicebot/.venv/bin/python
+    PYTHONPATH=src $PY -m arena.apex_bench --a '{"kind":"spicebot","strategy":"enhanced_v3"}' \
+      --b '{"kind":"spicebot","strategy":"apex_predator","modules":["pricing"],"set":{...}}' \
+      --cells <the cells below> --games 4 --workers 3 --seed pricing-dev2
+
+Score B/A - 1 with the bench's 95% interval and the count B better / A better, per cell (4 paired
+games each; the rank difference is inside its interval in every cell); "pooled" is over all games
+of the run, 95% interval of the mean. Arm "plan alone": `pricing_plan` (v3's fit as the belief,
+discount guard 0.2, cash guard on). Arm "plan + exact + top, value x0.7": `pricing_plan`,
+`pricing_exact_reading`, `pricing_top_reading` (step 0.25), `pricing_value_weight` 0.7 (the best
+arm of the lab with the exact reading). `investors19:sunday40:seq` was added after the plan-alone
+run (coordinator, 05:00).
+
+| cell | plan alone | plan + exact + top, value x0.7 |
+|---|---|---|
+| arena20:sunday40:seq | -3.4% ± 3.1% (1/3) | -2.8% ± 4.9% (2/2) |
+| openai2:sunday40:seq | -0.9% ± 1.6% (2/2) | -1.4% ± 0.5% (0/4) |
+| strong19:sunday40:seq | +0.1% ± 2.9% (2/2) | +3.0% ± 3.7% (3/1) |
+| pricewar19:sunday40:seq | -0.3% ± 1.9% (2/2) | -0.5% ± 1.1% (1/3) |
+| arena20:generated:seq | +2.4% ± 8.2% (2/2) | +2.3% ± 6.7% (1/3) |
+| openai2:generated:seq | -0.1% ± 5.5% (2/2) | -0.9% ± 1.7% (2/2) |
+| strong19:generated:seq | -1.5% ± 3.4% (1/3) | +0.2% ± 2.0% (2/2) |
+| pricewar19:generated:seq | +2.4% ± 7.5% (2/2) | +3.3% ± 4.7% (3/1) |
+| arena20:default:seq | +2.0% ± 2.0% (3/1) | +2.7% ± 2.9% (3/1) |
+| openai2:default:seq | +2.6% ± 7.8% (2/2) | -1.0% ± 4.6% (2/2) |
+| strong19:default:seq | -2.7% ± 4.6% (1/3) | +3.0% ± 2.9% (3/1) |
+| pricewar19:default:seq | -5.2% ± 1.9% (0/4) | -3.6% ± 3.7% (1/3) |
+| arena20:generated:par | -4.3% ± 2.5% (0/4) | -1.2% ± 5.3% (2/2) |
+| real20:sunday40:seq | -0.7% ± 3.3% (3/1) | -0.3% ± 3.0% (3/1) |
+| investors19:sunday40:seq |  | +1.8% ± 2.1% (3/1) |
+| pooled | -0.7% ± 1.3% (n=56, 23/33) | +0.3% ± 1.0% (n=60, 31/29) |
+
+Reading: **no effect measured** for either arm (plan alone -0.7% +/- 1.3%, 23/33; the other +0.3% +/-
+1.0%, 31/29). Losses that look real at 4 games: `pricewar19:default:seq` in both arms (-5.2%, 0/4;
+-3.6%, 1/3), and for the plan alone `arena20:generated:par` (-4.3%, 0/4) and `arena20:sunday40:seq`
+(-3.4%, 1/3). The customers bought at the auction are identical in every pair (the module does
+not touch the auction), so the differences are the shop's. The lab's +1 to +8% of a store's
+profit does not survive the simulator's fields: rivals there move with the zone (the `openai_plans`
+opponents follow the average by construction; the investors and leaders move on schedules) and
+goods are not unlimited at a fixed cost.
+
 ### 4.3 A zone-mate that sells at its cost (priority 3)
 
 **What the rules allow.** Let a dumper sell at `d` (its unit cost) with full shelves, our store at
