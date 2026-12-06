@@ -620,21 +620,44 @@ goods are not unlimited at a fixed cost.
 average that the dumper's volume pulls down. Two cases bracket the answer:
 
 * *The dumper alone with us, equal volumes:* `p = 1.08 (p + d) / 2` gives a holding price of
-  `1.174 d`, 24.7 for `d = 21`: a margin of about 4 where the one-tick price (41) has 20. Holding
-  keeps half the zone at a margin of 4; letting go keeps the margin of 20 on a share that falls
-  from 1/2 toward 0.5 / 5.5 = 9% as our rating sinks (about 0.014 a tick at 41 against `A` = 30,
-  so 4.0 to 0.5 in about 250 ticks). Over 300 ticks letting go earns more (about 2.5 against 1.7
-  per head of population and tick).
+  `1.174 d`, 24.7 for `d = 21`: a margin of about 4 where the one-tick price (41) has 20.
 * *The dumper as one of four sellers (the others at 33):* `A` falls to about 30, the holding price
-  is about 32 to 35 and its margin 11 to 14. Holding earns more.
+  is about 32 to 35 and its margin 11 to 14.
 
-So the best response is neither "follow" nor "hold": it is the trade the plan's co-states
-compute (margin at the holding price times the customers a point keeps, against the margin given
-up), and it turns on how much of the zone's volume the dumper carries. Two rules follow from the
-arithmetic alone and need no model: never below our own cost (the floor `c (1 + min_margin)` is
-already there); and in a store with two zones the dumper's pull is diluted by our share of sales
-in its zone (the price term is weighted by `sold_z / sold`), so a two-zone store should hold
-where a one-zone store next to the same dumper should let go.
+Neither "hold" nor "let go" is the answer, and a first back-of-the-envelope of mine (letting go
+pays against a lone dumper) was wrong: it assumed a slow fall of the rating, but at 41 against an
+average of 25 the rating falls 0.03 a tick and is at the floor within 80 ticks. The zone
+laboratory gives the best path with foresight against scripted fields, and the answer is the same
+in all five: **build early, harvest late**. Price low at the start (22 to 24, before the dumper's
+own rating has climbed), then raise the price steadily and let the rating run down in the last
+third of the game; never follow the dumper to cost, never jump to the one-tick price.
+(`PYTHONPATH=src:. $PY -u experiments/apex_pricing/lab_dumper.py`; one zone of 470, 500 ticks,
+goods at 20.17 for us, the dumper at 21 with full shelves; profit of our store, deterministic.)
+
+| field | best path (foresight) | `enhanced_v3` | plan | plan + exact + top, x0.7 | let go (one-tick price) | follow to cost + 5% |
+|---|---|---|---|---|---|---|
+| dumper + 2 rivals at 33 | 508,626 | -16.2% | -2.4% | -3.8% | -54.3% | -59.8% |
+| dumper + 2 followers | 308,932 | -11.3% | -6.3% | -6.7% | -43.5% | -60.5% |
+| dumper alone with us | 422,320 | -9.6% | -1.0% | -5.1% | -18.6% | -53.5% |
+| predator (cost + 3% to rating 4.7, then its one-tick price) + 2 at 33 | 608,598 | -8.2% | -5.8% | -4.3% | -61.5% | -12.3% |
+| dumper in one of our two zones (the other: 3 at 33) | 1,210,471 | -17.1% | -2.8% | -5.2% | -62.4% | -27.8% |
+
+Best paths (price per 25 ticks): next to a dumper and two at 33 `22 22 22 22 23 24 26 27 28 29 29 30
+30 31 32 33 33 34 36 39`; dumper alone with us `22 22 23 23 24 24 24 24 25 25 26 26 27 27 29 29 30 31
+33 36`; predator `22 22 22 22 23 29 32 33 35 36 37 39 39 39 40 39 40 39 39 40` (the predator harvests
+from about tick 100 and the zone rises with it). `enhanced_v3` loses 8 to 17% of the best path in
+every case: its price is a fixed share of a one-tick value that the dumper drags down, and its
+rating sinks to the floor by the end (0.50 in four of five fields). The plan stays within 1 to 6%
+of the best path and above `enhanced_v3` by 2.6 to 17%: **in the laboratory the plan is the
+defence**. With the exact reading and the hedge (x0.7) it is a little worse here (it values a
+point less).
+
+**In the full simulator the attack costs much less and the plan's defence is not measurable**
+(red team's line-ups: two dumpers or the predator take the seats of the weakest rivals of
+`arena20` and buy next to the focus seat; 300 ticks as in the red team's runs; seed
+`pricing-dev3`, 6 paired games a cell; A = `enhanced_v3` in the focus seat, B = the module):
+
+HOSTILE_TABLE
 
 ### 4.4 The "rating investor" of practice game 20 against the plan's value of a point
 
@@ -656,3 +679,62 @@ at the start of the game: the same valuation as the plan when the rivals do not 
 (rush, then hold) wherever its measured drifts say the rivals do not keep up; where they do (the
 simulator's fields, section 4.2) it does not, and it should not: a point is worth only the share
 that the others do not also gain. The idea is the plan's own; the question is only the field.
+
+### 4.5 Is the real winners' path a best response? (priority 2)
+
+**In the zone laboratory**, the leaders' rule (a fixed low price until the rating is at the top,
+then the dearest price that holds it; `Leader(27..33)`) and the game-20 investor (0.64 of the
+one-tick price to 45% of the game, then a ramp to 0.96) in OUR seat, against the lab's fields;
+profit of our store against `enhanced_v3` in the same seat
+(`PYTHONPATH=src:. $PY experiments/apex_pricing/lab_leader.py`; deterministic):
+
+| field | plan | leader 27 | leader 29 | leader 31 | leader 33 | investor |
+|---|---|---|---|---|---|---|
+| fixed33 | +7.0% | +6.2% | +4.7% | +2.0% | -4.6% | -2.4% |
+| leader31 | +8.0% | +4.6% | +1.9% | -4.4% | -8.1% | -0.6% |
+| followers | +2.2% | -9.1% | -4.8% | -1.0% | +1.5% | -23.6% |
+| mixed | +1.6% | +1.3% | +0.8% | -0.5% | -2.0% | -9.0% |
+| attack28 | +5.5% | -7.0% | -1.4% | -9.9% | -25.6% | +5.1% |
+| fixed38 | +1.3% | +3.1% | +2.1% | +1.1% | -0.4% | +9.7% |
+| myopic | +2.0% | +6.7% | +5.1% | +3.0% | +1.3% | +45.6% |
+| three `enhanced_v3` | +2.3% | +0.8% | +2.6% | +6.3% | +6.2% | -4.7% |
+| three investors | +8.2% | +3.1% | -10.0% | -17.0% | -32.0% | +8.6% |
+| real zone 10 (E43, rivals as recorded) | +0.1% | -0.1% | -0.3% | -2.2% | -4.3% | -13.3% |
+| real zones 3 and 7 | +1.3% | -0.8% | -0.2% | -1.1% | -4.7% | -15.4% |
+| followers, two zones | +2.2% | -9.1% | -4.8% | -1.0% | +1.5% | -23.6% |
+| mixed, two zones | +1.1% | -0.4% | -0.5% | -1.1% | -2.8% | -8.2% |
+| mean | +3.3% | -0.1% | -0.4% | -2.0% | -5.7% | -2.4% |
+| worst | +0.1% | -9.1% | -10.0% | -17.0% | -32.0% | -23.6% |
+
+Reading. The winners' paths are best responses to fields that do not answer: the investor makes
++45.6% against rivals that keep their one-tick price and +9.7% against a field fixed at 38, the
+low leaders +3 to +7% against fixed fields. Against rivals that answer (followers, attackers, a
+zone of investors for the leaders' rule) the same schedules lose 9 to 32%. The plan, which reads
+the drift and the response, is never below `enhanced_v3` in the lab (worst +0.1%) and its mean
+(+3.3%) is the highest. So copying the winners' schedule is a bet on the field; the plan takes the
+same path where the field allows it.
+
+**When rivals react.** The frozen replay of our two game-13 seats gave the plan with the exact
+reading +14.9% / +7.4% over what we earned and `enhanced_v3` +2.8% / +1.9% (STATUS AT PAUSE, `replay`):
+a lead of 5.5 to 12 points over v3 with nobody answering. In the simulator, where every rival
+answers through its own rules, the same arm is at -0.3% +/- 3.0% against v3 on the clones of the
+game-12 field (`real20`) and +1.8% +/- 2.1% on `investors19` (section 4.2): the lead is gone. The
+replay's gain is what a non-reacting field leaves on the table; the simulator says that rivals
+built like ours take it back. Which of the two the real field is: see the next paragraph (the
+real leaders do not follow their zones); note that the clones of `real20` are fitted to game 12
+only (median clone/real score 0.96, docs/apex/realfield.md), so `real20` is not the real field.
+
+**Do the real rivals answer?** (`PYTHONPATH=src $PY -m arena.apex_pricing_real following` on games
+7, 12, 13, 17 and 20, ticks 60 on.) Per team with two stores: the slope of the difference between
+its two shelf prices on the difference between what their zone-mates charged the tick before
+(1 = each store follows its own zone, 0 = it does not look; the team's rule, cash and clock are
+common to both stores, so only the zones differ). The winners do not follow their zones: Nutmeg
+House 0.01 (share of variance explained 0.00), Clove House 0.01, Diana 2 (game 12) -0.03, Andrei 70%
+0.00, Diana 1 (game 13) 0.12 (0.01), Andrei (game 13) 0.02, Diana 2 (game 17) -0.10, αZ (game 20)
+0.01, Diana 1 (game 20) 0.16 (0.03); Diana 3 (game 20) 0.45 (0.13) and Stefan 1 (game 20) 0.42
+(0.21) a little. Our own bots follow: `Byte M3 Pro` 0.79 (0.30) in game 7, 0.33 (0.24) in game 12,
+0.75 (0.64) in game 13. So the leaders of the real field are schedules in this sense (the test
+cannot see a rule that follows the market as a whole, which moves both stores alike), the
+frozen-field branch of the model fits them better than it fits the simulator's opponents (the
+`openai_plans` rule follows the zone average by construction), and the replay's gain is the more
+relevant number for them. The simulator cannot confirm it: its fields answer.
