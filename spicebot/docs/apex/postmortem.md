@@ -373,12 +373,35 @@ Left of the budget at the 99th percentile of the answer time: at 500 ms ticks 30
 answer time is dominated by HTTP, not by the decision. `enhanced_v3` and `enhanced_v4` for comparison:
 PENDING.
 
-## 4. Live validation: the reference set with `enhanced_v3` (PENDING)
+## 4. Live validation: the reference set
 
-`arena/apex_live.py` (one line per game: rank, score, rejected actions, missed deadlines, late final
-bids, late answers, ticks unseen, fallbacks, exceptions, uncertain writes, HTTP 429, contracts, answer
-time, decision time, reconnections). What each column means and the commands for the finished bot:
-`postmortem_wip/report_part3_static.md`.
+`arena/apex_live.py` plays matches on the local Java server, one process per team with the real runtime,
+and prints one line per game: rank, score, rejected actions, missed deadlines, late final bids, late
+answers, ticks unseen, fallbacks, exceptions, uncertain writes, HTTP 429, contracts, answer time,
+decision time, reconnections. What each column means: `postmortem_wip/report_part3_static.md`.
+
+### 4.1 The set (the same commands for every bot)
+
+    BOT='{"kind":"spicebot","strategy":"enhanced_v3"}'      # enhanced_v4, then apex_predator after the checkpoint
+    # A. three rounds with one process, practice map SEQUENTIAL, 500 ms ticks (about 18 min)
+    PYTHONPATH=src $PY -m arena.apex_live --focus "$BOT" --field arena20 --format sunday-seq --rounds 3 --keep --ticks 500 --tick-ms 500 --tag <tag>-A
+    # C. generated map, ZONE_PARALLEL, process killed at tick 120 (about 6 min)
+    PYTHONPATH=src $PY -m arena.apex_live --focus "$BOT" --field arena20 --format generated-par --ticks 500 --tick-ms 500 --restart-at 120 --tag <tag>-C
+    # D. the organizers' Default map, SEQUENTIAL (about 6 min)
+    PYTHONPATH=src $PY -m arena.apex_live --focus "$BOT" --field arena20 --format default-seq --ticks 500 --tick-ms 500 --tag <tag>-D
+    # B. real time: 2,000 ms ticks and 10 s auction rounds (about 25 min)
+    PYTHONPATH=src $PY -m arena.apex_live --focus "$BOT" --field arena20 --format sunday-seq --ticks 500 --tick-ms 2000 --round-s 10 --tag <tag>-B
+    # O. the outage of game 13: the focus bot alone loses the server for 60 s, 10 s into the auction (about 6 min)
+    PYTHONPATH=src $PY -m arena.apex_live --focus "$BOT" --field arena20 --format sunday-seq --ticks 300 --tick-ms 500 --round-s 4 --outage a10:60 --tag <tag>-O
+
+Pass: `TOTAL` shows zero `rejected`, `deadlines_missed`, `late_bids`, `fallbacks`, `exceptions`, `http_429`,
+`series_findings`, `invalid_games`; `late_actions`, `ticks_unseen`, `uncertain_writes` zero outside C and O.
+A game in which more than 2% of the server's ticks were late (a loaded machine) is marked invalid. Run
+nothing else heavy meanwhile; one server at a time (port 8080; `--outage` also uses 8081).
+
+### 4.2 Results
+
+PENDING.
 
 ## 5. What `gpt62_apex_v2` does better than `enhanced_v3` (simulator)
 
@@ -393,6 +416,13 @@ half as long and not rolled, first sale 2-3 ticks later. Details: `postmortem_wi
 
 * The check of `enhanced_v3`'s pricing and supply code against game 13's zones (lessons 6-9).
 * The integrated `apex_predator` was not replayed in game 13's auction.
+* The count of skipped round ids (3.2) assumes the ids of one game's rounds are consecutive: true on
+  this server, which runs one game at a time and creates all its rounds in one transaction. Two auctions
+  started at the same instant on one server would interleave ids and make the count too high (the safe
+  direction: urgency earlier).
+* After a reconnect in the middle of a round, the round's deadline comes from the clock estimate; the
+  fallback "the round opened when its first frame arrived" would be too late there. Every HTTP answer's
+  `Date` header feeds the estimate, so it exists as soon as one request has succeeded.
 * The head estimate of 3.2 needs the lobby to have been seen by this process; a process started in the
   middle of an auction has only the lower bound of the sold stores.
 * A final bid that fails in transport is not retried (one attempt by design); with time left before the
