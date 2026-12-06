@@ -1,0 +1,9 @@
+{
+ "url": "https://sap-hackathon-2026.durlea.com",
+ "strategy": "apex_444",
+ "started": 1796542872.537249,
+ "pid": 570,
+ "once": false,
+ "dir": "var/remote/20261206-094112-apex_444",
+ "collect": true
+}

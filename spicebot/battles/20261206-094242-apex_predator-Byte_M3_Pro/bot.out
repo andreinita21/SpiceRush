@@ -1,0 +1,48 @@
+09:42:42.783 INFO    spicebot.bot: identified team="Byte M3 Pro" balance=0
+09:42:43.203 INFO    spicebot.bot: world_discovered phase="LOBBY" stores=40 zones=14 suppliers=7 teams=19 store_slots=38 membership_known=40 capacities_known=40 game="practice starterlike" map_id=14
+09:42:43.258 INFO    spicebot.sse: stream_connected connection=1
+09:42:45.525 INFO    spicebot.bot: clock_calibrated offset_ms=0.7 uncertainty_ms=64.1 samples=160
+09:46:09.309 INFO    spicebot.bot: bid_accepted round_id=1137 store="Outpost 534" amount=43588 final=true high_bid=155 ms=20.8
+09:46:09.777 INFO    spicebot.bot: store_won store="Outpost 534" price=43588 outcome="HIGH_BIDDER" balance=56412
+09:46:40.069 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=26.1 attempt=1 code="BID_TOO_LOW"
+09:46:40.069 INFO    spicebot.bot: bid_refused round_id=1140 store="Outpost 514" amount=30247 final=true high_bid=493 code="BID_TOO_LOW" error="Bid must exceed current high bid of 31717"
+09:47:41.384 INFO    spicebot.bot: bid_accepted round_id=1146 store="Outpost 538" amount=30247 final=true high_bid=50 ms=94.8
+09:47:41.806 INFO    spicebot.bot: store_won store="Outpost 538" price=30247 outcome="HIGH_BIDDER" balance=26165
+09:50:04.791 INFO    spicebot.bot: playing_started tick=0 stores=["Outpost 534", "Outpost 538"] balance=26165
+09:50:04.823 INFO    spicebot.api: http route="POST /contracts" status=400 ms=31.2 attempt=1 code=null
+09:50:04.824 INFO    spicebot.state: game_length_inferred duration_limit=50 playing_ticks_low=500 playing_ticks_high=509
+09:57:28.286 WARNING spicebot.bot: tick_watchdog silent_s=8.09
+09:57:38.816 WARNING spicebot.bot: deciding_without_stream tick=227
+09:57:38.825 WARNING spicebot.bot: orders_withheld_stale_contracts tick=227 contracts_tick=218 in_flight=0
+09:57:39.076 WARNING spicebot.bot: tick_watchdog silent_s=18.88
+09:57:41.132 WARNING spicebot.bot: tick_watchdog silent_s=20.93
+09:57:41.277 WARNING spicebot.bot: deciding_without_stream tick=228
+09:57:41.285 WARNING spicebot.bot: orders_withheld_stale_contracts tick=228 contracts_tick=218 in_flight=0
+09:57:43.299 WARNING spicebot.bot: tick_watchdog silent_s=23.1
+09:57:43.453 WARNING spicebot.bot: deciding_without_stream tick=229
+09:57:43.462 WARNING spicebot.bot: orders_withheld_stale_contracts tick=229 contracts_tick=218 in_flight=0
+09:57:45.471 WARNING spicebot.bot: tick_watchdog silent_s=25.27
+09:57:45.618 WARNING spicebot.bot: deciding_without_stream tick=230
+09:57:45.621 WARNING spicebot.bot: orders_withheld_stale_contracts tick=230 contracts_tick=218 in_flight=0
+09:57:47.630 WARNING spicebot.bot: tick_watchdog silent_s=27.43
+09:57:47.859 WARNING spicebot.bot: deciding_without_stream tick=231
+09:57:47.869 WARNING spicebot.bot: orders_withheld_stale_contracts tick=231 contracts_tick=218 in_flight=0
+09:57:49.879 WARNING spicebot.bot: tick_watchdog silent_s=29.68
+09:57:50.154 WARNING spicebot.bot: deciding_without_stream tick=233
+09:57:50.161 WARNING spicebot.bot: orders_withheld_stale_contracts tick=233 contracts_tick=218 in_flight=0
+09:57:51.918 WARNING spicebot.bot: tick_watchdog silent_s=31.72
+09:57:54.066 WARNING spicebot.bot: tick_watchdog silent_s=33.87
+09:57:54.297 WARNING spicebot.bot: deciding_without_stream tick=235
+09:57:54.304 WARNING spicebot.bot: orders_withheld_stale_contracts tick=235 contracts_tick=218 in_flight=0
+09:57:56.114 WARNING spicebot.bot: tick_watchdog silent_s=35.92
+09:57:56.364 WARNING spicebot.bot: deciding_without_stream tick=236
+09:57:56.374 WARNING spicebot.bot: orders_withheld_stale_contracts tick=236 contracts_tick=218 in_flight=0
+09:57:58.134 WARNING spicebot.bot: tick_watchdog silent_s=37.94
+09:57:58.345 WARNING spicebot.bot: deciding_without_stream tick=237
+09:57:58.354 WARNING spicebot.bot: orders_withheld_stale_contracts tick=237 contracts_tick=218 in_flight=0
+09:58:00.203 WARNING spicebot.sse: stream_disconnected connection=1 reason="no data for 40s" retry_in_s=0.0
+09:58:00.205 WARNING spicebot.bot: tick_watchdog silent_s=40.01
+09:58:00.447 INFO    spicebot.sse: stream_connected connection=2
+09:58:00.449 WARNING spicebot.bot: deciding_without_stream tick=238
+09:58:00.456 WARNING spicebot.bot: orders_withheld_stale_contracts tick=238 contracts_tick=218 in_flight=0
+10:06:44.285 INFO    spicebot.bot: game_finished game="practice starterlike" tick=500 rank=5 teams=19 score=2544969 classification=null top=[["Byte M3 Pro 3", 3495847, null], ["g3", 3306672, null], ["Durlea-3", 3010717, null], ["Distilled Diana 1", 2551877, null], ["Byte M3 Pro", 2544969, null]]
