@@ -1,9 +1,15 @@
 # Post-mortem of game 13 and live hardening of the runtime
 
-## STATUS (6 December 2026, 04:55 EET; updated at every commit)
+## STATUS (6 December 2026, 06:25 EET; checkpoint at 07:00)
 
 Branch `apex-postmortem`, worktree `/home/razvan/SpiceRush-wt/apex-postmortem`. Merged `apex-predator`
 twice: d076ea8 at the start (fast-forward), e5d892e (`enhanced_v4`) at 04:46 (merge 0205d78, clean).
+
+In short: the report proper is written (sections 1-2); six runtime defects found and fixed with tests
+(3.1-3.3b), three of them seen in the record or live; the restart, second-game and decision-time
+questions answered live and in the simulator (3.4-3.6); the reference set played for `enhanced_v3`
+(complete) and `enhanced_v4` (A, C, D; B at 2,000 ms finishing); the game-13 outage replayed live on the
+new and the old runtime.
 
 Commands run from `spicebot/` with
 
