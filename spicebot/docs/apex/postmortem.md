@@ -355,8 +355,15 @@ round 12 (22,894). For the auction module, not the runtime.
 R1, 2 games with one process (`--rounds 2 --keep`): game 2 started with its lobby seen, every counter zero,
 rank 3, score 2,065,263 (game 1: rank 6, 1,652,989, with the two rejected orders of 3.3 and one uncertain
 write); no counter worse in game 2 than in game 1. Game 2's first contracts were 23 ticks long where game
-1's were 6, with similar cash after the auction (10,792 and 12,906 at tick 1) and other stores; whether
-that comes from the agent object kept from game 1 is being checked in the simulator (`apex_series`).
+1's were 6, with similar cash after the auction (10,792 and 12,906 at tick 1) and other stores.
+
+Is that the agent object kept from game 1? The runtime keeps only its configured beliefs between games
+(constants; it has no estimator). In the simulator a kept `apex_predator` object plays exactly like a
+fresh one (`arena.apex_series --a APEX --b APEX --keep b --series 3 --rounds 2 --seed postmortem-series2`,
+`postmortem_wip/out/series_apex_keep.log`): practice map SEQUENTIAL, identical games 3 of 3 in round 2
+(and 3 of 3 in round 1); generated map ZONE_PARALLEL: identical 3 of 3 in both rounds ("toate jocurile
+identice între brațe", 1,085 s). So the different first contracts of
+game 2 come from game 2 itself (other stores, demand and cash), not from state left by game 1.
 
 ### 3.6 Decision time
 

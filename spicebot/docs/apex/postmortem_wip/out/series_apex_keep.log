@@ -1,0 +1,16 @@
+A = {"kind": "spicebot", "strategy": "apex_predator"}
+B = {"kind": "spicebot", "strategy": "apex_predator"}
+păstrează agentul: b
+
+arena20:sunday40:seq: 3 serii de 2 runde
+  runda 1: loc A  4.00  B  4.00   scor B/A-1 +0.000 ± 0.000   identice 3/3
+  runda 2: loc A  2.00  B  2.00   scor B/A-1 +0.000 ± 0.000   identice 3/3
+  serie:   loc A  1.67  B  1.67   scor B/A-1 +0.000 ± 0.000   loc 1: A 2/3  B 2/3
+
+arena20:generated:par: 3 serii de 2 runde
+  runda 1: loc A  3.33  B  3.33   scor B/A-1 +0.000 ± 0.000   identice 3/3
+  runda 2: loc A  2.33  B  2.33   scor B/A-1 +0.000 ± 0.000   identice 3/3
+  serie:   loc A  2.33  B  2.33   scor B/A-1 +0.000 ± 0.000   loc 1: A 1/3  B 1/3
+
+(1085 s)  toate jocurile identice între brațe
+detalii: docs/apex/postmortem_wip/out/series_apex_keep.json
