@@ -131,8 +131,10 @@
             <button class="btn btn-sm" data-preset="variants">Variante SpiceBot</button>
             <button class="btn btn-sm" data-preset="enhanced" title="SpiceBot livrat contra SpiceBot enhanced (licitația care transformă banii în clienți), într-un câmp puternic de 18">SpiceBot vs enhanced</button>
             <button class="btn btn-sm" data-preset="enhanced3" title="SpiceBot livrat, enhanced (v1) și enhanced v2 în același meci, contra a 17 adversari puternici (20 de echipe)">SpiceBot vs enhanced vs v2</button>
+            <button class="btn btn-sm" data-preset="opus" title="Cele trei strategii SpiceBot (adaptive, enhanced, enhanced v2) și cei șase boți Opus, contra a 11 adversari puternici (20 de echipe)">SpiceBot vs Opus (20)</button>
             <button class="btn btn-sm" data-preset="openai" title="SpiceBot enhanced v3 și v2 contra celor 12 boți după planurile modelelor OpenAI (GPT-6.2, GPT-6, Astra, Sol) și 6 provocatori: 20 de echipe">SpiceBot vs OpenAI</button>
             <button class="btn btn-sm" data-preset="openai2" title="SpiceBot enhanced v3 și v2 contra celor 13 boți OpenAI din runda 2 (îmbunătățiți de modele după rezultate) și cei mai buni 5 din runda 1: 20 de echipe">SpiceBot vs OpenAI runda 2</button>
+            <button class="btn btn-sm" data-preset="gemini_carbon" style="border-color:rgba(168,212,155,0.55);color:var(--green);" title="gemini-carbon contra SpiceBot (v3, v2, v1, adaptive), boții Opus, OpenAI runda 2 și adversarii puternici (20 de echipe)">gemini-carbon vs teren</button>
             <button class="btn btn-sm" data-preset="mirror">Oglindă</button>
           </div>
           <div class="roster" id="roster"></div>
@@ -142,6 +144,7 @@
             <button class="btn btn-sm" id="addEnhanced" style="border-color:rgba(185,163,245,0.5);color:var(--violet);" title="Strategia enhanced (v1): licitația prize_auction + zone sigure (src/spicebot/strategy/enhanced.py)">+ SpiceBot enhanced</button>
             <button class="btn btn-sm" id="addEnhancedV2" style="border-color:rgba(185,163,245,0.5);color:var(--violet);" title="Strategia enhanced_v2 a lui Fable: licitația prize_auction plus logică proprie pentru licitația paralelă pe zone (src/spicebot/strategy/enhanced_v2.py)">+ SpiceBot enhanced v2</button>
             <button class="btn btn-sm" id="addEnhancedV3" style="border-color:rgba(185,163,245,0.5);color:var(--violet);" title="Strategia enhanced_v3 (în uz pe openai-arena): enhanced_v2 plus prima la furnizori care urcă la 5 după ce un contract al nostru a rămas la coadă (E41)">+ SpiceBot enhanced v3</button>
+            <button class="btn btn-sm" id="addGeminiCarbon" style="border-color:rgba(168,212,155,0.55);color:var(--green);" title="Strategia gemini-carbon (500 tick-uri): enhanced_v2 + evaluare shelf-aware, tie-break, FALLBACK seeds, tomografie zone-stats, spice ieftin necapped, list-price unpressured și arbitraj T-1 (src/spicebot/strategy/gemini_carbon.py)">+ gemini-carbon</button>
             <button class="btn btn-sm" id="addBaseline">+ Strategia de bază</button>
             <select id="groupSel" style="width:auto;flex:1;"></select>
           </div>
@@ -343,6 +346,7 @@
   }
   function switchesFor(e) {
     if (e.kind !== 'spicebot') return CATALOG.baseline_switches;
+    if (e.strategy === 'gemini-carbon' || e.strategy === 'gemini_carbon') return CATALOG.gemini_carbon_switches;
     if (e.strategy === 'enhanced_v3') return CATALOG.enhanced_v3_switches;
     if (e.strategy === 'enhanced_v2') return CATALOG.enhanced_v2_switches;
     return e.strategy === 'enhanced' ? CATALOG.enhanced_switches : CATALOG.spicebot_switches;
@@ -360,7 +364,7 @@
     $('roster').innerHTML = roster.map((e, i) => {
       const isSpice = e.kind === 'spicebot' || e.kind === 'baseline';
       const changed = Object.keys(e.set || {});
-      const tag = e.kind === 'spicebot' ? (e.strategy === 'enhanced_v3' ? '<span class="badge b-violet">SpiceBot enhanced v3</span>' : e.strategy === 'enhanced_v2' ? '<span class="badge b-violet">SpiceBot enhanced v2</span>' : e.strategy === 'enhanced' ? '<span class="badge b-violet">SpiceBot enhanced</span>' : '<span class="badge b-violet">SpiceBot</span>') : e.kind === 'baseline' ? '<span class="badge b-cyan">bază</span>' : `<span class="badge b-amber" title="${esc(botDesc(e.name))}">${esc(e.name)}</span>`;
+      const tag = e.kind === 'spicebot' ? ((e.strategy === 'gemini-carbon' || e.strategy === 'gemini_carbon') ? '<span class="badge b-green">gemini-carbon</span>' : e.strategy === 'enhanced_v3' ? '<span class="badge b-violet">SpiceBot enhanced v3</span>' : e.strategy === 'enhanced_v2' ? '<span class="badge b-violet">SpiceBot enhanced v2</span>' : e.strategy === 'enhanced' ? '<span class="badge b-violet">SpiceBot enhanced</span>' : '<span class="badge b-violet">SpiceBot</span>') : e.kind === 'baseline' ? '<span class="badge b-cyan">bază</span>' : `<span class="badge b-amber" title="${esc(botDesc(e.name))}">${esc(e.name)}</span>`;
       let sw = '';
       if (isSpice && e._open) {
         const list = switchesFor(e);
@@ -460,6 +464,14 @@
           'monopolist', 'gemini_plan', 'claude_plan', 'shark', 'price_warrior', 'supply_baron', 'lookahead_optimizer', 'zone_average_follower',
           'market_controller', 'leader_hunter'].map(n => ({ kind: 'opponent', name: n, label: n })),
     ],
+    opus: () => [
+      { kind: 'spicebot', label: 'SpiceBot' },
+      { kind: 'spicebot', strategy: 'enhanced', label: 'SpiceBot enhanced' },
+      { kind: 'spicebot', strategy: 'enhanced_v2', label: 'SpiceBot enhanced v2' },
+      ...['opus-apex', 'opus-panther', 'opus-geno', 'opus-alpha', 'opus-beta', 'opus-gamma',
+          'kelly_bidder', 'minimax_regret', 'zone_diversifier', 'supply_ladder', 'scoreboard_gambler', 'tit_for_tat',
+          'monopolist', 'gemini_plan', 'claude_plan', 'shark', 'lookahead_optimizer'].map(n => ({ kind: 'opponent', name: n, label: n })),
+    ],
     openai: () => [
       { kind: 'spicebot', strategy: 'enhanced_v3', label: 'SpiceBot enhanced v3' },
       { kind: 'spicebot', strategy: 'enhanced_v2', label: 'SpiceBot enhanced v2' },
@@ -472,6 +484,15 @@
       ...['gpt62_apex_v2', 'gpt62_sovereign_v2', 'gpt62_blackout_v2', 'gpt6_atlas_v2', 'gpt6_fortress_v2', 'gpt6_vampire_v2', 'gpt6_hydra', 'astra_merchant_v2', 'astra_portfolio_breaker', 'astra_capacity_raider_v2', 'sol_compounder_v2', 'sol_capacity_fortress_v2', 'sol_zone_pincer_v2'].map(n => ({ kind: 'opponent', name: n, label: n })),
       ...['gpt6_atlas', 'sol_zone_pincer', 'astra_merchant', 'gpt6_vampire', 'kelly_bidder'].map(n => ({ kind: 'opponent', name: n, label: n })),
     ],
+    gemini_carbon: () => [
+      { kind: 'spicebot', strategy: 'gemini-carbon', label: 'gemini-carbon' },
+      { kind: 'spicebot', strategy: 'enhanced_v3', label: 'SpiceBot enhanced v3' },
+      { kind: 'spicebot', strategy: 'enhanced_v2', label: 'SpiceBot enhanced v2' },
+      { kind: 'spicebot', label: 'SpiceBot' },
+      ...['opus-apex', 'opus-panther', 'opus-geno', 'opus-alpha', 'opus-beta', 'opus-gamma',
+          'gpt62_apex_v2', 'gpt6_atlas_v2', 'astra_merchant_v2', 'sol_zone_pincer_v2',
+          'kelly_bidder', 'minimax_regret', 'zone_diversifier', 'scoreboard_gambler', 'monopolist', 'shark'].map(n => ({ kind: 'opponent', name: n, label: n })),
+    ],
     mirror: () => [
       { kind: 'spicebot', label: 'SpiceBot' },
       { kind: 'spicebot', label: 'Copie SpiceBot', count: 7 },
@@ -483,6 +504,7 @@
   }));
   $('addSpice').addEventListener('click', () => addEntry({ kind: 'spicebot', label: `SpiceBot v${roster.filter(e => e.kind === 'spicebot').length + 1}`, _open: true }));
   $('addEnhancedV3').addEventListener('click', () => addEntry({ kind: 'spicebot', strategy: 'enhanced_v3', label: `SpiceBot enhanced v3${roster.filter(e => e.strategy === 'enhanced_v3').length ? ' #' + (roster.filter(e => e.strategy === 'enhanced_v3').length + 1) : ''}`, _open: true }));
+  $('addGeminiCarbon').addEventListener('click', () => addEntry({ kind: 'spicebot', strategy: 'gemini-carbon', label: `gemini-carbon${roster.filter(e => e.strategy === 'gemini-carbon' || e.strategy === 'gemini_carbon').length ? ' #' + (roster.filter(e => e.strategy === 'gemini-carbon' || e.strategy === 'gemini_carbon').length + 1) : ''}`, _open: true }));
   $('addEnhancedV2').addEventListener('click', () => addEntry({ kind: 'spicebot', strategy: 'enhanced_v2', label: `SpiceBot enhanced v2${roster.filter(e => e.strategy === 'enhanced_v2').length ? ' #' + (roster.filter(e => e.strategy === 'enhanced_v2').length + 1) : ''}`, _open: true }));
   $('addEnhanced').addEventListener('click', () => addEntry({ kind: 'spicebot', strategy: 'enhanced', label: `SpiceBot enhanced v${roster.filter(e => e.strategy === 'enhanced').length + 1}`, _open: true }));
   $('addBaseline').addEventListener('click', () => addEntry({ kind: 'baseline', label: 'Strategia de bază' }));

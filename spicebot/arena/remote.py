@@ -45,10 +45,11 @@ from spicebot.sim.opponents import all_opponents
 
 STATIC = ARENA_DIR / "static"
 RUNS = PROJECT / "var" / "remote"
-STRATEGIES = ("enhanced_v2", "enhanced_v3", "adaptive")
+STRATEGIES = ("enhanced_v2", "enhanced_v3", "adaptive", "gemini-carbon")
 #: Arena opponents that can be run on the real server too (through arena/live_runner.py): the bots
-#: written from the plans of OpenAI models (E40) and the arena's challengers.
-OPPONENTS = tuple(all_opponents(("openai_plans", "challengers")))
+#: written from the plans of OpenAI models (E40), the Opus rivals, the arena's challengers and the
+#: rivals modelled on the practice exports.
+OPPONENTS = tuple(all_opponents(("openai_plans", "opus", "challengers", "observed")))
 #: The unofficial practice server the teams run among themselves (not the organizers' server,
 #: whose URL and keys arrive on Sunday morning). Any other URL can be typed on the page.
 DEFAULT_URL = "https://sap-hackathon-2026.durlea.com"

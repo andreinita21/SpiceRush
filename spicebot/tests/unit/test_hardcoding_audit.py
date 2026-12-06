@@ -21,6 +21,7 @@ from spicebot.config import (
 from spicebot.strategy.adaptive import AdaptiveConfig
 from spicebot.strategy.baseline import BaselineConfig
 from spicebot.strategy.enhanced_v2 import EnhancedV2Config
+from spicebot.strategy.gemini_carbon import GeminiCarbonConfig
 from spicebot.tools import literal_audit
 from spicebot.tools.literal_audit import JUSTIFIED, NAMED, address_literals, scan, stale_justifications
 
@@ -66,6 +67,7 @@ def test_settings_and_strategy_parameters_have_no_default_in_code() -> None:
         BaselineConfig,
         AdaptiveConfig,
         EnhancedV2Config,
+        GeminiCarbonConfig,
     ):
         with_default = [
             f.name
