@@ -310,6 +310,18 @@ price); compare the rating loss per tick (at most 0.05 x the gap) with the margi
 where a dumper shares only one of our store's zones, weigh that zone's share of our customers. The
 fixtures below are frozen for that work.
 
+### What did not work (attacks that do not hurt `enhanced_v3`, as measured)
+
+| attack | result | seed, file |
+|---|---|---|
+| one dumper as the cause of one-store games | no: 1/30 one-store auctions with it, 2/30 without (A1 is the base's own) | dev3 |
+| sniper (`hostile_sniper`: our predicted final bid + 1 where it wants the store too) | Sunday40 seq +1.0% ± 2.5% of our score; Default seq customers -20 ± 45 | dev1, dev4 |
+| shill (`hostile_shill`: shows a bid just under our ceiling) | Default seq customers +8 ± 34; it placed 1.0 shill bid per auction | dev4 |
+| four deniers on Sunday40 sequential | +3.8% ± 9.7%: with 40 stores, topping our bids only moves us to the next store | dev1 |
+| walls in ZONE_PARALLEL (`hostile_flooder`) | Sunday40 -17 ± 84 customers, Default +2 ± 39 / -24 ± 37 | dev4 |
+| supply trap (`hostile_blinker`) | helps us: +9.5% ± 5.3% at 400 ticks (it pays 40.8 a unit and ruins itself) | dev0 |
+| one raider in `arena20` | the same games as the plain copy (its raids never had to go above SpiceBot's own bid) | dev2 |
+
 ### Fixtures for the pricing module: the dumper and the predator (frozen)
 
 The pricing agent tests its defence against these two. Their code has not changed since f82e0d8
@@ -592,7 +604,7 @@ Everything is run from `spicebot/` of this worktree with the worktree on the pat
 (`PY=/home/razvan/SpiceRush/spicebot/.venv/bin/python`, `export PYTHONPATH=src:.`).
 
 ```bash
-# The tests of the group (47 tests, about 40 s)
+# The tests of the group (66 tests, about 2 minutes)
 $PY -m pytest tests/unit/test_opponents_hostile.py -q
 
 # One attack against one bot: the same games with the ordinary line-up and with the attackers in it.
@@ -600,24 +612,35 @@ $PY -m pytest tests/unit/test_opponents_hostile.py -q
 # own rank and score against the rival whose seat they took, and the numbers behind the result.
 $PY -m arena.hostile_probe --focus '{"kind":"spicebot","strategy":"enhanced_v3"}' \
     --base arena20 --hostile hostile_plain19,hostile_zone19 \
-    --map sunday40 --auction seq --ticks 500 --games 8 --workers 2 --seed redteam-confirm
+    --map sunday40 --auction seq --ticks 500 --games 8 --workers 2 --seed redteam-confirm1
+
+# The auction alone (the same auction the whole game opens with): DNQ and one-store rates over many
+# auctions, with 95% intervals, the stores the focus passed while it held one, what the attackers bought.
+$PY -m arena.hostile_probe --auction-only --base arena20 --hostile hostile_closer19,hostile_closer3_19 \
+    --map sunday40 --auction seq --ticks 300 --games 24 --workers 2 --seed redteam-confirm2
+
+# Every bid of every team in one probe game (line-up, map, seq|par, ticks, probe seed, game index)
+$PY experiments/redteam/trace_auction.py hostile_zone19 sunday40 seq 300 redteam-dev2 1
 
 # The same line-ups in the benchmark of the candidates (A against B in the focus seat)
 $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' \
-    --cells hostile_mix19:sunday40:seq,hostile_zone19:sunday40:par,hostile_coalition19:default:seq
+    --cells hostile_closer3_19:sunday40:seq,hostile_zone2_19:sunday40:seq,hostile_coalition2_19:default:seq
 
-# Shadow another strategy than enhanced_v3 (the attackers' model of the target), e.g. the merged candidate
+# Point the attackers' model at another strategy (REDTEAM_SHADOW) and, for the opponents built on
+# SpiceBot, their own play (REDTEAM_MIRROR; default enhanced_v3 for both). Not SPICEBOT_*: the settings
+# loader rejects unknown variables with that prefix.
 REDTEAM_SHADOW=apex_predator $PY -m arena.hostile_probe \
-    --focus '{"kind":"spicebot","strategy":"apex_predator"}' --base arena20 --hostile hostile_auction19 ...
+    --focus '{"kind":"spicebot","strategy":"apex_predator"}' --base arena20 --hostile hostile_closer3_19 ...
 ```
 
 Line-ups: `hostile_<attack>19` on `arena20`, `hostile_<attack>_openai` on `openai2`,
-`hostile_<attack>_strong` on `strong19`, with `<attack>` one of `plain` (control), `plain4`, `auction`
-(sniper), `raid`, `raid3`, `shill`, `zone`, `zone2`, `predator`, `supply`, `supply4`, `coalition2`, `coalition3`,
-`coalition` (four members), `mix`. Opponents built on SpiceBot itself (`hostile_sniper`,
-`hostile_raider`, `hostile_shill`) take the seat of the plain copy of our bot where the line-up has one; the others
-take the seats of the weakest ordinary rivals (`WEAK` in `arena/duel.py`).
+`hostile_<attack>_strong` on `strong19`, `hostile_<attack>_investors` on `investors19`, with `<attack>` one of
+`plain` (control), `plain4`, `copy`, `copy3` (controls: plain copies of SpiceBot), `auction` (sniper), `raid`,
+`raid3`, `shill`, `zone`, `zone2`, `predator`, `supply`, `supply4`, `coalition2`, `coalition3`, `coalition`
+(four deniers), `closer`, `closer2`, `closer3`, `flood`, `flood2`, `flood4`, `mix`. Opponents built on SpiceBot
+itself (`hostile_sniper`, `hostile_raider`, `hostile_shill`, `hostile_mirror`) take the seat of the plain
+copy of our bot where the line-up has one; the others take the seats of the weakest ordinary rivals
+(`WEAK` in `arena/duel.py`; a seat of an entry that seats several copies can be taken one copy at a time).
 
-Seeds: `redteam-dev*` for exploring, `redteam-confirm*` for the numbers reported.
-
-(Findings follow; this file is being written as the measurements come in.)
+Seeds: `redteam-dev*` for exploring, `redteam-confirm*` for the numbers reported. Queues of this session:
+`experiments/redteam/resume1.sh`, `resume4.sh` (stopped after its second run), `resume6.sh`.
