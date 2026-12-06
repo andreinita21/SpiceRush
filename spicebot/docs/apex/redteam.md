@@ -461,6 +461,16 @@ paired against the cell without attackers, worse / better):
 In `real13` the seats the attackers take include Bot 6, a real dumper of game 13 (its clone sells at cost):
 taking it out is why the plain control helps us there, and why two more dumpers add little.
 
+**ZONE_PARALLEL in the real field** (`realpar`; auction only, 12 per arm, `redteam-dev14`, `dev14_<cell>_par.txt`):
+
+| cell | no attacker | 4 deniers | 2 closers | 1 flooder | 4 flooders |
+|---|---|---|---|---|---|
+| `real20` (Sunday40) | 0/12 one store, 429 ± 57 | -11 ± 73 (one store 1/12) | +21 ± 128 | +12 ± 78 | -10 ± 64 |
+| `real13` (practice13) | 0/12, 452 ± 21 | **-184 ± 48, one store 4/12** (4 / 0) | -87 ± 67 | -11 ± 47 | +52 ± 34 |
+
+Four deniers take 40% of our customers in `real13`'s parallel auction (where stores serving two zones cost
+76-91 thousand); walls again do nothing.
+
 Three closers cost us 61-130 customers in every real-field cell; the last-slot hazard (A1) appears in a real
 field too (`realg20`), and three closers make it 4 in 16 in two of the four.
 
