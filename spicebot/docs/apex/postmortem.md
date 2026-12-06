@@ -286,10 +286,20 @@ it left; an unanswered bid holds back the next one.
 * Stream (`api/sse.py`, outside my package; the smallest change that does it): an open that never reached
   the server (`ConnectError`, `ConnectTimeout`) takes no token of our open budget and is retried every
   0.5 s. Opens that reach the server (any HTTP answer) are budgeted and backed off as before.
+* **Defect 3 (fixed, `e3cc279`): the REST circuit breaker outlived the outage.** Every failed attempt counts,
+  so it is open when the network returns and stays open up to `breaker.open_s` (3 s), then admits one
+  probe at a time: a final bid due in that window was refused locally ("circuit breaker is open"). A stream
+  that connects has reached the server, so the runtime now closes the breaker at once
+  (`ApiClient.note_server_reachable`, a one-line public method in `api/client.py`).
+* **Defect 4 (fixed, `540a366`): the end of the auction was not recognised after missed rounds**
+  (`auction_complete` counted the stores of the CLOSED frames received), so PLAYING was found by the 2 s
+  poll, possibly after the first tick, too late to sign the first contracts before it.
 * Tests: a round closed unseen leaves `open_rounds` and is counted, SEQUENTIAL; lots closing in any order
   in ZONE_PARALLEL, counted once, a missed lot counted; the count never falls and sold stores bound it;
   game 13's times give 6 rounds missed before the first one seen; an auction seen from its start gives 0;
-  45 connect failures are retried at 0.5 s and leave the open budget whole.
+  45 connect failures are retried at 0.5 s and leave the open budget whole; a reconnected stream lets the
+  final bid of a round ending 1 s later through (before: not sent); the end of an auction is recognised
+  after rounds were missed.
 * Live: PENDING (`--outage a10:60`, new and old runtime, 3.2 live).
 
 ### 3.3 Overlapping decisions ordered twice (found live in R1, fixed, `09409b9`)
