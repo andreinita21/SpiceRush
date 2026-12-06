@@ -40,6 +40,14 @@ class ApexPredatorConfig(EnhancedV3Config):
     supply_wait_cash_share: float = setting(ge=0, le=1)
     supply_wait_ticks: int = setting(ge=0)
     supply_growth_duration: bool = setting()
+    supply_standing_orders: bool = setting()
+    supply_standing_gain: int = setting(ge=1)
+    supply_dear_duration: int = setting(ge=SHORTEST_ROLLED_DURATION)
+    supply_standing_share: float = setting(ge=0, le=1)
+    supply_standing_piece: float = setting(ge=0, le=1)
+    supply_standing_duration: int = setting(ge=SHORTEST_ROLLED_DURATION)
+    supply_standing_premium: int = setting(ge=0)
+    supply_standing_failures: int = setting(ge=1)
 
     # --- pricing (keys start with ``pricing_``) ---
 

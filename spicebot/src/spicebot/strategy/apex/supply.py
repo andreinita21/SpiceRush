@@ -46,12 +46,21 @@ from spicebot.strategy.forecast import zone_pools
 
 #: A contract signed in the decision after tick T goes through its first queue step at tick T + 1.
 _FIRST_QUEUE_STEP_AFTER_TICKS = 1
+#: How a contract fared at its first queue step is read this many ticks after it was signed, like
+#: the base's evidence: the live bot's view of its contracts may be one tick behind the tick.
+_JUDGED_AFTER_TICKS = FIRST_DELIVERY_AFTER_TICKS
 #: A contract is renewed or ended this many ticks before its end tick (the base's roll does the same).
 _END_BEFORE_TICKS = 1
 #: The shortest contract that still delivers when it is ended one tick before its end tick.
 SHORTEST_ROLLED_DURATION = FIRST_DELIVERY_AFTER_TICKS + _END_BEFORE_TICKS
 #: The switches of this module; with all of them off it does not touch a decision.
-_SWITCHES = ("supply_learned_premium", "supply_swap_roll", "supply_queue_wait", "supply_growth_duration")
+_SWITCHES = (
+    "supply_learned_premium",
+    "supply_swap_roll",
+    "supply_queue_wait",
+    "supply_growth_duration",
+    "supply_standing_orders",
+)
 
 
 @dataclass(slots=True)
@@ -74,6 +83,9 @@ class SupplyKnowledge:
     #: supplier id -> contracts renewed in place, and how many of the successors lost the slot
     renewed: dict[int, int] = field(default_factory=dict)
     renewals_lost: dict[int, int] = field(default_factory=dict)
+    #: supplier id -> standing requests that got capacity, and that were given up in the queue
+    stood: dict[int, int] = field(default_factory=dict)
+    stood_in_vain: dict[int, int] = field(default_factory=dict)
 
 
 @dataclass(slots=True)
@@ -98,10 +110,15 @@ class SupplyMixin:
     def _supply_new_game(self) -> None:
         self._supply_tick = -1
         self._supply_known = SupplyKnowledge()
+        self._supply_seen: set[int] = set()  # live contracts this module has looked at
         self._supply_judged: set[int] = set()  # contracts whose first queue step has been read
+        self._supply_renewal_ids: set[int] = set()  # contracts that are successors signed in place
         #: (supplier, store, units, end tick) of renewals signed and not yet seen as contracts
         self._supply_renewals: set[tuple[int, int, int, int]] = set()
         self._supply_plan: dict[int, bool] = {}  # contract id -> renewed at its own supplier
+        #: (supplier, store, units, end tick) of standing requests signed and not yet seen as contracts
+        self._supply_stand_new: set[tuple[int, int, int, int]] = set()
+        self._supply_standing: dict[int, int] = {}  # queued standing request -> its supplier
         self._supply_swaps: list[_Swap] = []  # of the decision in progress
         self._supply_waiting: set[int] = set()  # queued contracts that wait instead of being cancelled
         self._supply_tied_memo: dict[tuple[int, bool], float] = {}
@@ -134,27 +151,39 @@ class SupplyMixin:
     # ------------------------------------------------------------------ what the suppliers show
 
     def _supply_observe(self, obs: Observation) -> None:
-        """Read the tick that has just been played: which suppliers are full, how our last orders
-        fared in their queues, and which queued contracts are worth keeping in line."""
+        """Read the tick that has just been played: which suppliers are full, how our orders fared
+        in their queues, and which queued contracts are worth keeping in line."""
         cfg = self.cfg  # type: ignore[attr-defined]
         known = self._supply_known
         for sup in obs.suppliers.values():
             if sup.free <= 0:
                 known.full_since.setdefault(sup.id, obs.tick)
-        live = {c.id for c in obs.contracts}
-        self._supply_judged &= live
-        self._supply_plan = {cid: plan for cid, plan in self._supply_plan.items() if cid in live}
+        by_id = {c.id: c for c in obs.contracts}
+        self._supply_seen &= by_id.keys()
+        self._supply_judged &= by_id.keys()
+        self._supply_renewal_ids &= by_id.keys()
+        self._supply_plan = {cid: plan for cid, plan in self._supply_plan.items() if cid in by_id}
+
         for c in sorted(obs.contracts, key=lambda c: c.id):
             signed = c.end_tick - c.duration
-            if c.id in self._supply_judged or obs.tick < signed + _FIRST_QUEUE_STEP_AFTER_TICKS:
+            if c.id not in self._supply_seen:
+                self._supply_seen.add(c.id)
+                key = (c.supplier_id, c.store_id, c.qty, c.end_tick)
+                if key in self._supply_stand_new:
+                    self._supply_standing[c.id] = c.supplier_id
+                    self._supply_judged.add(c.id)  # in line, as meant: never a lost race
+                elif key in self._supply_renewals:
+                    self._supply_renewal_ids.add(c.id)
+            if c.id in self._supply_judged or obs.tick < signed + _JUDGED_AFTER_TICKS:
                 continue
             self._supply_judged.add(c.id)
             sup = obs.suppliers.get(c.supplier_id)
             if sup is None:
                 continue
-            renewal = (c.supplier_id, c.store_id, c.qty, c.end_tick) in self._supply_renewals
+            renewal = c.id in self._supply_renewal_ids
             book = known.swap_premium if renewal else known.premium
-            if not c.active:
+            on_time = c.start_tick is not None and c.start_tick <= signed + _FIRST_QUEUE_STEP_AFTER_TICKS
+            if not on_time:
                 # Somebody with a better offer, or an older request at the same offer, took the room.
                 known.lost[sup.id] = known.lost.get(sup.id, 0) + 1
                 if renewal:
@@ -165,22 +194,33 @@ class SupplyMixin:
             else:
                 known.won[sup.id] = known.won.get(sup.id, 0) + 1
                 if not renewal and sup.free >= c.qty:
-                    # Room for the same order again after the queue step: nobody was left waiting
+                    # Room for the same order again after it activated: nobody was left waiting
                     # behind us, so a premium bought nothing. Seen often enough, it comes down.
                     known.spare[sup.id] = known.spare.get(sup.id, 0) + 1
                     if known.spare[sup.id] >= cfg.supply_premium_patience and book.get(sup.id, 0) > 0:
                         book[sup.id] -= 1
                         known.spare[sup.id] = 0
         self._supply_renewals = {r for r in self._supply_renewals if r[3] > obs.tick}
+        self._supply_stand_new = {r for r in self._supply_stand_new if r[3] > obs.tick}
+
+        for cid, sup_id in list(self._supply_standing.items()):
+            standing = by_id.get(cid)
+            if standing is not None and not standing.active:
+                continue
+            del self._supply_standing[cid]
+            book = known.stood if standing is not None else known.stood_in_vain
+            book[sup_id] = book.get(sup_id, 0) + 1
 
         self._supply_waiting = set()
-        if not cfg.supply_queue_wait:
+        if not (cfg.supply_queue_wait or self._supply_standing):
             return
         allowance = cfg.supply_wait_cash_share * obs.balance
-        for c in sorted(obs.contracts, key=lambda c: c.id):
+        for c in sorted(obs.contracts, key=lambda c: (c.id not in self._supply_standing, c.id)):
             if c.active or c.end_tick - obs.tick < cfg.supply_wait_min_left:
                 continue
-            if obs.tick - (c.end_tick - c.duration) > cfg.supply_wait_ticks:
+            if c.id not in self._supply_standing and (
+                not cfg.supply_queue_wait or obs.tick - (c.end_tick - c.duration) > cfg.supply_wait_ticks
+            ):
                 continue  # waited long enough: the base's patience runs from here
             locked = c.price * c.qty * c.duration
             if locked > allowance:
@@ -275,6 +315,7 @@ class SupplyMixin:
         self._supply_set_priors(obs, market)
         offers = {s.id: self._supply_offer(obs, s, cfg.min_order_qty, claimed, renewal=False)
                   for s in obs.suppliers.values()}
+        stand = self._supply_stand_at(obs, claimed) if cfg.supply_standing_orders else None
         for sup in sorted(obs.suppliers.values(), key=lambda s: (offers[s.id], s.price, s.id)):
             if left < cfg.min_order_qty:
                 break
@@ -284,17 +325,98 @@ class SupplyMixin:
             if chunk < cfg.min_order_qty:
                 continue
             offer = self._supply_offer(obs, sup, chunk, claimed, renewal=False)
+            length = duration
+            if stand is not None and offer >= stand[1] + cfg.supply_standing_gain:
+                # Capacity that a request waiting in line may soon replace is bought for a short time.
+                length = min(duration, max(cfg.min_duration, cfg.supply_dear_duration))
             if offer > 0:
-                chunk = min(chunk, (budget - spent) // (offer * duration))
+                chunk = min(chunk, (budget - spent) // (offer * length))
             if chunk < cfg.min_order_qty:
                 continue
-            order = SubmitContract(sup.id, store_id, chunk, offer, duration)
+            order = SubmitContract(sup.id, store_id, chunk, offer, length)
             orders.append(order)
             spent += order.cost
             claimed[sup.id] = claimed.get(sup.id, 0) + chunk
             held[sup.id] = held.get(sup.id, 0) + chunk
             left -= chunk
+        if stand is not None:
+            request = self._supply_stand(obs, store_id, stand, orders, duration, budget - spent)
+            if request is not None:
+                orders.append(request)
+                spent += request.cost
         return orders, spent
+
+    # ------------------------------------------------------------------ standing in line
+
+    def _supply_stand_at(self, obs: Observation, claimed: dict[int, int]) -> tuple[SupplierInfo, int] | None:
+        """The supplier without room where a request of ours should wait for capacity, and its
+        offer: the cheapest one, unless requests left there have been given up too often."""
+        cfg = self.cfg  # type: ignore[attr-defined]
+        known = self._supply_known
+        ours: dict[int, int] = {}
+        for sup_id in self._supply_standing.values():
+            ours[sup_id] = ours.get(sup_id, 0) + 1
+        best: tuple[int, int, int] | None = None
+        for sup in obs.suppliers.values():
+            if sup.free - claimed.get(sup.id, 0) >= cfg.min_order_qty:
+                continue  # it has room: an ordinary order gets it
+            failures = known.stood_in_vain.get(sup.id, 0) - known.stood.get(sup.id, 0)
+            if failures >= cfg.supply_standing_failures:
+                continue
+            # Never more than a renewal offers: a request in line must not take the slot of a contract
+            # that is being renewed (two bots doing this to each other would only bid themselves up).
+            offer = min(
+                sup.price + cfg.supply_standing_premium,
+                self._supply_offer(obs, sup, cfg.min_order_qty, claimed, renewal=True),
+            )
+            key = (offer, ours.get(sup.id, 0), sup.id)
+            if best is None or key < best:
+                best = key
+        return None if best is None else (obs.suppliers[best[2]], best[0])
+
+    def _supply_stand(
+        self,
+        obs: Observation,
+        store_id: int,
+        stand: tuple[SupplierInfo, int],
+        orders: Sequence[Action],
+        duration: int,
+        budget: int,
+    ) -> SubmitContract | None:
+        """One more request in the queue of a full supplier, for units this store pays
+        ``supply_standing_gain`` or more above its offer and whose contracts end soon. It is paid
+        like any contract and waits; when capacity is let go there, it is first in line among the
+        requests at its offer, and what it replaces is simply not renewed."""
+        cfg = self.cfg  # type: ignore[attr-defined]
+        sup, offer = stand
+        horizon = max(cfg.min_duration, cfg.supply_dear_duration)
+        dear = total = waiting = 0
+        for c in obs.contracts:
+            if c.store_id != store_id:
+                continue
+            if not c.active:
+                waiting += c.qty if c.id in self._supply_standing else 0
+                continue
+            total += c.qty
+            if c.price >= offer + cfg.supply_standing_gain and c.end_tick - obs.tick <= horizon:
+                dear += c.qty
+        for order in orders:
+            if isinstance(order, SubmitContract):
+                total += order.qty
+                if order.price >= offer + cfg.supply_standing_gain and order.duration <= horizon:
+                    dear += order.qty
+        units = min(dear, math.floor(total * cfg.supply_standing_share)) - waiting
+        units = min(units, max(cfg.min_order_qty, math.floor(total * cfg.supply_standing_piece)))
+        length = min(duration, cfg.supply_standing_duration)
+        if length < cfg.supply_swap_min_duration or offer <= 0:
+            return None
+        locked = sum(c.price * c.qty * c.duration for c in obs.contracts if not c.active)
+        allowance = min(float(budget), cfg.supply_wait_cash_share * obs.balance - locked)
+        units = min(units, int(allowance // (offer * length)))
+        if units < cfg.min_order_qty:
+            return None
+        self._supply_stand_new.add((sup.id, store_id, units, obs.tick + length))
+        return SubmitContract(sup.id, store_id, units, offer, length)
 
     # ------------------------------------------------------------------ renewing, waiting, ending
 
@@ -365,6 +487,17 @@ class SupplyMixin:
                 # before its end tick, and they are worth more than its last delivery.
                 out.append(c.id)
         return out
+
+    def _pipeline(self, obs: Observation, contracts: Sequence[ContractInfo]) -> int:
+        total = super()._pipeline(obs, contracts)  # type: ignore[misc]
+        if self._supply_bypass or not self._supply_standing:
+            return total
+        lead = FIRST_DELIVERY_AFTER_TICKS
+        # A standing request is not supply until it has capacity: nothing is planned around it.
+        return total - sum(
+            c.qty for c in contracts
+            if not c.active and c.id in self._supply_standing and c.end_tick >= obs.tick + lead
+        )
 
     # ------------------------------------------------------------------ how long
 

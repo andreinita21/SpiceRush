@@ -38,7 +38,7 @@ MEANT: dict[type, set[str]] = {
     AuctionMixin: set(),
     ParallelMixin: set(),
     PricingMixin: set(),
-    SupplyMixin: {"__init__", "actions", "_order", "_retiring", "_retire", "_duration"},
+    SupplyMixin: {"__init__", "actions", "_order", "_retiring", "_retire", "_pipeline", "_duration"},
 }
 
 

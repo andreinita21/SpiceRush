@@ -241,7 +241,8 @@ def play(job: dict[str, Any]) -> dict[str, Any]:
         sheet["learned"] = {} if known is None else {
             "premium": dict(known.premium), "swap_premium": dict(known.swap_premium),
             "lost": dict(known.lost), "won": dict(known.won),
-            "renewed": dict(known.renewed), "renewals_lost": dict(known.renewals_lost)}
+            "renewed": dict(known.renewed), "renewals_lost": dict(known.renewals_lost),
+            "stood": dict(known.stood), "stood_in_vain": dict(known.stood_in_vain)}
         if job.get("ledger"):
             prices = {s.id: s.price for s in world.suppliers.values()}
             sheet["ledger"] = [

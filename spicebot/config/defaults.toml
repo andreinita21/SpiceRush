@@ -326,6 +326,14 @@ supply_queue_wait = true        # a queued contract waits longer for capacity be
 supply_wait_ticks = 4           # ... this many ticks after it was signed
 supply_wait_min_left = 3        # ... while it still has this many ticks to run
 supply_wait_cash_share = 0.25   # ... and while the waiting contracts together lock at most this share of the cash
+supply_standing_orders = true   # units paid dear get a request that waits in the queue of a full cheaper supplier (needs supply_learned_premium; off = orders only where room is visible)
+supply_standing_gain = 2        # ... "dear": this many credits or more above what the waiting request offers
+supply_dear_duration = 12       # ... dear capacity is then bought for at most this many ticks, and a request waits for the units whose contracts end within as many
+supply_standing_share = 0.25    # ... requests waiting for one store never exceed this share of its supply
+supply_standing_piece = 0.08    # ... each one is at most this share of it (small requests fit the capacity that is let go)
+supply_standing_duration = 25   # ... and runs at most this long (it loses the penalty on its whole price if it never gets capacity)
+supply_standing_premium = 0     # ... it offers list price plus this, and never more than a renewal offers there: it takes what is let go, not the slot of a contract being renewed
+supply_standing_failures = 2    # ... a supplier where this many more requests were given up than served gets no more of them
 supply_growth_duration = true   # short of capital: the contract length whose steady regime earns most per tick (off = enhanced_v3: the length that buys most units valued at the reservation price)
 
 # --- pricing (src/spicebot/strategy/apex/pricing.py; keys start with pricing_) ---
