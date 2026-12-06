@@ -21,12 +21,15 @@ from spicebot.strategy.registry import STRATEGIES, make_agent, make_agent_from
 P = GameParams(1.5, 3.0, 0.8, 0.02, 0.05, 0.05, 3.0, 0.5, 5.0, 20, 0.1)
 RULES = AuctionRules(100_000, 10, 250, 500, 2, 1, 1_000_000)
 STRATEGY = make_settings(profile="simulation").strategy
-OFF = {
+OFF = {  # every setting of 4:44_comeback back to gemini-carbon's own
     "growth_start": False,
     "cash_risk": False,
     "shade_to_market": False,
     "evidence_premium": 0,
-    "parallel_seed_share": 0.025,  # gemini-carbon's own
+    "evidence_tightens": False,
+    "parallel_seed_share": 0.025,
+    "rating_weight": 0.5,
+    "max_cash_share": 0.7,
 }
 
 
@@ -87,6 +90,9 @@ def test_it_is_the_strategy_in_use_and_its_switches_are_on() -> None:
     assert carbon().cfg.evidence_premium == 0, "the premium on evidence is enhanced_v4's, not gemini-carbon's"
     # No early seed bids in zone-parallel batches (E47); gemini-carbon keeps its own.
     assert cfg.parallel_seed_share == 0.0 and carbon().cfg.parallel_seed_share == 0.025
+    # What the replay of the real games favoured (E48); the strategies underneath keep theirs.
+    assert (cfg.evidence_tightens, cfg.rating_weight, cfg.max_cash_share) == (True, 0.65, 0.9)
+    assert (carbon().cfg.rating_weight, carbon().cfg.max_cash_share) == (0.5, 0.7)
 
 
 def test_both_names_select_it_and_the_first_name_carries_settings_from_the_environment() -> None:
@@ -104,7 +110,7 @@ def test_both_names_select_it_and_the_first_name_carries_settings_from_the_envir
 
 
 def test_only_the_methods_meant_to_change_are_replaced() -> None:
-    meant = {"__init__", "actions", "_price_plan", "_duration", "_order", "_first_store_at_risk", "_single_bid"}
+    meant = {"__init__", "actions", "_price_plan", "_duration", "_order", "_pressed", "_first_store_at_risk", "_single_bid"}
     inherited = {name for klass in GeminiCarbonAgent.__mro__ for name in vars(klass)}
     own = {n for n, v in vars(EnhancedV4Agent).items() if callable(v) or isinstance(v, staticmethod)}
     assert own & inherited <= meant, sorted((own & inherited) - meant)
@@ -130,7 +136,7 @@ def orders(agent: GeminiCarbonAgent, obs: Observation) -> list[SubmitContract]:
 
 def test_a_cash_poor_start_takes_the_length_with_the_best_return_and_supplies_both_stores() -> None:
     shop = two_store_shop(6_000)
-    before = orders(make_v4(**{**OFF, "evidence_premium": 2}), shop)
+    before = orders(make_v4(growth_start=False), shop)
     after = orders(make_v4(), shop)
     # As gemini-carbon: the shortest contract, and all the cash to the first store.
     assert {o.duration for o in before} == {3} and {o.store_id for o in before} == {1}
@@ -304,3 +310,33 @@ def test_the_cover_is_whole_where_comparable_stores_closed_above_the_bid_in_view
     # Where rounds close at the bid in view, a little over it; where they are sniped, about what
     # the sniped stores cost (the estimate still leans on the prior of 47,000), under the ceiling.
     assert quiet_bid < 10_000 and 30_000 < sniped_bid < CEILING
+
+
+def test_a_supplier_where_we_lost_the_queue_gets_the_premium_even_with_room_to_spare() -> None:
+    """From tick 2 gemini-carbon offers list price to a supplier with twice the room it needs."""
+    w = World(
+        P,
+        playing_ticks=500,
+        zones=[Zone(1, "Ours", 600, (1,)), Zone(2, "Theirs", 3000, (2,))],
+        stores=[Store(1, "Ours", 2000, "T0", 3.0), Store(2, "Rival", 2000, "T1", 3.0)],
+        suppliers=[Supplier(1, "Cheap", 18, 5_000), Supplier(2, "Dear", 22, 5_000)],
+        balances={"T0": 200_000, "T1": 200_000},
+    )
+    while w.tick < 5:
+        w.step()
+    obs = observe(w, "T0", auction=RULES, phase=PHASE_PLAYING)
+
+    def offer(agent: GeminiCarbonAgent) -> int:
+        placed, _ = agent._order(obs, 1, 40, 10, 10**9, {}, {}, 1.0, 10**9)
+        return next(o.price for o in placed if isinstance(o, SubmitContract) and o.supplier_id == 1)
+
+    assert offer(make_v4()) == 18, "room to spare and no queue lost: the list price"
+    burnt = make_v4()
+    burnt._queue_lost[1] = obs.tick - 3
+    assert offer(burnt) == 18 + 2, "a queue lost there three ticks ago: the premium on evidence"
+    stale = make_v4()
+    stale._queue_lost[1] = obs.tick - 51
+    assert offer(stale) == 18, "evidence older than evidence_memory no longer counts"
+    untouched = make_v4(evidence_tightens=False)
+    untouched._queue_lost[1] = obs.tick - 3
+    assert offer(untouched) == 18, "switched off: as gemini-carbon"

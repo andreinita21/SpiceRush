@@ -1044,6 +1044,58 @@ SPICEBOT_TEST_URL=http://127.0.0.1:8081 uv run python experiments/local_match.py
 - **Limite:** cinci licitații reale, pe două hărți, cu aceleași 20–30 de echipe; reluarea nu știe cum ar fi reacționat rivalii la ofertele noastre (ține doar cont că rivalul învins revine); `enhanced_v4` nu a jucat încă pe un server real cu alte echipe (doar pe serverul oficial local, contra boților noștri); în simulator licitația nouă este neutră contra rivalilor care licitează toți în ultima clipă. Pornirea rapidă este măsurată în simulator și live local, unde rivalii sunt ai noștri. 
 - **Decizie (6 decembrie, 04:44):** cu acordul lui Andrei, strategia este cea implicită pe ramura `openai-arena` și se numește de acum **`4:44_comeback`** (`strategy.name` și tabelul `[strategy."4:44_comeback"]` din `config/defaults.toml`; implicită și în lansatorul `arena/remote.py`). Numele vechi, `enhanced_v4`, rămâne acceptat peste tot (registru, arenă, `SPICEBOT_STRATEGY__NAME=enhanced_v4`), iar setările date prin variabile de mediu se scriu cu el, fiindcă numele unei variabile nu poate conține două puncte: `SPICEBOT_STRATEGY__ENHANCED_V4__LATE_GUARD=0.5`. Fișierul, clasa și intrările de mai sus din jurnal păstrează numele `enhanced_v4`. Înapoi la strategiile dinainte: `SPICEBOT_STRATEGY__NAME=enhanced_v3` sau `enhanced_v2`. Verificare prin comanda reală `spicebot simulate` cu configurația implicită (20 de echipe, 500 de tick-uri, semințele 1–4): locurile 1, 1, 2, 1, fără erori.
 
+## E48 — Jocurile reale reluate cu magazinul nostru în locul unei echipe, și reglajul lui `4:44_comeback` pe ele
+
+- **Unealta: `experiments/game_replay.py`.** Exporturile serverului de antrenament au toate acțiunile angajate ale fiecărei echipe: adjudecările, fiecare contract semnat și anulat (logul serverului, în ordinea în care au luat lacătul jocului) și fiecare schimbare de preț (`db/price_changes.csv`). Date motorului nostru de reguli în aceeași ordine, **refac jocul înregistrat exact: toate cele cinci meciuri, 500 de tick-uri fiecare, zero nepotriviri la totalurile pe tick și scoruri finale identice cu ale serverului pentru toate echipele.** Apoi acțiunile unei echipe se scot și magazinele ei sunt conduse de un agent de-al nostru, prin aceeași `Observation` ca botul real, o dată pe tick; echipa păstrează magazinele câștigate și banii rămași după licitație, deci se măsoară magazinul: aprovizionare, prețuri, rating. Rivalii fac ce au făcut (prețuri și comenzi înregistrate); ce vând, care contracte ale lor primesc capacitate și cum li se mișcă ratingul calculează motorul. Acțiunile noastre se pun fie înaintea, fie după cele ale rivalilor din același tick (`--when`), cele două capete ale ordinii la cozile furnizorilor; cifrele de mai jos sunt media lor.
+- **Validarea cu propriul loc:** `enhanced_v2` pus în locul lui „Byte M3 Pro" dă 1.761.098 în jocul 7 (înregistrat 1.743.864, +1,0%) și 1.868.038 în jocul 12 (1.839.688, +1,5%), cu ratingul 4,22 și 4,02 (real 4,16 și 3,99) și prețul mediu 35,2 și 35,0 (real 35,2 și 35,0).
+- **Aceleași magazine, aceiași bani, alt magazin** (toate cele 83 de locuri cu două magazine din cele cinci meciuri, ambele ordini: 166 de reluări):
+
+| Strategia | Scor mediu | Loc mediu (proprietarii reali: 9,52) | Rating final | Preț mediu |
+|---|---|---|---|---|
+| `enhanced_v2` | 1.786.102 | 6,39 | 3,96 | 34,8 |
+| `gemini-carbon` | 1.750.348 | 6,71 | 4,00 | 34,4 |
+| `4:44_comeback` din E47 | 1.915.217 | 5,20 | 4,17 | 34,3 |
+| **`4:44_comeback` cu setările de mai jos** | **2.010.656** | **4,46** | 4,53 | 33,6 |
+
+  `gemini-carbon` depinde mult de ordinea la cozi: în locul nostru din jocul 7, cu acțiunile după ale rivalilor, are 28.425 la tick-ul 100 (1.472.917 la final); cu ele înainte, 267.528 (2.128.406). Oferă prețul de listă furnizorilor care par liberi și pierde coada în fața celor care oferă +1.
+- **Ce oferă rivalii reali la furnizorul cel mai ieftin** (din `db/contracts.csv`, pe volum): în jocurile 7 și 12, 56–62% din volum la listă + 1 sau mai mult; în 13 și 20, 31–35%; în 17, 8%. Liderii „House" și boții „Diana" plătesc prețul de listă și iau totuși 62–86% din marfă de acolo, fiindcă țin capacitatea cu contracte lungi reînnoite; Stefan plătește +1, Ioan 1 +2.
+- **Reglajul pe jocurile reale** (scor mediu pe cele 166 de reluări, față de `4:44_comeback` din E47):
+
+| Schimbare | Scor | Loc mediu |
+|---|---|---|
+| fără `growth_start` | −4,6% | 5,97 |
+| fără `uncap_free_after_tick` (al lui `gemini-carbon`) | −3,5% | 5,27 |
+| `rating_weight` 0,3 / **0,8** / 1,2 / 2,0 | −5,1% / **+1,1%** / −1,8% / −6,2% | 6,06 / 4,87 / 5,22 / 5,71 |
+| `queue_premium` 2 (mereu +2) | −0,9% | 5,22 |
+| `evidence_premium` 0 / 3 / 5 | −0,2% / −0,7% / −0,7% | 5,30 / 5,32 / 5,32 |
+| `unpressured_free_ratio` 0 (mereu +1 la furnizorii disputați) | +1,2% | 4,99 |
+| **`evidence_tightens`** (regula nouă, vezi mai jos) | **+3,5%** | 4,69 |
+| `max_cash_share` 0,9 | +0,6% | 5,16 |
+| `atomic_slot_roll`, `cliff_queue_premium` 2, `contention_factor`, `rival_tomography`, `roll_budget_share` | −0,4% … +0,1% | |
+| `min_margin` 0,15, `queue_patience_ticks` 4, `initial_supply_share` 0,8, `fair_share_factor` 1,5 (peste combinație) | +0,4% … +0,6% fiecare | neadoptate: prea mici ca să le cred pe cinci meciuri |
+
+- **Regula nouă, `evidence_tightens`:** un furnizor la care un contract de-al nostru a pierdut coada în ultimele `evidence_memory` (50) tick-uri primește prima și când arată loc liber. `gemini-carbon` îi oferea din nou prețul de listă (regula lui „fără presiune") și pierdea din nou, fiindcă mai mulți boți iau aceeași capacitate liberă în același tick și ofertele mai mari trec primele. Câștigă de trei ori cât „mereu +1" pentru că plătește doar unde s-a pierdut ceva.
+- **Verificarea în simulator, unde rivalii reacționează** (30 de jocuri pereche față de `4:44_comeback` din E47): „mereu +1" pierde 1,9–3,3% pe observed19, strong19 și v2copies5 (acolo nimeni nu se bate pe cozi), deci nu a fost adoptat. `evidence_tightens` cu prima 2: −0,5% ± 0,7, −0,7% ± 0,7 și −0,4% ± 0,5 pe aceleași terenuri (în zgomot), **+3,3% ± 1,2** pe pricewar19 și **+6,3% ± 2,1** pe openai2; cu prima coborâtă la 1 pierde 6,2% pe pricewar19, deci prima rămâne 2. `rating_weight` 0,8 pierde 1,5% pe strong19 și v2copies5; 0,65: +0,3% ± 0,9 (observed19), +1,3% ± 0,9 (investors19), −0,3% ± 0,8 (v2copies5), −1,0% ± 0,8 (strong19). `max_cash_share` 0,9: +0,4% și −0,3%.
+- **Adoptat în `[strategy."4:44_comeback"]`:** `evidence_tightens = true`, `rating_weight = 0,65` (între ce cer jocurile reale, 0,6–0,9, și ce suportă simulatorul), `max_cash_share = 0,9`. Tot aici: în ultimele `safety_rounds` runde ale unei licitații cu o rundă pe rând, plafonul ofertei pentru un loc încă liber urcă până la plafonul lui `enhanced_v2` (pe licitațiile reale reluate nu schimbă nimic: 550 de clienți, +33 de credite plătite).
+- **Față de proprietarii reali, loc cu loc** (versiunea finală, media celor două ordini): magazinul nostru face mai mult decât proprietarul real în **80 din 83 de locuri**; în locurile primelor cinci echipe din fiecare meci, în **22 din 24**, în medie cu +10,5%. Exemple: locul lui Nutmeg House din jocul 7: 2.541.316 față de 2.530.504; al Dianei 2 din jocul 12: 2.887.386 față de 2.771.469; al Dianei 2 din jocul 17: 3.379.088 față de 3.178.791; al Dianei 3 din jocul 20: 2.233.966 față de 1.869.035. Mai slab doar în locul lui Clove House (jocul 7, −1,4%), al Dianei 1 (jocul 17, −4,7%) și al Dianei 3 (jocul 17, −1,4%). În locul nostru din jocul 7: 2.121.490 față de 1.743.864 (+21,7%).
+- **Validarea finală în simulator** (`experiments/e48_final.sh`, 40 de jocuri pereche, sămânța `e48f`; secvențial pe Mac mini, paralel pe MacBook). Scor, locul mediu înainte → după, jocuri mai bune / mai slabe:
+
+| Teren | față de `enhanced_v2`, o rundă pe rând | față de `enhanced_v2`, licitație paralelă | față de `4:44_comeback` din E47 (rundă pe rând / paralel) |
+|---|---|---|---|
+| observed19 | **+12,4% ± 4,0**, 3,58 → 2,40 (32 / 8) | **+8,6% ± 0,9**, 2,42 → 1,82 (40 / 0) | −0,1% ± 0,7 / +0,7% ± 0,8 |
+| investors19 | **+15,1% ± 7,0**, 3,45 → 2,42 (39 / 1) | **+4,5% ± 0,8**, 2,35 → 2,12 (38 / 2) | −0,4% ± 0,8 / +0,1% ± 0,8 |
+| pricewar19 | **+48,2% ± 9,6**, 3,30 → 1,48 (37 / 3) | **+9,8% ± 1,3**, 2,42 → 1,82 (39 / 1) | **+4,0% ± 1,2** / **+3,8% ± 1,3** |
+| strong19 | +2,1% ± 3,7, 2,48 → 2,02 (32 / 8) | **+6,0% ± 1,0**, 2,20 → 1,88 (40 / 0) | −1,0% ± 0,7 / −0,1% ± 0,7 |
+| strong19, harta implicită | **+18,5% ± 7,6**, 1,75 → 1,12 (34 / 6) | **+10,6% ± 1,1**, 3,83 → 2,67 (40 / 0) | – |
+| v2copies5 | **+11,2% ± 8,4**, 5,72 → 4,30 (27 / 13) | **+44,2% ± 24,8**, 7,75 → 4,60 (27 / 13) | −1,2% ± 0,6 / +0,6% ± 0,9 |
+| openai2 | **+14,9% ± 6,4**, 4,28 → 3,30 (33 / 7) | **+16,5% ± 5,8**, 6,28 → 4,33 (33 / 7) | **+4,9% ± 2,6** / **+11,0% ± 3,4** |
+
+  Setările din E48 costă circa 1% pe strong19 și v2copies5 cu o rundă pe rând (11 jocuri mai bune, 29 mai slabe) și aduc 4–11% contra rivalilor care se bat pe cozile furnizorilor; pe jocurile reale reluate aduc 5,0%. Contra boților OpenAI în licitația paralelă, unde `enhanced_v2` și versiunea din E47 erau la egalitate, acum este +16,5%.
+- **Ce am învățat de la rivali** (din exporturi), și ce face `4:44_comeback` cu fiecare:
+  - *Bune:* (1) mulți clienți de la licitație, cu aproape toți banii (Diana: 85–93% pe un magazin de top și unul ieftin; Nutmeg: două magazine cu două zone, târziu) → oferta la prețul pieței cumpără 550 de clienți în medie pe licitațiile lor; (2) pornire cu contracte de 5 tick-uri, preț de raritate și ambele magazine deschise (Stefan, Clove) → `growth_start`; (3) preț sub media zonei până la rating 5, apoi peste (House, Stefan, Diana) → `rating_weight` 0,65, ratingul final urcă de la 4,2 la 4,5; (4) furnizorii ieftini ținuți cu contracte lungi (House, Diana) → `uncap_free_after_tick` și `evidence_tightens`; (5) preț urcat și stoc lichidat în ultimele tick-uri → arbitrajul de final al lui `gemini-carbon`.
+  - *Greșeli de evitat:* (1) preț mare indiferent de zonă, rating prăbușit la 0,5–2,4 (Sniper, Q Jumper, Echipa 13 și 14); (2) cerere servită doar 70–77% (Rival Leader, Sniper în jocul 12); (3) toți banii la licitație, nimic pentru marfă (Stefan 2 în jocul 7: 533 de credite rămase, 743.536 la final cu 376 de clienți); (4) un singur magazin sau niciunul (Mace, Anise; cei trei „Stefan" din jocul 17); (5) sume fixe mari pe magazine cu o zonă (boții „House": 35.750 și 25.700; Wildcard1: 89.027); (6) contracte scurte tot jocul (π, φ, Bot 5: 8–18 tick-uri, 24–26 pe unitate); (7) investiția în rating dusă prea departe (Diana 2 în jocul 20: locul 15 cu 2.908 pe client). Reluările arată că magazinul nostru nu face niciuna: 100% cerere servită, două magazine în toate cele 98 de locuri reluate, 3% din bani păstrați de magazin.
+- **Limite:** rivalii din reluare nu reacționează la noi (cei mai mulți au prețuri după program, dar nu toți); cinci meciuri, două hărți, aceleași echipe; `rating_weight` și `max_cash_share` sunt reglate pe aceste cinci meciuri și doar verificate în simulator; reluarea jocului păstrează magazinele proprietarului real, deci nu spune nimic despre licitație (pentru ea: `auction_replay.py`).
+
 ## Neexecutat încă
 
 Repornire chiar înaintea termenului unei runde de licitație, limitele de trafic coborâte cu 20 de echipe conectate (E27 le-a încercat doar cu 4; cu limitele implicite, 20 de echipe au jucat fără nicio respingere în E31), orice rulare pe serverul de producție. Jocurile de sute și mii de tick-uri și licitația contra unor adversari care licitează serios au fost jucate pe serverul real în E31.

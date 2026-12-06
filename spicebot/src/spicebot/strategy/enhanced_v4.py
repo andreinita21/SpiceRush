@@ -82,6 +82,7 @@ _HALF = 0.5
 @dataclass(frozen=True, slots=True)
 class EnhancedV4Config(GeminiCarbonConfig):
     growth_start: bool = setting()
+    evidence_tightens: bool = setting()
     cash_risk: bool = setting()
     risk_margin_rounds: int = setting(ge=0)
     shade_to_market: bool = setting()
@@ -99,6 +100,9 @@ class EnhancedV4Config(GeminiCarbonConfig):
         """``[strategy.enhanced_v4]`` (the alias: environment and arena specs) over
         ``[strategy."4:44_comeback"]`` over ``[strategy.gemini-carbon]`` over
         ``[strategy.enhanced_v2]`` over ``[strategy.adaptive]`` over ``[strategy.baseline]``."""
+        # The tables underneath are checked as they stand: a wrong value there must not pass just
+        # because this strategy sets the same key itself (rating_weight, max_cash_share, ...).
+        GeminiCarbonConfig.from_strategy(strategy)
         merged = {
             **strategy.get("baseline", {}),
             **strategy.get("adaptive", {}),
@@ -222,6 +226,15 @@ class EnhancedV4Agent(GeminiCarbonAgent):
         if self._share < 1.0:
             qty = max(self.cfg.min_order_qty, math.floor(qty * self._share))
         return super()._order(obs, store_id, qty, duration, budget, claimed, held, share, market)
+
+    def _pressed(self, obs: Observation, supplier_id: int) -> bool:
+        """A supplier where one of our contracts lost the queue lately is contested, however much
+        room it shows: several bots take the same free capacity in one tick and the dearer offers
+        go first. `gemini-carbon` offered such a supplier its list price again and lost again."""
+        if not self.cfg.evidence_tightens:
+            return False
+        lost = self._queue_lost.get(supplier_id)
+        return lost is not None and obs.tick - lost <= self.cfg.evidence_memory
 
     # ------------------------------------------------------------------ 2. when a first store is at risk
 
@@ -383,7 +396,11 @@ class EnhancedV4Agent(GeminiCarbonAgent):
         else:
             urgency = 1.0 - min(1.0, alike / cfg.plenty)
             usual = min(limit, max(need, math.ceil(cfg.reference_markup * reference)))
-            cap = usual + (limit - usual) * cfg.urgent_share * urgency
+            # In the last rounds of the auction a slot still free has nowhere else to go: there
+            # the cap rises all the way to the ceiling, as `enhanced_v2` bids.
+            to_come = len(obs.stores) - obs.rounds_closed - len(obs.open_rounds)
+            reach = 1.0 if to_come < cfg.safety_rounds else cfg.urgent_share
+            cap = usual + (limit - usual) * reach * urgency
             jumps = self._late_jumps(obs, store_id)
             cover = cfg.late_guard + (1.0 - cfg.late_guard) * max(urgency, jumps)
             amount = math.floor(need + cover * (cap - need))
