@@ -1,0 +1,1148 @@
+{
+ "game": {
+  "gameId": 17,
+  "gameName": "practice base",
+  "status": "FINISHED",
+  "startingBalance": 100000,
+  "tickIntervalMs": 2000,
+  "playingTicks": 500,
+  "auctionRoundDurationSeconds": 10,
+  "currentTick": 500,
+  "createdAt": "2026-12-06T00:30:17.841376Z",
+  "startedAt": "2026-12-06T00:37:48.003041Z",
+  "finishedAt": "2026-12-06T00:54:28.131631Z",
+  "mapId": 6,
+  "mapName": "practice-base-20261222",
+  "participatingTeams": [
+   {
+    "teamId": 19,
+    "name": "Wildcard1",
+    "active": true
+   },
+   {
+    "teamId": 20,
+    "name": "Wildcard2",
+    "active": true
+   },
+   {
+    "teamId": 21,
+    "name": "Stefan 1",
+    "active": true
+   },
+   {
+    "teamId": 22,
+    "name": "Stefan 2",
+    "active": true
+   },
+   {
+    "teamId": 43,
+    "name": "Echipa 13",
+    "active": true
+   },
+   {
+    "teamId": 44,
+    "name": "Echipa 14",
+    "active": true
+   },
+   {
+    "teamId": 47,
+    "name": "Sniper",
+    "active": true
+   },
+   {
+    "teamId": 50,
+    "name": "Byte M3 Pro",
+    "active": true
+   },
+   {
+    "teamId": 63,
+    "name": "Diana 1",
+    "active": true
+   },
+   {
+    "teamId": 64,
+    "name": "Diana 2",
+    "active": true
+   },
+   {
+    "teamId": 65,
+    "name": "Diana 3",
+    "active": true
+   },
+   {
+    "teamId": 70,
+    "name": "Erikobot-1",
+    "active": true
+   },
+   {
+    "teamId": 71,
+    "name": "Erikobot-2",
+    "active": true
+   },
+   {
+    "teamId": 80,
+    "name": "\u03bb",
+    "active": true
+   },
+   {
+    "teamId": 81,
+    "name": "\u03b1",
+    "active": true
+   },
+   {
+    "teamId": 114,
+    "name": "\u03b3",
+    "active": true
+   },
+   {
+    "teamId": 115,
+    "name": "\u03c0",
+    "active": true
+   },
+   {
+    "teamId": 116,
+    "name": "\u03c9",
+    "active": true
+   },
+   {
+    "teamId": 126,
+    "name": "Stefan 3",
+    "active": true
+   }
+  ],
+  "auctionPollIntervalMs": 250,
+  "auctionBidCooldownMs": 500,
+  "auctionMaxStoresPerTeam": 2,
+  "auctionMinBid": 1,
+  "auctionMaxBid": 1000000,
+  "contractCancelPenaltyPercent": 20,
+  "maxContractDurationFraction": 0.1,
+  "initialRating": 3.0,
+  "minRating": 0.5,
+  "maxRating": 5.0,
+  "demandPerCustomer": 1.5,
+  "fulfillmentTarget": 0.8,
+  "fulfillmentRewardScale": 0.02,
+  "stockoutPenaltyScale": 0.05,
+  "ratingDeltaScale": 0.05,
+  "demandElasticityK": 3.0,
+  "publicStoreVisibility": false,
+  "exposeQueuedDemand": false,
+  "spectatorPriceVisibility": true,
+  "playerStoreRevenueVisibility": false,
+  "playerStoreRevenueSummaryVisibility": false,
+  "playerSupplierAssociationsVisibility": false,
+  "competitionLabel": null
+ },
+ "resultsAvailable": true,
+ "standings": [
+  {
+   "rank": 1,
+   "teamId": 64,
+   "teamName": "Diana 2",
+   "active": true,
+   "finalScore": 3178791,
+   "balance": 3173319,
+   "totalRevenue": 7677654,
+   "inventoryValue": 5472,
+   "contractRefundValue": 0,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamId": 81,
+   "teamName": "\u03b1",
+   "active": true,
+   "finalScore": 2518464,
+   "balance": 2503139,
+   "totalRevenue": 6003228,
+   "inventoryValue": 6282,
+   "contractRefundValue": 9043,
+   "ownedStores": 2
+  },
+  {
+   "rank": 3,
+   "teamId": 63,
+   "teamName": "Diana 1",
+   "active": true,
+   "finalScore": 2345771,
+   "balance": 2343143,
+   "totalRevenue": 5506852,
+   "inventoryValue": 2628,
+   "contractRefundValue": 0,
+   "ownedStores": 2
+  },
+  {
+   "rank": 4,
+   "teamId": 43,
+   "teamName": "Echipa 13",
+   "active": true,
+   "finalScore": 2283991,
+   "balance": 2282137,
+   "totalRevenue": 5910173,
+   "inventoryValue": 1854,
+   "contractRefundValue": 0,
+   "ownedStores": 2
+  },
+  {
+   "rank": 5,
+   "teamId": 116,
+   "teamName": "\u03c9",
+   "active": true,
+   "finalScore": 2176650,
+   "balance": 2172106,
+   "totalRevenue": 6002460,
+   "inventoryValue": 1098,
+   "contractRefundValue": 3446,
+   "ownedStores": 2
+  },
+  {
+   "rank": 6,
+   "teamId": 65,
+   "teamName": "Diana 3",
+   "active": true,
+   "finalScore": 2153224,
+   "balance": 2149318,
+   "totalRevenue": 5257879,
+   "inventoryValue": 3906,
+   "contractRefundValue": 0,
+   "ownedStores": 2
+  },
+  {
+   "rank": 7,
+   "teamId": 71,
+   "teamName": "Erikobot-2",
+   "active": true,
+   "finalScore": 2125730,
+   "balance": 2095453,
+   "totalRevenue": 5922382,
+   "inventoryValue": 13374,
+   "contractRefundValue": 16903,
+   "ownedStores": 2
+  },
+  {
+   "rank": 8,
+   "teamId": 47,
+   "teamName": "Sniper",
+   "active": true,
+   "finalScore": 1999980,
+   "balance": 1998810,
+   "totalRevenue": 4959390,
+   "inventoryValue": 1170,
+   "contractRefundValue": 0,
+   "ownedStores": 2
+  },
+  {
+   "rank": 9,
+   "teamId": 80,
+   "teamName": "\u03bb",
+   "active": true,
+   "finalScore": 1865354,
+   "balance": 1861376,
+   "totalRevenue": 4423530,
+   "inventoryValue": 3978,
+   "contractRefundValue": 0,
+   "ownedStores": 2
+  },
+  {
+   "rank": 10,
+   "teamId": 20,
+   "teamName": "Wildcard2",
+   "active": true,
+   "finalScore": 1857962,
+   "balance": 1849411,
+   "totalRevenue": 4245080,
+   "inventoryValue": 2682,
+   "contractRefundValue": 5869,
+   "ownedStores": 2
+  },
+  {
+   "rank": 11,
+   "teamId": 19,
+   "teamName": "Wildcard1",
+   "active": true,
+   "finalScore": 1840022,
+   "balance": 1829998,
+   "totalRevenue": 4161222,
+   "inventoryValue": 3852,
+   "contractRefundValue": 6172,
+   "ownedStores": 2
+  },
+  {
+   "rank": 12,
+   "teamId": 44,
+   "teamName": "Echipa 14",
+   "active": true,
+   "finalScore": 1714927,
+   "balance": 1712839,
+   "totalRevenue": 4360166,
+   "inventoryValue": 2088,
+   "contractRefundValue": 0,
+   "ownedStores": 2
+  },
+  {
+   "rank": 13,
+   "teamId": 115,
+   "teamName": "\u03c0",
+   "active": true,
+   "finalScore": 1629039,
+   "balance": 1611705,
+   "totalRevenue": 3840289,
+   "inventoryValue": 6660,
+   "contractRefundValue": 10674,
+   "ownedStores": 2
+  },
+  {
+   "rank": 14,
+   "teamId": 50,
+   "teamName": "Byte M3 Pro",
+   "active": true,
+   "finalScore": 1131196,
+   "balance": 1131196,
+   "totalRevenue": 2185852,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 1
+  },
+  {
+   "rank": 15,
+   "teamId": 114,
+   "teamName": "\u03b3",
+   "active": true,
+   "finalScore": 1048945,
+   "balance": 1039274,
+   "totalRevenue": 2379215,
+   "inventoryValue": 3654,
+   "contractRefundValue": 6017,
+   "ownedStores": 2
+  },
+  {
+   "rank": 16,
+   "teamId": 70,
+   "teamName": "Erikobot-1",
+   "active": true,
+   "finalScore": 818543,
+   "balance": 809896,
+   "totalRevenue": 2011596,
+   "inventoryValue": 3600,
+   "contractRefundValue": 5047,
+   "ownedStores": 1
+  },
+  {
+   "rank": 17,
+   "teamId": 21,
+   "teamName": "Stefan 1",
+   "active": true,
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 17,
+   "teamId": 22,
+   "teamName": "Stefan 2",
+   "active": true,
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  },
+  {
+   "rank": 17,
+   "teamId": 126,
+   "teamName": "Stefan 3",
+   "active": true,
+   "finalScore": 100000,
+   "balance": 100000,
+   "totalRevenue": 0,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 0
+  }
+ ],
+ "stores": [
+  {
+   "storeId": 201,
+   "storeName": "Outpost 193",
+   "ownerTeamId": 19,
+   "ownerTeamName": "Wildcard1",
+   "rating": 4.750250137890583,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 98
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 41
+    }
+   ]
+  },
+  {
+   "storeId": 202,
+   "storeName": "Outpost 194",
+   "ownerTeamId": 116,
+   "ownerTeamName": "\u03c9",
+   "rating": 4.727760811490485,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 45
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 50
+    }
+   ]
+  },
+  {
+   "storeId": 203,
+   "storeName": "Outpost 195",
+   "ownerTeamId": 81,
+   "ownerTeamName": "\u03b1",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 110
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 41
+    }
+   ]
+  },
+  {
+   "storeId": 204,
+   "storeName": "Outpost 196",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 205,
+   "storeName": "Outpost 197",
+   "ownerTeamId": 44,
+   "ownerTeamName": "Echipa 14",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 63
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 39
+    }
+   ]
+  },
+  {
+   "storeId": 206,
+   "storeName": "Outpost 198",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 207,
+   "storeName": "Outpost 199",
+   "ownerTeamId": 63,
+   "ownerTeamName": "Diana 1",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 76
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 41
+    }
+   ]
+  },
+  {
+   "storeId": 208,
+   "storeName": "Outpost 200",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 209,
+   "storeName": "Outpost 201",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 210,
+   "storeName": "Outpost 202",
+   "ownerTeamId": 114,
+   "ownerTeamName": "\u03b3",
+   "rating": 3.0630295324757313,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 119
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 211,
+   "storeName": "Outpost 203",
+   "ownerTeamId": 63,
+   "ownerTeamName": "Diana 1",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 70
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 212,
+   "storeName": "Outpost 204",
+   "ownerTeamId": 44,
+   "ownerTeamName": "Echipa 14",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 53
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 213,
+   "storeName": "Outpost 205",
+   "ownerTeamId": 80,
+   "ownerTeamName": "\u03bb",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 152
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 214,
+   "storeName": "Outpost 206",
+   "ownerTeamId": 47,
+   "ownerTeamName": "Sniper",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 63
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 41
+    }
+   ]
+  },
+  {
+   "storeId": 215,
+   "storeName": "Outpost 207",
+   "ownerTeamId": 115,
+   "ownerTeamName": "\u03c0",
+   "rating": 3.7672180054651068,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 217
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 216,
+   "storeName": "Outpost 208",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 217,
+   "storeName": "Outpost 209",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 218,
+   "storeName": "Outpost 210",
+   "ownerTeamId": 50,
+   "ownerTeamName": "Byte M3 Pro",
+   "rating": 2.1532627361928047,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 0
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 41
+    }
+   ]
+  },
+  {
+   "storeId": 219,
+   "storeName": "Outpost 211",
+   "ownerTeamId": 64,
+   "ownerTeamName": "Diana 2",
+   "rating": 4.603384769448924,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 219
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 45
+    }
+   ]
+  },
+  {
+   "storeId": 220,
+   "storeName": "Outpost 212",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 221,
+   "storeName": "Outpost 213",
+   "ownerTeamId": 81,
+   "ownerTeamName": "\u03b1",
+   "rating": 4.456109855275362,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 239
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 41
+    }
+   ]
+  },
+  {
+   "storeId": 222,
+   "storeName": "Outpost 214",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 223,
+   "storeName": "Outpost 215",
+   "ownerTeamId": 114,
+   "ownerTeamName": "\u03b3",
+   "rating": 3.967843167757708,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 84
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 224,
+   "storeName": "Outpost 216",
+   "ownerTeamId": 80,
+   "ownerTeamName": "\u03bb",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 69
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 225,
+   "storeName": "Outpost 217",
+   "ownerTeamId": 47,
+   "ownerTeamName": "Sniper",
+   "rating": 4.7651029307855,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 2
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 48
+    }
+   ]
+  },
+  {
+   "storeId": 226,
+   "storeName": "Outpost 218",
+   "ownerTeamId": 115,
+   "ownerTeamName": "\u03c0",
+   "rating": 3.6492901921907013,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 153
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 227,
+   "storeName": "Outpost 219",
+   "ownerTeamId": 43,
+   "ownerTeamName": "Echipa 13",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 82
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 228,
+   "storeName": "Outpost 220",
+   "ownerTeamId": 19,
+   "ownerTeamName": "Wildcard1",
+   "rating": 4.31539123123326,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 116
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 39
+    }
+   ]
+  },
+  {
+   "storeId": 229,
+   "storeName": "Outpost 221",
+   "ownerTeamId": 20,
+   "ownerTeamName": "Wildcard2",
+   "rating": 4.050025617230807,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 69
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 230,
+   "storeName": "Outpost 222",
+   "ownerTeamId": 116,
+   "ownerTeamName": "\u03c9",
+   "rating": 4.735700070620076,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 16
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 50
+    }
+   ]
+  },
+  {
+   "storeId": 231,
+   "storeName": "Outpost 223",
+   "ownerTeamId": 64,
+   "ownerTeamName": "Diana 2",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 85
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 232,
+   "storeName": "Outpost 224",
+   "ownerTeamId": 70,
+   "ownerTeamName": "Erikobot-1",
+   "rating": 3.0898476790530305,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 200
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 42
+    }
+   ]
+  },
+  {
+   "storeId": 233,
+   "storeName": "Outpost 225",
+   "ownerTeamId": 65,
+   "ownerTeamName": "Diana 3",
+   "rating": 4.90662227218431,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 165
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 45
+    }
+   ]
+  },
+  {
+   "storeId": 234,
+   "storeName": "Outpost 226",
+   "ownerTeamId": 43,
+   "ownerTeamName": "Echipa 13",
+   "rating": 4.983728132727692,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 21
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 235,
+   "storeName": "Outpost 227",
+   "ownerTeamId": 71,
+   "ownerTeamName": "Erikobot-2",
+   "rating": 3.5299492292886585,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 227
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 236,
+   "storeName": "Outpost 228",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 237,
+   "storeName": "Outpost 229",
+   "ownerTeamId": 20,
+   "ownerTeamName": "Wildcard2",
+   "rating": 4.513157800496409,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 80
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 238,
+   "storeName": "Outpost 230",
+   "ownerTeamId": 71,
+   "ownerTeamName": "Erikobot-2",
+   "rating": 4.0575103526023595,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 516
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 239,
+   "storeName": "Outpost 231",
+   "ownerTeamId": 65,
+   "ownerTeamName": "Diana 3",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 52
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 240,
+   "storeName": "Outpost 232",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  }
+ ],
+ "suppliers": [
+  {
+   "supplierId": 36,
+   "supplierName": "Drill 30",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1863,
+   "usedCapacity": 0
+  },
+  {
+   "supplierId": 37,
+   "supplierName": "Drill 31",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1596,
+   "usedCapacity": 0
+  },
+  {
+   "supplierId": 38,
+   "supplierName": "Drill 32",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1796,
+   "usedCapacity": 331
+  },
+  {
+   "supplierId": 39,
+   "supplierName": "Drill 33",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1790,
+   "usedCapacity": 0
+  },
+  {
+   "supplierId": 40,
+   "supplierName": "Drill 34",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 2241,
+   "usedCapacity": 722
+  },
+  {
+   "supplierId": 41,
+   "supplierName": "Drill 35",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1650,
+   "usedCapacity": 674
+  },
+  {
+   "supplierId": 42,
+   "supplierName": "Drill 36",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1632,
+   "usedCapacity": 0
+  }
+ ]
+}
