@@ -677,7 +677,26 @@ point less).
 `arena20` and buy next to the focus seat; 300 ticks as in the red team's runs; seed
 `pricing-dev3`, 6 paired games a cell; A = `enhanced_v3` in the focus seat, B = the module):
 
-HOSTILE_TABLE
+| cell | plan alone | plan + exact + top, x0.7 |
+|---|---|---|
+| hostile_zone2_19:sunday40:seq | -0.7% ± 4.7% (2/4) | -0.8% ± 5.3% (3/3) |
+| hostile_predator19:sunday40:seq | +2.2% ± 2.5% (4/2) | +0.9% ± 3.4% (4/2) |
+| hostile_zone19:sunday40:seq | -1.6% ± 3.3% (2/4) | +0.4% ± 3.7% (3/3) |
+| pooled | -0.0% ± 2.1% (n=18, 8/10) | +0.1% ± 2.3% (n=18, 10/8) |
+
+Command: `PYTHONPATH=src $PY -m arena.apex_bench --a <enhanced_v3> --b <arm> --cells
+hostile_zone2_19:sunday40:seq,hostile_predator19:sunday40:seq,hostile_zone19:sunday40:seq --ticks 300
+--games 6 --workers 2 --seed pricing-dev3`. **No effect measured** (pooled 0.0% +/- 2.1% and +0.1% +/-
+2.3%). The red team measured the attack's cost to `enhanced_v3` at -8.3% +/- 6.4% (two dumpers) and
+-10.1% +/- 4.7% (predator) of the whole team's score; the store next to the attacker is one of two,
+the arena's zones have more sellers than the laboratory's, and the zone price the red team saw
+next to its dumpers was 35.6 to 38.1 (docs/apex/redteam.md) where the arena's zones sell at 38 to
+41, against 33 falling to 25 in the laboratory (why the simulated attack moves the zone so much
+less was not looked into). The laboratory's 3 to 17% of a store's profit becomes, for the team, a difference
+the 18-game runs cannot resolve. No separate defence switch was built: in the laboratory the plan
+is already within 1 to 6% of the best path with foresight against every attack tried, and a rule
+of its own (detect the attacker, then price by a schedule) would be a second model of the same
+trade with nothing measured to choose it.
 
 ### 4.4 The "rating investor" of practice game 20 against the plan's value of a point
 
