@@ -356,11 +356,19 @@ rejected action, no exception, no fallback, no 429), back at tick 109 (9 ticks o
 1.5 s to start and read the world). The harness's measure, compared with the same measure at the same
 ticks in R1's two uninterrupted games:
 
-| game | contracted units after / before | profit per tick, ticks 60-100 then 119-159 | ratio |
-|---|---|---|---|
-| R2, restarted at 100 | 120 / 101 = 1.19 (not ordered twice) | 1,072 then 1,410 | 1.32 |
-| R1 game 1, uninterrupted | 238 / 238 = 1.00 | 3,258 then 3,221 | 0.99 |
-| R1 game 2, uninterrupted | 366 / 369 = 0.99 | 3,342 then 3,593 | 1.08 |
+| game | contracted units, ticks back+3..back+30, median / before | delivered, same ticks / the 28 before the kill | profit per tick, 40 ticks before the kill then back+10..back+50 | ratio |
+|---|---|---|---|---|
+| R2, `apex_predator`, restarted at 100 (back 109) | 0.97 | 0.87 | 1,072 then 1,410 | 1.32 |
+| V3C2, `enhanced_v3`, ZONE_PARALLEL, restarted at 120 (back 129) | 1.06 | 0.93 | 8,137 then 6,612 | 0.81 |
+| R1 game 1, `apex_predator`, uninterrupted (same ticks as R2) | 0.92 | 0.95 | 3,258 then 3,221 | 0.99 |
+| R1 game 2, uninterrupted | 0.86 | 0.95 | 3,342 then 3,593 | 1.08 |
+
+(The harness first measured supply by the maximum and flagged V3C2 as "1.44x, ordered twice": one tick of
+re-orders waiting in the queue, 597 between 444 and 444, with deliveries equal to sales, 16,123 against
+16,207 over ticks 130-170, nothing wasted. Corrected in `a022b4b`.) Neither bot ordered twice. Both fresh
+objects re-planned their supply at once: `enhanced_v3` cancelled 4 of its 12 contracts at tick 129 and
+re-ordered over ticks 130-140, and its shelf fell from 319 to 42 by tick 135 without a lost sale; its
+profit per tick after the restart was 0.81 of before (one game; the uninterrupted games range 0.99-1.08).
 
 What the new process did in its first ticks (its journal and the server's log): at tick 109 it cancelled 5 of
 its 9 live contracts and set its price to 40 (32 before the kill); at tick 110 it set 33 and ordered 37 units
@@ -465,7 +473,7 @@ uncertain writes, HTTP 429. "Valid": the replay agrees with the server and at mo
 | V3A | | | 2 | 10 | 1,343,401 | all 0 | 128 | 36.3 | yes (1) |
 | V3A | | | 3 | 7 | 1,728,444 | all 0 | 224 | 36.3 | yes (2) |
 | V3D | `enhanced_v3` | Default map SEQ, 500 ms | 1 | 1 | 1,034,709 | all 0 | 194 | 34.5 | yes (1) |
-| V3C | `enhanced_v3` | generated map PAR, restart at 120 | | | | | | | not played: my snapshot lacked the server's generator settings; rerun queued |
+| V3C2 | `enhanced_v3` | generated map PAR, 500 ms, killed at tick 120 | 1 | 1 | 3,986,561 | 1 final bid of unknown outcome (first lot, ReadTimeout on a cold server, 4,000 against a winning 72,000) | 188 | 21.4 | yes (1); restart 3.4 |
 | V3B | `enhanced_v3` | practice map SEQ, 2,000 ms, 10 s rounds | 1 | 2 | 2,196,699 | all 0 | 220 | 26.5 | yes (0 late) |
 | R1 | `apex_predator` (d076ea8 runtime) | practice map SEQ, 500 ms, one process | 1 | 6 | 1,652,989 | 2 rejected, 1 uncertain (3.3) | 190 | 33.6 | yes (1) |
 | R1 | | | 2 | 3 | 2,065,263 | all 0 | 107 | 33.6 | yes (0) |
