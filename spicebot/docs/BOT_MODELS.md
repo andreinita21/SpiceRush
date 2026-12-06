@@ -115,6 +115,22 @@ Cifrele prototipului vin din `concurs-b` (E33), unde trei boți ai noștri au ju
   - **când și alții licitează ca el, avantajul dispare:** în simulator, cu cinci alți `enhanced_v2` în teren, este la egalitate cu `adaptive` (secvențial: locul 5,5 față de 6,7, scor −3% ± 7%; paralel: 7,0 față de 7,7, scor +7% ± 15%). Nu devine mai slab, dar nici nu mai domină;
   - meciurile live din E37 au avut trei boți ai noștri în teren; în E38 a jucat singur, contra acelorași 19 rivali.
 
+### 1.5 `enhanced_v3`, `gemini-carbon` și `enhanced_v4` (5–6 decembrie)
+
+Trei strategii construite una peste alta, toate peste `enhanced_v2`:
+
+- **`enhanced_v3`** (`src/spicebot/strategy/enhanced_v3.py`, E41): `enhanced_v2` cu prima pe bază de dovezi la furnizori (listă + 5 timp de 50 de tick-uri la furnizorul unde un contract de-al nostru a pierdut coada). Câștigă 9–14% contra rivalilor care plătesc prime (terenurile `pricewar19`, `openai2`) și pierde 0,4–1,2% unde nimeni nu plătește peste +1 (E45).
+- **`gemini-carbon`** (colegii, ramura `arena-gemini`; `src/spicebot/strategy/gemini_carbon.py`): `enhanced_v2` gândit pentru 500 de tick-uri: valoarea magazinului limitată de raft, zone sigure, oferte de rezervă devreme în loturile paralele, prețurile rivalilor citite din rating și peste plafonul de 5,0, toată capacitatea ieftină liberă după tick-ul 1, arbitraj în penultimul tick. Față de `enhanced_v2` (E46): +3,8% … +13,3% pe patru terenuri, −2,9% pe `pricewar19` și −12,6% pe `openai2` paralel (nu are prima).
+- **`enhanced_v4`** (`src/spicebot/strategy/enhanced_v4.py`, `[strategy.enhanced_v4]`, E47): `gemini-carbon` plus ce au arătat cele cinci meciuri de antrenament contra altor echipe. Se cere cu `{"kind": "spicebot", "strategy": "enhanced_v4"}` sau `SPICEBOT_STRATEGY__NAME=enhanced_v4`.
+  - **Pornirea (`growth_start`):** cât timp banii nu ajung pentru toate unitățile, contractul are lungimea cu cel mai mare randament al banilor blocați (5–7 tick-uri în loc de 3), socotit la prețul la care se vinde marfa puțină, iar banii se împart între magazine. Față de `gemini-carbon`, cu aceeași licitație: +2,9% … +12,1% pe cinci terenuri, mai bun în 25–29 din 30 de jocuri pe fiecare.
+  - **Primul magazin în pericol (`cash_risk`):** numai când rivalii care pot oferi mai mult decât toți banii noștri sunt aproape cât rundele rămase. Înainte ajungea ca rivalii să aibă locuri libere, ceea ce era adevărat din prima rundă cu echipe în lobby care nu joacă (jocurile 7 și 12).
+  - **Oferta (`shade_to_market`, o rundă pe rând):** magazinele și plafoanele lui `enhanced_v2`, dar oferta este prețul de bătut plus o acoperire, până la cât au costat magazinele comparabile din licitația curentă; spre plafon doar când nu mai urmează magazine la fel de bune. Acoperirea este 35% din acest spațiu unde rundele se închid la oferta care se vedea, și tot spațiul unde magazinele comparabile s-au închis peste ea (rivali care licitează în ultima clipă). Ce se economisește rămâne pentru al doilea magazin.
+  - **Prima la furnizori:** 2 în loc de 5 (E45).
+  - **Pe licitațiile reale reluate** (98 de locuri, cinci meciuri): 550 de clienți pentru 88.288, față de 465 pentru 85.090 la `enhanced_v2` și `gemini-carbon` (443 și 439 cu echipele numărate în lobby, cum au jucat de fapt), 523 la `opus-beta` și 342 media echipelor reale.
+  - **În simulator, față de `enhanced_v2`** (40 de jocuri pereche pe teren): +8,3% (observed19), +40,6% (pricewar19), +10,7% și +20,6% (strong19, două hărți), +18,7% (v2copies5), +8,6% (investors19); în licitația paralelă contra boților OpenAI, +2,0% ± 7,6.
+  - **Live pe serverul oficial local** (versiunea finală, 3 meciuri de 500 de tick-uri cu 20 de echipe): locurile 1, 2 și 4; 0 erori, 0 termene ratate. Profit pe client și tick 10,92 (șase meciuri), față de 9,93 la `enhanced_v2`.
+  - **Ce nu știm:** nu a jucat pe un server real cu alte echipe; loturile paralele sunt cele din `gemini-carbon`, neschimbate; contra unor rivali care licitează toți în ultima clipă licitația nouă nu aduce nimic peste cea veche (nici nu pierde).
+
 ## 2. Modelele rivale din arenă
 
 Toți sunt scriși de echipa noastră (`src/spicebot/sim/opponents/`). Grupurile:
@@ -227,6 +243,10 @@ Pe 5 decembrie seara, aceeași cerere (`experiments/prompts/O1.txt`: regulile ex
 Ce au în comun (`_OpenAIPlan`): media zonei, pe care API-ul nu o dă, este dedusă cum spun planurile, din schimbarea propriului rating (`medie = preț / (1 − (Δrating − 0,004) / 0,05)`, doar pe tick-uri cu raftul plin, rating neplafonat și alt magazin care a vândut în zonă); prețul nu coboară sub cel la care raftul s-ar goli; în urgența anti-DNQ, oferta merge direct la plafonul de urgență (75–100%). Simplificări: „cu 1,5–2 s înainte de închidere" devine oferta de la deschiderea rundei (simulatorul nu are momente intermediare); modelele de probabilitate și ansamblurile de 64 de scenarii descrise de GPT-6.2 nu sunt implementate, doar regulile lor numerice.
 
 **Runda 2** (E40): fiecare model și-a primit boții înapoi cu rezultatele și i-a îmbunătățit; 13 boți noi în aceeași grupă (`*_v2`, `gpt6_hydra`, `astra_portfolio_breaker`). Toate modelele trec la două magazine cu plafon mare pentru al doilea (75–92% din ce rămâne), ofertă spre „prețul pieței" sau tot plafonul, filtru de calitate care se relaxează, fără anularea de rutină a contractelor și atacuri de preț scurte, condiționate. În simulator, în licitația paralelă, `enhanced_v2` coboară pe locul 6,8 (`kelly_bidder` 5,4, `gpt6_atlas_v2` 5,8, `gpt6_hydra` 6,7); în secvențial și pe Default rămâne primul (4,1 și 2,9).
+
+### 2.4c `observed`: rivalii văzuți pe serverul de antrenament (E42–E47)
+
+Trei adversari de arenă scriși după exporturile meciurilor de pe serverul neoficial al echipelor (`src/spicebot/sim/opponents/observed.py`): `house_leader` (0,78–0,84 din prețul de profit tot jocul, marfă la preț de listă de la cei mai ieftini furnizori, contracte rulate de la 5 tick-uri la maximum în 60 de tick-uri), `human_leader` (0,70 până la tick-ul 100, apoi 0,79, 0,96 la rating maxim; listă + 1) și `high_pricer` (prețul de profit pe un tick, magazine ieftine, rating care se prăbușește). Terenul `observed19` din `arena.duel` îi amestecă 7 / 5 / 5 cu doi `zone_average_follower`. Limite: la licitație plătesc 14–42% din bani, nu 75–92% ca liderii reali, și nu au faza de preț 26 a boților „Diana" din jocul 20 (E47); pentru licitație, măsura este reluarea licitațiilor reale (`experiments/auction_replay.py`).
 
 ### 2.5 `holdout`: adversarii de evaluare
 

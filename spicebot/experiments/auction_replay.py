@@ -39,6 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from arena.core import base_settings, build_agent, game_params, merged_params  # noqa: E402
+
 from spicebot.api.contract import PHASE_AUCTION  # noqa: E402
 from spicebot.core.model import AuctionRules, RoundInfo  # noqa: E402
 from spicebot.rules.engine import Store, Supplier, World, Zone  # noqa: E402
@@ -46,6 +47,9 @@ from spicebot.sim.adapter import observe  # noqa: E402
 
 RULES = AuctionRules(100_000, 10, 250, 500, 2, 1, 1_000_000)
 ALIKE = 0.85  # a displaced rival comes back for stores at least this good compared with the one it lost
+#: One figure for an auction: customers less the cash paid, a customer counted as this many credits
+#: (about 4,700 credits of profit a customer over 500 ticks, cash at the start worth 2-3 times its face).
+CREDITS_PER_CUSTOMER = 2000.0
 
 
 def _ts(text: str) -> float:
@@ -143,12 +147,14 @@ def replay(ex: Export, seat: str, spec: dict[str, Any], strategy: dict[str, Any]
                 return None
 
         ours = 0
+        plan: dict[str, Any] = {}
         if slots[seat] > 0:
             early = ask(0, None, False)
             if early is not None and RULES.min_bid <= early <= world.balance[seat]:
                 ours = early
             high, leader = (ours, seat) if ours > vis_amt else (vis_amt, vis_team)
             late = ask(high, leader, True) if leader != seat else None
+            plan = dict(getattr(agent, "last_plan", None) or {})  # the agent's own figures, if it keeps any
             if late is not None and late > high and late <= world.balance[seat]:
                 in_already = max((amt for t, _, amt in rivals if t <= end - arrive), default=0)
                 if late > in_already:  # otherwise the server answers BID_TOO_LOW
@@ -174,7 +180,7 @@ def replay(ex: Export, seat: str, spec: dict[str, Any], strategy: dict[str, Any]
         auctioned.add(sid)
         if trace:
             log.append({"round": n, "store": world.stores[sid].name, "quality": round(ex.quality(sid)), "visible": vis_amt,
-                        "ours": ours, "rival_final": best_amt, "winner": winner, "price": price})
+                        "ours": ours, "rival_final": best_amt, "winner": winner, "price": price, "plan": plan})
     owner = {sid: s.owner for sid, s in world.stores.items()}
     mine = [sid for sid, o in owner.items() if o == seat]
     return {
@@ -196,6 +202,7 @@ def main() -> int:
     ap.add_argument("--trace", help="print the rounds of this seat (team name)")
     ap.add_argument("--lobby", default="", help="teams the live bot counted in each export's lobby, in the order of "
                     "--export and separated by commas (0 or missing: the teams that played)")
+    ap.add_argument("--verbose", action="store_true", help="with --trace: every round, not only those we bid in")
     ap.add_argument("--out")
     args = ap.parse_args()
     strategy = dict(base_settings().strategy)
@@ -219,22 +226,27 @@ def main() -> int:
         results[label] = rows
     actual = [ex.actual(seat) for ex in exports for seat in (ex.teams if args.seats == "all" else
                                                               [s for s in args.seats.split(";") if s in ex.teams])]
-    print(f"{'varianta':44s} locuri  magazine  fara magazin  platit   clienti   clienti/1000cr   erori")
+    print(f"{'varianta':44s} locuri  magazine  fara magazin  platit   clienti   clienti/1000cr   erori   net*   pe meci (clienti/platit)")
     print(f"{'(ce a facut in realitate echipa inlocuita)':44s} {len(actual):5d}  {statistics.fmean(a[0] for a in actual):7.2f}  "
           f"{sum(1 for a in actual if a[0] == 0):10d}  {statistics.fmean(a[1] for a in actual):7,.0f}  "
           f"{statistics.fmean(a[2] for a in actual):7.1f}")
     for label, rows in results.items():
         paid = statistics.fmean(r["paid"] for r in rows)
         cust = statistics.fmean(r["customers"] for r in rows)
+        per_game = "  ".join(
+            f"{statistics.fmean(r['customers'] for r in rows if r['export'] == ex.name):4.0f}/"
+            f"{statistics.fmean(r['paid'] for r in rows if r['export'] == ex.name) / 1000:2.0f}k"
+            for ex in exports
+        )
         print(f"{label[:44]:44s} {len(rows):5d}  {statistics.fmean(r['stores'] for r in rows):7.2f}  "
               f"{sum(1 for r in rows if r['stores'] == 0):10d}  {paid:7,.0f}  {cust:7.1f}  {cust / max(1.0, paid / 1000):11.1f}"
-              f"  {sum(r['errors'] for r in rows):5d}")
+              f"  {sum(r['errors'] for r in rows):5d}   {cust - paid / CREDITS_PER_CUSTOMER:6.1f}   {per_game}")
         if args.trace:
             for r in rows:
                 if r["seat"] == args.trace:
                     print(f"   {r['export'][16:22]} {r['seat']}: {r['bought']} platit {r['paid']:,}")
                     for line in r["log"]:
-                        if line["ours"] or line["winner"] == r["seat"]:
+                        if line["ours"] or line["winner"] == r["seat"] or args.verbose:
                             print("      ", line)
     if args.out:
         Path(args.out).write_text(json.dumps(results, indent=1, default=str), encoding="utf-8")

@@ -16,9 +16,14 @@ that a change to SpiceBot can be measured against them in the simulator:
     The one-tick profit price whatever the zone charges, so that next to the others their rating
     falls towards the minimum and their customers move to the zone's other stores; cheap stores.
 
+  * ``rating_investor``: the bots that came back from the bottom of practice game 20 to win it
+    (Diana 1 and 3, Erikobot-1; E47). 0.64 of the profit price (26 where it is 41) until the
+    middle of the game, while the zone's other stores sell at 29-31, so their rating climbs
+    0.006-0.007 a tick; then up in a straight line to the profit price in the last ticks.
+
 They are arena opponents (group ``observed``), never part of the development set. Like every
 opponent they decide from the :class:`Observation` alone. The numbers are read off the exports:
-they describe two matches on one map, not a law.
+they describe a few matches on two maps, not a law.
 """
 
 from __future__ import annotations
@@ -83,6 +88,25 @@ class HumanLeader(_Observed):
         return 0.70 if obs.tick < 100 else 0.79
 
 
+class RatingInvestor(_Observed):
+    name = "rating_investor"
+    description = "As the bots that came back to win practice game 20 (Diana 1 and 3, Erikobot-1): 0.64 of the profit price until mid-game so the rating climbs, then up in a straight line to the profit price at the end; list price at the cheapest suppliers"
+
+    premium = 0
+    invest_factor = 0.64          # 26 where the profit price is 41
+    invest_share = 0.45           # of the game at that price (they held it to ticks 200-250 of 500)
+    final_factor = 0.96           # 39-40 in the last ticks
+
+    def _pricing_factor(self, obs: Observation, store_id: int) -> float:
+        if not self._rivals_in_zones(obs, store_id):
+            return 1.0
+        done = obs.tick / max(1, self._game_length(obs))
+        if done <= self.invest_share:
+            return self.invest_factor
+        ramp = min(1.0, (done - self.invest_share) / (1.0 - self.invest_share))
+        return self.invest_factor + (self.final_factor - self.invest_factor) * ramp
+
+
 class HighPricer(_Challenger):
     name = "high_pricer"
     description = "As the teams at the bottom of the practice matches: cheap stores, the one-tick profit price whatever the zone charges, so its rating sinks next to cheaper rivals"
@@ -97,4 +121,4 @@ class HighPricer(_Challenger):
     price_factor = 1.0
 
 
-OPPONENTS: tuple[type[BaseOpponent], ...] = (HouseLeader, HumanLeader, HighPricer)
+OPPONENTS: tuple[type[BaseOpponent], ...] = (HouseLeader, HumanLeader, RatingInvestor, HighPricer)
