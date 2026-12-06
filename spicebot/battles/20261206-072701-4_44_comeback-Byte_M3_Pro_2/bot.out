@@ -1,0 +1,33 @@
+07:27:02.238 INFO    spicebot.bot: identified team="Byte M3 Pro 2" balance=0
+07:27:04.196 INFO    spicebot.bot: world_discovered phase="LOBBY" stores=40 zones=14 suppliers=7 teams=19 store_slots=38 membership_known=40 capacities_known=40 game="practice fixed" map_id=1
+07:27:04.497 INFO    spicebot.sse: stream_connected connection=1
+07:27:09.886 INFO    spicebot.bot: clock_calibrated offset_ms=-30.1 uncertainty_ms=95.6 samples=162
+07:28:44.017 INFO    spicebot.bot: game_finished game="practice fixed" tick=0 rank=6 teams=19 score=100000 classification="DNQ" top=[["Echipa 13", 100000, "DNQ"], ["Echipa 14", 100000, "DNQ"], ["Q Jumper", 100000, "DNQ"], ["Rival Leader", 100000, "DNQ"], ["Byte M3 Pro", 100000, "DNQ"]]
+07:29:09.100 INFO    spicebot.state: new_game_detected old_phase="FINISHED" new_phase="LOBBY"
+07:29:11.761 INFO    spicebot.bot: world_discovered phase="LOBBY" stores=40 zones=14 suppliers=7 teams=19 store_slots=38 membership_known=40 capacities_known=40 game="practice fixed" map_id=1
+07:29:17.321 INFO    spicebot.bot: clock_calibrated offset_ms=-43.0 uncertainty_ms=72.0 samples=473
+07:30:11.289 WARNING spicebot.sse: stream_disconnected connection=1 reason="closed by server" retry_in_s=0.0
+07:30:11.559 WARNING spicebot.sse: stream_disconnected connection=2 reason="open refused: HTTP 502" retry_in_s=0.31
+07:30:11.887 INFO    spicebot.api: http route="GET /game/state" status=502 ms=93.3 attempt=1 code=null
+07:30:12.125 INFO    spicebot.sse: stream_connected connection=3
+07:35:57.616 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=104.4 attempt=1 code="BID_TOO_LOW"
+07:35:57.616 INFO    spicebot.bot: bid_refused round_id=933 store="Outpost 35" amount=40695 final=true high_bid=27895 code="BID_TOO_LOW" error="Bid must exceed current high bid of 63091"
+07:36:38.723 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=183.4 attempt=1 code="BID_TOO_LOW"
+07:36:38.724 INFO    spicebot.bot: bid_refused round_id=937 store="Outpost 40" amount=4005 final=true high_bid=0 code="BID_TOO_LOW" error="Bid must exceed current high bid of 34686"
+07:38:00.411 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=100.8 attempt=1 code="BID_TOO_LOW"
+07:38:00.412 INFO    spicebot.bot: bid_refused round_id=945 store="Outpost 29" amount=37661 final=true high_bid=19861 code="BID_TOO_LOW" error="Bid must exceed current high bid of 63266"
+07:38:21.198 WARNING spicebot.bot: bid_failed round_id=947 store="Outpost 04" amount=32252 final=true high_bid=3707 error="POST /auction/bid: no response: ReadTimeout"
+07:39:52.945 WARNING spicebot.bot: bid_failed round_id=956 store="Outpost 02" amount=52956 final=true high_bid=2541 error="POST /auction/bid: no response: ReadTimeout"
+07:40:03.088 INFO    spicebot.bot: bid_accepted round_id=957 store="Outpost 20" amount=27830 final=true high_bid=2519 ms=135.2
+07:40:13.293 INFO    spicebot.bot: bid_accepted round_id=958 store="Outpost 18" amount=92749 final=true high_bid=2558 ms=97.7
+07:40:13.908 INFO    spicebot.bot: store_won store="Outpost 18" price=92749 outcome="HIGH_BIDDER" balance=7251
+07:40:34.374 INFO    spicebot.bot: playing_started tick=0 stores=["Outpost 18"] balance=7251
+07:40:34.515 INFO    spicebot.api: http route="POST /contracts" status=400 ms=140.6 attempt=1 code=null
+07:40:34.516 INFO    spicebot.state: game_length_inferred duration_limit=50 playing_ticks_low=500 playing_ticks_high=509
+07:40:50.636 WARNING spicebot.bot: order_uncertain error="POST /contracts: no response (ReadTimeout); the write may have been applied" cost=4680
+07:40:50.637 WARNING spicebot.bot: price_failed store_id=18 price=32 error="PUT /stores/{id}/pricing: no response: ReadTimeout"
+07:41:09.278 WARNING spicebot.bot: price_failed store_id=18 price=31 error="PUT /stores/{id}/pricing: no response: ReadTimeout"
+07:41:13.771 INFO    spicebot.api: http route="DELETE /contracts/{id}" status=409 ms=124.3 attempt=1 code=null
+07:41:13.872 INFO    spicebot.api: http route="POST /contracts" status=400 ms=223.9 attempt=1 code=null
+07:41:13.873 WARNING spicebot.bot: order_rejected error="Insufficient balance: need 8060" order="SubmitContract(supplier_id=2, store_id=18, qty=31, price=20, duration=13)"
+07:57:13.620 INFO    spicebot.bot: game_finished game="practice fixed" tick=500 rank=17 teams=19 score=493147 classification=null top=[["αζ", 2708267, null], ["g5", 2385803, null], ["Byte M3 Pro 5", 2128462, null], ["Durlea-1", 2090225, null], ["Byte M3 Pro", 1889062, null]]

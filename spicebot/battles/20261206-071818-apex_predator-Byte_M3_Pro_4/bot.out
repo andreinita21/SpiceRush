@@ -1,0 +1,32 @@
+07:18:19.096 INFO    spicebot.bot: identified team="Byte M3 Pro 4" balance=0
+07:18:20.739 INFO    spicebot.bot: world_discovered phase="LOBBY" stores=40 zones=14 suppliers=7 teams=18 store_slots=36 membership_known=40 capacities_known=40 game="practice fixed" map_id=1
+07:18:21.135 INFO    spicebot.sse: stream_connected connection=1
+07:18:26.631 INFO    spicebot.bot: clock_calibrated offset_ms=-60.2 uncertainty_ms=95.4 samples=162
+07:28:43.996 INFO    spicebot.bot: game_finished game="practice fixed" tick=0 rank=12 teams=19 score=100000 classification="DNQ" top=[["Echipa 13", 100000, "DNQ"], ["Echipa 14", 100000, "DNQ"], ["Q Jumper", 100000, "DNQ"], ["Rival Leader", 100000, "DNQ"], ["Byte M3 Pro", 100000, "DNQ"]]
+07:29:08.475 INFO    spicebot.state: new_game_detected old_phase="FINISHED" new_phase="LOBBY"
+07:29:11.208 INFO    spicebot.bot: world_discovered phase="LOBBY" stores=40 zones=14 suppliers=7 teams=19 store_slots=38 membership_known=40 capacities_known=40 game="practice fixed" map_id=1
+07:29:16.915 INFO    spicebot.bot: clock_calibrated offset_ms=-26.9 uncertainty_ms=54.2 samples=512
+07:30:11.291 WARNING spicebot.sse: stream_disconnected connection=1 reason="closed by server" retry_in_s=0.0
+07:30:11.409 INFO    spicebot.api: http route="GET /game/state" status=502 ms=115.3 attempt=1 code=null
+07:30:11.559 WARNING spicebot.sse: stream_disconnected connection=2 reason="open refused: HTTP 502" retry_in_s=0.31
+07:30:11.572 INFO    spicebot.api: http route="GET /game/state" status=502 ms=99.9 attempt=2 code=null
+07:30:11.887 INFO    spicebot.api: http route="GET /game/state" status=502 ms=128.2 attempt=3 code=null
+07:30:12.111 INFO    spicebot.sse: stream_connected connection=3
+07:35:57.629 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=104.7 attempt=1 code="BID_TOO_LOW"
+07:35:57.630 INFO    spicebot.bot: bid_refused round_id=933 store="Outpost 35" amount=44657 final=true high_bid=27895 code="BID_TOO_LOW" error="Bid must exceed current high bid of 63091"
+07:36:28.382 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=111.4 attempt=1 code="BID_TOO_LOW"
+07:36:28.383 INFO    spicebot.bot: bid_refused round_id=936 store="Outpost 05" amount=18650 final=true high_bid=0 code="BID_TOO_LOW" error="Bid must exceed current high bid of 18650"
+07:36:38.635 INFO    spicebot.bot: bid_accepted round_id=937 store="Outpost 40" amount=34686 final=true high_bid=0 ms=110.7
+07:36:39.551 INFO    spicebot.bot: store_won store="Outpost 40" price=34686 outcome="HIGH_BIDDER" balance=65314
+07:38:21.206 WARNING spicebot.bot: bid_failed round_id=947 store="Outpost 04" amount=35588 final=true high_bid=3707 error="POST /auction/bid: no response: ReadTimeout"
+07:40:23.453 WARNING spicebot.bot: bid_failed round_id=959 store="Outpost 15" amount=53382 final=true high_bid=26311 error="POST /auction/bid: could not connect: ConnectTimeout"
+07:40:33.701 WARNING spicebot.bot: bid_failed round_id=960 store="Outpost 22" amount=59314 final=true high_bid=2526 error="POST /auction/bid: no response: ReadTimeout"
+07:40:34.372 INFO    spicebot.bot: playing_started tick=0 stores=["Outpost 40"] balance=65314
+07:40:34.509 INFO    spicebot.api: http route="POST /contracts" status=400 ms=136.3 attempt=1 code=null
+07:40:34.510 INFO    spicebot.state: game_length_inferred duration_limit=50 playing_ticks_low=500 playing_ticks_high=509
+07:40:50.635 WARNING spicebot.bot: order_uncertain error="POST /contracts: no response (ReadTimeout); the write may have been applied" cost=2700
+07:40:50.636 WARNING spicebot.bot: price_failed store_id=40 price=39 error="PUT /stores/{id}/pricing: no response: ReadTimeout"
+07:41:08.400 INFO    spicebot.bot: orders_withheld_unseen_orders tick=17 contracts_tick=16 in_flight=0
+07:41:13.780 INFO    spicebot.bot: orders_withheld_unseen_orders tick=19 contracts_tick=18 in_flight=0
+07:45:31.978 INFO    spicebot.api: http route="DELETE /contracts/{id}" status=409 ms=1255.5 attempt=1 code=null
+07:57:13.602 INFO    spicebot.bot: game_finished game="practice fixed" tick=500 rank=16 teams=19 score=1005473 classification=null top=[["αζ", 2708267, null], ["g5", 2385803, null], ["Byte M3 Pro 5", 2128462, null], ["Durlea-1", 2090225, null], ["Byte M3 Pro", 1889062, null]]
