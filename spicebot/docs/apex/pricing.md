@@ -947,6 +947,28 @@ probe (`arena.apex_pricing_probe --a enhanced_v3 --b enhanced_v4 --cell investor
   object against fresh ones, every one of the 6 games identical between the arms. Unit test with
   every switch on (`test_a_second_game_with_the_same_agent_is_played_like_the_first[everything]`).
 
+* **Hidden settings and game length, switches on** (`--a enhanced_v3 --b <PXT7> --cells
+  arena20:sunday40:seq@k2,...@long --games 2 --seed pricing-confirm1`; and `--ticks 800`): no error,
+  no rejected action, no DNQ in any game; score B/A - 1 (2 paired games each, B better / A better):
+
+  | scenario | score |
+  |---|---|
+  | `@k2` (demand elasticity 2) | +1.1% +/- 5.4% (1/1) |
+  | `@k45` | -1.4% +/- 1.2% (0/2) |
+  | `@ratefast` (rating scales doubled) | -4.6% +/- 7.1% (0/2) |
+  | `@rateslow` (halved) | +3.5% +/- 9.9% (1/1) |
+  | `@dpc1` (1 unit a customer) | -8.6% +/- 12.8% (0/2) |
+  | `@dpc25` | +4.0% +/- 2.9% (2/0) |
+  | `@short` (150 ticks) | +1.7% +/- 0.3% (2/0) |
+  | `@long` (1000 ticks) | -1.4% +/- 3.5% (1/1) |
+  | 800 ticks | -2.1% +/- 2.4% (0/2) |
+  | all 16 scenario games | -0.7% +/- 2.7% |
+
+  Two games a cell cannot show a misfire of a few percent; `@ratefast` and `@dpc1` (0/2 each) are
+  the ones to repeat before any default goes on. The module reads every rule constant from
+  `obs.params`; under a hidden rating scale the exact reading solves the wrong equation, and there is
+  no check that the readings fit (sec. 6).
+
 VALID_SECTION
 
 ## 5. What did not work
