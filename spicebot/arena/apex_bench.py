@@ -36,7 +36,7 @@ from pathlib import Path
 from typing import Any
 
 from arena.core import VAR, dumps, merged_params
-from arena.duel import FIELD_PARAMS
+from arena.duel import FIELD_PARAMS, SAVED_MAPS
 from arena.duel import FIELDS as DUEL_FIELDS
 from arena.duel import run, summarize
 
@@ -142,7 +142,7 @@ def _cells(arg: str) -> list[str]:
             field, game_map, auction, scenario = _split(cell)
         except ValueError:
             raise SystemExit(f"celulă necunoscută: {cell}") from None
-        if (field not in FIELDS or game_map not in ("sunday40", "generated", "default") or auction not in AUCTIONS
+        if (field not in FIELDS or game_map not in ("generated", "default", *SAVED_MAPS) or auction not in AUCTIONS
                 or (scenario is not None and scenario not in SCENARIOS)):
             raise SystemExit(f"celulă necunoscută: {cell}")
     return out

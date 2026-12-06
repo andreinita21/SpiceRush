@@ -43,6 +43,10 @@ REAL12 = ["real_diana2", "real_andrei70", "real_ioan1", "real_andrei30", "real_a
           "real_andrei20", "real_octabot4", "real_octabot3", "real_stefan2", "real_diana3", "real_diana1",
           "real_ioan2", "real_q_jumper", "real_echipa13", "real_rival_leader", "real_sniper", "real_echipa14"]
 
+#: Maps kept in arena/maps/: the three maps of the practice games on the teams' unofficial server
+#: (Sunday40: games 7 and 12; Practice13: game 13; Practice17: game 17).
+SAVED_MAPS = ("sunday40", "practice13", "practice17")
+
 #: Line-ups around the focus seat. ``copies5`` adds five teams that play the adaptive strategy (what
 #: "SpiceBot" was when the field was first used), ``v2copies5`` five that play ``enhanced_v2``.
 FIELDS: dict[str, list[dict[str, Any]]] = {
@@ -191,7 +195,7 @@ def main() -> int:
     ap.add_argument("--field", default="strong19", choices=sorted(FIELDS))
     ap.add_argument("--ticks", type=int, action="append", help="lungimea jocului; repetabil")
     ap.add_argument("--games", type=int, default=40)
-    ap.add_argument("--map", default="generated", choices=("generated", "default", "sunday40"))
+    ap.add_argument("--map", default="generated", choices=("generated", "default", *SAVED_MAPS))
     ap.add_argument("--auction", default="SEQUENTIAL", choices=("SEQUENTIAL", "ZONE_PARALLEL"))
     ap.add_argument("--announce", action="store_true", help="lungimea jocului este anunțată boților")
     ap.add_argument("--param", action="append", default=[], help="alt parametru de joc, cheie=valoare (JSON)")
