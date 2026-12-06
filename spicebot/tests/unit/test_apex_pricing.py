@@ -97,13 +97,19 @@ def test_the_plan_changes_prices_and_never_errs_in_a_whole_game() -> None:
     assert planned != plain, "the plan decides something"
 
 
-def test_a_second_game_with_the_same_agent_is_played_like_the_first() -> None:
+#: Every behaviour of the module on, as measured in docs/apex/pricing.md ("PXT7").
+EVERYTHING = {"pricing_plan": True, "pricing_exact_reading": True, "pricing_top_reading": True,
+              "pricing_value_weight": 0.7}
+
+
+@pytest.mark.parametrize("changes", [PLAN, EVERYTHING], ids=["plan", "everything"])
+def test_a_second_game_with_the_same_agent_is_played_like_the_first(changes: dict[str, Any]) -> None:
     """The live bot keeps one strategy object for every round of the evening."""
-    veteran = apex(**PLAN)
+    veteran = apex(**changes)
     play(world(ticks=90), {"A": veteran, "B": v3(), "C": v3()}, 89)
     assert veteran.pricing_knowledge.drift and veteran.pricing_knowledge.path
     again = play(world(), {"A": veteran, "B": v3(), "C": v3()}, 100)
-    fresh = play(world(), {"A": apex(**PLAN), "B": v3(), "C": v3()}, 100)
+    fresh = play(world(), {"A": apex(**changes), "B": v3(), "C": v3()}, 100)
     assert again == fresh
 
 

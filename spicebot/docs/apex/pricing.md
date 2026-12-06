@@ -19,7 +19,7 @@ the full simulator wins; see "Headline" for what would be switched on, and why o
 | PXT7 | 8 cells | `pricing-confirm2` | 32 | CONFIRM_PENDING |
 | plan alone / PXT7 | red team's dumpers and predator, 300 ticks | `pricing-dev3` | 18 / 18 | 0.0% +/- 2.1% / +0.1% +/- 2.3% |
 | PXT7 inside the integrated bot (defaults + PXT7 against defaults) | 8 cells | `pricing-dev2` | 32 | INTEG_PENDING |
-| `enhanced_v4` against `enhanced_v3` (the arm asked for) | 8 cells | `pricing-dev2` | 32 | V4_PENDING |
+| `enhanced_v4` against `enhanced_v3` (the arm asked for; a whole strategy, mostly its auction) | 8 cells | `pricing-dev2` | 32 | +8.3% +/- 10.4% (23/9); `investors19`, same stores: +13.3% +/- 2.0% (4/0) |
 
 Outside the simulator (rivals scripted or frozen, so the field does not answer): zone laboratory,
 the plan +1 to +8% of a store's profit in every field, never below v3 (sec. 4.1, 4.5), and +2.6 to
@@ -843,6 +843,34 @@ the whole agent 8.5 to 9.5 ms mean, p99 17 to 22 ms (two stores; v3 6.4 to 7.0 a
 ### 4.6 Inside the integrated bot, and the `enhanced_v4` arm
 
 INTEG_SECTION
+
+**`enhanced_v4` as an arm** (coordinator, 05:00; `--a enhanced_v3 --b '{"kind":"spicebot","strategy":
+"enhanced_v4"}'`, 8 cells, 4 games, seed `pricing-dev2`, the same games as the module's runs):
+
+| cell | enhanced_v4 against enhanced_v3 |
+|---|---|
+| arena20:sunday40:seq | -31.6% ± 24.3% (0/4) |
+| openai2:sunday40:seq | +36.0% ± 13.7% (4/0) |
+| pricewar19:sunday40:seq | +16.5% ± 20.3% (3/1) |
+| investors19:sunday40:seq | +13.3% ± 2.0% (4/0) |
+| strong19:generated:seq | +3.0% ± 10.1% (3/1) |
+| pricewar19:default:seq | -10.0% ± 18.6% (2/2) |
+| arena20:generated:par | +17.1% ± 56.1% (2/2) |
+| real20:sunday40:seq | +21.8% ± 11.6% (4/0) |
+| pooled | +8.3% ± 10.4% (n=32, 22/10) |
+
+Customers bought at the auction, v3 / v4: 361 / 277, 411 / 585, 572 / 688, 670 / 670, 524 / 499,
+241 / 227, 282 / 306, 410 / 499 (in the order of the table); share of the budget paid 78 / 60, 80 / 82,
+82 / 79, 75 / 58, 78 / 63, 83 / 77, 82 / 84, 65 / 68 (%). `enhanced_v4` is a different whole strategy
+(gemini-carbon on `enhanced_v2`, with its own auction and start-up), so these numbers are mostly
+its auction: the stores differ in seven of eight cells. Its shelf price is `AdaptiveAgent`'s (the
+same search as v3's) with gemini-carbon's rival reading and an end-of-game sell-off; it has no
+plan. The one cell where the stores are the same, `investors19`, gives v4 +13.3% +/- 2.0% (4/0)
+while paying 17% less of the budget (about 17,000 credits, 1.5% of the score): about 12% of score
+comes from its shop there (price and supply together; not separated here). That is the largest
+shop effect measured in this session, and it is not pricing of the kind this module does: worth a
+probe (`arena.apex_pricing_probe --a enhanced_v3 --b enhanced_v4 --cell investors19:sunday40:seq`).
+
 
 ### 4.7 Validation of the switches on (PXT7)
 
