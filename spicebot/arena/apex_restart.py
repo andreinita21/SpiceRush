@@ -61,7 +61,8 @@ def _contract_row(obs: Any, cid: int) -> dict[str, Any]:
     # queued contract, duration - (tick - start_tick) for an active one. The penalty is what is lost.
     unused = c.duration if c.start_tick is None else max(0, c.duration - (obs.tick - c.start_tick))
     cost = round((1 - REFUND_SHARE) * unused * c.qty * c.price)
-    return {"id": cid, "state": "active" if c.active else "queued", "age": obs.tick - signed, "qty": c.qty,
+    return {"id": cid, "store": c.store_id, "supplier": c.supplier_id, "state": "active" if c.active else "queued",
+            "age": obs.tick - signed, "qty": c.qty,
             "price": c.price, "duration": c.duration, "left": c.end_tick - obs.tick, "cost": cost}
 
 
@@ -189,7 +190,7 @@ def main() -> int:
     print(f"cost of those cancellations (credits, all games): kept {cost['kept']}, fresh {cost['fresh']}")
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
-            json.dump(_RECORDS, fh, indent=1)
+            json.dump({"restarts": _RECORDS, "around": _AROUND}, fh, indent=1)
     return 0
 
 
