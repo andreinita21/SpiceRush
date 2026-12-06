@@ -937,7 +937,9 @@ class Andrei(_Ladder):
     late_level = ((0.75, 36.0), (0.85, 39.0), (0.95, 40.0))
 
     def _first_cap(self, obs: Observation, quality: float, progress: float) -> float | None:
-        if quality < 0.4:
+        # 12 of its 13 first-store openings were on two-zone stores (quality 0.67 and up; one-zone
+        # stores are at most 0.61 of the best on these maps).
+        if quality < 0.62:
             return None
         left = max(1, self._rounds_left(obs)) / max(1, len(obs.stores))
         share = 0.851 * quality ** 2.45 / left ** 0.40 * math.exp(self.rng.gauss(0.0, 0.26))
