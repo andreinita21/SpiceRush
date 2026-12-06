@@ -68,7 +68,7 @@ def _line(cell: str, s: dict[str, Any]) -> str:
             f"{a['customers']:4.0f}/{b['customers']:4.0f}  {100 * a['paid']:3.0f}%/{100 * b['paid']:3.0f}%{flags}")
 
 
-HEADER = (f"{'celulă (teren:hartă:licitație)':28s} {'n':>3s}  {'locA':>5s} {'locB':>5s}  {'loc B−A':>12s}  "
+HEADER = (f"{'celulă (teren:hartă:licitație)':28s} {'n':>3s}  {'locA':>5s} {'locB':>5s}  {'loc B-A':>12s}  "
           f"{'scor B/A':>15s}  {'B/A mai bun':>7s} {'loc 1 A/B':>9s}  {'top3 A/B':>9s}  {'clienți':>9s}  {'plătit':>9s}")
 
 
@@ -104,8 +104,8 @@ def main() -> int:
     if len(pooled_rank) > 1:
         def ci(v: list[float]) -> str:
             return f"{statistics.fmean(v):+.3f} ± {1.96 * statistics.stdev(v) / len(v) ** 0.5:.3f}"
-        print(f"toate celulele, {len(pooled_rank)} jocuri pereche: loc B−A {ci(pooled_rank)}; "
-              f"scor B/A−1 {ci(pooled_score)}  ({time.time() - started:.0f} s)")
+        print(f"toate celulele, {len(pooled_rank)} jocuri pereche: loc B-A {ci(pooled_rank)}; "
+              f"scor B/A-1 {ci(pooled_score)}  ({time.time() - started:.0f} s)")
     out = Path(args.out) if args.out else VAR / "apex" / f"bench-{time.strftime('%Y%m%d-%H%M%S')}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(dumps(report), encoding="utf-8")
