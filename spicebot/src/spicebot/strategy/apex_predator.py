@@ -131,6 +131,7 @@ class ApexPredatorConfig(EnhancedV3Config):
     parallel_cash_value: float = setting(ge=0)
     parallel_capital_ticks: float = setting(ge=0)
     parallel_capital_worth: float = setting(ge=0)
+    parallel_cash_floor: float = setting(ge=0, le=1)
     parallel_storeless_cost: float = setting(ge=0)
     parallel_jitter: float = setting(ge=0, le=1)
 

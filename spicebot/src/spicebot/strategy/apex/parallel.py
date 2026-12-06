@@ -472,6 +472,7 @@ class ParallelMixin:
         step = outlook.step
         owned = rules.max_stores_per_team - outlook.free
         seed = cfg.seed_share * rules.starting_balance
+        floor = cfg.parallel_cash_floor * rules.starting_balance
         people = sum(z.population for z in obs.zones.values())
         storeless = cfg.parallel_storeless_cost * outlook.value * people / max(1, obs.team_count)
         need = self._par_capital_need(obs)
@@ -488,8 +489,9 @@ class ParallelMixin:
                 continue
             before = [row[:] for row in worth]
             for f in range(1, outlook.free + 1):
-                # Cash a bid may use: all but seed money for the stores owned after it.
-                kept = seed * (owned + outlook.free - f + 1) / step
+                # Cash a bid may use: all but seed money for the stores owned after it, and never
+                # below the floor of cash kept.
+                kept = max(seed * (owned + outlook.free - f + 1), floor) / step
                 for i in range(grid + 1):
                     stay = before[f][i]
                     best = stay
@@ -548,6 +550,7 @@ class ParallelMixin:
         have = self._par_customers(obs, mine, chance)
         stay = _at(outlook.later[free], obs.balance / outlook.step)
         spendable = min(self._spendable(obs), obs.balance, rules.max_bid)  # type: ignore[attr-defined]
+        spendable = min(spendable, obs.balance - math.ceil(cfg.parallel_cash_floor * rules.starting_balance))
         floor = max(rules.min_bid, math.floor(cfg.parallel_floor * rules.starting_balance))
         best: tuple[float, int | None, int] = (0.0, None, 0)
         trace: list[dict[str, Any]] = []

@@ -327,6 +327,13 @@ def one_lot_open(members: dict[int, tuple[int, ...]], populations: dict[int, int
 EARLY = ({1: (1, 2, 3), 2: tuple(range(11, 17)), 3: tuple(range(21, 27))}, {1: 200, 2: 2000, 3: 2000})
 
 
+def test_no_bid_of_the_plan_leaves_less_than_the_cash_floor() -> None:
+    _, answers = one_lot_open({1: (1, 2, 3)}, {1: 3000}, parallel_capital_worth=0.0, parallel_cash_floor=0.0)
+    assert max(a or 0 for a in answers) > 100_000 - 10_000, "without the floor it bids all but the seed money"
+    _, answers = one_lot_open({1: (1, 2, 3)}, {1: 3000}, parallel_capital_worth=0.0, parallel_cash_floor=0.1)
+    assert 0 < max(a or 0 for a in answers) <= 100_000 - 10_000
+
+
 def test_on_a_map_without_stores_to_spare_it_stands_aside() -> None:
     # 18 stores for 6 teams of 2: 1.5 stores per slot. The same map with 9 teams has 1.0: every store
     # is sold, the first store is the protections' and the module would choose only the second.
@@ -367,7 +374,7 @@ def test_without_a_store_on_the_last_lot_the_protections_bid_not_the_plan() -> N
 
 
 def test_cash_short_of_working_capital_is_worth_more_only_when_asked() -> None:
-    plain, short = apex(), apex(parallel_capital_worth=4.0)
+    plain, short = apex(parallel_capital_worth=0.0), apex(parallel_capital_worth=4.0)
     need = 30_000.0
     assert plain._par_cash_worth(12_345.0, need) == 12_345.0 * plain.cfg.parallel_cash_value
     assert short._par_cash_worth(0.0, need) == 0.0
@@ -375,8 +382,8 @@ def test_cash_short_of_working_capital_is_worth_more_only_when_asked() -> None:
     assert abs(slope - (short.cfg.parallel_cash_value + 4.0)) < 1e-3, "the first credits are worth the most"
     assert short._par_cash_worth(2 * need, need) - short._par_cash_worth(need, need) == need, "face value once covered"
     # The bid of a team with little cash is lower when cash short of working capital counts more.
-    _, usual = one_lot_open(*EARLY, balance=40_000)
-    _, careful = one_lot_open(*EARLY, balance=40_000, parallel_capital_worth=10.0)
+    _, usual = one_lot_open(*EARLY, balance=40_000, parallel_capital_worth=0.0, parallel_cash_floor=0.0)
+    _, careful = one_lot_open(*EARLY, balance=40_000, parallel_capital_worth=10.0, parallel_cash_floor=0.0)
     assert max(a or 0 for a in careful) < max(a or 0 for a in usual)
 
 

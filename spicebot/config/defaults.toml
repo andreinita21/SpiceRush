@@ -429,8 +429,9 @@ parallel_floor = 0.02          # no bid below this share of the starting budget:
 parallel_grid = 20             # cash steps of the plan across lots
 parallel_foresight = 1.0       # share of a later bid's estimated chance to win that the plan believes (0 = every lot judged as if it were the last)
 parallel_cash_value = 1.0      # worth of one credit kept, in credits of profit
-parallel_capital_ticks = 2.0   # working capital a store needs after the auction, in ticks of full stock for a fair share of the customers
-parallel_capital_worth = 0.0   # ... a credit short of it is worth up to this much more (falls with the square of the share missing; 0 = every credit is worth parallel_cash_value)
+parallel_capital_ticks = 2.2   # working capital a store needs after the auction, in ticks of full stock for a fair share of the customers (2.2: 25,000 for two stores on a 20-team generated map)
+parallel_capital_worth = 9.0   # ... a credit short of it is worth up to this much more (falls with the square of the share missing; 0 = every credit is worth parallel_cash_value). 9 fits the supply module's curve: 6-9 at 5k, 4 at 8k, 2 at 15k, 1 from 25k (docs/apex/parallel.md W6)
+parallel_cash_floor = 0.05     # no bid of the plan leaves less than this share of the starting budget (credits under 5,000 are not measured yet; 0 = off)
 parallel_storeless_cost = 3.0  # ending without a store costs this many times what an average team's customers earn
 parallel_jitter = 0.0          # share of a store's worth that depends on our team name (keeps like-minded teams apart; 0 = off)
 
