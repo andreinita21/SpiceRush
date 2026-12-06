@@ -45,24 +45,27 @@ Shell for every command below:
   three 20-team generated maps: 4 ms for the first call of the first lot (the plan of every later
   lot), 3-5 ms for all final calls of a lot, on a loaded machine.
 
-**Measured** (whole games; section W below)
+**Measured** (whole games; sections W1-W4 below; every +- is a 95% interval)
 
 * W1, the module alone against `enhanced_v3` at the defaults of the pause, 25 par cells x 4 games,
-  seed `parallel-confirm1`: pooled +4.6% +- 6.9% of score, rank -0.14 +- 0.76, better in 22 games,
-  worse in 34: no effect measured. Generated maps +34.8% +- 26.2% (11/5); strong19 -5.0% +- 4.1%
-  over all maps; practice17 -8.5% +- 7.9% (3/12), practice13 -2.6% +- 2.3% (0/5). On the maps with 2
-  stores per team the plan spends 94% of the budget (all but the seed money) on the second store and
-  gets no more customers than `enhanced_v3`, which keeps 10-30% of its cash. No DNQ, no error.
+  seed `parallel-confirm1`: pooled +4.6% +- 6.9% of score, rank -0.14 +- 0.76, 22 better / 34 worse:
+  no effect measured. Generated maps +34.8% +- 26.2% (11/5); practice17 -8.5% +- 7.9% (3/12),
+  practice13 -2.6% +- 2.3% (0/5), strong19 -5.0% +- 4.1% over all maps. On the maps with 2 stores
+  per team the plan spends 94% of the budget on the second store for no more customers.
+* W2: a working-capital premium (`parallel_capital_worth` 10 or 40) lowers that spend to 77-90% and
+  does not change the score (mean of 10 cells +11.2% / +12.1% / +11.8%): the loss is the store chosen.
+* W3, decision (`c91f75f`): `parallel_spare_stores` = 1.25, the module acts only on maps with at
+  least 1.25 stores per slot (generated maps 1.5); on Sunday40, the practice maps and Default it
+  stands aside and the bot is `enhanced_v3` there.
+* W4, seed `parallel-confirm2`, generated maps x 6 fields x 5 games: module alone against v3
+  +18.6% +- 20.0% (15/9); **integrated defaults against `"modules":["supply","pricing","auction"]`
+  +21.2% +- 20.3% (16/9), rank -2.03 +- 1.57**; `enhanced_v4` against v3 +26.5% +- 24.5% (13/8).
+  Over both seeds (50 games) the module alone gains +25.1% +- 15.9% on generated maps, but **all of
+  it in the fields that hold a copy of `enhanced_v3` (arena20, v3copies5: +63.7% +- 33.2%); in the
+  others (openai2, strong19, pricewar19, investors19) it is level: +3.4% +- 11.2%, 11/12**, and
+  strong19 is negative in both seeds. No game without a store, no error, in any arm.
 
-**In progress / next**
-
-* R1: `"modules":["parallel"]` against `enhanced_v3`, 25 par cells (generated, sunday40, practice13,
-  practice17, default x arena20, openai2, strong19, pricewar19, v3copies5), 4 games each, seed
-  `parallel-confirm1` (the defaults were fixed before the pause on auction-only screens; nothing was
-  tuned on these games).
-* R2: the integrated defaults against `"modules":["supply","pricing","auction"]`, same cells and seed.
-* `cash0.py` with the focus `"modules":["supply","parallel"]`; robustness scenarios; `apex_timing`;
-  `apex_series` keep against fresh; the whole unit suite.
+**In progress / next** (filled at the checkpoint)
 
 ## Whole games (resumed work, 6 December)
 
@@ -171,6 +174,68 @@ slot of all teams (stores / (teams x store cap)). Generated maps of the organize
 1.5 (3 per team for 2 slots), Sunday40, practice13 and practice17 1.0, Default 0.6; `@fewstores` 0.75,
 `@cap3` 1.0, `@manystores` 2.5, `@cap1` 3.0. Elsewhere `enhanced_v3` decides every bid, which is what
 W1 says is best there (practice13 0/5, practice17 3/12). The threshold is a setting; 0 = every map.
+
+### W4. Confirmation with the switch, and the other arms (seed `parallel-confirm2`)
+
+    $PY -m experiments.apex_parallel.arms --arm v3='{"kind":"spicebot","strategy":"enhanced_v3"}' \
+        --arm par='{"kind":"spicebot","strategy":"apex_predator","modules":["parallel"]}' \
+        --arm v4='{"kind":"spicebot","strategy":"enhanced_v4"}' --arm integ='{"kind":"spicebot","strategy":"apex_predator"}' \
+        --arm nopar='{"kind":"spicebot","strategy":"apex_predator","modules":["supply","pricing","auction"]}' \
+        --cells <generated x arena20, openai2, strong19, pricewar19, v3copies5, investors19> --games 5 \
+        --seed parallel-confirm2 --workers 2 --out c2a.json
+    python3 -I experiments/apex_parallel/arms.py --table c2a.json --ref v3 --vs par,v4,integ
+    python3 -I experiments/apex_parallel/arms.py --table c2a.json --ref nopar --vs integ
+
+Code at `c91f75f` (the switch of W3 on). Raw: `experiments/apex_parallel/probes/results/c2a.{txt,json}`.
+Generated maps, 5 paired games a cell (score against the reference, 95% interval):
+
+| field | par vs v3 | integ vs nopar | v4 vs v3 | customers v3 / par / v4 | paid v3 / par / v4 |
+|---|---|---|---|---|---|
+| arena20 | +31.5% +- 32.1% (5/0) | +30.0% +- 32.1% (5/0) | +13.6% +- 58.3% (2/3) | 271 / 346 / 301 | 83 / 76 / 79% |
+| openai2 | +10.7% +- 27.0% (3/2) | +20.3% +- 36.6% (3/2) | +17.8% +- 41.1% (3/2) | 397 / 387 / 456 | 91 / 80 / 91% |
+| strong19 | -6.6% +- 10.9% (1/2) | -4.5% +- 12.2% (2/2) | +4.9% +- 3.9% (2/0) | 511 / 499 / 507 | 92 / 85 / 87% |
+| pricewar19 | -14.3% +- 31.9% (1/3) | -13.4% +- 36.8% (1/3) | +1.6% +- 4.1% (0/0) | 663 / 522 / 663 | 89 / 75 / 89% |
+| v3copies5 | +98.5% +- 76.3% (4/0) | +101.4% +- 72.3% (5/0) | +125.1% +- 90.4% (5/0) | 289 / 557 / 589 | 47 / 93 / 91% |
+| investors19 | -8.0% +- 9.3% (1/2) | -6.8% +- 8.1% (0/2) | -3.8% +- 37.4% (1/3) | 850 / 780 / 728 | 72 / 78 / 60% |
+| all 30 | **+18.6% +- 20.0%** (15/9), rank -1.90 +- 1.71 | **+21.2% +- 20.3%** (16/9), rank -2.03 +- 1.57 | +26.5% +- 24.5% (13/8), rank -2.03 +- 1.76 | 497 / 515 / 541 | 79 / 81 / 83% |
+
+No game without a store in any arm, no error.
+
+**What the gain on generated maps is made of** (W1 and W4 together, 50 paired games, par against v3):
+all fields +25.1% +- 15.9%, rank -2.42 +- 1.43 (26 better / 14 worse). But `arena20` holds one
+`enhanced_v3` rival and `v3copies5` five: there `enhanced_v3` in the focus seat chooses the same
+stores as its copies (271 and 289 customers, 1.4 stores in v3copies5), and any other logic gains:
++63.7% +- 33.2% (15/2; v4 gains the same way). **In the fields without a copy of `enhanced_v3`
+(openai2, strong19, pricewar19, investors19) the module is level: +3.4% +- 11.2%, rank
+-0.13 +- 1.02, 11 better / 12 worse**, with strong19 negative in both seeds (-9.2%, -6.6%).
+
+### W5. Risks, when to switch it off, open questions
+
+* **What the module now does**: on maps with stores to spare (generated maps), it chooses both
+  stores of a team with one sealed bid per lot at the final call, planned against the lots still to
+  come; everywhere else, and whenever a first store is at risk, `enhanced_v3` decides.
+* **Simulator dependence.** Every number rests on the simulator's auction timing (one early answer
+  per slice, one sealed bid per lot that nobody can answer) and on our own opponents. On the
+  practice server rounds last 10 s; a live bot sees the first event of a lot possibly with one round
+  open (then the one-round logic answers an early call, which in `enhanced_v3` bids nothing before
+  the final call).
+* **Lobby count.** `parallel_spare_stores` divides by `obs.team_count`. With teams in the lobby that
+  do not play (24-27 counted for 20 in the practice matches) a generated map looks like 1.1-1.25
+  stores per slot and the module stands aside, unless the module `auction`'s
+  `auction_playing_teams` (on by default) corrects the count from the standings. Measured alone
+  (`"modules":["parallel"]`) in the simulator this cannot happen (no extra lobby teams).
+* **strong19 loses on generated maps** in every run so far (auction-only before the pause:
+  545 / 570 customers; W1 -9.2% +- 6.1%; W2 -8%). Not explained; a field of classic rivals that buy
+  well. If the real field looks like strong19 rather than arena20 or openai2, switch the module off.
+* **Switch off** (`parallel_plan = false`) if the confirm seeds do not show it level with
+  `enhanced_v3` on generated maps; with it off the bot is `enhanced_v3` in parallel auctions (test
+  `test_with_its_switch_off_every_answer_is_the_one_of_the_strategy_without_it`).
+* **Open**: why the plan's second store on full maps is worse than `enhanced_v3`'s (W1/W2: same
+  customers, lower score: zone-mates or rating dynamics, not measured); the plan spends all but the
+  seed money whenever its win-chance curve keeps rising (the rivals' "unit" is large late in the
+  auction); `parallel_foresight` below 1 (helped v3copies5 and pricewar19 in auction-only screens) never
+  tried in whole games; carrying the learned price curve between rounds of a series (kept apart in
+  `parallel_sales`, cleared today).
 
 ## Findings before the pause (auction only, seed `parallel-dev`)
 
