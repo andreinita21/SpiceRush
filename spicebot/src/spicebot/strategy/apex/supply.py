@@ -11,7 +11,11 @@ of an unused tick that a cancellation gives back (0.8 with the documented 20% pe
 * So a queued contract that is cancelled after two ticks (the base) throws away a fifth of its
   whole price for nothing: the same loss is the worst that waiting can bring, and a contract that
   activates ``k`` ticks late and is ended one tick before its end has wasted only
-  ``(1 - kept) k c``. ``supply_queue_wait`` lets it wait and buys its units elsewhere meanwhile.
+  ``(1 - kept) k c``. ``supply_queue_wait`` lets it wait; with ``supply_hazard_wait`` a request
+  that missed its first queue step waits one more tick while ``h (L - 2) (pen + (f - o) / o)``
+  exceeds ``(1 - h) m``: ``h`` the learned chance per step that a waiting request of ours is
+  served there, ``L`` the ticks it has left, ``f`` the alternative price, ``m`` the margin its
+  missing units lose.
 * An ACTIVE contract is never displaced, and capacity that is cancelled goes to the queue before
   anybody sees it free. A contract at a full supplier is therefore renewed at that supplier by
   cancelling it and signing its successor in the same decision (``supply_swap_roll``): only
@@ -20,8 +24,16 @@ of an unused tick that a cancellation gives back (0.8 with the documented 20% pe
   which at a full supplier sends it to a dearer one and shows the cheap capacity to everybody.
 * A premium buys priority in one supplier's queue and nothing else. It is paid only where that
   queue has shown that list price loses (``supply_learned_premium``), starting from a prior (the
-  suppliers the market cannot do without), and never above what the capacity is worth: the list
-  price of the next dearer supplier that has room.
+  suppliers the market cannot do without, judged by price tier with ``supply_tier_prior``), and
+  never above what the capacity is worth: the list price of the next dearer supplier that has room.
+  With ``supply_saving_offer`` the offer is the one of largest expected saving over that
+  alternative, from the learned chance that each offer misses the first queue step (a
+  ``QueueBook`` per supplier) and the hazard of the later steps; where no offer is expected to
+  save anything nothing is ordered (so copies of this bot stop bidding each other up at the value).
+* The queue skips a request that does not fit, so at a contested supplier an order is split into
+  pieces of about ``supply_piece_units`` (``supply_split_orders``): what fits gets in.
+* Units bought dear may get a request that waits in the queue of a full cheaper supplier
+  (``supply_standing_orders``); it is not counted as supply until it has capacity.
 * Short of capital, the contract length that earns most per tick is the one whose steady regime
   the capital can carry: ``q = K / (price x tied(D))`` units, each earning the price that clears
   ``q`` less ``price x overhead(D)`` (``supply_growth_duration``). The base values every unit at

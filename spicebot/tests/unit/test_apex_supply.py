@@ -470,10 +470,11 @@ def test_the_offer_by_expected_saving_pays_only_what_the_queue_has_asked_for() -
     for _ in range(40):
         book.record(0, True, spare=True, memory=agent.cfg.supply_memory)
     assert agent._supply_offer(obs, cheap, 5, {}, renewal=False, duration=8) == cheap.price
-    # Never at or above the list price of the next supplier with room.
-    for d in range(agent.cfg.supply_premium_max + 1):
-        offer = agent._supply_best_offer(obs, cheap, 5, 20, {}, renewal=False)
-        assert offer is None or offer <= max(cheap.price, dearer - agent.cfg.supply_value_margin)
+    # Never at or above the list price of the next supplier with room, however much list price misses.
+    for _ in range(40):
+        book.record(agent.cfg.supply_premium_max, False, spare=False, memory=1.0)
+    offer = agent._supply_best_offer(obs, cheap, 5, 20, {}, renewal=False)
+    assert offer is None or offer <= max(cheap.price, dearer - agent.cfg.supply_value_margin)
 
 
 def test_no_order_where_no_offer_is_expected_to_save_anything() -> None:

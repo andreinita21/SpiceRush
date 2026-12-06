@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import os
 import statistics
@@ -30,11 +31,11 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path.cwd()))
-from arena.apex_bench import FIELDS, SCENARIOS  # noqa: E402
-from arena.core import merged_params  # noqa: E402
-from arena.duel import FOCUS  # noqa: E402
-from arena.fastsim import expand_roster  # noqa: E402
-from arena.supply_probe import play  # noqa: E402
+from arena.apex_bench import FIELDS, SCENARIOS
+from arena.core import merged_params
+from arena.duel import FOCUS
+from arena.fastsim import expand_roster
+from arena.supply_probe import play
 
 AUCTIONS = {"seq": "SEQUENTIAL", "par": "ZONE_PARALLEL"}
 KEEP = ("rank", "final_score", "customers", "stores", "net_per_unit", "cheap_share", "min_cash", "min_cash_tick",
@@ -59,7 +60,7 @@ def _run(job: dict[str, Any]) -> dict[str, Any]:
     out = {k: sheet[k] for k in KEEP if k in sheet}
     out["natural_cash"] = rec["natural_cash"]
     out["start_cash"] = rec["natural_cash"] if rec["cash_after"] is None else rec["cash_after"]
-    tmp = path.with_suffix(".tmp%d" % os.getpid())
+    tmp = path.with_suffix(f".tmp{os.getpid()}")
     tmp.write_text(json.dumps(out))
     tmp.rename(path)
     return out
@@ -111,7 +112,7 @@ def main() -> int:
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         results = list(pool.map(_run, jobs, chunksize=1))
     table: dict[tuple[str, str, int, Any], dict[str, Any]] = {}
-    for job, res in zip(jobs, results):
+    for job, res in zip(jobs, results, strict=True):
         table[(job["cell"], job["arm"], job["i"], job["level"])] = res
     games = range(args.first, args.first + args.games)
     for cell in cells:
@@ -146,12 +147,18 @@ def main() -> int:
                 print(f"  {label:>8s} {score:10,.0f} {vs:>15s} {p1:10,.0f} {p2:7,.0f} {p3:7,.0f} {low:8,.0f} "
                       f"{dry:9.1f} {dgames:4d}/{len(rows):<4d} {net:8.2f}")
             fixed = sorted(lv for lv in levels if lv is not None)
-            slopes = []
-            for lo, hi in zip(fixed, fixed[1:]):
-                s = _ci([(table[(cell, name, i, hi)]["final_score"] - table[(cell, name, i, lo)]["final_score"]) / (hi - lo)
-                         for i in ok])
-                slopes.append(f"{lo // 1000}k-{hi // 1000}k {s[0]:5.2f} ± {s[1]:4.2f}")
-            print("  worth of a credit (score per credit of starting cash): " + "; ".join(slopes))
+
+            def score_at(r: dict[str, Any], when: str) -> float:
+                return float(r["final_score"] if when == "end" else r["score"][when])
+
+            for when in ("end", "100", "200"):
+                slopes = []
+                for lo, hi in itertools.pairwise(fixed):
+                    s = _ci([(score_at(table[(cell, name, i, hi)], when) - score_at(table[(cell, name, i, lo)], when))
+                             / (hi - lo) for i in ok])
+                    slopes.append(f"{lo // 1000}k-{hi // 1000}k {s[0]:5.2f} ± {s[1]:4.2f}")
+                label = "final score" if when == "end" else f"score at tick {when}"
+                print(f"  worth of a credit ({label} per credit of starting cash): " + "; ".join(slopes))
         if len(arms) > 1:
             a0 = arms[0][0]
             for name, _ in arms[1:]:
@@ -163,7 +170,7 @@ def main() -> int:
                 print(f"  {name} against {a0}, same cash: " + "; ".join(parts))
     if args.out:
         Path(args.out).write_text(json.dumps([{**{k: v for k, v in j.items() if k != "probe"}, "result": r}
-                                              for j, r in zip(jobs, results)], default=str))
+                                              for j, r in zip(jobs, results, strict=True)], default=str))
     return 0
 
 
