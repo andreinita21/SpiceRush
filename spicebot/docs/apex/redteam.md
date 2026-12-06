@@ -189,6 +189,30 @@ enter several bots). Against one-credit snipes in mid-auction: a private random 
 
 Confirmation with 32 auctions per arm on `redteam-confirm3`: `experiments/redteam/resume5.sh` (queued).
 
+### A4. ZONE_PARALLEL: walls of bids (`hostile_flooder`) — weak on Sunday40
+
+`HostileFlooder`: when the target is about to bid in a batch (the shadow says so as the batch opens), it
+finds by bisection the lowest bid that, shown on every store of the batch, leaves the target nothing
+to bid (our bot never bids at or under a bid in view: `EnhancedV2Agent._choose_in_batch`,
+`ParallelMixin._choose_bid`), and places that wall early, one store per cooldown window; it pays for
+the top store (two if the wall is under half its cash). Members of a coalition take turns.
+
+Sunday40, ZONE_PARALLEL, auction only, 16 auctions per arm, `redteam-dev4`
+(`docs/apex/redteam_runs/dev4_sunday_par.txt`):
+
+| line-up | DNQ | one store | paired customers | fewer / more | attackers |
+|---|---|---|---|---|---|
+| arena20 | 0 | 0/16 | (414 ± 29) | | |
+| 1 flooder | 0 | 3/16 | -17 ± 84 | 3 / 0 | 1.8 walls a game over 5.6 stores; it pays 86,636 for 1.75 stores (210 customers) |
+| 4 flooders | 0 | 1/16 | +1 ± 42 | 1 / 0 | 1.0-2.1 walls each; 1.0-1.1 stores, 126-274 customers |
+| 2 closers | 0 | 2/16 | -41 ± 63 | 2 / 0 | |
+| 1 dumper | 0 | 0/16 | -18 ± 51 | 0 / 0 | |
+
+With 13 batches our bot loses one or two to walls and buys in the next; we did not pay more afterwards
+(85,657 base, 77,621 with a flooder), so the unpaid wall bids that the simulator publishes as closing bids
+did not push our later bids up measurably. The wall costs the flooder most of its budget for one store.
+Default map (8 batches, scarce): queued (`dev4b_default_par_v3`).
+
 ### Fixtures for the pricing module: the dumper and the predator (frozen)
 
 The pricing agent tests its defence against these two. Their code has not changed since f82e0d8

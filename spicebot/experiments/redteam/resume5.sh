@@ -18,4 +18,8 @@ run confirm3_default_seq_v3 --auction-only --focus "$V3" --base arena20 \
 # Does the sniper (an exploiter) finish above us where stores are scarce? Whole games.
 run dev10_default_seq_300_v3 --focus "$V3" --base arena20 --hostile hostile_auction19,hostile_coalition2_19 \
     --map default --auction seq --ticks 300 --games 8 --seed redteam-dev10
+# enhanced_v4's thin start-up (growth_start) against the supply trap: one and four blinkers.
+V4='{"kind": "spicebot", "strategy": "enhanced_v4"}'
+run dev11_v4_supply_sunday_seq_300 --focus "$V4" --base arena20 --hostile hostile_plain19,hostile_supply19,hostile_supply4_19 \
+    --map sunday40 --auction seq --ticks 300 --games 8 --seed redteam-dev11
 echo "== done $(date +%H:%M:%S)"
