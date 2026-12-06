@@ -334,6 +334,20 @@ supply_standing_piece = 0.08    # ... each one is at most this share of it (smal
 supply_standing_duration = 25   # ... and runs at most this long (it loses the penalty on its whole price if it never gets capacity)
 supply_standing_premium = 0     # ... it offers list price plus this, and never more than a renewal offers there: it takes what is let go, not the slot of a contract being renewed
 supply_standing_failures = 2    # ... a supplier where this many more requests were given up than served gets no more of them
+supply_saving_offer = true      # the offer at each supplier is the one of largest expected saving over the alternative (the cheapest dearer supplier with room), from learned queue odds; no order where no offer saves (off = the +1 / -1 rule of supply_premium_*; needs supply_learned_premium)
+supply_prior_miss = 0.5         # ... before evidence: chance that a list-price request misses its first queue step at a supplier of a contested tier (real matches: 24-77%) ...
+supply_prior_miss_decay = 0.4   # ... times this per credit of premium (real: +1 misses 2-24%, +2 3-10%)
+supply_prior_weight = 4.0       # ... the prior counts as this many requests
+supply_memory = 0.9             # ... every new record multiplies the old counts of that supplier by this (older evidence fades, a lower offer is tried again)
+supply_prior_hazard = 0.5       # ... chance per later queue step that a request which missed its first one is served (real: 25-60% at list, 61-84% at +1)
+supply_hazard_wait = true       # a request that missed its first queue step waits while h (L - 2) (penalty + (f - o) / o) > (1 - h) margin (off = supply_wait_ticks and supply_wait_min_left; needs supply_queue_wait)
+supply_tier_prior = true        # "a supplier the market cannot do without" is judged by price tier: all capacity at its price or less (off = supplier by supplier in id order, which flags the first 21 of Sunday40)
+supply_share_factor = 1.0       # our orders hold at most this multiple of our demand share of each supplier's capacity (the base's fair_share_factor, for the module's ladder)
+supply_split_orders = true      # at a supplier of a contested tier an order is split into pieces: the queue skips a request that does not fit, pieces take what does (off = one contract per supplier and store)
+supply_piece_units = 12         # ... pieces of about this many units per tick (an order under twice this stays whole)
+supply_max_pieces = 4           # ... at most this many pieces per order
+supply_split_live_limit = 120   # ... none once this many of our contracts are live (the server allows 256)
+supply_split_budget_share = 0.33 # ... nor once this share of contract_budget (5,000 a game) has been signed; the base stops rolling at 0.6
 supply_growth_duration = true   # short of capital: the contract length whose steady regime earns most per tick (off = enhanced_v3: the length that buys most units valued at the reservation price)
 
 # --- pricing (src/spicebot/strategy/apex/pricing.py; keys start with pricing_) ---
