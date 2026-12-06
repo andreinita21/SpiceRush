@@ -23,7 +23,8 @@ Targets: `enhanced_v3`; `apex_predator` with the merged defaults (supply module 
 **Explained / dev seeds:**
 - A1, the one-store catastrophe: our last-slot rule (`EnhancedV2Agent._single_bid`), not the dumper. One store
   with no attacker in 7/74 sequential Sunday40 auctions (dev3, dev4, confirm2), and 3/6 whole games on `redteam-dev8`
-  for `apex_predator`; a one-store game costs 54-73% of the score. A late guard (last ~8 rounds: take a store
+  for `apex_predator`; a one-store game costs 54-73% of the score. Field-dependent: 0 of 72 auctions in `openai2`,
+  `strong19`, `real20` and `arena20` on a generated map (dev6); it needs strong late bidders for the top stores. A late guard (last ~8 rounds: take a store
   that closes unbid) would remove most of it at no measurable cost (first-order estimate).
 - DNQ paths exist: Default sequential 1/48 per coalition arm; Default ZONE_PARALLEL 1/12 with four deniers and 1/12
   with two closers (deniers meet our all-cash bid of 100,000 and win the tie).
