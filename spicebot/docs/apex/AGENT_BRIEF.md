@@ -76,6 +76,24 @@ Treat the list above as measurements. Anything else you read in this brief or in
 sounds like a plan or an idea is a **hypothesis**: test it, try to break it, and report what the
 measurement says even when it disagrees with the hypothesis.
 
+## 2b. Since this brief was first written (6 December, 04:00)
+
+The work was paused once and is now resumed by new agents. What the first round of agents found,
+module by module, and what the four live practice matches with full exports say, is in
+`spicebot/docs/apex/STATE_AT_PAUSE.md` (sections 4 and 6): read it. The integration branch
+`apex-predator` now holds the paused work of all seven branches, merged (commit 8394d31 and later).
+
+- **`"modules"` in a spec:** `{"kind":"spicebot","strategy":"apex_predator","modules":["supply"]}`
+  keeps only the listed modules (every on/off switch of the others is off); `"modules": []` is
+  `enhanced_v3`. `"set"` is applied after it. Use it to measure one module alone (`"modules":[yours]`
+  against `enhanced_v3`) and its marginal worth inside the whole bot (the defaults against
+  `"modules"` = all but yours). Both numbers matter; the second decides the integration.
+- **Two arms to beat:** `enhanced_v3` (the base) and, from the first integration on, the
+  integrated `apex_predator` without your change.
+- **Tests on the integrated branch:** a test of yours that compares against `enhanced_v3` must
+  switch the other modules off (`"modules"`, or `switched_off()` in `tests/unit/test_apex_predator.py`),
+  because their defaults may be on.
+
 ## 3. The code
 
 Your worktree is a full checkout of the repo on its own branch. The Python project is `spicebot/`.
@@ -137,8 +155,10 @@ code is pure Python (analysis scripts of yours may use anything the standard lib
   something an improvement, and check short (150) and long (800+) games if your logic depends on
   the horizon. Hidden settings may differ from the defaults (`docs/ASSUMPTIONS.md`).
 - **Commit to your own branch** (it is checked out in your worktree) in small commits with clear
-  messages, ending the message with the line `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`.
-  Do not push, do not merge, do not switch branches, do not touch other worktrees.
+  messages, ending the message with the line `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+  Do not push, do not switch branches, do not touch other worktrees. The only merge you make is
+  `git merge apex-predator` into your own branch (at the start, and when the coordinator says the
+  integration branch has something new for you).
 
 ## 5. Measuring
 
@@ -150,8 +170,8 @@ code is pure Python (analysis scripts of yours may use anything the standard lib
   use seeds starting with `final`.
 - Report the losses too: every cell where your change makes things worse, and every idea you tried
   that did not work, with its numbers. A negative result that is well measured is a deliverable.
-- **CPU budget: at most 4 worker processes at a time for you** (`--workers 4`), in one run at a
-  time. The machine has 16 cores and several agents share it. Do not use the Mac mini
+- **CPU budget: at most the number of worker processes your task gives you** (`--workers N`), in one
+  run at a time. The machine has 16 cores and several agents share it. Do not use the Mac mini
   (`ssh macmini`): the team is running its own experiments there. Long runs: start them in the
   background with their output in a file and wait for the completion notice; do not poll in a loop.
 - Do not kill processes you did not start. Never use `pkill -f` with a pattern that could match
