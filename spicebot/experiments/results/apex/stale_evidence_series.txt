@@ -1,0 +1,30 @@
+A = {"kind": "spicebot", "strategy": "enhanced_v3"}
+B = {"kind": "spicebot", "strategy": "enhanced_v3"}
+păstrează agentul: b
+
+arena20:sunday40:seq: 9 serii de 3 runde
+  runda 1: loc A  4.11  B  4.11   scor B/A-1 +0.000 ± 0.000   identice 9/9
+  runda 2: loc A  3.89  B  4.33   scor B/A-1 -0.036 ± 0.009   identice 0/9
+  runda 3: loc A  3.44  B  3.56   scor B/A-1 -0.034 ± 0.015   identice 0/9
+  serie:   loc A  2.44  B  2.67   scor B/A-1 -0.024 ± 0.006   loc 1: A 1/9  B 1/9
+
+openai2:sunday40:seq: 9 serii de 3 runde
+  runda 1: loc A  1.00  B  1.00   scor B/A-1 +0.000 ± 0.000   identice 9/9
+  runda 2: loc A  1.78  B  1.89   scor B/A-1 -0.029 ± 0.030   identice 0/9
+  runda 3: loc A  1.33  B  1.44   scor B/A-1 -0.025 ± 0.018   identice 0/9
+  serie:   loc A  1.00  B  1.11   scor B/A-1 -0.019 ± 0.010   loc 1: A 9/9  B 8/9
+
+pricewar19:sunday40:seq: 9 serii de 3 runde
+  runda 1: loc A  2.44  B  2.44   scor B/A-1 +0.000 ± 0.000   identice 9/9
+  runda 2: loc A  1.44  B  1.67   scor B/A-1 -0.012 ± 0.017   identice 0/9
+  runda 3: loc A  1.56  B  1.44   scor B/A-1 -0.002 ± 0.019   identice 0/9
+  serie:   loc A  1.22  B  1.22   scor B/A-1 -0.005 ± 0.006   loc 1: A 7/9  B 7/9
+
+arena20:generated:seq: 9 serii de 3 runde
+  runda 1: loc A  5.56  B  5.56   scor B/A-1 +0.000 ± 0.000   identice 9/9
+  runda 2: loc A  4.00  B  4.11   scor B/A-1 -0.003 ± 0.015   identice 4/9
+  runda 3: loc A  3.44  B  3.22   scor B/A-1 +0.013 ± 0.029   identice 4/9
+  serie:   loc A  3.22  B  3.11   scor B/A-1 +0.003 ± 0.010   loc 1: A 2/9  B 2/9
+
+(2563 s)
+detalii: var/apex/stale-v3.json

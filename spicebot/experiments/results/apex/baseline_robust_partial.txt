@@ -1,0 +1,11 @@
+A = {"kind": "spicebot", "strategy": "enhanced_v2"}
+B = {"kind": "spicebot", "strategy": "enhanced_v3"}
+celulă (teren:hartă:licitație@scenariu)   n   locA  locB       loc B-A         scor B/A  B/A mai bun loc 1 A/B   top3 A/B    clienți     plătit
+arena20:sunday40:seq@short           6   5.50  3.83  -1.67 ± 1.09   +10.6% ±  5.5%    6/0     0%/ 17%   33%/ 83%   379/ 379   75%/ 75%
+arena20:sunday40:seq@mid             6   6.83  5.17  -1.67 ± 1.57    +6.5% ±  6.5%    5/1    17%/ 17%   33%/ 33%   353/ 353   77%/ 77%
+arena20:sunday40:seq@long            6   8.83  8.00  -0.83 ± 1.18    +8.7% ±  2.8%    6/0    17%/ 17%   17%/ 33%   347/ 347   76%/ 76%
+arena20:sunday40:seq@announced       6   4.67  4.00  -0.67 ± 0.97    +7.7% ±  4.4%    5/1    17%/ 17%   33%/ 50%   385/ 385   76%/ 76%
+arena20:sunday40:seq@dpc1            6   3.17  3.33  +0.17 ± 0.60    -2.3% ±  2.3%    1/5    17%/ 17%   67%/ 67%   385/ 385   79%/ 79%
+arena20:sunday40:seq@dpc25           6   2.67  2.83  +0.17 ± 0.33    -3.1% ±  2.9%    2/4     0%/  0%   83%/ 83%   357/ 357   71%/ 71%
+arena20:sunday40:seq@k2              6   5.33  5.33  +0.00 ± 0.00    -0.4% ±  0.7%    0/1     0%/  0%   17%/ 17%   152/ 152   26%/ 26%
+arena20:sunday40:seq@k45             6   2.00  1.83  -0.17 ± 0.60    +2.0% ±  3.0%    4/2    17%/ 50%  100%/100%   401/ 401   83%/ 83%
