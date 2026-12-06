@@ -91,10 +91,15 @@ their first values (priors from the real matches: `supply_prior_miss` 0.5, `supp
   dry ticks per team; `experiments/apex_supply/cashcurve.py` (the curve, cached per game),
   `cashpool.py` (pooled), `trace.py` (tick-by-tick start of one game).
 * Redesign from the real queues (part E of the record below), each behind its own switch, in
-  `supply.py` with unit tests (32 in `tests/unit/test_apex_supply.py`): `supply_saving_offer`
+  `supply.py` with unit tests (29 in `tests/unit/test_apex_supply.py`): `supply_saving_offer`
   (offer of largest expected saving from learned queue odds, a `QueueBook` per supplier; no order
-  where no offer saves), `supply_hazard_wait` (wait by the learned hazard), `supply_tier_prior`,
-  `supply_split_orders` (pieces), `supply_share_factor`.
+  where no offer saves), `supply_hazard_wait` (wait by the learned hazard per supplier and offer),
+  `supply_tier_prior`, `supply_split_orders` (pieces), `supply_fair_split` (cash shared between
+  stores), `supply_share_factor`, and the option `supply_growth_irr` (`enhanced_v4`'s length rule).
+* `enhanced_v4` read and compared: the cash curve arm, the one-store model
+  (`experiments/apex_supply/v4rule.py`). Game 20 added to the real-match scripts (`real/load.py`).
+* Validation on confirm seeds: the module alone on 12 cells and on the 5 real-field cells, inside the
+  whole bot on 6 cells, 8 scenarios, series, timing (below).
 
 ### The redesign from the real queues (priority 2), exploration seed `supply-dev10`
 
