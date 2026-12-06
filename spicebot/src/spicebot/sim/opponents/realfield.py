@@ -1118,9 +1118,8 @@ class Bot4(_Ladder200):
 
 class Bot6(_Ladder200):
     name = "real_bot6"
-    description = "Real field, Bot 6: ladder from 200 to 55,000, all the rest for a second store; sells at its cost (25) all game, 8-tick contracts"
-    first_cap = 55_000
-    second_share = 1.0
+    description = "Real field, Bot 6: ladder from 200 to 55,000, half of the rest for a second store; sells at its cost (25) all game, 8-tick contracts"
+    first_cap = 55_000           # (second store: 22,500 = half of the 45,000 left, as Bot 4's 17,500 of 35,000)
     max_duration = 8
     flat = 25.0
     final = 25.0

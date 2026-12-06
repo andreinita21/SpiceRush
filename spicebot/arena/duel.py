@@ -38,13 +38,6 @@ HOLDOUT = ["kelly_bidder", "minimax_regret", "pid_controller", "bandit_pricer", 
 CHALLENGERS = ["claude_plan", "gemini_plan", "shark", "monopolist", "price_warrior", "supply_baron"]
 DEV = ["lookahead_optimizer", "zone_average_follower", "market_controller", "leader_hunter", "rating_builder"]
 
-#: The practice game of 6 December on the teams' unofficial server (game 12, E43), cloned from its bid
-#: log and tables (sim/opponents/realfield.py), in the order of its final ranking.
-REAL12 = ["real_diana2", "real_andrei70", "real_ioan1", "real_andrei30", "real_andrei5", "real_stefan1",
-          "real_andrei20", "real_octabot4", "real_octabot3", "real_stefan2", "real_diana3", "real_diana1",
-          "real_ioan2", "real_q_jumper", "real_echipa13", "real_rival_leader", "real_sniper", "real_echipa14"]
-
-
 
 def _real(match: str, ours: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """A practice match as it was: every real team by its clone (labelled with the real team's name,
@@ -104,7 +97,7 @@ FIELDS: dict[str, list[dict[str, Any]]] = {
                  + [_o(n) for n in HOLDOUT[:6] + CHALLENGERS + DEV[:2]],
     # Game 12 as it was: the 18 real teams as clones and our adaptive bot (Byte M3 Pro 2); the focus seat
     # is where enhanced_v2 sat (Byte M3 Pro, 7th). Validation against the match: docs/apex/realfield.md.
-    "real20": [_o(n) for n in REAL12] + [{"kind": "spicebot", "strategy": "adaptive", "label": "SpiceBot adaptive"}],
+    "real20": _real("game12", [{"kind": "spicebot", "strategy": "adaptive", "label": "Byte M3 Pro 2", "count": 1}]),
     # Game 13 on its own map (practice13): 18 clones and gpt62_blackout_v2, which played Byte M3 Pro 2 there;
     # the focus seat is Byte M3 Pro (gpt62_apex_v2, 11th).
     "real13": _real("game13", [{"kind": "opponent", "name": "gpt62_blackout_v2", "label": "Byte M3 Pro 2", "count": 1}]),

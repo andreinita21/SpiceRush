@@ -5,7 +5,7 @@ the real teams met on the teams' practice server, built from the full server exp
 matches (`battles/exports/<match>/`). Branch `apex-realfield`, worktree
 `/home/razvan/SpiceRush-wt/apex-realfield`.
 
-## STATUS (2026-12-06 05:15, resumed session; checkpoint 07:00)
+## STATUS (2026-12-06 05:15, resumed session; checkpoint 07:00; last update below)
 
 ### Cells that exist and play (all SEQUENTIAL, 10 s rounds, 500 ticks; set `real` of `arena/apex_bench.py`)
 
@@ -86,8 +86,13 @@ three games (`ladder_caps.py`: 0.851 x q^2.45 x left^-0.40, sd 0.26 in logs; gam
   Stefan 2 of game 7 (signed nothing for 280 ticks, 2.7x), Sniper / Echipa 14 of game 12 (stopped at tick 235;
   their score is near zero, so the ratio is unstable), Erikobot-1 and Echipa 14 of game 13 (stock-outs in the
   real game, 1.44-1.45x).
-- Usability: `apex_bench --cells real` (500 ticks, both arms) ran on all five cells with no error: see
-  "Validation" for the numbers of that run.
+- Usability: `apex_bench --a enhanced_v3 --b apex_predator --cells real --games 4 --workers 2 --seed
+  realfield-confirm-bench` (500 ticks) ran all 40 games of the five cells with no error, no rejected action
+  and no DNQ (`experiments/realfield/results/bench_real_confirm.txt`). For information only (4 games a cell,
+  not an evaluation of `apex_predator`): place A / B 3.25 / 1.25 (real20), 6.75 / 5.00 (real13), 4.50 / 3.25
+  (real17), 3.75 / 2.50 (real20b), 13.25 / 12.00 (realg20); score B / A +10.4% +/- 1.3% over the 20 pairs,
+  the same customers in both arms (the gain is in the shop). `enhanced_v3` places 13th of 20 in realg20, where
+  no bot of ours played.
 - Unit suite after the merge of `apex-predator` (e5d892e): my file passes; four failures elsewhere, none in
   code I touched: `test_apex_parallel.py` (2) and `test_apex_pricing.py` (1) (they came with the merge),
   `test_opponents_opus.py::test_a_complete_game_is_reproducible_and_decisions_are_quick` (a timing bound,

@@ -118,7 +118,7 @@ def test_the_real_cells_build_from_their_names() -> None:
     # had no bot of ours, the focus seat is a 20th team there.
     seats = {f: sum(int(e.get("count", 1)) for e in FIELDS[f]) for f in LINE_UPS}
     assert seats == {"real20": 19, "real13": 19, "real17": 18, "real20b": 19, "realg20": 19}
-    labels = [e.get("label") for f in ("real13", "real17", "real20b", "realg20") for e in FIELDS[f]]
+    labels = [e.get("label") for f in LINE_UPS for e in FIELDS[f]]
     assert all(labels), "every seat of a real line-up carries its team's name"
 
 
