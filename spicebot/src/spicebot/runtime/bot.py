@@ -843,6 +843,9 @@ class LiveBot:
         if st.tick == 0 and self._saw_pre_playing:
             # Tick 0: sign the first contracts before the first tick fires. Only if this process saw
             # the game before PLAYING; otherwise an earlier run of ours may already have ordered.
+            # The cash first: PLAYING can be found before the CLOSED frame of a last round we won
+            # (V4D: 55,155 paid, the three first orders sized with the cash from before, all refused).
+            await self._refresh_identity()
             await self._act(deadline=None)
 
     async def _probe_duration_limit(self) -> None:

@@ -449,3 +449,24 @@ def test_the_end_of_an_auction_is_recognised_after_rounds_were_missed() -> None:
     st.apply_auction(round_frame(st, first + n - 1, 2, ends_ms=last_ends, status="CLOSED"))
     assert st.rounds_closed() == n
     assert st.auction_complete, "before: only 2 of the stores were known to be auctioned"
+
+
+def test_the_first_contracts_are_sized_with_the_cash_left_after_the_last_round() -> None:
+    """V4D: the bot won the auction's last round, found PLAYING by its state poll before that round's
+    CLOSED frame, and sized its tick-0 orders with the cash from before paying for the store: the
+    server refused all three."""
+    from test_bot_lifecycle import make_bot
+
+    server, clock = FakeServer("AUCTION"), FakeClock()
+    order = SubmitContract(supplier_id=1, store_id=OWN_STORE, qty=100, price=20, duration=50)  # 100,000
+    bot = make_bot(server, Scripted([order]), clock)
+
+    async def scenario() -> None:
+        await bot._discover(full=True)
+        bot.state.balance = 150_000  # what we held before paying for the last store
+        server.phase = "PLAYING"  # the server says 90,000 now
+        await bot._poll_state(in_order=True)
+
+    run(scenario())
+    assert not [b for b in server.sent("POST", "/contracts") if b["quantityPerTick"] == order.qty]
+    assert bot.state.balance == 90_000 and bot.counters.actions_skipped >= 1
