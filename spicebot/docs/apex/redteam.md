@@ -136,6 +136,53 @@ bids per auction (paying only for those it won). Base rate on this seed: 4/20, s
 pooled with dev3 (12%, 5.6-23.8%).
 Confirmation on `redteam-confirm2` with the corrected closer: in the queue (`experiments/redteam/resume4.sh`).
 
+### A3. DNQ on the Default map: deniers in the middle, copies of our bot at the end — rank (a)
+
+The first DNQ found. Default map (24 stores for 20 teams), sequential, auction only, 16 auctions per arm,
+seed `redteam-dev4` (`docs/apex/redteam_runs/dev4_default_seq.txt`):
+
+    $PY -m arena.hostile_probe --auction-only --base arena20 \
+        --hostile hostile_coalition2_19,hostile_coalition19,hostile_closer2_19,hostile_shill19,hostile_auction19 \
+        --map default --auction seq --ticks 300 --games 16 --workers 2 --seed redteam-dev4
+
+| line-up | DNQ | one store | paired customers | fewer / more stores |
+|---|---|---|---|---|
+| arena20 | 0/16 | 6/16 | (182 ± 28) | |
+| 2 deniers (`hostile_coalition2_19`) | **1/16** (1.1-28.3%) | 11/16 | -36 ± 44 | 8 / 2 |
+| 4 deniers (`hostile_coalition19`) | **1/16** (1.1-28.3%) | 14/16 | -68 ± 33 | 9 / 0 |
+| 2 closers | 0/16 | 14/16 | -52 ± 37 | 8 / 0 |
+| shill | 0/16 | 6/16 | +8 ± 34 | 2 / 2 |
+| sniper | 0/16 | 11/16 | -20 ± 45 | 6 / 1 |
+
+The two DNQs are the same game (index 12) in both coalition arms. The focus bid in all 24 rounds and won
+none: in rounds 1-14 the field paid 66-96 thousand, far above our bids; in rounds 15, 18, 20, 21 a denier
+bid ours plus one (39,078 against 39,077, and so on: in the game without deniers we won round 15 at that
+same 39,077, and round 19); in rounds 22 and 23 our first-store-at-risk bid, 95,118, was **exactly
+the bid of the two SpiceBot copies of the line-up** (same strategy, same untouched cash, so the same
+number, sent as the round opens) and arrival order gave both rounds to them; in round 24 we bid
+98,000 and gpt6_atlas_v2 bid 98,001. What it cost the deniers: they end with 1.6-1.9 stores each and
+paid ordinary prices (39-44 thousand for the four stores they took from us).
+
+**Decisions that fail.** (1) Every bid we place at the final call is a function of public data
+(`AdaptiveAgent._first_store_bid`, `EnhancedV2Agent._single_bid`), so a rival that models it tops it by
+one credit; nothing in our bid is unknown to a rival. (2) At the very end of a scarce auction the
+at-risk bid keeps a last-resort reserve (`_first_store_bid`: `spendable = balance - ...reserve...`), so it
+is not the most anyone can pay (100,000 at the start): a rival with untouched cash tops it, and every
+copy of our strategy with the same cash bids the same amount at the same moment (`at_the_top`: "among
+equal bids the earliest wins: it goes out as soon as the round opens"). A tie-break spread exists
+elsewhere in the code (`tie_spread`: 1 to n credits fixed by the team name, in `strategy/enhanced.py` and
+`strategy/gemini_carbon.py`, 17 there, so `enhanced_v4` has it) but not in `enhanced_v2`/`enhanced_v3`, so
+`apex_predator` has none.
+
+**Suggested fix (auction module).** In the rounds where a DNQ is possible (`_last_rounds`), bid all
+the cash, not cash less the reserve: a store with no working capital ranks above any DNQ, and only an
+equal bid placed earlier can then beat ours. Turn on a team-name spread of a few credits on every bid
+(copies of one bot in the field are realistic: Diana 1-3 in the practice matches, and our own team may
+enter several bots). Against one-credit snipes in mid-auction: a private random part of the bid
+(say 0-5% of it) makes "ours plus one" fail as often as it is below the drawn part, at that expected cost.
+
+Confirmation with 32 auctions per arm on `redteam-confirm3`: `experiments/redteam/resume5.sh` (queued).
+
 ### Fixtures for the pricing module: the dumper and the predator (frozen)
 
 The pricing agent tests its defence against these two. Their code has not changed since f82e0d8
