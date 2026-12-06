@@ -203,6 +203,30 @@ cells 6/0; Sunday40, generated, Default, practice13 and practice17 maps, both au
 the clones of the real field (`real20`: +9.4% ± 2.8, rank -1.33). No rejected action, no agent
 error (the bench flags them; none).
 
+**What supply adds inside the whole bot** (same seed, A = `{"kind":"spicebot","strategy":"apex_predator","modules":["pricing","auction","parallel"]}`,
+B = `{"kind":"spicebot","strategy":"apex_predator"}` with the defaults of this branch at `532526b`):
+
+```
+A = {"kind": "spicebot", "strategy": "apex_predator", "modules": ["pricing", "auction", "parallel"]}
+B = {"kind": "spicebot", "strategy": "apex_predator"}
+seed supply-confirm2 ticks 500 
+cell                           n    rkA   rkB      rank B-A        score B/A  B/A better   win A/B   top3 A/B   cust A/B   paid A/B  stores
+arena20:sunday40:seq           6   3.17  2.50  -0.67 ± 0.41    +9.5% ±  5.2%    6/0     0%/  0%   67%/100%   390/ 390   78%/ 78%  2.00/2.00
+pricewar19:sunday40:seq        6   2.00  1.17  -0.83 ± 0.60   +10.1% ±  4.0%    6/0    33%/ 83%   83%/100%   483/ 483   71%/ 71%  2.00/2.00
+strong19:generated:seq         6   1.83  1.33  -0.50 ± 0.67    +9.0% ±  4.0%    6/0    50%/ 83%  100%/100%   514/ 514   76%/ 76%  2.00/2.00
+real20:sunday40:seq            6   3.50  2.17  -1.33 ± 1.20    +9.4% ±  2.8%    6/0    17%/ 33%   33%/ 83%   433/ 433   73%/ 73%  2.00/2.00
+arena20:practice13:seq         6   7.33  5.17  -2.17 ± 1.99   +15.6% ±  8.4%    6/0    17%/ 50%   17%/ 50%   408/ 408   85%/ 85%  2.00/2.00
+arena20:generated:par          6   6.17  3.83  -2.33 ± 1.20   +12.3% ±  3.7%    6/0     0%/  0%   17%/ 50%   397/ 397   90%/ 90%  2.00/2.00
+all cells, 36 paired games: rank B-A -1.306 ± 0.493; score B/A-1 +10.98% ± 2.05%  (669 s)
+```
+
+**+11.0% ± 2.1, rank -1.31 ± 0.49, 36 of 36 games better.** On SEQUENTIAL cells the numbers are
+identical to the module alone: with this branch's defaults the other modules do nothing there
+(pricing all off, `auction_lookahead` off, `auction_playing_teams` changed no bid in these games,
+the parallel planner acts only in ZONE_PARALLEL), so A plays exactly like `enhanced_v3`. The
+informative cell is `arena20:generated:par`, where the parallel planner spends 90% of the budget
+for 397 customers: supply adds +12.3% ± 3.7 there (6/0), the case priority 1 is about.
+
 ### What failed or is unsure, risks, when to switch off
 
 * Failed: the first cut of `supply_saving_offer` with the queue hazard pooled over offers lost
