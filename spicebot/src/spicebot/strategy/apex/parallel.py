@@ -54,6 +54,10 @@ _CURVE_SPAN = 2.0
 _STANDING_DIGITS = 2
 #: Largest value of a CRC-32, which spreads team names evenly over 0..1.
 _CRC_SPAN = 0xFFFFFFFF
+#: The premium of a credit of working capital falls with the square of the share of the need still
+#: missing (gone once the need is covered); its integral has this power. Same shape as the module
+#: ``auction`` uses, so that both auctions value cash alike.
+_CAPITAL_POWER = 3
 
 
 @dataclass(slots=True)
@@ -315,6 +319,30 @@ class ParallelMixin:
         cost = obs.wholesale_mean * BaselineAgent._overhead(self, obs, longest)  # type: ignore[arg-type]
         return peak_profit_per_customer(obs.params, obs.wholesale_mean, cost) * ticks
 
+    def _par_capital_need(self, obs: Observation) -> float:
+        """Working capital one store needs after the auction: ``parallel_capital_ticks`` ticks of
+        full stock for a fair share of the customers (everybody, over the stores that will be
+        sold: every store of the map or every slot of every team, whichever is fewer)."""
+        rules = obs.auction
+        assert rules is not None
+        people = sum(z.population for z in obs.zones.values())
+        sold = max(1, min(len(obs.stores), obs.team_count * rules.max_stores_per_team))
+        units = self.cfg.parallel_capital_ticks * people / sold * obs.params.demand_per_customer
+        return max(0.0, units * obs.wholesale_mean)
+
+    def _par_cash_worth(self, cash: float, need: float) -> float:
+        """What ``cash`` left after the auction is worth: ``parallel_cash_value`` per credit, plus,
+        while it does not cover the working capital ``need``, up to ``parallel_capital_worth``
+        more per credit (the premium falls with the square of the share still missing). Our shop
+        grows slowly from little cash and a game dies when it runs out (docs/apex/parallel.md);
+        with ``parallel_capital_worth`` = 0 a credit is worth the same at any balance."""
+        cfg = self.cfg
+        worth = cfg.parallel_cash_value * cash
+        if need <= 0 or cfg.parallel_capital_worth <= 0:
+            return worth
+        missing = max(0.0, 1.0 - cash / need)
+        return worth + cfg.parallel_capital_worth * need / _CAPITAL_POWER * (1.0 - missing**_CAPITAL_POWER)
+
     # ------------------------------------------------------------------ the outlook of a lot
 
     def _par_build(self, obs: Observation, key: tuple[Any, ...], lot: int, free: int) -> _Outlook | None:
@@ -436,10 +464,12 @@ class ParallelMixin:
         seed = cfg.seed_share * rules.starting_balance
         people = sum(z.population for z in obs.zones.values())
         storeless = cfg.parallel_storeless_cost * outlook.value * people / max(1, obs.team_count)
+        need = self._par_capital_need(obs)
 
         def end(f: int) -> list[float]:
-            lost = storeless if owned + outlook.free - f == 0 else 0.0
-            return [cfg.parallel_cash_value * i * step - lost for i in range(grid + 1)]
+            stores = owned + outlook.free - f
+            lost = storeless if stores == 0 else 0.0
+            return [self._par_cash_worth(i * step, need * stores) - lost for i in range(grid + 1)]
 
         worth = [end(f) for f in range(outlook.free + 1)]
         for lot in range(len(self._par_lots) - 1, outlook.lot, -1):

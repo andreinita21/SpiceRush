@@ -309,32 +309,58 @@ def test_it_bids_once_per_lot_at_the_final_call_and_within_its_means() -> None:
         assert world.balance["Me"] >= 0
 
 
+def one_lot_open(members: dict[int, tuple[int, ...]], populations: dict[int, int], *, balance: int = 100_000,
+                 **settings: Any) -> tuple[ApexPredatorAgent, list[int | None]]:
+    """The final call of the first of ``members``' lots for a team that already owns one store
+    (bought in an earlier, closed lot): the module decides, no first store is at risk."""
+    world = city({0: (91, 92), **members}, {0: 300, **populations}, owners={91: "Me", 92: "B"},
+                 balances={**dict.fromkeys(TEAMS, 100_000), "Me": balance})
+    agent = apex(**settings)
+    rounds = tuple(round_for(world, sid, round_id=i) for i, sid in enumerate(members[min(members)], 1))
+    obs = auction_observation(world, "Me", rules=RULES, open_rounds=rounds, rounds_closed=2, auctioned=(91, 92),
+                              closing_bids=(20_000, 20_000))
+    answers = [agent.auction_bid(obs, r, final=True) for r in rounds]
+    assert agent._par_outlook is not None, "the module took the decision"
+    return agent, answers
+
+
+EARLY = ({1: (1, 2, 3), 2: tuple(range(11, 17)), 3: tuple(range(21, 27))}, {1: 200, 2: 2000, 3: 2000})
+
+
 def test_a_store_is_weighed_against_the_lots_still_to_come() -> None:
     # The same lot of three plain stores, once before two lots of far better ones and once as the last lot.
-    members = {1: (1, 2, 3), 2: (4, 5, 6), 3: (7, 8, 9)}
-    early = city(members, {1: 200, 2: 2000, 3: 2000})
-    last = city({1: (1, 2, 3)}, {1: 200})
-    answers = []
-    for world in (early, last):
-        agent = apex()
-        rounds = tuple(round_for(world, sid, round_id=sid) for sid in (1, 2, 3))
-        obs = auction_observation(world, "Me", rules=RULES, open_rounds=rounds)
-        answers.append([agent.auction_bid(obs, r, final=True) for r in rounds])
+    answers = [one_lot_open(*EARLY)[1], one_lot_open({1: (1, 2, 3)}, {1: 200})[1]]
     waiting, closing = (max((a for a in row if a is not None), default=0) for row in answers)
     assert closing > 0, "the last lot is bid on: nothing better is coming"
     assert waiting < closing, "with better lots ahead the plain store is worth less of the cash"
     assert all(sum(a is not None for a in row) <= 1 for row in answers)
 
 
-def test_the_plan_never_ends_a_game_without_a_store_by_choice() -> None:
-    # The last lot, no store yet, rivals hold most of the map: it bids rather than keep its cash.
+def test_without_a_store_on_the_last_lot_the_protections_bid_not_the_plan() -> None:
+    # The last lot, no store yet, rivals hold most of the map: a first store is at risk, so the
+    # adaptive protections decide (this module stands aside), and they bid rather than keep the cash.
     world = city({1: (1, 2), 2: (3, 4, 5)}, owners={1: "B", 2: "C"})
     agent = apex()
     rounds = tuple(round_for(world, sid, round_id=sid) for sid in (3, 4, 5))
     obs = auction_observation(world, "Me", rules=RULES, open_rounds=rounds, rounds_closed=2, auctioned=(1, 2),
                               closing_bids=(30_000, 30_000))
     answers = [agent.auction_bid(obs, r, final=True) for r in rounds]
+    assert agent._par_outlook is None
     assert sum(a is not None for a in answers) == 1
+
+
+def test_cash_short_of_working_capital_is_worth_more_only_when_asked() -> None:
+    plain, short = apex(), apex(parallel_capital_worth=4.0)
+    need = 30_000.0
+    assert plain._par_cash_worth(12_345.0, need) == 12_345.0 * plain.cfg.parallel_cash_value
+    assert short._par_cash_worth(0.0, need) == 0.0
+    slope = short._par_cash_worth(1.0, need) - short._par_cash_worth(0.0, need)
+    assert abs(slope - (short.cfg.parallel_cash_value + 4.0)) < 1e-3, "the first credits are worth the most"
+    assert short._par_cash_worth(2 * need, need) - short._par_cash_worth(need, need) == need, "face value once covered"
+    # The bid of a team with little cash is lower when cash short of working capital counts more.
+    _, usual = one_lot_open(*EARLY, balance=40_000)
+    _, careful = one_lot_open(*EARLY, balance=40_000, parallel_capital_worth=10.0)
+    assert max(a or 0 for a in careful) < max(a or 0 for a in usual)
 
 
 # ---------------------------------------------------------------------------- what rivals have shown

@@ -408,6 +408,8 @@ parallel_floor = 0.02          # no bid below this share of the starting budget:
 parallel_grid = 20             # cash steps of the plan across lots
 parallel_foresight = 1.0       # share of a later bid's estimated chance to win that the plan believes (0 = every lot judged as if it were the last)
 parallel_cash_value = 1.0      # worth of one credit kept, in credits of profit
+parallel_capital_ticks = 2.0   # working capital a store needs after the auction, in ticks of full stock for a fair share of the customers
+parallel_capital_worth = 0.0   # ... a credit short of it is worth up to this much more (falls with the square of the share missing; 0 = every credit is worth parallel_cash_value)
 parallel_storeless_cost = 3.0  # ending without a store costs this many times what an average team's customers earn
 parallel_jitter = 0.0          # share of a store's worth that depends on our team name (keeps like-minded teams apart; 0 = off)
 
