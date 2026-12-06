@@ -1057,7 +1057,32 @@ the defence is positive in every attacked field (+2.5% +/- 1.9% over the 18 atta
 measured cost without an attacker. It recovers a small part of what the attack takes (15 to 31%):
 the rest is the zone's lower price level, which no price of ours can undo. Confirm seed below.
 
-DEFENCE_CONFIRM
+**Confirm seed** (`--a enhanced_v3 --b '{"kind":"spicebot","strategy":"apex_predator","modules":["pricing"],
+"set":{"pricing_defend":true}}' --cells hostile_zone2_real20,hostile_zone2_19,hostile_zone2_investors,
+hostile_predator_real20,real20,arena20,investors19,pricewar19 (all :sunday40:seq) --ticks 500 --games 6
+--seed pricing-confirm3`):
+
+| cell (500 ticks) | score B/A - 1 | B better / A better | per game |
+|---|---|---|---|
+| real20 + 2 dumpers | **+3.7% +/- 1.5%** | 6/0 | +2.0, +4.7, +1.1, +4.1, +4.2, +6.2 |
+| arena20 + 2 dumpers | -3.7% +/- 8.4% | 2/4 | +0.5, -10.8, -1.8, +14.5, -13.0, -11.4 |
+| investors19 + 2 dumpers | +5.0% +/- 5.3% | 5/1 | +4.4, +3.4, +6.2, +16.1, -4.2, +3.7 |
+| real20 + predator | +0.3% +/- 1.8% | 4/2 | |
+| real20, no attacker | +1.3% +/- 2.3% | 5/1 | |
+| arena20, no attacker | +0.7% +/- 2.6% | 3/3 | |
+| investors19, no attacker | +0.3% +/- 2.3% | 4/2 | |
+| pricewar19, no attacker | -1.0% +/- 1.8% | 2/4 | |
+| two dumpers, 18 games | +1.7% +/- 3.6% | 13/5 | |
+| no attacker, 24 games | +0.3% +/- 1.1% | 14/10 | |
+
+Dev and confirm together: next to two dumpers in `real20` +1.9% and +3.7% (10/2 games), in
+`investors19` +4.2% and +5.0% (11/1), in `arena20` +1.3% and -3.7% (6/6; that cell swings by +/-14%
+a game on both seeds: no effect measured there); without an attacker -0.65% +/- 0.9% (dev, 12 games)
+and +0.3% +/- 1.1% (confirm, 24 games). Hidden settings (`--games 4 --seed pricing-confirm3`):
+`@ratefast` +1.0% +/- 1.3% (2/1), `@dpc1` -2.2% +/- 3.5% (1/2) (the PXT7 arm had -4.6% and -8.6% there).
+
+DEFENCE_INTEG
+
 
 
 ### 4.9 Where `enhanced_v4`'s +13% in `investors19` comes from (coordinator, 06:50)
