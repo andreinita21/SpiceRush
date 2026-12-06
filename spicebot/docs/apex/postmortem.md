@@ -506,9 +506,10 @@ V3A and V4A: no counter higher in games 2-3 than in game 1. The `enhanced_v4` ru
 
 ### 4.3 Reading
 
-* Runtime: across 15 live games this session, every rejected action and every unknown write traces to a
-  runtime defect now fixed (3.3 in R1, 3.3b in V4D) or to the first lot of a cold local server (V3C2); no
-  exception, no fallback, no missed deadline, no HTTP 429, no tick unseen, in any bot. Both
+* Runtime: across the 16 live games played so far this session (R1, R2, V3A/B/C2/D, V4A/C/D, O1, O2),
+  every rejected action and every write of unknown outcome traces to a runtime defect now fixed (3.3 in
+  R1, 3.3b in V4D), to the first lot of a cold local server (V3C2), or to the outage injected on purpose
+  (O2); no exception, no fallback, no missed deadline, no HTTP 429, no tick unseen, in any bot. Both
   `enhanced_v3` and `enhanced_v4` are clean on the counters; so was the integrated `apex_predator` in R1
   game 2, R2, O1.
 * Strength: these are one to three games per cell, unpaired, against one field: ranks say nothing
