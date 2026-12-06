@@ -321,6 +321,7 @@ fixtures below are frozen for that work.
 | walls in ZONE_PARALLEL (`hostile_flooder`) | Sunday40 -17 ± 84 customers, Default +2 ± 39 / -24 ± 37 | dev4 |
 | supply trap (`hostile_blinker`) | helps us: +9.5% ± 5.3% at 400 ticks (it pays 40.8 a unit and ruins itself) | dev0 |
 | one raider in `arena20` | the same games as the plain copy (its raids never had to go above SpiceBot's own bid) | dev2 |
+| three raiders (`raid3`, dev2a: -20.9% ± 20.5%) against its control `copy3` (three plain copies of SpiceBot in the same seats) | **identical games**: both -5.3% ± 12.3% against `arena20`; 29 raids in 8 games, each equal to the copy's own bid. The dev2a number was the copies, and on this seed the copies do nothing measurable | dev5, `dev5_mirror_raid3_sunday_seq_300_v3.txt` |
 
 ### Fixtures for the pricing module: the dumper and the predator (frozen)
 
