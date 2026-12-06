@@ -362,6 +362,11 @@ pricing_response_doubt = 20.0  # evidence the prior counts for, in credits squar
 pricing_follow_limit = 0.8     # a measured slope from here up = the field follows us: enhanced_v3 decides for that store
 pricing_max_discount = 0.2     # never price further below what the rivals seem to charge than this share (1 = no limit)
 pricing_drift_memory = 0.8     # weight of the past in each store's rating change per tick
+# Defence of a store whose rating is bleeding (a zone-mate at cost, docs/apex/redteam.md C1): enhanced_v3 values a point
+# at rating_weight (0.5) x today's profit per customer x the customers it brings x the ticks left; a point lost now is
+# lost for every tick left, so a store that loses rating to its price values the point at up to the full product.
+pricing_defend = false        # off = the valuation of enhanced_v3 (applies when the plan is off or cannot decide)
+pricing_defend_weight = 1.0   # ... the weight once the store loses the whole fulfilment reward a tick (0.004), in proportion below that (under rating_weight: let it go)
 pricing_trace = false          # keep what the plan held every tick (arena probes only)
 
 # --- auction, one round at a time (src/spicebot/strategy/apex/auction.py; keys start with auction_) ---

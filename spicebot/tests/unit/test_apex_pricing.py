@@ -377,3 +377,40 @@ def test_at_the_top_the_belief_follows_a_zone_that_moves_up_and_never_far_above_
         finals[top] = (agent._rival_price[1], w.stores[1].price)
     (off, price_off), (on, price_on) = finals[False], finals[True]
     assert off < 31 and on > 33 and price_on > price_off, finals
+
+
+# ---------------------------------------------------------------------- the defence of a bleeding rating
+
+
+def test_the_defence_raises_the_value_of_a_point_only_while_the_rating_bleeds() -> None:
+    agent = apex(pricing_defend=True, pricing_defend_weight=1.0)
+    obs = observe(world(), "A", auction=RULES)
+    reward = (1.0 - P.fulfillment_target) * P.fulfillment_reward_scale  # 0.004 a tick
+    full = 1.0 / agent.cfg.rating_weight
+    for drift, factor in ((None, 1.0), (0.003, 1.0), (0.0, 1.0), (-reward / 2, (1.0 + full) / 2),
+                          (-reward, full), (-0.04, full)):
+        agent.pricing_knowledge.drift.clear()
+        if drift is not None:
+            agent.pricing_knowledge.drift[1] = drift
+        assert agent._pricing_defence(obs, 1) == pytest.approx(factor), drift
+
+
+def test_the_defence_switched_on_plays_whole_games_without_error_and_changes_a_bleeding_store() -> None:
+    """Store 1 starts at the top against a rival at 30 that always has goods: enhanced_v3 lets its
+    rating bleed (it prices near the profit price); the defence values the point more there."""
+    decided = {}
+    for on in (False, True):
+        agent = apex(pricing_defend=on)
+        w = world(ticks=300, ratings=(4.5, 3.0, 3.0, 4.5))
+        agents = {"A": agent, "B": _Scripted({1: 30}), "C": v3()}
+        prices = []
+        for _ in range(150):
+            for team, bot in agents.items():
+                assert not apply(w, team, list(bot.actions(observe(w, team, auction=RULES))))
+            prices.append(w.stores[1].price)
+            w.stores[2].stock = w.stores[2].capacity
+            w.step()
+        assert agent.pricing_errors == 0
+        decided[on] = (prices, w.stores[1].rating)
+    assert decided[True][0] != decided[False][0]
+    assert decided[True][1] >= decided[False][1], "valuing the point more never loses more rating"

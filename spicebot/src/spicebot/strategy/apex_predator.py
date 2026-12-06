@@ -67,6 +67,8 @@ class ApexPredatorConfig(EnhancedV3Config):
     pricing_follow_limit: float = setting(gt=0)
     pricing_max_discount: float = setting(ge=0, le=1)
     pricing_drift_memory: float = setting(ge=0, le=1)
+    pricing_defend: bool = setting()
+    pricing_defend_weight: float = setting(ge=0)
     pricing_trace: bool = setting()
 
     # --- auction, one round at a time (keys start with ``auction_``) ---

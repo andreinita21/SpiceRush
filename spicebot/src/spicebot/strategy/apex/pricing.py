@@ -150,7 +150,8 @@ class PricingMixin:
     # ------------------------------------------------------------------ every tick
 
     def actions(self, obs: Observation) -> Sequence[Any]:
-        if obs.phase == PHASE_PLAYING and self.cfg.pricing_plan:  # type: ignore[attr-defined]
+        cfg = self.cfg  # type: ignore[attr-defined]
+        if obs.phase == PHASE_PLAYING and (cfg.pricing_plan or cfg.pricing_defend):
             if obs.tick < self._last_tick:  # type: ignore[attr-defined]
                 self._pricing_reset()  # a new game with the same agent object
             self._pricing_watch(obs)
@@ -632,7 +633,33 @@ class PricingMixin:
                 planned = None
             if planned is not None:
                 return planned
+        if cfg.pricing_defend:
+            value *= self._pricing_defence(obs, store_id)
         return super()._best_for_rating(obs, store_id, pools, stock, unit_cost, plan, rivals, value)  # type: ignore[misc]
+
+    def _pricing_defence(self, obs: Observation, store_id: int) -> float:
+        """How much more than ``enhanced_v3`` a rating point is worth to a store that is losing rating.
+
+        ``enhanced_v3`` values a point at ``rating_weight`` x profit per customer x customers per point
+        x ticks left. A point lost on this tick is missing on every tick left, so with rivals that keep
+        their prices the whole product is the value (section 1.3); the weight 0.5 was measured where
+        ratings rise anyway (E43: 1.0 loses there). Next to a seller at cost the zone's average falls
+        under our price, the price term is negative every tick and the store's rating bleeds (the red
+        team's C1: 4.4 to 2.9 over 500 ticks). So the weight moves from ``rating_weight`` to
+        ``pricing_defend_weight`` in proportion to the rating the store shows it is losing a tick, the
+        whole of it once the loss equals the fulfilment reward of a served store; a store whose rating
+        holds or rises keeps ``enhanced_v3``'s value exactly (factor 1). A weight under
+        ``rating_weight`` does the opposite (lets a bleeding rating go and keeps the margin); both
+        directions were measured (docs/apex/pricing.md, section 4.8)."""
+        cfg = self.cfg  # type: ignore[attr-defined]
+        p = obs.params
+        drift = self.pricing_knowledge.drift.get(store_id)
+        reward = max(0.0, 1.0 - p.fulfillment_target) * p.fulfillment_reward_scale
+        if drift is None or drift >= 0 or reward <= 0 or cfg.rating_weight <= 0:
+            return 1.0
+        share = min(1.0, -drift / reward)
+        weight = cfg.rating_weight + share * (cfg.pricing_defend_weight - cfg.rating_weight)
+        return weight / cfg.rating_weight
 
     def _pricing_decide(
         self,
