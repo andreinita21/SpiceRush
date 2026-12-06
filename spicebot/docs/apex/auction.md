@@ -270,9 +270,102 @@ worst decision 10.2 ms. Full plan and leaders' rule on this cell, and `strong19:
 
 ### Sub-task results at pause
 
-Received after the pause commit 16c33ee: the sub-task on rival bidding (b). The sub-task on the
-worth of cash (a) had NOT reported when this was written: run it again
-(`experiments/apex_auction/real_cash/` holds its unfinished scripts).
+Both sub-tasks reported after the pause commit 16c33ee, each stopped early by the pause; their
+reports follow. Neither is reviewed beyond the spot checks named.
+
+#### (a) What a customer and a credit of cash at tick 0 are worth in the four real matches (sub-task report, NOT reviewed by me)
+
+Scripts: `experiments/apex_auction/real_cash/` (`base.py` loader, `reg.py` and `ols.py`
+regressions, `curves.py`, `loss.py`, `fam.py`, `early_reg.py`, `rich.py`, `recon.py`; `t*.py` are
+scratch checks). Figures marked [hand] were worked by hand from script output and not re-run.
+My spot check: its cash at tick 0, customers and scores of game 13 (Diana 1 8,209 / 520.2 /
+2,532,588; Andrei 11,479 / 443.8; Byte M3 Pro 78,864 / 254.0) agree with the team's own table.
+
+Definitions: cash0 = 100,000 minus the auction spend (equal to the first row of
+`teams_by_tick.csv`, except two teams that won the last round and game 17, whose tick-0 row is
+before the auction: there tick 1 confirms it); cl0 = customers at equal ratings when the auction
+ends. 71 team results are kept; 8 are dropped (score under 300,000 or no store: g12 Rival Leader,
+Sniper, Echipa 14; g13 Bot 6, Bot 7; g17 Stefan 1/2/3).
+
+Regression `score ~ a + pi cl0 + omega cash0` (standard errors in brackets; all are optimistic,
+the same owners recur):
+
+| sample | n | pi per customer | omega per credit of cash0 | R2 |
+|---|---|---|---|---|
+| game 7 | 20 | 5,127 (1,470) | 0.21 (3.58) | 0.53 |
+| game 12 | 17 | 5,362 (724) | -6.98 (2.16) | 0.87 |
+| game 13 | 18 | 4,418 (977) | -0.33 (3.31) | 0.73 |
+| game 17 | 16 | 4,594 (389) | -0.31 (1.38) | 0.94 |
+| pooled, match intercepts | 71 | 4,669 (437) | -1.74 (1.36) | 0.77 |
+| plus 11 team-family intercepts | 71 | 4,641 (476) | +1.14 (1.62) | 0.83 |
+| families with 2+ teams in a match | 41 | 4,571 (670) | +3.60 (3.07) | |
+
+So a customer is worth about 4,400 to 5,000 credits of score over 500 ticks (top-four teams:
+median 4,883, range 4,311 to 6,388 [hand]; median team about 4,420 [hand]; our bot 4,436 in game
+7, 4,845 in game 12, 3,721 in game 13, 3,633 in game 17). The final-score regressions cannot pin
+down cash: omega runs from -1.74 to +3.60 with standard errors of 1.4 to 3.1, because skill is
+tangled with spending (the poor starters are mostly the strongest teams, the rich are weak bots).
+
+The start of the game, medians by cash0 group (poor = under 12,000, 16 teams, final ranks 1-20;
+rich = 60,000 to 95,000, 10 teams, ranks 7-19):
+
+```
+tick          0      1      2      5     10      20      30      40      60     100     150     200     300       500
+poor cash   8,122    868  2,938  6,232  6,488   9,322  11,262  15,376  18,189 124,868 236,054 395,395 848,932 1,946,407
+poor score  8,122  6,668  8,497 14,329 21,756  35,466  56,970  86,544 139,219 262,553 408,698 591,168 993,048 1,959,407
+rich cash  82,710 82,172  2,622 13,641 22,258  41,326  57,264  75,250 110,336 202,377 297,356 415,142 563,372   866,072
+rich score 82,710 82,172 70,663 74,649 81,412 105,110 118,530 152,110 184,027 271,812 364,739 455,768 589,786   871,444
+```
+
+Profit per customer per tick in the windows t1-10 | 11-30 | 31-60 | 61-150 | 151-300 | 301-500,
+with prepaid contracts at full value: poor 3.88 | 5.80 | 6.91 | 7.37 | 8.92 | 11.81; rich
+5.39 | 8.69 | 7.94 | 7.62 | 5.94 | 5.20; the 39 teams in between 5.94 | 7.23 | 8.10 | 8.28 | 8.65 |
+10.01. Units sold per customer per tick: poor 0.21 | 0.51 | 0.68 | 0.77 | 0.76 | 0.72; in between
+0.48 | 0.66 | 0.76 | 0.79 | 0.77 | 0.66. Poor starters sell about half the others' volume for ten
+ticks (at a price about 14 higher), a quarter less to tick 30, a tenth less to tick 60, the same
+from tick 61.
+
+What the slow start costs: against its own later rate a poor starter loses a median 21,814 by
+tick 60 and 79,117 by tick 100; teams in between lose 16,704 and 37,280 on the same yardstick, so
+the part due to cash is about 5,000 by tick 60 and 40,000 by tick 100. Direct regression (n=70)
+of profit per customer by tick T on cash0 per customer, with match intercepts and the team's own
+later rate: +0.04 (0.02) by tick 10, +0.13 (0.05) by tick 30, +0.19 (0.09) by tick 60, +0.36
+(0.16) by tick 100, in credits of score per credit of cash. Split at 45 credits of cash per
+customer (about 18,000 for 400 customers), with family intercepts: below it +2.45 (1.40) by tick
+60 and +6.20 (2.26) by tick 100; above it +0.16 (0.12) and +0.25 (0.20). Poor starters hold 13 to
+26 credits per customer.
+
+Its answer: a credit of cash at tick 0 keeps its face value and adds 0.19 to 0.36, so about 1.2
+to 1.4 overall, clearly more for the first credits above a start under about 18,000 and close to
+1 beyond. Smallest cash0 that still finished in the top four: 5,116 (g7), 9,839 (g12), 8,108
+(g13), 15,695 (g17).
+
+What rich starters did with their cash: 97 % of it went into contracts at ticks 0-1, but long
+ones (32.5 ticks against 5.7 for poor starters); cash then piled up (mean cash over ticks 0-30:
+30,512 against 2,790). It bought fewer cancellation penalties (3,410 against 20,309 in ticks
+0-60) and no better start than the teams in between.
+
+Stalls among the 16 poor starters: 13 served all demand in ticks 2-30. g7 Octabot (7,000) was
+cash-starved: 34 % of demand served in ticks 2-30 and 1.0 to 1.8 per customer per tick up to tick
+150 against 7.7 after (Octabot 3 and 4, with 51-53 thousand, earned 6.2 to 9.6 in those windows).
+g17 "pi" (9,000) served 71 %. g7 Stefan 2 (533) placed no order until tick 222. Our own bot had
+its slowest starts in its low-cash games (profit per customer by tick 60: 184 at 12,741 and 143
+at 15,829, against 387 to 627 at 43 to 79 thousand), but the bot differed between matches.
+
+What this says about the module's valuation (my reading, not yet tried): the 4,304 credits per
+customer in use (`auction_customer_worth` 0.9) match our own bot (3,633 to 4,845) and sit under
+the leaders (4,900). The working-capital premium is real but its zone is narrower in the real
+matches than the one I measured for `enhanced_v3` in the simulator: it ends near 18,000 (about
+45 credits per customer), not 35,000, with a marginal worth of roughly 3 to 7 inside it and about
+1.2 beyond. Values to try: `auction_capital_ticks` about 1.3 instead of 2.5,
+`auction_capital_worth` about 6 instead of 10. A start under about 7,000 is dangerous whoever
+plays it (Octabot, Stefan 2).
+
+Caveats it gives: 4 matches, 3 maps, 71 results, owners recurring, so observations are not
+independent; a family is an owner name, not the same code; games 7, 12 and 13 lack every fifth
+tick and their snapshots fall inside a tick; most teams price to clear their stock, so "share of
+demand served" rarely shows a shortage. Not done: the curves of the individual top-four teams, a
+script check of the [hand] figures, standard errors clustered by family.
 
 #### (b) Rival bidding in the four real auctions (sub-task report, NOT reviewed by me)
 
