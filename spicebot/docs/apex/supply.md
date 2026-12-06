@@ -119,6 +119,23 @@ premium (V1 of the record: no premium -13.2% on pricewar19, the premium -3.4% on
 on these seeds: the defaults gain on both. Each switch alone is inside its interval; together
 they are 12 of 12 games better. Confirm-seed numbers: below, when the validation run ends.
 
+### `enhanced_v4`'s `growth_start` against this module's start-up
+
+Two parts. (1) Cash shared between the stores in proportion to what each lacks: the same rule as
+`supply_fair_split` above, now in the module. (2) The length: the one with the highest internal
+rate of return of a single contract, each unit earning the marginal revenue on a demand line from
+the reservation price (no units) to the free-supply price (all wanted units), given what is already
+coming; then at least the longest length the cash pays for whole. This module picks the length
+whose steady regime earns most per tick with the capital (cash plus prepaid value) it has
+(section 1.4). In the one-store model (`python experiments/apex_supply/v4rule.py`, ideal supply,
+wealth at ticks 10 / 30 / 60 / 100; 300 and 420 customers; 5,000 to 25,000 start) the two rules are
+close: v4's rule is ahead at tick 30 in all 8 cases (by 0-6%, mean about 4%), at tick 100 in 5 of 8
+(the two within -1.3% to +3.3%); both beat `enhanced_v3`'s rule below 15,000. Not ported in this
+round: at tick 100 the difference is about 1% of wealth, under 0.5% of a final score, and the
+simulator comparison of the two whole start-ups is the cash curve (`enhanced_v4` arm, below; its
+auction differs, so its stores differ from ours). Worth trying next as a switch: its tick-30 lead
+is consistent.
+
 ### Game 20, the fifth real match (`battles/exports/20261206-030035-game20-practice-base/`)
 
 `python3 -I experiments/apex_supply/real/{ladders,premium,teams}.py g20`. A fourth ladder: one
@@ -134,9 +151,118 @@ gamble early in the game. Leaders' net cost per delivered unit 19.0-19.3 (premiu
 Stefan 1 always +1 at 19.93, 4th); Diana 3 won while losing 62,925 on 139 requests that never got
 capacity.
 
-### In progress / next
+### In progress / next (05:00)
 
-(see the end of this section, updated at each commit)
+Running, one after the other, 3 workers, from a snapshot of commit `532526b`:
+1. cash curve of `enhanced_v4` (same seed, games and levels as the table above);
+2. cash curve of the module with the new defaults (`CASH_TAG=n2`);
+3. validation on confirm seeds: the module alone against `enhanced_v3` on 12 cells (Sunday40,
+   generated, Default, practice13, practice17, real20; SEQUENTIAL and ZONE_PARALLEL; 6 games,
+   `supply-confirm2`); the whole bot against `"modules":["pricing","auction","parallel"]` on 6
+   cells; the scenarios `@pen50 @pen0 @dur05 @dur25 @short @long @cash50 @suppliers4` (3 games,
+   `supply-confirm3`); `apex_series` kept against fresh; `apex_timing`.
+
+Not done: `supply_share_factor` not varied; copies (`apexcopies5`) not run; `enhanced_v4`'s length
+rule not ported (see above); levels under 5,000 not measured; the curve has 4 games a cell.
+
+### P. Cash curve per cell, and the trace behind `supply_fair_split`
+
+Per-cell output of `cashcurve.py` (module as at the pause, `enhanced_v3`; seed
+`supply-confirm-cash1`, games 0-3; columns: score, paired ratio to the natural cash, score gained
+per tick in ticks 1-30 / 31-60 / 61-100, lowest cash, ticks ending under 500, net cost per
+delivered unit):
+
+```
+
+arena20:sunday40:seq  v3  games 4  natural cash after the auction 27,082 (min 13,316, max 40,190)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  1,724,589                      1,744   2,335   2,930    7,016       0.0    0/4       21.42
+     5,000  1,603,749    -7.2% ±  6.3        938   1,978   2,315    1,523       0.0    0/4       21.61
+     8,000  1,608,474    -7.2% ±  3.1      1,118   2,053   2,410    2,418       0.0    0/4       21.69
+    15,000  1,683,796    -2.5% ±  0.9      1,563   2,501   2,671    4,844       0.0    0/4       21.55
+    25,000  1,746,795    +1.0% ±  6.9      1,698   2,460   2,913    7,404       0.0    0/4       21.34
+    40,000  1,769,709    +2.3% ±  2.6      1,968   2,547   2,971    9,450       0.0    0/4       21.15
+    60,000  1,783,446    +3.2% ±  2.1      1,831   2,680   3,034   12,534       0.0    0/4       21.21
+  worth of a credit (final score per credit of starting cash): 5k-8k  1.57 ± 30.42; 8k-15k 10.76 ± 4.90; 15k-25k  6.30 ± 12.96; 25k-40k  1.53 ± 8.93; 40k-60k  0.69 ± 2.04
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  4.81 ± 6.93; 8k-15k  6.32 ± 2.05; 15k-25k  2.25 ± 1.46; 25k-40k  1.87 ± 1.12; 40k-60k  1.12 ± 0.36
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k  7.36 ± 11.99; 8k-15k  9.52 ± 4.29; 15k-25k  2.17 ± 4.84; 25k-40k  2.36 ± 4.18; 40k-60k  0.88 ± 1.12
+
+arena20:sunday40:seq  supply  games 4  natural cash after the auction 27,082 (min 13,316, max 40,190)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  1,784,255                      2,102   2,805   3,049    4,152       0.0    0/4       20.12
+     5,000  1,741,553    -2.8% ±  2.7      1,693   2,548   3,139    1,580       0.0    0/4       20.11
+     8,000  1,803,790    +0.6% ±  3.9      2,062   2,705   3,116    2,471       0.0    0/4       20.18
+    15,000  1,808,434    +1.1% ±  3.3      2,323   2,749   3,217    4,190       0.0    0/4       20.30
+    25,000  1,908,149    +6.5% ±  7.0      2,213   2,902   3,278    4,503       0.0    0/4       20.08
+    40,000  1,795,768    +0.1% ±  5.3      1,905   2,704   3,165    4,152       0.0    0/4       20.13
+    60,000  1,831,708    +2.9% ±  4.1      1,742   2,721   3,172    4,900       0.0    0/4       20.01
+  worth of a credit (final score per credit of starting cash): 5k-8k 20.75 ± 18.42; 8k-15k  0.66 ± 3.70; 15k-25k  9.97 ± 7.69; 25k-40k -7.49 ± 7.14; 40k-60k  1.80 ± 3.05
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  5.95 ± 4.54; 8k-15k  2.89 ± 0.72; 15k-25k  1.37 ± 1.60; 25k-40k -0.31 ± 1.09; 40k-60k  0.80 ± 1.57
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k 12.53 ± 9.76; 8k-15k  2.58 ± 1.35; 15k-25k  2.72 ± 2.92; 25k-40k -2.23 ± 3.74; 40k-60k  0.99 ± 2.11
+  supply against v3, same cash: natural +3.6% ± 1.9; 5k +8.9% ± 9.3; 8k +12.3% ± 1.6; 15k +7.4% ± 1.5; 25k +9.3% ± 6.7; 40k +1.4% ± 4.3; 60k +3.4% ± 4.1
+
+strong19:generated:seq  v3  games 4  natural cash after the auction 24,064 (min 15,000, max 33,001)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  2,513,888                      3,016   4,066   4,844    8,019       0.0    0/4       21.28
+     5,000  2,332,497    -7.3% ±  0.8      1,935   3,791   4,017    1,526       0.0    0/4       21.76
+     8,000  2,377,483    -5.5% ±  2.4      2,157   3,570   4,194    2,431       0.0    0/4       21.69
+    15,000  2,446,531    -2.7% ±  2.7      2,588   3,951   4,479    5,148       0.0    0/4       21.61
+    25,000  2,512,635    -0.1% ±  0.9      3,137   3,955   4,781    8,038       0.0    0/4       21.35
+    40,000  2,513,185    -0.1% ±  2.9      3,390   3,950   4,772   12,984       0.0    0/4       21.52
+    60,000  2,563,567    +2.0% ±  1.4      3,456   4,294   4,632   15,610       0.0    0/4       21.15
+  worth of a credit (final score per credit of starting cash): 5k-8k 15.00 ± 21.37; 8k-15k  9.86 ± 3.70; 15k-25k  6.61 ± 5.46; 25k-40k  0.04 ± 3.95; 40k-60k  2.52 ± 2.96
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  3.38 ± 8.23; 8k-15k  6.10 ± 2.01; 15k-25k  3.87 ± 1.88; 25k-40k  1.47 ± 1.23; 40k-60k  1.33 ± 0.63
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k  5.11 ± 4.32; 8k-15k  7.73 ± 1.55; 15k-25k  4.51 ± 1.14; 25k-40k  1.59 ± 0.97; 40k-60k  1.16 ± 1.28
+
+strong19:generated:seq  supply  games 4  natural cash after the auction 24,064 (min 15,000, max 33,001)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  2,691,299                      3,406   4,473   5,044    4,702       0.0    0/4       19.90
+     5,000  2,568,141    -4.6% ±  2.5      2,255   3,982   4,451    1,030       0.2    1/4       19.93
+     8,000  2,578,728    -4.3% ±  2.1      2,566   3,890   4,731    1,584       0.0    0/4       19.95
+    15,000  2,653,242    -1.5% ±  1.5      3,223   4,261   4,848    3,254       0.0    0/4       19.91
+    25,000  2,691,969    -0.0% ±  1.1      3,481   4,274   4,840    4,877       0.0    0/4       20.02
+    40,000  2,714,145    +0.7% ±  2.1      3,260   4,480   5,021    4,185       0.0    0/4       19.86
+    60,000  2,743,640    +1.9% ±  1.0      3,069   4,687   4,864    4,166       0.0    0/4       19.79
+  worth of a credit (final score per credit of starting cash): 5k-8k  3.53 ± 14.70; 8k-15k 10.64 ± 3.54; 15k-25k  3.87 ± 4.83; 25k-40k  1.48 ± 2.48; 40k-60k  1.47 ± 2.06
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  6.92 ± 7.69; 8k-15k  6.08 ± 4.19; 15k-25k  1.78 ± 2.71; 25k-40k  1.45 ± 0.70; 40k-60k  0.71 ± 0.56
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k  4.16 ± 7.09; 8k-15k  9.43 ± 2.40; 15k-25k  1.28 ± 4.11; 25k-40k  2.34 ± 1.25; 40k-60k  0.71 ± 0.84
+  supply against v3, same cash: natural +7.1% ± 1.8; 5k +10.2% ± 2.2; 8k +8.5% ± 2.8; 15k +8.5% ± 2.1; 25k +7.2% ± 0.9; 40k +8.0% ± 1.2; 60k +7.0% ± 0.6
+
+openai2:sunday40:seq  v3  games 4  natural cash after the auction 16,480 (min 6,000, max 27,248)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  2,197,970                      1,597   2,554   3,528    5,573       0.0    0/4       21.53
+     5,000  2,103,975    -4.4% ±  4.9      1,202   2,450   3,161    1,523       0.0    0/4       21.66
+     8,000  2,055,875    -6.6% ±  4.8      1,284   2,478   3,224    2,414       0.0    0/4       21.62
+    15,000  2,154,773    -2.0% ±  5.7      1,607   2,859   3,565    4,806       0.0    0/4       21.70
+    25,000  2,245,146    +2.0% ±  2.4      2,009   3,084   3,497    7,744       0.0    0/4       21.51
+    40,000  2,274,162    +3.3% ±  3.3      2,316   2,722   3,928   10,740       0.0    0/4       21.38
+    60,000  2,286,834    +4.2% ±  4.6      2,123   3,004   3,762   12,124       0.0    0/4       21.29
+  worth of a credit (final score per credit of starting cash): 5k-8k -16.03 ± 16.81; 8k-15k 14.13 ± 7.48; 15k-25k  9.04 ± 9.14; 25k-40k  1.93 ± 4.25; 40k-60k  0.63 ± 7.41
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  2.93 ± 5.04; 8k-15k  5.97 ± 2.38; 15k-25k  2.61 ± 1.68; 25k-40k  2.04 ± 0.66; 40k-60k  0.80 ± 0.34
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k  3.57 ± 15.11; 8k-15k  9.63 ± 3.47; 15k-25k  4.40 ± 1.90; 25k-40k  1.18 ± 0.84; 40k-60k  0.97 ± 1.86
+
+openai2:sunday40:seq  supply  games 4  natural cash after the auction 16,480 (min 6,000, max 27,248)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  2,282,522                      2,089   3,091   3,356    3,774       0.0    0/4       20.45
+     5,000  2,282,423    +0.1% ±  3.6      1,695   2,655   3,821    1,540       0.0    0/4       20.15
+     8,000  2,312,714    +1.5% ±  5.6      1,906   2,766   3,711    2,538       0.0    0/4       20.28
+    15,000  2,239,212    -1.8% ±  6.7      2,219   2,876   3,801    4,512       0.0    0/4       20.49
+    25,000  2,314,442    +1.5% ±  2.9      2,043   2,883   3,975    4,618       0.0    0/4       20.23
+    40,000  2,324,051    +1.8% ±  2.8      2,094   3,382   3,892    4,172       0.0    0/4       20.31
+    60,000  2,313,862    +1.6% ±  4.8      1,746   3,030   3,995    4,421       0.0    0/4       20.16
+  worth of a credit (final score per credit of starting cash): 5k-8k 10.10 ± 14.53; 8k-15k -10.50 ± 5.69; 15k-25k  7.52 ± 8.77; 25k-40k  0.64 ± 3.98; 40k-60k -0.51 ± 4.31
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  2.76 ± 8.38; 8k-15k  3.32 ± 3.50; 15k-25k  1.19 ± 0.61; 25k-40k  1.88 ± 0.89; 40k-60k  0.15 ± 0.69
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k  6.65 ± 10.92; 8k-15k  1.67 ± 2.34; 15k-25k  1.53 ± 1.69; 25k-40k  1.56 ± 1.77; 40k-60k  0.73 ± 0.99
+  supply against v3, same cash: natural +3.7% ± 4.6; 5k +8.6% ± 2.8; 8k +12.7% ± 3.1; 15k +3.9% ± 0.9; 25k +3.1% ± 1.7; 40k +2.1% ± 4.4; 60k +1.0% ± 3.0
+```
+
+Trace (`experiments/apex_supply/trace.py`, arena20:sunday40:seq, seed supply-dev9, game 0, two
+stores, 25 large and 37 small): with 5,000 the module signed 36 units x 19 x 5 at tick 0 for store
+25 and sold them at 56-60; store 37 got nothing until after tick 30 (closed price 124) while store
+25's price fell to 31 by tick 20. `enhanced_v3` at 5,000 did the same on 3-tick contracts and
+opened store 37 at tick 19. At the natural 20,176 the module supplied store 37 from tick 3 but with
+8-36 units, priced 47-60, while store 25 sold 200-236 at 30-34: the base hands the round's budget
+to the stores in turn. Hence `supply_fair_split`.
 
 ## Record at the pause of the first round (6 December 2026, 04:40)
 
