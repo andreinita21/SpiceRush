@@ -198,6 +198,32 @@ def test_the_shadow_names_every_bid_of_the_target(strategy: str, scarce: bool) -
     assert {k: spy.predicted[k] for k in common} == {k: target.heard[k] for k in common}
 
 
+@pytest.mark.parametrize("target_strategy", ("enhanced_v4", "apex_predator"))
+@pytest.mark.parametrize("strategy", (SEQUENTIAL, ZONE_PARALLEL))
+def test_the_shadow_names_the_bids_of_the_other_spicebot_strategies(
+        strategy: str, target_strategy: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The attackers can be pointed at another of our strategies (``REDTEAM_SHADOW``): their
+    model then reproduces that strategy's bids from public data, as it does `enhanced_v3`'s."""
+    monkeypatch.setenv(H.SHADOW_ENV, target_strategy)
+    agents = _others(5)
+    target = _Listening(H.spicebot_copy(target_strategy))
+    spy = _Spy(random.Random(0))
+    agents = {**agents, FOCUS: target, "hostile_spy": spy}
+    game_map = generate_map(MapSpec.from_organizers(len(agents)), random.Random("shadow/map"))
+    run_game(game_map, agents, _config(strategy, ticks=3), random.Random("shadow/game"))
+    common = set(target.heard) & set(spy.predicted)
+    assert len(common) >= 0.8 * len(target.heard)
+    if strategy == ZONE_PARALLEL and target_strategy == "enhanced_v4":
+        # Its early seed bid (gemini-carbon's parallel_seed) goes to the first acceptable round it is
+        # shown, and the simulator shows each bot the open rounds in its own random order: the amount
+        # is predicted, the store is not. The bids of the final call, which the attacks answer, are.
+        seeds = sorted(v for k, v in target.heard.items() if k in common and not k[1] and v is not None)
+        assert seeds == sorted(v for k, v in spy.predicted.items() if k in common and not k[1] and v is not None)
+        common = {k for k in common if k[1]}
+    assert sum(target.heard[k] is not None for k in common) >= 2
+    assert {k: spy.predicted[k] for k in common} == {k: target.heard[k] for k in common}
+
+
 def test_without_the_target_a_mirror_is_spicebot_itself() -> None:
     """The opponents built on SpiceBot differ from it by their move against the target and by nothing
     else: with no target in the game they play SpiceBot's game, decision for decision."""
@@ -335,6 +361,12 @@ def test_the_closer_leaves_the_target_its_first_store_and_tops_every_bid_for_the
     late = dataclasses.replace(obs, rounds_closed=len(world.stores) - 1)
     assert closer._last_resort(late, rnd, None, final=True) == rnd.high_bid + 1
     assert closer._last_resort(obs, rnd, None, final=True) is None
+    # ... and takes a store nobody has bid on by the final call, for a small sum, while it has none.
+    cheap = round(H.HostileCloser.free_store_share * FAST_RULES.starting_balance)
+    assert closer._free_store(obs, rnd, None, final=True) == cheap
+    assert closer._free_store(obs, rnd, None, final=False) is None
+    bid_on, rnd_bid_on = _obs(world, "hostile_closer #1", second, high_bid=500, leader="A")
+    assert closer._free_store(bid_on, rnd_bid_on, None, final=True) is None
 
 
 def test_the_flooder_walls_a_batch_the_target_is_about_to_bid_in() -> None:

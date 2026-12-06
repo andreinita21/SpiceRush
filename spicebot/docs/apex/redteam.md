@@ -312,8 +312,8 @@ stopped or not started, no output. I was about to write `hostile_flooder` and `h
    `test_opponents_opus.py::test_complete_games_without_a_rejected_action_or_an_exception[11-blind-parallel]`),
    `ruff check`, commit, final message.
 
-To turn the same attacks on the merged candidate: `SPICEBOT_HOSTILE_SHADOW=apex_predator
-SPICEBOT_HOSTILE_MIRROR=apex_predator` and `--focus '{"kind":"spicebot","strategy":"apex_predator"}'`.
+To turn the same attacks on the merged candidate: `REDTEAM_SHADOW=apex_predator
+REDTEAM_MIRROR=apex_predator` and `--focus '{"kind":"spicebot","strategy":"apex_predator"}'`.
 
 Open questions: the one-store games next to one dumper; whether the shill works at all (unmeasured);
 how much of the zone damage survives in a field that already prices at 28-30 as the real one does;
@@ -344,7 +344,7 @@ $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' \
     --cells hostile_mix19:sunday40:seq,hostile_zone19:sunday40:par,hostile_coalition19:default:seq
 
 # Shadow another strategy than enhanced_v3 (the attackers' model of the target), e.g. the merged candidate
-SPICEBOT_HOSTILE_SHADOW=apex_predator $PY -m arena.hostile_probe \
+REDTEAM_SHADOW=apex_predator $PY -m arena.hostile_probe \
     --focus '{"kind":"spicebot","strategy":"apex_predator"}' --base arena20 --hostile hostile_auction19 ...
 ```
 

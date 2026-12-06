@@ -52,11 +52,12 @@ from spicebot.strategy.registry import make_agent_from
 TARGET_NAMES = ("Focus",)
 #: Team-name prefix by which coalition members recognise each other.
 ALLY_PREFIX = "hostile"
-#: Environment variable naming the SpiceBot strategy the shadow model copies (default below).
-SHADOW_ENV = "SPICEBOT_HOSTILE_SHADOW"
+#: Environment variable naming the SpiceBot strategy the shadow model copies (default below). Not under
+#: the ``SPICEBOT_`` prefix: the settings loader rejects any unknown variable that has it.
+SHADOW_ENV = "REDTEAM_SHADOW"
 SHADOW_DEFAULT = "enhanced_v3"
 #: Environment variable naming the strategy the mirror opponents play themselves (same default).
-MIRROR_ENV = "SPICEBOT_HOSTILE_MIRROR"
+MIRROR_ENV = "REDTEAM_MIRROR"
 #: Cash a store needs for its first contracts, as a share of the starting budget (SpiceBot's own figure).
 SEED_SHARE = 0.03
 
@@ -576,17 +577,32 @@ class HostileCloser(HostileDenier):
     deny_from = 1
     #: A member without a store bids for one once this few rounds are left (the last-resort purchase).
     last_resort_rounds = 3
+    #: A member without a store takes a store that is about to close with no bid in view, and that
+    #: the target is not about to bid for, at this share of the starting budget (stores close unbid
+    #: in most sequential auctions on plentiful maps; one slot is all the denial needs).
+    free_store_share = 0.02
 
     def _move(self, obs: Observation, rnd: RoundInfo, own: int | None, *, final: bool) -> int | None:
         target = find_target(obs)
-        self._target_plan(obs, target, final=final)  # every call, so the shadow hears what the target hears
+        theirs = self._target_plan(obs, target, final=final).get(rnd.round_id)
         if target is None or self.slots_left(obs) <= 0:
             return own
         if len(stores_of(obs, target)) >= self.deny_from:
             bid = super()._move(obs, rnd, own, final=final)
+            if bid is None and theirs is None:
+                bid = self._free_store(obs, rnd, own, final=final)
         else:
             bid = None if self._holding(obs, target) else own
         return bid if bid is not None else self._last_resort(obs, rnd, own, final=final)
+
+    def _free_store(self, obs: Observation, rnd: RoundInfo, own: int | None, *, final: bool) -> int | None:
+        """With no store yet, a store nobody has bid on by the final call, for a small sum."""
+        if not final or self.owned(obs) > 0 or rnd.high_bid > 0 or obs.auction is None:
+            return None
+        bid = self.legal_bid(obs, rnd, max(own or 0, math.floor(self.free_store_share * obs.auction.starting_balance)))
+        if bid is not None:
+            self._count("free_store_bids")
+        return bid
 
     def _last_resort(self, obs: Observation, rnd: RoundInfo, own: int | None, *, final: bool) -> int | None:
         """A member must own a store: with none and few rounds left, it bids for what is in front of it."""
