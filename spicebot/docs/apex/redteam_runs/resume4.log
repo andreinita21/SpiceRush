@@ -1,0 +1,14 @@
+== confirm2_closer_sunday_seq_v3 05:01:46
+sunday40, seq, 300 tick-uri, sămânța redteam-confirm2, 24 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+arena20                  n= 24 DNQ   0 ( 0.0% [0.0, 13.8])  one store   1 ( 4.2% [0.7, 20.2])  customers   385 ±  32  paid  77107
+    one-store games: 5.0 stores closed unbid while the focus held one (potential 118 customers each); focus bids lost with one store 7.0
+    bids refused by the auction (same-slice races included): Focus 4.54/auction
+hostile_closer19         n= 24 DNQ   0 ( 0.0% [0.0, 13.8])  one store   5 (20.8% [9.2, 40.5])  customers   313 ±  42  paid  69313  paired customers -72 ± 55, stores fewer/more 5/1
+    one-store games: 5.6 stores closed unbid while the focus held one (potential 118 customers each); focus bids lost with one store 6.4
+    hostile_closer         stores 1.96 customers   367 paid  74415 cash  25585 free_store_bids 2.1 topped 3.9
+    bids refused by the auction (same-slice races included): Focus 5.88/auction, hostile_closer 2.71/auction
+hostile_closer3_19       n= 24 DNQ   0 ( 0.0% [0.0, 13.8])  one store   8 (33.3% [18.0, 53.3])  customers   255 ±  44  paid  60300  paired customers -130 ± 55, stores fewer/more 7/0
+    one-store games: 4.0 stores closed unbid while the focus held one (potential 118 customers each); focus bids lost with one store 6.6
+    hostile_closer #1      stores 2.00 customers   387 paid  81245 cash  18755 free_store_bids 3.2 topped 2.3
+== confirm1_zone_sunday_seq_300_v3 05:09:26

@@ -1,0 +1,8 @@
+sunday40, seq, 500 tick-uri, sămânța redteam-dev6, 20 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+openai2                  n= 20 DNQ   0 ( 0.0% [0.0, 16.1])  one store   0 ( 0.0% [0.0, 16.1])  customers   414 ±  23  paid  81675
+    bids refused by the auction (same-slice races included): Focus 2.35/auction
+strong19                 n= 20 DNQ   0 ( 0.0% [0.0, 16.1])  one store   0 ( 0.0% [0.0, 16.1])  customers   547 ±  16  paid  83085  paired customers +133 ± 30, stores fewer/more 0/0
+    bids refused by the auction (same-slice races included): Focus 1.35/auction
+(13 s)
+detalii: var/arena/redteam/dev6_base_fields_sunday_seq_v3.json

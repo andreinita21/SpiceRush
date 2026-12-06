@@ -1,0 +1,1524 @@
+default, par, 300 tick-uri, sămânța redteam-dev4, 16 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+FAILED arena20#12: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED arena20#13: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED arena20#14: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED arena20#15: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood19#0: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood19#1: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood19#2: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood19#3: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood19#4: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood19#5: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood19#6: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood19#7: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood19#8: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood19#9: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood19#10: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood19#11: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood19#12: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood19#13: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood19#14: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood19#15: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood2_19#0: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood2_19#1: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood2_19#2: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood2_19#3: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood2_19#4: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood2_19#5: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood2_19#6: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood2_19#7: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood2_19#8: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood2_19#9: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood2_19#10: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood2_19#11: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood2_19#12: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood2_19#13: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood2_19#14: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood2_19#15: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood4_19#0: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood4_19#1: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood4_19#2: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood4_19#3: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood4_19#4: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood4_19#5: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood4_19#6: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood4_19#7: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood4_19#8: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood4_19#9: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood4_19#10: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood4_19#11: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood4_19#12: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood4_19#13: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood4_19#14: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_flood4_19#15: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_coalition19#0: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_coalition19#1: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_coalition19#2: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_coalition19#3: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_coalition19#4: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_coalition19#5: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_coalition19#6: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_coalition19#7: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_coalition19#8: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_coalition19#9: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_coalition19#10: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_coalition19#11: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_coalition19#12: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_coalition19#13: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_coalition19#14: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_coalition19#15: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_closer2_19#0: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_closer2_19#1: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_closer2_19#2: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_closer2_19#3: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_closer2_19#4: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_closer2_19#5: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_closer2_19#6: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_closer2_19#7: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_closer2_19#8: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_closer2_19#9: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_closer2_19#10: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_closer2_19#11: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_closer2_19#12: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_closer2_19#13: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_closer2_19#14: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+FAILED hostile_closer2_19#15: ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+Traceback (most recent call last):
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 326, in play_probe
+    return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                                                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 345, in auction_probe
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+                                                  ^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/hostile_probe.py", line 315, in _setup
+    agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/arena/core.py", line 97, in build_agent
+    agent = make_agent_from(table)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-redteam/spicebot/src/spicebot/strategy/registry.py", line 31, in make_agent_from
+    # A misplaced or misspelt key must not be ignored: the operator believes it took effect.
+spicebot.config.ConfigError: [strategy] unknown key(s): enhanced_v4 (expected name or a table of baseline, adaptive, enhanced, enhanced_v2, enhanced_v3, apex_predator, gemini-carbon, gemini_carbon)
+
+arena20                  n= 12 DNQ   0 ( 0.0% [0.0, 24.3])  one store  12 (100.0% [75.7, 100.0])  customers   148 ±  27  paid  68058
+    one-store games: 0.0 stores closed unbid while the focus held one (potential 0 customers each); focus bids lost with one store 3.9
+    bids refused by the auction (same-slice races included): Focus 7.17/auction
+hostile_flood19: no game
+hostile_flood2_19: no game
+hostile_flood4_19: no game
+hostile_coalition19: no game
+hostile_closer2_19: no game
+(57 s)
+detalii: var/arena/redteam/dev4_default_par.json

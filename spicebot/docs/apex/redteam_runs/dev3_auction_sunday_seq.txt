@@ -1,0 +1,9 @@
+sunday40, seq, 300 tick-uri, sămânța redteam-dev3, 30 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+arena20                  n= 30 DNQ   0 ( 0.0% [0.0, 11.4])  one store   2 ( 6.7% [1.8, 21.3])  customers   354 ±  28  paid  75780
+hostile_plain19          n= 30 DNQ   0 ( 0.0% [0.0, 11.4])  one store   4 (13.3% [5.3, 29.7])  customers   340 ±  36  paid  73407  paired customers -14 ± 39, stores fewer/more 3/1
+    hostile_plain          stores 1.97 customers   344 paid  77874 cash  22126 
+hostile_zone19           n= 30 DNQ   0 ( 0.0% [0.0, 11.4])  one store   1 ( 3.3% [0.6, 16.7])  customers   348 ±  24  paid  76507  paired customers -6 ± 25, stores fewer/more 0/1
+    hostile_dumper         stores 1.97 customers   272 paid  66357 cash  33643 follow_bids 1.5
+(623 s)
+detalii: var/arena/redteam/dev3_auction_sunday_seq.json

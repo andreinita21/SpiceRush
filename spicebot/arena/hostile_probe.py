@@ -287,36 +287,45 @@ def run_probed(game_map: Any, agents: dict[str, Any], config: GameConfig, rng: r
     return {"rows": rows, "mech": mech, "stores_owned": sum(len(v) for v in owned.values())}
 
 
+def _setup(job: dict[str, Any]) -> tuple[Any, dict[str, Any], GameConfig, str, dict[str, str], dict[str, int]]:
+    """The game of a job, built as every arm builds it: map, agents in their seats, configuration."""
+    settings = base_settings()
+    p = merged_params(job["params"])
+    seats = job["seats"]
+    seed = job["seed"]
+    rng = random.Random(f"{seed}/seats")
+    order = list(range(len(seats)))
+    rng.shuffle(order)
+    game_map = make_map(p, len(seats), seed)
+    sim = settings.simulation
+    rules = AuctionRules(int(p["startingBalance"]), int(p["auctionRoundDurationSeconds"]),
+                         int(p["auctionPollIntervalMs"]), int(p["auctionBidCooldownMs"]),
+                         int(p["auctionMaxStoresPerTeam"]), sim.min_bid, sim.max_bid)
+    config = GameConfig(
+        params=game_params(p), playing_ticks=int(p["playingTicks"]), rules=rules,
+        auction_strategy=ZONE_PARALLEL if p["auctionStrategy"] == "ZONE_PARALLEL" else SEQUENTIAL,
+        reveal_game_length=bool(p["announceLength"]),
+        limits=Limits(sim.max_live_contracts, sim.max_total_contracts),
+        beliefs=beliefs_from(settings.overrides, settings.priors), membership_known=True,
+    )
+    strategy = dict(settings.strategy)
+    agents, entry_of, seat_of = {}, {}, {}
+    for idx in order:
+        seat = seats[idx]
+        agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
+        entry_of[seat["team"]] = seat["entry"]
+        seat_of[seat["team"]] = idx
+    return game_map, agents, config, seed, entry_of, seat_of
+
+
 def play_probe(job: dict[str, Any]) -> dict[str, Any]:
     """One game of one line-up, in a worker process. Never raises."""
     started = time.perf_counter()
     try:
-        settings = base_settings()
-        p = merged_params(job["params"])
-        seats = job["seats"]
-        seed = job["seed"]
-        rng = random.Random(f"{seed}/seats")
-        order = list(range(len(seats)))
-        rng.shuffle(order)
-        game_map = make_map(p, len(seats), seed)
-        sim = settings.simulation
-        rules = AuctionRules(int(p["startingBalance"]), int(p["auctionRoundDurationSeconds"]),
-                             int(p["auctionPollIntervalMs"]), int(p["auctionBidCooldownMs"]),
-                             int(p["auctionMaxStoresPerTeam"]), sim.min_bid, sim.max_bid)
-        config = GameConfig(
-            params=game_params(p), playing_ticks=int(p["playingTicks"]), rules=rules,
-            auction_strategy=ZONE_PARALLEL if p["auctionStrategy"] == "ZONE_PARALLEL" else SEQUENTIAL,
-            reveal_game_length=bool(p["announceLength"]),
-            limits=Limits(sim.max_live_contracts, sim.max_total_contracts),
-            beliefs=beliefs_from(settings.overrides, settings.priors), membership_known=True,
-        )
-        strategy = dict(settings.strategy)
-        agents, entry_of, seat_of = {}, {}, {}
-        for idx in order:
-            seat = seats[idx]
-            agents[seat["team"]] = build_agent(seat["spec"], strategy, random.Random(f"{seed}/agent/{idx}"))
-            entry_of[seat["team"]] = seat["entry"]
-            seat_of[seat["team"]] = idx
+        if job.get("auction_only"):
+            return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], **auction_probe(job),
+                    "wall_s": round(time.perf_counter() - started, 2), "error": None}
+        game_map, agents, config, seed, entry_of, seat_of = _setup(job)
         tracked = {t for t in agents if t == FOCUS or t.startswith(HOSTILE_PREFIX)} | set(job.get("track", ()))
         out = run_probed(game_map, agents, config, random.Random(f"{seed}/game"), tracked & set(agents))
         for row in out["rows"]:
@@ -328,6 +337,126 @@ def play_probe(job: dict[str, Any]) -> dict[str, Any]:
         return {"index": job["index"], "arm": job["arm"], "seed": job["seed"], "rows": [], "mech": {},
                 "error": f"{type(exc).__name__}: {exc}\n{traceback.format_exc(limit=8)}",
                 "wall_s": round(time.perf_counter() - started, 2)}
+
+
+def auction_probe(job: dict[str, Any]) -> dict[str, Any]:
+    """The auction of a job alone (the same auction the whole game would open with): what every
+    team bought, and the focus's bids round by round. Some hundred times faster than a game."""
+    game_map, agents, config, seed, entry_of, _ = _setup(job)
+    zones, stores, suppliers = game_map.fresh(config.params.initial_rating)
+    world = World(config.params, playing_ticks=config.playing_ticks, zones=zones, stores=stores,
+                  suppliers=suppliers, balances=dict.fromkeys(agents, config.rules.starting_balance),
+                  limits=config.limits)
+    recorders = {t: _BidRecorder(a) for t, a in agents.items()}
+    auction = run_auction(world, recorders, config.rules, random.Random(f"{seed}/game"),
+                          strategy=config.auction_strategy, reveal_game_length=config.reveal_game_length,
+                          membership_known=config.membership_known, beliefs=config.beliefs)
+    customers: dict[int, float] = defaultdict(float)
+    for zone in world.zones:
+        open_stores = [sid for sid in zone.store_ids if world.stores[sid].owner is not None]
+        for sid in open_stores:
+            customers[sid] += zone.population / len(open_stores)
+    potential = {sid: round(sum(z.population / len(z.store_ids) for z in world.zones if sid in z.store_ids), 1)
+                 for sid in world.stores}
+    focus_held, rounds = 0, []
+    for r in auction.rounds:
+        rounds.append({"store": r.store_id, "winner": r.winner, "price": r.price, "outcome": r.outcome,
+                       "potential": potential[r.store_id], "customers": round(customers[r.store_id], 1),
+                       "focus_held": focus_held,
+                       "focus_bid": recorders[FOCUS].bids.get(r.store_id) if FOCUS in recorders else None})
+        focus_held += r.winner == FOCUS
+    teams = {}
+    for t in agents:
+        mine = [s.id for s in world.stores_of(t)]
+        teams[t] = {"entry": entry_of[t], "stores": len(mine), "customers": round(sum(customers[s] for s in mine), 1),
+                    "paid": auction.paid[t], "cash": world.balance[t], "bids": len(recorders[t].bids),
+                    "counters": {k: v for k, v in (getattr(agents[t], "counters", None) or {}).items()
+                                 if isinstance(v, (int, float))}}
+    return {"teams": teams, "rounds": rounds, "unsold": sum(1 for r in auction.rounds if r.winner is None),
+            "errors": {t: n for t, n in auction.agent_errors.items() if n},
+            "refused": {t: n for t, n in auction.refused_bids.items() if n}}
+
+
+def _wilson(k: int, n: int) -> tuple[float, float]:
+    """95% Wilson interval of a proportion k/n."""
+    if n == 0:
+        return float("nan"), float("nan")
+    z = 1.96
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / (1 + z * z / n)
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+def render_auctions(title: str, records: list[dict[str, Any]], arms: list[str]) -> str:
+    """Auction-only summary: how often the focus ends with no store or one, what it holds, paired
+    against the first arm; and the hostile teams' purchases."""
+    by: dict[str, dict[int, dict[str, Any]]] = {a: {} for a in arms}
+    lines = [title, ""]
+    for r in records:
+        if r.get("error"):
+            lines.append(f"FAILED {r['arm']}#{r['index']}: {r['error']}")
+        else:
+            by[r["arm"]][r["index"]] = r
+    base = by[arms[0]]
+    for arm in arms:
+        games = by[arm]
+        n = len(games)
+        if not n:
+            lines.append(f"{arm}: no game")
+            continue
+        f = {i: g["teams"][FOCUS] for i, g in games.items()}
+        dnq = sum(v["stores"] == 0 for v in f.values())
+        one = sum(v["stores"] == 1 for v in f.values())
+        lo0, hi0 = _wilson(dnq, n)
+        lo1, hi1 = _wilson(one, n)
+        cust, cust_ci = _ci([v["customers"] for v in f.values()])
+        paid, _ = _ci([v["paid"] for v in f.values()])
+        line = (f"{arm:24s} n={n:3d} DNQ {dnq:3d} ({100 * dnq / n:4.1f}% [{100 * lo0:.1f}, {100 * hi0:.1f}])  "
+                f"one store {one:3d} ({100 * one / n:4.1f}% [{100 * lo1:.1f}, {100 * hi1:.1f}])  "
+                f"customers {cust:5.0f} ± {cust_ci:3.0f}  paid {paid:6.0f}")
+        if arm != arms[0]:
+            common = sorted(set(games) & set(base))
+            d, dci = _ci([f[i]["customers"] - base[i]["teams"][FOCUS]["customers"] for i in common])
+            lost = sum(f[i]["stores"] < base[i]["teams"][FOCUS]["stores"] for i in common)
+            gained = sum(f[i]["stores"] > base[i]["teams"][FOCUS]["stores"] for i in common)
+            line += f"  paired customers {d:+.0f} ± {dci:.0f}, stores fewer/more {lost}/{gained}"
+        lines.append(line)
+        # Stores that closed with no bid at all while the focus held one store and had a slot free.
+        passed = [[r for r in g["rounds"] if r.get("focus_held") == 1 and r["outcome"] == "NO_BIDS"]
+                  for g in games.values() if g["teams"][FOCUS]["stores"] == 1]
+        if passed:
+            flat = [r["potential"] for rs in passed for r in rs]
+            lines.append(f"    one-store games: {statistics.fmean(len(rs) for rs in passed):.1f} stores closed unbid while the "
+                         f"focus held one (potential {statistics.fmean(flat) if flat else 0:.0f} customers each); "
+                         f"focus bids lost with one store {statistics.fmean(sum(1 for r in g['rounds'] if r.get('focus_held') == 1 and r['focus_bid'] and r['winner'] != FOCUS) for g in games.values() if g['teams'][FOCUS]['stores'] == 1):.1f}")
+        hostile: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for g in games.values():
+            for t, v in g["teams"].items():
+                if t.startswith(HOSTILE_PREFIX):
+                    hostile[v["entry"]].append(v)
+        for entry, vs in sorted(hostile.items()):
+            counters: dict[str, float] = defaultdict(float)
+            for v in vs:
+                for k, x in v["counters"].items():
+                    counters[k] += x / len(vs)
+            lines.append(f"    {entry:22s} stores {statistics.fmean(v['stores'] for v in vs):.2f} "
+                         f"customers {statistics.fmean(v['customers'] for v in vs):5.0f} "
+                         f"paid {statistics.fmean(v['paid'] for v in vs):6.0f} "
+                         f"cash {statistics.fmean(v['cash'] for v in vs):6.0f} "
+                         + " ".join(f"{k} {x:.1f}" for k, x in sorted(counters.items())))
+        errs = sum(sum(g["errors"].values()) for g in games.values())
+        if errs:
+            lines.append(f"    agent errors in the auction: {errs}")
+        refused: dict[str, int] = defaultdict(int)
+        for g in games.values():
+            for t, k in g.get("refused", {}).items():
+                if t == FOCUS or t.startswith(HOSTILE_PREFIX):
+                    refused[t] += k
+        if refused:
+            lines.append("    bids refused by the auction (same-slice races included): "
+                         + ", ".join(f"{t} {k / n:.2f}/auction" for t, k in sorted(refused.items())))
+    return "\n".join(lines)
 
 
 def _ci(values: list[float]) -> tuple[float, float]:
@@ -522,7 +651,7 @@ def render(title: str, s: dict[str, Any], arms: list[str]) -> str:
 
 
 def run(focus: dict[str, Any], arms: list[str], params: dict[str, Any], games: int, seed: str,
-        workers: int, track: list[str]) -> list[dict[str, Any]]:
+        workers: int, track: list[str], auction_only: bool = False) -> list[dict[str, Any]]:
     strategy = dict(base_settings().strategy)
     validate_spec(focus, strategy)
     jobs = []
@@ -532,7 +661,7 @@ def run(focus: dict[str, Any], arms: list[str], params: dict[str, Any], games: i
         seats = expand_roster([{**focus, "label": FOCUS}, *FIELDS[arm]])
         for i in range(games):
             jobs.append({"index": i, "arm": arm, "seed": f"{seed}/g{i}", "seats": seats, "params": params,
-                         "track": track})
+                         "track": track, "auction_only": auction_only})
     with ProcessPoolExecutor(max_workers=workers) as pool:
         return list(pool.map(play_probe, jobs))
 
@@ -551,6 +680,8 @@ def main() -> int:
     ap.add_argument("--seed", default="redteam-dev")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--auction-only", action="store_true",
+                    help="joacă doar licitația (aceeași ca în jocul întreg): rata DNQ / un magazin, pe sute de licitații")
     args = ap.parse_args()
     arms = [args.base, *[a for a in args.hostile.split(",") if a]]
     for arm in arms:
@@ -568,15 +699,20 @@ def main() -> int:
     started = time.time()
     records = run(json.loads(args.focus), arms, params, args.games,
                   f"{args.seed}/{args.map}/{args.auction}/{args.ticks}", args.workers,
-                  [t for t in args.track.split(",") if t])
-    summary = summarize(records, arms)
+                  [t for t in args.track.split(",") if t], auction_only=args.auction_only)
     title = (f"{args.map}, {args.auction}, {args.ticks} tick-uri, sămânța {args.seed}, {args.games} jocuri, "
              f"focus {dumps(json.loads(args.focus))}")
-    print(render(title, summary, arms))
-    print(f"({time.time() - started:.0f} s)")
     out = Path(args.out) if args.out else VAR / "redteam" / f"probe-{time.strftime('%Y%m%d-%H%M%S')}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(dumps({"args": vars(args), "summary": summary, "records": records}), encoding="utf-8")
+    # The records first: a failure while rendering must not lose the games.
+    out.write_text(dumps({"args": vars(args), "records": records}), encoding="utf-8")
+    if args.auction_only:
+        print(render_auctions(title + ", doar licitația", records, arms))
+    else:
+        summary = summarize(records, arms)
+        out.write_text(dumps({"args": vars(args), "summary": summary, "records": records}), encoding="utf-8")
+        print(render(title, summary, arms))
+    print(f"({time.time() - started:.0f} s)")
     print(f"detalii: {out}")
     return 0
 
