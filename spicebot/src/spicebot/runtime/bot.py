@@ -97,6 +97,19 @@ class LiveBot:
         self._stop = False
         self._round_tasks: dict[int, asyncio.Task[None]] = {}
         self._round_first_seen_ms: dict[int, float] = {}
+        #: Open rounds the agent is to be asked about before their final call; one worker asks.
+        self._early_rounds: set[int] = set()
+        self._early_task: asyncio.Task[None] | None = None
+        self._bids_in_flight = 0
+        self._bid_sent_at = 0.0
+        #: Local wall time at which this game was last seen in its lobby, and whether the stream
+        #: has been reconnected since (then rounds may have opened and closed unseen).
+        self._lobby_seen_wall_ms: float | None = None
+        self._reconnected_since_lobby = False
+        #: Orders sent and not answered yet, and the first tick whose contracts event is sure to
+        #: show every order accepted so far: until then the agent cannot see them in its state.
+        self._orders_in_flight = 0
+        self._orders_visible_from_tick = -1
         self._background: set[asyncio.Task[Any]] = set()
         self._generation = 0
         self._discovered_generation = -1
@@ -245,6 +258,9 @@ class LiveBot:
         st = self.state
         if st.generation != self._generation:
             await self._new_game()
+        if st.phase == c.PHASE_LOBBY:
+            self._lobby_seen_wall_ms = self.clock.wall_ms()
+            self._reconnected_since_lobby = False
         if st.phase in (c.PHASE_LOBBY, c.PHASE_AUCTION):
             self._saw_pre_playing = True
         if st.phase in (c.PHASE_AUCTION, c.PHASE_PLAYING):
@@ -263,6 +279,10 @@ class LiveBot:
         now = self.clock.monotonic()
         if signal.kind is SignalKind.CONNECTED:
             self._stream_opened_at = now
+            self._reconnected_since_lobby = True
+            # The stream reached the server, so the network is back: without this, the breaker
+            # opened by the outage refused every request (a final bid too) for up to open_s more.
+            self.api.note_server_reachable()
             # Events may have been missed while disconnected: rebuild from the server, then let the
             # snapshot that follows on the stream fill in market, contracts and open rounds.
             self.counters.resyncs += 1
@@ -358,11 +378,17 @@ class LiveBot:
             task.cancel()
         self._round_tasks.clear()
         self._round_first_seen_ms.clear()
+        self._early_rounds.clear()
+        if self._early_task is not None:
+            self._early_task.cancel()
         self._playing_started = False
         self._playing_since = None
         self._saw_pre_playing = False
+        self._lobby_seen_wall_ms = None
+        self._reconnected_since_lobby = False
         self._pending_tick = None
         self._decided_tick = self._contracts_tick = -1
+        self._orders_visible_from_tick = -1
         self._last_tick_at = None
         self._calibrated = False
         self._next_identify = 0.0
@@ -498,7 +524,10 @@ class LiveBot:
             st.phase = c.PHASE_AUCTION
             # Starting balances are assigned when the auction starts; in the lobby ours was 0.
             await self._refresh_identity()
+        first_frame = not (st.open_rounds or st.closed_rounds or st.missed_rounds)
         rnd = st.apply_auction(ev)
+        if first_frame and rnd is not None:
+            self._estimate_rounds_missed_before(rnd, raw)
         self.journal.write(
             "auction",
             round_id=ev.round_id,
@@ -507,8 +536,11 @@ class LiveBot:
             high=ev.current_high_bid,
             leader=ev.current_leader,
             outcome=ev.win_outcome,
+            rounds_closed=st.rounds_closed(),
+            rounds_open=len(st.open_rounds),
         )
         if rnd is None:
+            self._early_rounds.discard(ev.round_id)
             task = self._round_tasks.pop(ev.round_id, None)
             if task is not None:
                 task.cancel()
@@ -525,7 +557,78 @@ class LiveBot:
         if ev.round_id not in self._round_tasks:
             self._round_tasks[ev.round_id] = asyncio.ensure_future(self._play_round(ev.round_id))
         else:
-            self._spawn(self._bid(ev.round_id, final=False, deadline=None))
+            self._request_early_bid(ev.round_id)
+
+    def _estimate_rounds_missed_before(self, rnd: Any, raw: StreamEvent) -> None:
+        """The first round of this game we see arrived after a reconnect: rounds may have opened
+        and closed while we were away (game 13: rounds 1 to 6), and nothing on the server lists
+        them. Count how many fit between the last time we saw the lobby and the start of this
+        round. Rounded down with the bare round duration as the step, the estimate can only err
+        towards more rounds closed, which brings the "last rounds" rules earlier, never later."""
+        st = self.state
+        if not self._reconnected_since_lobby or self._lobby_seen_wall_ms is None or st.auction is None:
+            return
+        round_ms = st.auction.round_duration_s * 1000.0
+        if round_ms <= 0:
+            return
+        started = self.api.clock_sync.to_local_ms(rnd.ends_at_ms - round_ms)
+        started = raw.recv_wall_ms if started is None else min(started, raw.recv_wall_ms)
+        missed = max(0, int((started - self._lobby_seen_wall_ms) // round_ms))
+        st.rounds_missed_before = missed
+        event(
+            log,
+            logging.WARNING if missed else logging.INFO,
+            "rounds_missed_estimated",
+            round_id=rnd.round_id,
+            missed=missed,
+            away_s=round((started - self._lobby_seen_wall_ms) / 1000.0, 1),
+        )
+        self.journal.write("rounds_missed", round_id=rnd.round_id, missed=missed)
+
+    def _request_early_bid(self, round_id: int) -> None:
+        """Ask the agent about ``round_id`` before its final call, as soon as a bid can be admitted.
+
+        Every auction event of an open round asks. Before, each request was a task of its own that
+        decided its amount, slept out the bid cooldown and then sent it: requests made during one
+        cooldown all woke together, so all but one met HTTP 429 or were already below the new high
+        bid (game 13: 52 and 51 of 146 bids of one bot), and the last of them could start a
+        cooldown that ran into the final call. Now one worker asks, one round at a time.
+        """
+        self._early_rounds.add(round_id)
+        if self._early_task is None or self._early_task.done():
+            self._early_task = self._spawn(self._early_bids())
+
+    async def _early_bids(self) -> None:
+        """Wait until a bid can be admitted, then decide from the state as it is at that moment."""
+        while self._early_rounds and not self._stop:
+            wait = self._bid_wait_s()
+            if wait > 0:
+                await self.clock.sleep(wait)
+                continue
+            round_id = min(self._early_rounds, key=self._ends_at)
+            self._early_rounds.discard(round_id)
+            try:
+                await self._bid(round_id, final=False, deadline=None)
+            except asyncio.CancelledError:
+                raise
+            except Exception:  # e.g. an amount that is not an int: count it, keep the worker alive
+                self.counters.agent_errors += 1
+                log.exception("early_bid_failed")
+
+    def _ends_at(self, round_id: int) -> float:
+        rnd = self.state.open_rounds.get(round_id)
+        return float(rnd.ends_at_ms) if rnd is not None else 0.0
+
+    def _bid_wait_s(self) -> float:
+        """Seconds before the server can admit another bid of ours: the cooldown of the last bid
+        answered and, while one is unanswered, a whole cooldown from the moment it left (the
+        server may have admitted it already)."""
+        wait = self.api.bid_cooldown_remaining_s()
+        auction = self.state.auction
+        if self._bids_in_flight and auction is not None:
+            unanswered = self._bid_sent_at + auction.bid_cooldown_ms / 1000.0 - self.clock.monotonic()
+            wait = max(wait, unanswered)
+        return wait
 
     def _bid_timing(self, round_id: int) -> tuple[float, float] | None:
         """Monotonic (send_at, deadline) for the decisive bid, erring on the early side."""
@@ -580,7 +683,7 @@ class LiveBot:
 
     async def _play_round(self, round_id: int) -> None:
         try:
-            await self._bid(round_id, final=False, deadline=None)
+            self._request_early_bid(round_id)
             timing = self._bid_timing(round_id)
             if timing is None:
                 event(log, logging.WARNING, "bid_timing_unknown", round_id=round_id)
@@ -632,7 +735,12 @@ class LiveBot:
             return
         if amount is None:
             return
-        wait = self.api.bid_cooldown_remaining_s()
+        wait = self._bid_wait_s()
+        if wait > 0 and not final:
+            # Only the worker sends early bids, after the wait: an amount decided now would be
+            # stale by then. Ask again once the cooldown is over.
+            self._request_early_bid(round_id)
+            return
         if wait > 0:
             if deadline is not None and self.clock.monotonic() + wait >= deadline:
                 self.counters.bids_refused += 1
@@ -648,6 +756,8 @@ class LiveBot:
             "final": final,
             "high_bid": rnd.high_bid,
         }
+        self._bids_in_flight += 1
+        self._bid_sent_at = self.clock.monotonic()
         try:
             res = await self.api.place_bid(round_id, amount, deadline=deadline)
         except (Rejected, Conflict, RateLimited, DeadlineExceeded) as exc:
@@ -662,6 +772,8 @@ class LiveBot:
             self.counters.bids_accepted += 1
             event(log, logging.INFO, "bid_accepted", **info, ms=round(res.elapsed_ms, 1))
             self.journal.write("bid", **info, accepted=True, ms=round(res.elapsed_ms, 1))
+        finally:
+            self._bids_in_flight -= 1
 
     async def _after_round_closed(self, ev: AuctionEvent) -> None:
         """Confirm who really owns the store (the event's leader is not always the winner), then
@@ -731,6 +843,9 @@ class LiveBot:
         if st.tick == 0 and self._saw_pre_playing:
             # Tick 0: sign the first contracts before the first tick fires. Only if this process saw
             # the game before PLAYING; otherwise an earlier run of ours may already have ordered.
+            # The cash first: PLAYING can be found before the CLOSED frame of a last round we won
+            # (V4D: 55,155 paid, the three first orders sized with the cash from before, all refused).
+            await self._refresh_identity()
             await self._act(deadline=None)
 
     async def _probe_duration_limit(self) -> None:
@@ -798,18 +913,25 @@ class LiveBot:
         took_ms = (self.clock.monotonic() - started) * 1000.0
         self.counters.decisions += 1
         self.counters.decision_ms_max = max(self.counters.decision_ms_max, took_ms)
-        if st.phase == c.PHASE_PLAYING and self._contracts_tick < st.tick - 1 and st.tick > 0:
-            # Our view of live contracts is stale (missed events): ordering could double supply and
-            # cancelling could hit a contract that has become active since. Prices are always safe.
+        stale = st.phase == c.PHASE_PLAYING and self._contracts_tick < st.tick - 1 and st.tick > 0
+        # Orders of an earlier decision that the agent cannot see yet: still unanswered, or accepted
+        # after the contracts event it was given was made. Game R1 of the post-mortem: the orders of
+        # tick 0 took 425 ms, the decision of tick 1 did not see them and ordered the same again.
+        unseen = self._orders_in_flight > 0 or self._contracts_tick < self._orders_visible_from_tick
+        if stale or unseen:
+            # Our view of live contracts is stale (missed events, or orders it does not show yet):
+            # ordering could double supply and cancelling could hit a contract that has become
+            # active since. Prices are always safe.
             kept = [a for a in actions if isinstance(a, SetPrice)]
             self.counters.actions_skipped += len(actions) - len(kept)
             if len(kept) != len(actions):
                 event(
                     log,
-                    logging.WARNING,
-                    "orders_withheld_stale_contracts",
+                    logging.WARNING if stale else logging.INFO,
+                    "orders_withheld_stale_contracts" if stale else "orders_withheld_unseen_orders",
                     tick=st.tick,
                     contracts_tick=self._contracts_tick,
+                    in_flight=self._orders_in_flight,
                 )
             actions = kept
         if actions:
@@ -890,6 +1012,18 @@ class LiveBot:
             self._record("cancel", a, "ok")
 
     async def _do_order(self, a: SubmitContract, deadline: float | None) -> None:
+        self._orders_in_flight += 1
+        try:
+            await self._send_order(a, deadline)
+        finally:
+            self._orders_in_flight -= 1
+
+    def _note_order_may_exist(self) -> None:
+        """An order was accepted (or may have been) now: the contracts event of the next tick is
+        the first one sure to show it."""
+        self._orders_visible_from_tick = max(self._orders_visible_from_tick, self.state.tick + 1)
+
+    async def _send_order(self, a: SubmitContract, deadline: float | None) -> None:
         st = self.state
         try:
             await self.api.submit_contract(
@@ -907,6 +1041,7 @@ class LiveBot:
             # Never resend a payment blindly. Ask the server for the balance; the next contracts
             # event shows whether the contract exists.
             self.counters.uncertain_writes += 1
+            self._note_order_may_exist()
             event(log, logging.WARNING, "order_uncertain", error=str(exc), cost=a.cost)
             self._record("order", a, "uncertain", error=str(exc))
             await self._refresh_identity()
@@ -923,6 +1058,7 @@ class LiveBot:
             self._record("order", a, "failed", error=str(exc))
         else:
             self.counters.actions_sent += 1
+            self._note_order_may_exist()
             st.note_spent(a.cost)
             self._record("order", a, "ok")
 

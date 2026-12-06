@@ -127,6 +127,15 @@ class GameState:
         self.team_count = 0
         self.open_rounds: dict[int, RoundInfo] = {}
         self.closed_rounds: dict[int, AuctionEvent] = {}
+        #: Rounds that closed while our stream was down (no CLOSED frame reached us), by id; the
+        #: round as last seen, or ``None`` for an id never seen. Their closing price is unknown.
+        self.missed_rounds: dict[int, RoundInfo | None] = {}
+        #: Rounds before the first one this process saw, when it reconnected after the auction
+        #: had begun (an estimate made by the runtime; 0 when the auction was seen from its start).
+        self.rounds_missed_before = 0
+        self._rounds_closed_floor = 0
+        #: Two rounds were open at once in this game (ZONE_PARALLEL).
+        self.parallel_rounds_seen = False
         self.auctioned_store_ids: set[int] = set()
         self.max_contract_duration: int | None = None
         self.playing_ticks: int | None = self._overrides.playing_ticks
@@ -154,13 +163,38 @@ class GameState:
     def stores_total(self) -> int:
         return len(self.stores)
 
+    def rounds_closed(self) -> int:
+        """Auction rounds of this game that have closed, including those whose CLOSED frame never
+        reached us. Counting only the frames received, a bot that lost its stream for six rounds
+        (game 13) believed six more rounds were to come until the end of the auction, and its
+        "last rounds" rules for a first store would fire six rounds late.
+
+        The server creates every round of a game at once (consecutive ids) and opens them in id
+        order, so an id skipped below a round known to have closed is a closed round. Rounds before
+        the first one seen are estimated by the runtime (``rounds_missed_before``). Every sold store
+        has an owner: that bounds the count from below. It never decreases within a game, because
+        strategies read a smaller count as the start of a new auction."""
+        known = set(self.closed_rounds) | set(self.missed_rounds)
+        seen = known | set(self.open_rounds)
+        # Below the round open now, every id is closed when rounds open one at a time. With lots
+        # (ZONE_PARALLEL) a lower id may be a round of the open lot whose frame is still to come,
+        # so there only ids below a round known closed count: one lot late, never too many.
+        upto = max(known, default=0)
+        if self.open_rounds and not self.parallel_rounds_seen:
+            upto = max(upto, min(self.open_rounds))
+        skipped = sum(1 for i in range(min(seen), upto) if i not in seen) if seen else 0
+        counted = len(known) + skipped + self.rounds_missed_before
+        sold = sum(1 for s in self.stores.values() if s.owner is not None)
+        self._rounds_closed_floor = max(self._rounds_closed_floor, counted, sold)
+        return self._rounds_closed_floor
+
     @property
     def auction_complete(self) -> bool:
-        return (
-            self.stores_total > 0
-            and len(self.auctioned_store_ids) >= self.stores_total
-            and not self.open_rounds
-        )
+        # Every store is auctioned once. Counting closed rounds, not only the stores of the CLOSED
+        # frames received, the end is recognised after an outage too (then PLAYING is watched for
+        # closely, and the first contracts can still be signed before the first tick).
+        closed = max(len(self.auctioned_store_ids), self.rounds_closed())
+        return self.stores_total > 0 and closed >= self.stores_total and not self.open_rounds
 
     # ------------------------------------------------------------------ REST snapshots
 
@@ -381,12 +415,25 @@ class GameState:
                 self._set_membership(sid, [z for z in zone_ids if z is not None])
         if ev.status == c.ROUND_CLOSED:
             self.open_rounds.pop(ev.round_id, None)
+            self.missed_rounds.pop(ev.round_id, None)
             self.closed_rounds[ev.round_id] = ev
             if sid is not None:
                 self.auctioned_store_ids.add(sid)
             return None
-        if ev.round_id in self.closed_rounds:
-            return None  # a late OPEN frame for a round we already saw close
+        if ev.round_id in self.closed_rounds or ev.round_id in self.missed_rounds:
+            return None  # a late OPEN frame for a round we already know closed
+        if self.auction is not None:
+            # The server closes every open round before it opens the next ones, so a round that
+            # ended by the time this one started has closed, whether or not its CLOSED frame
+            # reached us (it does not while the stream is down).
+            started_ms = ev.ends_at_epoch_ms - self.auction.round_duration_s * 1000.0
+            for old in [r for r in self.open_rounds.values() if r.ends_at_ms <= started_ms]:
+                del self.open_rounds[old.round_id]
+                self.missed_rounds[old.round_id] = old
+                if old.store_id is not None:
+                    self.auctioned_store_ids.add(old.store_id)
+        if any(rid != ev.round_id for rid in self.open_rounds):
+            self.parallel_rounds_seen = True
         rnd = RoundInfo(
             ev.round_id,
             ev.store_name,
@@ -502,7 +549,7 @@ class GameState:
             playing_ticks=self.playing_ticks,
             playing_ticks_exact=self.playing_ticks_exact,
             open_rounds=tuple(sorted(self.open_rounds.values(), key=lambda r: r.round_id)),
-            rounds_closed=len(self.closed_rounds),
+            rounds_closed=self.rounds_closed(),
             auctioned_store_ids=frozenset(self.auctioned_store_ids),
             closing_bids=tuple(ev.current_high_bid for ev in self.closed_rounds.values()),
             closing_prices={
