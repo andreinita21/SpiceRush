@@ -74,6 +74,17 @@ module at the pause; `--arm v4='{"kind":"spicebot","strategy":"enhanced_v4"}'` f
 then `experiments/apex_supply/cashpool.py cache=DIR arms=...` for the pooled lines. The fixture is
 `--cash-after X` of `arena/supply_probe.py` (also usable alone: `python -m arena.supply_probe --spec ... --cash-after 5000`).
 
+### Defaults chosen (all in `[strategy.apex_predator]`)
+
+All behaviour switches on: `supply_learned_premium`, `supply_saving_offer`, `supply_hazard_wait`,
+`supply_tier_prior`, `supply_split_orders`, `supply_fair_split`, `supply_swap_roll`,
+`supply_queue_wait`, `supply_growth_duration`, `supply_standing_orders`. Variant off:
+`supply_growth_irr` (the port of `enhanced_v4`'s length rule, not played). Numbers unchanged from
+their first values (priors from the real matches: `supply_prior_miss` 0.5, `supply_prior_miss_decay`
+0.4, `supply_prior_hazard` 0.5, `supply_prior_weight` 4, `supply_memory` 0.9; `supply_premium_max`
+3, `supply_value_margin` 1, `supply_piece_units` 12, `supply_max_pieces` 4, `supply_share_factor`
+1.0); none of them was tuned.
+
 ### Done in this round
 
 * `arena/supply_probe.py --cash-after X` (fixture: same stores, another purse), lowest cash and
@@ -226,6 +237,30 @@ identical to the module alone: with this branch's defaults the other modules do 
 the parallel planner acts only in ZONE_PARALLEL), so A plays exactly like `enhanced_v3`. The
 informative cell is `arena20:generated:par`, where the parallel planner spends 90% of the budget
 for 397 customers: supply adds +12.3% ± 3.7 there (6/0), the case priority 1 is about.
+
+**Scenarios** (hidden settings; the module alone against `enhanced_v3`, 3 games each, seed
+`supply-confirm3`):
+
+```
+A = {"kind": "spicebot", "strategy": "enhanced_v3"}
+B = {"kind": "spicebot", "strategy": "apex_predator", "modules": ["supply"]}
+seed supply-confirm3 ticks 500 
+cell                           n    rkA   rkB      rank B-A        score B/A  B/A better   win A/B   top3 A/B   cust A/B   paid A/B  stores
+arena20:sunday40:seq@pen50     3   7.33  3.67  -3.67 ± 6.23   +32.5% ± 42.6%    3/0     0%/  0%   33%/ 67%   334/ 334   70%/ 70%  2.00/2.00
+arena20:sunday40:seq@pen0      3   4.33  3.67  -0.67 ± 0.65   +10.3% ±  0.8%    3/0    33%/ 33%   33%/ 33%   415/ 415   77%/ 77%  2.00/2.00
+arena20:sunday40:seq@dur05     3   2.67  2.33  -0.33 ± 0.65    +4.3% ±  6.7%    2/1    33%/ 33%   67%/ 67%   333/ 333   80%/ 80%  2.00/2.00
+arena20:sunday40:seq@dur25     3  11.33  4.67  -6.67 ± 3.97   +45.9% ± 34.0%    3/0     0%/  0%    0%/ 67%   370/ 370   85%/ 85%  2.00/2.00
+arena20:sunday40:seq@short     3   3.33  2.33  -1.00 ± 1.96    +9.6% ±  3.4%    3/0    33%/ 33%   67%/100%   434/ 434   82%/ 82%  2.00/2.00
+arena20:sunday40:seq@long      3   2.00  1.33  -0.67 ± 0.65    +7.4% ±  9.5%    2/1    33%/ 67%  100%/100%   434/ 434   83%/ 83%  2.00/2.00
+arena20:sunday40:seq@cash50    3   1.67  1.00  -0.67 ± 0.65   +11.5% ±  1.4%    3/0    33%/100%  100%/100%   413/ 413   87%/ 87%  2.00/2.00
+arena20:generated:seq@suppliers4   3   7.33  7.00  -0.33 ± 0.65   +10.2% ±  2.2%    3/0     0%/  0%   67%/ 67%   359/ 359   70%/ 70%  1.67/1.67
+all cells, 24 paired games: rank B-A -1.750 ± 1.187; score B/A-1 +16.47% ± 8.08%  (649 s)
+```
+
+No error and no rejected action in any scenario; every scenario positive on average, 22 of 24
+games better. The two games lost are one at `@dur05` (contracts at most 5% of the game) and one
+at `@long` (800+ ticks). With 3 games the intervals are wide; `@pen50` and `@dur25` are large
+because `enhanced_v3` collapsed in some of those games (ranks 7.3 and 11.3).
 
 ### What failed or is unsure, risks, when to switch off
 
