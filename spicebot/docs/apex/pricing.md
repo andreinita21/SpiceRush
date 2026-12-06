@@ -1032,7 +1032,24 @@ What this says:
 * In the laboratory the same attack is answered by the plan (sec. 4.3: +2.6 to +17% over v3). The
   difference is the field: the laboratory's rivals at 33 do not follow, the simulator's do.
 
-DEFENCE_RESULT
+**The defence on the shelf price only** (`"set":{"pricing_defend":true}`, weight 1.0, the same seed
+and games; no-attack controls at 500 ticks added):
+
+| cell (500 ticks) | score B/A - 1 | B better / A better | per game |
+|---|---|---|---|
+| real20 + 2 dumpers | +1.9% +/- 3.9% | 4/2 | -6.1, 0.0, +0.9, +3.5, +8.6, +4.2 |
+| arena20 + 2 dumpers | +1.3% +/- 3.5% | 4/2 | +0.1, +6.3, +4.3, +4.3, -4.5, -2.6 |
+| investors19 + 2 dumpers | +4.2% +/- 2.2% | 6/0 | +4.2, +9.2, +5.0, +1.6, +3.0, +2.4 |
+| real20, no attacker | -0.9% +/- 1.4% | 2/4 | |
+| arena20, no attacker | -0.4% +/- 1.2% | 2/3 | |
+
+With the supply plan left to `enhanced_v3`, the supply death of game 0 is gone (-43.6% -> -6.1%) and
+the defence is positive in every attacked field (+2.5% +/- 1.9% over the 18 attacked games, 14/4), at no
+measured cost without an attacker. It recovers a small part of what the attack takes (15 to 31%):
+the rest is the zone's lower price level, which no price of ours can undo. Confirm seed below.
+
+DEFENCE_CONFIRM
+
 
 ### 4.9 Where `enhanced_v4`'s +13% in `investors19` comes from (coordinator, 06:50)
 
