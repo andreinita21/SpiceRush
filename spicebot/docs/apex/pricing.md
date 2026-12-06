@@ -969,6 +969,10 @@ probe (`arena.apex_pricing_probe --a enhanced_v3 --b enhanced_v4 --cell investor
   `obs.params`; under a hidden rating scale the exact reading solves the wrong equation, and there is
   no check that the readings fit (sec. 6).
 
+* **Switches off = `enhanced_v3`** (`--a enhanced_v3 --b '{"kind":"spicebot","strategy":"apex_predator",
+  "modules":["pricing"]}' --cells arena20:sunday40:seq,pricewar19:default:seq --games 2 --seed
+  pricing-off`, the shipped defaults): +0.00 in every game, rank and score.
+
 VALID_SECTION
 
 ## 5. What did not work
