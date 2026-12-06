@@ -1210,6 +1210,26 @@ SPICEBOT_TEST_URL=http://127.0.0.1:8081 uv run python experiments/local_match.py
   - Regula „ancoră", a doua oară, acum legată de piață (când nici cel mai ieftin magazin de top vândut nu încape de două ori în buget și terenul plătește peste 12% din bani pe magazinele mai slabe, cumpără unul dintre ele la prețul pieței, cel mult 30% din bani): în jocul arena20 urmărit botul trece de la un magazin la două (locul 10 → 5), dar pe jocurile reale 7 și 12 cumpără un magazin cu o zonă în prima treime și pierde perechea de magazine cu două zone pe care o lua mai târziu (410 clienți în loc de 546, 415–445 în loc de 567); pe cele cinci licitații vechi 2.200.334–2.230.306 față de 2.448.936 (−9%). La începutul licitației nu se poate ști dacă prețurile magazinelor mari vor scădea (jocurile 7 și 12) sau nu (arena20).
 - **Limite:** în reluări rivalii nu răspund la prețurile noastre; clonele sunt modele ale echipelor reale, nu echipele; pe terenurile arenei semnul este minus. Alegerea de aici pariază pe ce s-a văzut la echipele reale: dacă la concurs vin echipe care licitează ca boții arenei (oferte mari, ascunse până în ultima clipă), `apex_predator` este alegerea mai sigură.
 
+## E52 — Primul meci real al lui `apex_444`: locul 1 din 19, cu un `apex_predator` în același joc (6 decembrie, 09:43–10:06)
+
+- **Ce:** la cererea lui Andrei, câte o singură instanță din fiecare pe serverul neoficial de antrenament, jocul „practice starterlike" (hartă nouă, 40 de magazine, 14 zone, 19 echipe, 500 de tick-uri): `apex_444` ca „Byte M3 Pro 3" (ramura `apex-444`, 4aa504a, `bid_connection` oprit) și `apex_predator` ca „Byte M3 Pro" (ramura `apex-predator`, 8d27910). Este prima comparație pe server real fără mai multe copii ale aceleiași licitații în joc. Rulările: `battles/20261206-094112-apex_444-Byte_M3_Pro_3` și `battles/20261206-094242-apex_predator-Byte_M3_Pro`; exportul serverului nu îl avem.
+- **Rezultat:** `apex_444` **locul 1 cu 3.495.847**; g3 3.306.672; Durlea-3 3.010.717; Distilled Diana 1 2.551.877; `apex_predator` **locul 5 cu 2.544.969**. Niciun bot de-al nostru nu a avut vreo acțiune respinsă, termen ratat, eroare a agentului sau cădere pe strategia de rezervă; nicio ofertă eșuată.
+
+| | `apex_444` | `apex_predator` |
+|---|---|---|
+| Magazine (preț) | Outpost 514 (31.717) + Outpost 537 (34.841), ambele cu două zone | Outpost 534 (43.588) + Outpost 538 (30.247), ambele cu două zone |
+| Plătit | 66.558 | 73.835 |
+| Clienți la tick-ul 6 | 563 | 518 |
+| Clienți medii / la final | 743,9 / 804 | 535,2 / 527 |
+| Rating final | 4,85 și 4,24 | 3,93 și 3,56 |
+| Profit pe client | 4.654 | 4.706 |
+| Venituri | 8.253.788 | 6.053.056 |
+
+- **De unde vine diferența de 37%:** aproape toată din clienți (+39% în medie), la același profit pe client (−1%). Trei lucruri s-au adunat: (a) licitația a cumpărat cu 9% mai mulți clienți pentru cu 10% mai puțini bani; (b) cei cinci „Octabot" au luat magazine cu o zonă pe 2–190 de credite și nu le-au aprovizionat (rating 0,50 la final), iar clienții zonelor lor au trecut la vecini: între tick-urile 66 și 126 `apex_444` a urcat de la 540 la 756 de clienți, `apex_predator` de la 492 la 585; (c) cu `rating_weight` 0,8 ratingul lui `apex_444` a continuat să crească (4,85 și 4,24) și clienții au rămas la ~800 până la final, pe când la `apex_predator` (0,5) ratingul s-a oprit la 3,6–3,9 și clienții au scăzut de la 585 la 511.
+- **Cum a decurs:** până la tick-ul 126 `apex_444` era în urma lui `apex_predator` (436.978 față de 489.718: prețul mai mic din prima parte), l-a depășit pe la tick-ul 187 și pe g3, liderul de până atunci, pe la tick-ul 400.
+- **Serverul și cheile, de ținut minte:** trei porniri cu o cheie greșită (HTTP 401) au făcut ca serverul echipelor să refuze toate cererile de la adresa noastră timp de 5 minute („Too many invalid API keys; try again later", 429 cu `Retry-After` 300). Un bot pornit în acest interval așteaptă cele 300 de secunde înainte de prima cerere reușită, ține cheia ocupată (al doilea bot pe aceeași cheie este refuzat de `InstanceLock`) și nu poate fi oprit din lansator cât așteaptă: semnalele de oprire sunt luate în seamă abia după ce se termină așteptarea. Nereparat încă.
+- **Limite:** un singur meci, pe o hartă pe care nu o avem în arenă; partea (b) este noroc de zone, nu merit al strategiei; fără export nu putem pune magazinul unuia în locul celuilalt, ca în E48.
+
 ## Neexecutat încă
 
 Repornire chiar înaintea termenului unei runde de licitație, limitele de trafic coborâte cu 20 de echipe conectate (E27 le-a încercat doar cu 4; cu limitele implicite, 20 de echipe au jucat fără nicio respingere în E31), orice rulare pe serverul de producție. Jocurile de sute și mii de tick-uri și licitația contra unor adversari care licitează serios au fost jucate pe serverul real în E31.
