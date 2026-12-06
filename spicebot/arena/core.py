@@ -119,6 +119,7 @@ GROUP_LABELS = {
     "opus": "Opus (Claude): adversari independenți",
     "openai_plans": "Planuri OpenAI (ChatGPT, Codex)",
     "observed": "Observați pe serverul de antrenament (E42, E43)",
+    "realfield": "Teren real: clone ale echipelor de pe serverul de antrenament",
     "holdout": "Adversari de evaluare (scriși separat)",
     "strategists": "Dezvoltare: modele și adaptare",
     "traders": "Dezvoltare: preț și aprovizionare",
