@@ -1,6 +1,6 @@
 # apex_predator, module `pricing`
 
-## STATUS (resumed 6 December 2026, 04:17; this update 06:10)
+## STATUS (resumed 6 December 2026, 04:17; this update 06:28)
 
 Resumed from the STATUS AT PAUSE below (kept as the hand-over of the first session). Branch
 `apex-pricing`, merged with `apex-predator` at 04:20 (d076ea8), 04:50 (e5d892e: game 20,
@@ -37,7 +37,9 @@ Diana 1, αZ; our own bots 0.33 to 0.79), which is the case the laboratory and t
 But the real-field clones, which price by such schedules, show no effect either (0.0% +/- 1.6% on
 the five `real` cells, confirm seed): so a non-answering field is not enough, and what else the
 replays leave out (goods without limit at list cost, the supply plan answering the plan's volumes)
-is the likely rest. The simulator says "no effect", not "harm".
+is the likely rest. The probe on `real13` says it: against the game-13 clones (zone at about 30) both
+arms stay above the zone, our goods cost 21 to 25 a unit, and the plan's one-credit cut buys no
+rating (sec. 4.2). The simulator says "no effect", not "harm".
 
 **Done since the resume**
 * Tests: every test of `tests/unit/test_apex_pricing.py` switches the other modules off
@@ -56,11 +58,12 @@ is the likely rest. The simulator says "no effect", not "harm".
   rule and the investor in our seat; lab of five zone attacks with the best path; `following` on
   five exports; replay of game 20; timing; series; scenarios (sec. 4.2 to 4.7).
 
-**Not done / not verified**: a marginal unit cost in the plan (would address part of the supply
+**Not done / not verified**: a plan without half measures (cut deep enough to gain rating, or not at
+all; sec. 4.2, probe of `real13`); a marginal unit cost in the plan (would address part of the supply
 interaction); `@target95` and `@crowded` scenarios; copies (`apexcopies5/10`) in the simulator (the
 lab's four copies do not race: each earns 1.4% (plan) to 11.2% (exact reading, x0.7) more than four copies of v3); the
 `replay --best` search in real seats; a fall-back when the readings do not fit hidden settings
-(the scenarios below are the test of it).
+(scenarios at 2 games each: `@ratefast` -4.6% and `@dpc1` -8.6%, both 0/2, are the ones to repeat).
 
 **Next** (if the coordinator wants more): decide by policy, not by the simulator, whether the real
 field answers; if one wants the plan on in a real match, PXT7 is the configuration
@@ -681,8 +684,27 @@ schedules like the real teams, and the gain of the frozen replays (+3.0% on game
 13) still does not appear: so it is not only that the simulator's generic opponents answer. What
 else separates a replay from a simulated game (goods not unlimited, our supply plan answering the
 plan's volumes, the rivals' ratings moving with ours, and the clones' rules reading their own
-rating) was not separated in this session; a probe on `real13` follows in section 4.7 if it
-finished in time.
+rating) was not separated in this session. A probe on `real13` (`arena.apex_pricing_probe --a
+enhanced_v3 --b <PXT7> --cell real13:practice13:seq --games 4 --seed pricing-confirm2`; the probe
+plays the arena's 2 s auction rounds, not the cell's 10 s, so these are not the bench's games;
+means of 4 games, A / B):
+
+| ticks | price (zone) A | price (zone) B | units a tick | customers vs start | rating at end | cost per delivered unit | profit per customer-tick |
+|---|---|---|---|---|---|---|---|
+| 0-100 | 31.3 (30.8) | 32.0 (30.9) | 371 / 353 | 0.994 / 0.979 | 3.21 / 3.08 | 24.64 / 25.39 | 4.77 / 4.47 |
+| 100-300 | 32.6 (30.8) | 31.7 (30.3) | 356 / 366 | 0.935 / 0.936 | 3.38 / 3.41 | 20.90 / 21.52 | 8.07 / 7.21 |
+| 300-500 | 39.0 (35.6) | 39.5 (35.6) | 247 / 244 | 0.817 / 0.821 | 3.08 / 2.98 | 20.29 / 20.54 | 8.98 / 8.95 |
+
+Score 2,021,432 against 1,901,688. Against the clones of game 13, which sell at about 30 in
+mid-game, BOTH arms price above the zone all game (+2 to +11%) and lose share (0.82 of the start in
+the last 200 ticks): the investor's path is not what the plan does here. With goods at 24.6 to 25.4 a
+unit in the first 100 ticks and 21 later, the margin at the zone's price is thin, so a point of
+rating is worth little to the plan; it cuts by about one credit in ticks 100-300, which buys no
+rating (still 4% above the zone) and costs 11% of the profit per customer. So in real-like zones
+the binding constraint is our unit cost, not the price rule: at equal unit cost our pricing was
+within +2% to -8% of the winners' (STATUS AT PAUSE, `rating`), and here the price that would buy
+rating is near our cost. A plan that either cuts deep enough to gain rating or not at all (no half
+measures where the price term stays negative) is a candidate fix; not built.
 
 **Where the loss comes from** (`PYTHONPATH=src $PY -m arena.apex_pricing_probe --a <v3> --b <plan
 alone> --cell pricewar19:default:seq --games 4 --seed pricing-dev2`, the same games as the bench;
@@ -973,7 +995,6 @@ probe (`arena.apex_pricing_probe --a enhanced_v3 --b enhanced_v4 --cell investor
   "modules":["pricing"]}' --cells arena20:sunday40:seq,pricewar19:default:seq --games 2 --seed
   pricing-off`, the shipped defaults): +0.00 in every game, rank and score.
 
-VALID_SECTION
 
 ## 5. What did not work
 
