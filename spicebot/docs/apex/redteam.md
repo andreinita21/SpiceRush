@@ -43,6 +43,32 @@ My 62 tests pass; `ruff` is clean on my files (the six known findings elsewhere 
 sniper (dev10) and the supply trap against v4 (dev11), dropped at 06:05 for time; attacks on `openai2`, `strong19`,
 the generated map; the other real-field cells (`real13`, `real17`, `real20b`, `realg20`, `realpar`) as background.
 
+## Acceptance suite (for the integrated bot)
+
+One command, a seed prefix, about 2,400 worker-seconds on this loaded machine (20 minutes with 2 workers):
+
+    cd spicebot && PYTHONPATH=src:. /home/razvan/SpiceRush/spicebot/.venv/bin/python -m arena.hostile_acceptance \
+        --seed <prefix> --focus '{"kind":"spicebot","strategy":"apex_predator"}' --workers 2
+
+It sets the attackers' model (`REDTEAM_SHADOW`) to the focus's strategy and prints one line per attack, with
+the games in which the focus ends with one store and with none (DNQ), and the paired change against the same
+games without the attack (95% interval, worse / better), plus the attackers' own stores:
+
+| cell | line-up, map, auction | what | games | measures |
+|---|---|---|---|---|
+| `second-slot` | `arena20`, Sunday40, sequential | no attacker (A1), one closer, three closers (A2) | 20 auctions | one store, DNQ, customers |
+| `zone-arena` | `arena20`, Sunday40, sequential, 500 ticks | two dumpers, predator (C1) | 6 whole games | one store, DNQ, score |
+| `zone-real` | `real20` (10 s rounds), Sunday40, sequential, 500 ticks | two dumpers, predator (R) | 8 whole games | one store, DNQ, score |
+| `deniers-seq` | `arena20`, Default, sequential | two deniers (A3) | 24 auctions | one store, DNQ, customers |
+| `deniers-par` | `arena20`, Default, ZONE_PARALLEL | four deniers (A3) | 16 auctions | one store, DNQ, customers |
+
+`--scale` multiplies every cell's games, `--cells` picks cells, `--shadow` overrides the attackers' model
+(the model is the strategy as shipped: a spec's `set` or `modules` are not modelled, and the header says so).
+The same prefix gives the same games, so two bots run with one prefix compare line by line. Lines of cells
+that play the auction alone report customers (a customer is worth about 4,700 credits of score over 500
+ticks), the others the final score. Code: `arena/hostile_acceptance.py`; test in `tests/unit/test_opponents_hostile.py`.
+Reference run on the current `apex_predator` (seed `redteam-accept-ref1`): see below when it is done.
+
 ## Findings, ranked (resumed session)
 
 
