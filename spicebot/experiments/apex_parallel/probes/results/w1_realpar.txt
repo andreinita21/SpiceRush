@@ -1,0 +1,15 @@
+real20:sunday40:par            v3         n 2 rank 11.50 score    1342500 cust  306 paid 0.33 stores 2.00 DNQ 0
+real20:sunday40:par            par        n 2 rank 11.50 score    1342500 cust  306 paid 0.33 stores 2.00 DNQ 0
+real20:sunday40:par            v4         n 2 rank 11.00 score    1481877 cust  306 paid 0.29 stores 2.00 DNQ 0
+real13:practice13:par          v3         n 2 rank  4.50 score    1852088 cust  473 paid 0.94 stores 2.00 DNQ 0
+real13:practice13:par          par        n 2 rank  4.50 score    1852088 cust  473 paid 0.94 stores 2.00 DNQ 0
+real13:practice13:par          v4         n 2 rank  2.00 score    2149124 cust  473 paid 0.94 stores 2.00 DNQ 0
+real17:practice17:par          v3         n 2 rank  6.50 score    1934622 cust  430 paid 0.44 stores 2.00 DNQ 0
+real17:practice17:par          par        n 2 rank  6.50 score    1934622 cust  430 paid 0.44 stores 2.00 DNQ 0
+real17:practice17:par          v4         n 2 rank  6.50 score    2025133 cust  430 paid 0.43 stores 2.00 DNQ 0
+real20b:sunday40:par           v3         n 2 rank  9.00 score    1817400 cust  415 paid 0.70 stores 2.00 DNQ 0
+real20b:sunday40:par           par        n 2 rank  9.00 score    1817400 cust  415 paid 0.70 stores 2.00 DNQ 0
+real20b:sunday40:par           v4         n 2 rank  4.00 score    2065441 cust  420 paid 0.77 stores 2.00 DNQ 0
+realg20:practice20:par         v3         n 2 rank  7.50 score    1381580 cust  371 paid 0.56 stores 2.00 DNQ 0
+realg20:practice20:par         par        n 2 rank  7.50 score    1381580 cust  371 paid 0.56 stores 2.00 DNQ 0
+realg20:practice20:par         v4         n 2 rank 10.50 score    1234738 cust  282 paid 0.17 stores 2.00 DNQ 0

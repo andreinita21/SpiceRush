@@ -54,6 +54,10 @@ _CURVE_SPAN = 2.0
 _STANDING_DIGITS = 2
 #: Largest value of a CRC-32, which spreads team names evenly over 0..1.
 _CRC_SPAN = 0xFFFFFFFF
+#: The premium of a credit of working capital falls with the square of the share of the need still
+#: missing (gone once the need is covered); its integral has this power. Same shape as the module
+#: ``auction`` uses, so that both auctions value cash alike.
+_CAPITAL_POWER = 3
 
 
 @dataclass(slots=True)
@@ -166,6 +170,8 @@ class ParallelMixin:
             return None
         if rnd.store_id is None or rnd.store_id not in obs.stores or not self._map_known(obs):  # type: ignore[attr-defined]
             return None
+        if not self._par_spare(obs, rules):
+            return None
         owned = len(obs.my_store_ids)
         if owned == 0 and self._first_store_at_risk(obs):  # type: ignore[attr-defined]
             return None  # the protections of the adaptive strategy decide
@@ -180,6 +186,14 @@ class ParallelMixin:
         if self._par_outlook is None or self._par_outlook.key != key:
             self._par_outlook = self._par_build(obs, key, lot, free)
         return self._par_outlook
+
+    def _par_spare(self, obs: Observation, rules: Any) -> bool:
+        """Whether the map has stores to spare: at least ``parallel_spare_stores`` stores per slot
+        of all teams. Where every store is sold (40 stores for 20 teams of 2, the Default map) the
+        first store is always bought by the protections and the plan only chose the second one,
+        worse than `enhanced_v3` in whole games (docs/apex/parallel.md, W1): the module stands aside."""
+        slots = max(1, obs.team_count * rules.max_stores_per_team)
+        return len(obs.stores) >= self.cfg.parallel_spare_stores * slots
 
     # ------------------------------------------------------------------ the schedule
 
@@ -315,6 +329,30 @@ class ParallelMixin:
         cost = obs.wholesale_mean * BaselineAgent._overhead(self, obs, longest)  # type: ignore[arg-type]
         return peak_profit_per_customer(obs.params, obs.wholesale_mean, cost) * ticks
 
+    def _par_capital_need(self, obs: Observation) -> float:
+        """Working capital one store needs after the auction: ``parallel_capital_ticks`` ticks of
+        full stock for a fair share of the customers (everybody, over the stores that will be
+        sold: every store of the map or every slot of every team, whichever is fewer)."""
+        rules = obs.auction
+        assert rules is not None
+        people = sum(z.population for z in obs.zones.values())
+        sold = max(1, min(len(obs.stores), obs.team_count * rules.max_stores_per_team))
+        units = self.cfg.parallel_capital_ticks * people / sold * obs.params.demand_per_customer
+        return max(0.0, units * obs.wholesale_mean)
+
+    def _par_cash_worth(self, cash: float, need: float) -> float:
+        """What ``cash`` left after the auction is worth: ``parallel_cash_value`` per credit, plus,
+        while it does not cover the working capital ``need``, up to ``parallel_capital_worth``
+        more per credit (the premium falls with the square of the share still missing). Our shop
+        grows slowly from little cash and a game dies when it runs out (docs/apex/parallel.md);
+        with ``parallel_capital_worth`` = 0 a credit is worth the same at any balance."""
+        cfg = self.cfg
+        worth = cfg.parallel_cash_value * cash
+        if need <= 0 or cfg.parallel_capital_worth <= 0:
+            return worth
+        missing = max(0.0, 1.0 - cash / need)
+        return worth + cfg.parallel_capital_worth * need / _CAPITAL_POWER * (1.0 - missing**_CAPITAL_POWER)
+
     # ------------------------------------------------------------------ the outlook of a lot
 
     def _par_build(self, obs: Observation, key: tuple[Any, ...], lot: int, free: int) -> _Outlook | None:
@@ -434,12 +472,15 @@ class ParallelMixin:
         step = outlook.step
         owned = rules.max_stores_per_team - outlook.free
         seed = cfg.seed_share * rules.starting_balance
+        floor = cfg.parallel_cash_floor * rules.starting_balance
         people = sum(z.population for z in obs.zones.values())
         storeless = cfg.parallel_storeless_cost * outlook.value * people / max(1, obs.team_count)
+        need = self._par_capital_need(obs)
 
         def end(f: int) -> list[float]:
-            lost = storeless if owned + outlook.free - f == 0 else 0.0
-            return [cfg.parallel_cash_value * i * step - lost for i in range(grid + 1)]
+            stores = owned + outlook.free - f
+            lost = storeless if stores == 0 else 0.0
+            return [self._par_cash_worth(i * step, need * stores) - lost for i in range(grid + 1)]
 
         worth = [end(f) for f in range(outlook.free + 1)]
         for lot in range(len(self._par_lots) - 1, outlook.lot, -1):
@@ -448,8 +489,9 @@ class ParallelMixin:
                 continue
             before = [row[:] for row in worth]
             for f in range(1, outlook.free + 1):
-                # Cash a bid may use: all but seed money for the stores owned after it.
-                kept = seed * (owned + outlook.free - f + 1) / step
+                # Cash a bid may use: all but seed money for the stores owned after it, and never
+                # below the floor of cash kept.
+                kept = max(seed * (owned + outlook.free - f + 1), floor) / step
                 for i in range(grid + 1):
                     stay = before[f][i]
                     best = stay
@@ -508,6 +550,7 @@ class ParallelMixin:
         have = self._par_customers(obs, mine, chance)
         stay = _at(outlook.later[free], obs.balance / outlook.step)
         spendable = min(self._spendable(obs), obs.balance, rules.max_bid)  # type: ignore[attr-defined]
+        spendable = min(spendable, obs.balance - math.ceil(cfg.parallel_cash_floor * rules.starting_balance))
         floor = max(rules.min_bid, math.floor(cfg.parallel_floor * rules.starting_balance))
         best: tuple[float, int | None, int] = (0.0, None, 0)
         trace: list[dict[str, Any]] = []

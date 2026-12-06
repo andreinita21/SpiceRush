@@ -1,22 +1,437 @@
 # apex_predator, module `parallel`: the auction with several rounds open together
 
-## STATUS AT PAUSE (6 December 2026, about 04:00)
+## STATUS (6 December 2026, resumed at 04:17; updated at every commit)
 
-Work was paused on request in the middle of the measurements. This section is the whole state:
-what exists, what is measured, what is not, and how to go on from this file and the branch alone.
-The report proper (model, algorithm, measurements, failures, risks) is not written yet; the
-facts it needs are all below.
-
-Branch `apex-parallel`, worktree `/home/razvan/SpiceRush-wt/apex-parallel`. Commits: `dd81b45`
-(the planner), `704d4bd` (merge of `apex-predator` at `949e05c`: live-match exports, the sim
-belief fix, `gemini-carbon`), then the `WIP (paused)` commit that holds this file. Nothing pushed.
+Branch `apex-parallel`, worktree `/home/razvan/SpiceRush-wt/apex-parallel`, merged with
+`apex-predator` at `d076ea8` (fast-forward), then `e5d892e` (enhanced_v4, game 20) and `5352791`
+(real-field cells); neither merge touched the strategies or `[strategy.apex_predator]`. Runs are played from a snapshot of the committed tree
+in the scratchpad (`git archive` of the commit), so that edits cannot change a run in progress.
+CPU: at most 2 workers, one run at a time; the machine is shared (load 16 on 16 cores), so a
+20-team game takes 25-50 s of wall time here.
 
 Shell for every command below:
 
     cd /home/razvan/SpiceRush-wt/apex-parallel/spicebot
     PY=/home/razvan/SpiceRush/spicebot/.venv/bin/python
 
-### 1. What is finished
+**Done**
+
+* The two failing unit tests (`8d45633`): both were wrong, not the code. With 6 stores for 6 teams
+  (test 1) and late in the 6-team generated auction (test 2) a first store is at risk, and then the
+  module hands the decision to the adaptive protections on purpose (`_first_store_at_risk`), whose
+  safety bids go out before the final call. Test 1 now uses maps with stores to spare; test 2
+  checks "one sealed bid per lot, nothing early" only on the decisions the module takes, and that
+  every early bid it did not take came with a first store at risk. Two more tests were passing
+  for the strategy below without reaching the module (a first store at risk); they now own a store
+  from a closed lot so that the plan decides (`87c4ad4`).
+* Interaction with the module `auction` (`8d45633`): with every `auction_` switch on, a
+  zone-parallel auction (four generated maps, every answer compared) and a whole 60-tick parallel
+  game (every team's rank, score, stores, payments, sales) are identical to this module alone.
+  Reason: `AuctionMixin._choose_bid` only learns (its own state) and returns `super()` when more
+  than one round is open, and the parallel path of the base never calls `_single_bid`.
+* The worth of cash left after the auction is now a setting (`87c4ad4`):
+  `parallel_capital_ticks` (working capital a store needs, in ticks of full stock for a fair share of
+  the customers) and `parallel_capital_worth` (a credit short of it is worth up to that much more,
+  the premium falling with the square of the share missing: the shape of the module `auction`).
+  Default 0 = every credit is worth `parallel_cash_value` = 1, as before. To follow the supply
+  agent's numbers when they come.
+* **Where the module decides at all** (arithmetic of `_first_store_at_risk`, checked on the maps):
+  a team without a store is "at risk" when the stores still to come do not exceed the rivals' free
+  slots. With 40 stores for 20 teams of 2 (Sunday40, practice13, practice17) that holds from the
+  first lot to the last (to come - free rival slots = 2 - stores open + (rival stores - closed
+  rounds) < 1 for every lot of two or more), and on Default (24 stores) as well. So on those maps the
+  **first store is always bought by the adaptive protections of `enhanced_v3`** in both arms and
+  this module decides only the second store; on generated maps (3 stores per team, 60 for 20) it
+  decides both unless it is still without a store late in the auction. Micro-timing of the plan on
+  three 20-team generated maps: 4 ms for the first call of the first lot (the plan of every later
+  lot), 3-5 ms for all final calls of a lot, on a loaded machine.
+
+**Measured** (whole games; sections W1-W4 below; every +- is a 95% interval)
+
+* W1, the module alone against `enhanced_v3` at the defaults of the pause, 25 par cells x 4 games,
+  seed `parallel-confirm1`: pooled +4.6% +- 6.9% of score, rank -0.14 +- 0.76, 22 better / 34 worse:
+  no effect measured. Generated maps +34.8% +- 26.2% (11/5); practice17 -8.5% +- 7.9% (3/12),
+  practice13 -2.6% +- 2.3% (0/5), strong19 -5.0% +- 4.1% over all maps. On the maps with 2 stores
+  per team the plan spends 94% of the budget on the second store for no more customers.
+* W2: a working-capital premium (`parallel_capital_worth` 10 or 40) lowers that spend to 77-90% and
+  does not change the score (mean of 10 cells +11.2% / +12.1% / +11.8%): the loss is the store chosen.
+* W3, decision (`c91f75f`): `parallel_spare_stores` = 1.25, the module acts only on maps with at
+  least 1.25 stores per slot (generated maps 1.5); on Sunday40, the practice maps and Default it
+  stands aside and the bot is `enhanced_v3` there.
+* W4, seed `parallel-confirm2`, generated maps x 6 fields x 5 games: module alone against v3
+  +18.6% +- 20.0% (15/9); **integrated defaults against `"modules":["supply","pricing","auction"]`
+  +21.2% +- 20.3% (16/9), rank -2.03 +- 1.57**; `enhanced_v4` against v3 +26.5% +- 24.5% (13/8).
+  Over both seeds (50 games) the module alone gains +25.1% +- 15.9% on generated maps, but **all of
+  it in the fields that hold a copy of `enhanced_v3` (arena20, v3copies5: +63.7% +- 33.2%); in the
+  others (openai2, strong19, pricewar19, investors19) it is level: +3.4% +- 11.2%, 11/12**, and
+  strong19 is negative in both seeds. No game without a store, no error, in any arm.
+* On the maps where the module stands aside the games are identical to `enhanced_v3`'s, game for
+  game (checked on two cells), and `enhanced_v4` beats `enhanced_v3` there (19 better / 6 worse over 40
+  games). **`enhanced_v3` itself ended one game without a store** (v3copies5:default:par, game 0,
+  among five copies of itself): the integrated bot, which is `enhanced_v3` on Default, would too.
+
+* Validation of the integrated defaults (W4b-W4f): no DNQ in any scenario (`@cash50 @cash300 @cap1
+  @cap3 @fewstores @manystores @crowded @short @long`, 2 games each), auction decisions under 5 ms
+  (mean 0.4-0.5 ms), a kept object plays every game of a series exactly like fresh ones, arena league
+  on generated-par: apex_predator 3.67 mean place over 6 games (`enhanced_v3` 9.83, `enhanced_v4`
+  7.17, opus-panther 5.00, opus-gamma 8.17, kelly_bidder 6.17). `cash0.py` with the supply module:
+  a credit is worth 18 / 8 / 3 / 3 in the bands 2-6k / 6-12k / 12-20k / 20-35k.
+
+**Defaults now** (`2778bf3`): `parallel_plan = true`, `parallel_spare_stores = 1.25` (new),
+`parallel_capital_ticks = 2.2`, `parallel_capital_worth = 9.0`, `parallel_cash_floor = 0.05` (new: the
+supply agent's cash curve, W6, set at the coordinator's request at 06:30; **only 9 paired games measure
+it: +3.9% +- 6.7%, no effect measured**); the others as at the pause. Every W1-W4g number above was measured with
+`parallel_capital_worth = 0` and no floor.
+
+**Unit suite** (worktree at `4aa7efc` before the last merge, 06:25): 1,916 passed, 1 failed, not
+mine: `test_apex_pricing.py::test_with_the_plan_off_every_decision_is_the_one_of_enhanced_v3` compares
+`apex(pricing_plan=False)` with `enhanced_v3` while the supply module is on by default (contract price
+20 against 21): it must switch the other modules off (brief, 2b). The known opus test was deselected.
+`tests/unit/test_apex_parallel.py` (23 tests), `test_apex_predator.py`, `test_hardcoding_audit.py`
+pass at `2778bf3`; `ruff check src arena`: the 6 known findings of the team's merge, none ours.
+
+**Red team (W7)**: with four deniers or two closers on Default ZONE_PARALLEL the integrated defaults
+end without a store in 1 of 12 auctions each (seed `redteam-dev4`), exactly as `enhanced_v3`: the
+planner stands aside there and the store-less calls are the adaptive protections'. Not fixed.
+
+**Next**
+
+* DNQ on Default par (W7): the at-risk path of zone-parallel auctions (all the cash sent as the lot
+  opens once a DNQ is possible; start the at-risk logic before the last lot on scarce maps; a
+  team-name tie spread); then `hostile_coalition19` and `hostile_closer2_19` on `default:par` with
+  more seeds until DNQ is 0.
+
+* More games on generated maps in fields without a copy of `enhanced_v3` (the only place where the
+  module both acts and is not flattered): openai2, strong19, pricewar19, investors19, realistic
+  line-ups; 32 paired games so far say +3.4% +- 11.2%.
+* strong19 and investors19 lose in every run: find which store the plan prefers there and why.
+* `@short` and `@manystores` lost in 2 games each (-36%, -16%): more games.
+* The `realpar` cells (merged at 05:50) are all 40-store maps, where the module stands aside (W4g).
+
+## Whole games (resumed work, 6 December)
+
+### W1. The module alone against `enhanced_v3` (seed `parallel-confirm1`, 4 paired games a cell)
+
+    $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator","modules":["parallel"]}' \
+        --cells <the 25 par cells> --games 4 --workers 2 --seed parallel-confirm1 --out r1
+    python3 -I experiments/apex_parallel/bench_summary.py r1
+
+Raw: `experiments/apex_parallel/probes/results/r1_par_vs_v3_confirm1.{txt,json}`. The defaults are
+those of the pause (`dd81b45`), chosen on auction-only screens; nothing was tuned on these games.
+No game without a store in either arm, no agent error, no rejected action (100 paired games).
+
+| cell | rank v3 / par | rank par-v3 | score par/v3-1 | par better / worse | customers v3 / par | paid v3 / par |
+|---|---|---|---|---|---|---|
+| arena20:generated:par | 11.75 / 2.25 | -9.50 ± 5.09 | +95.6% ± 84.3% | 4/0 | 236 / 425 | 66% / 77% |
+| openai2:generated:par | 2.75 / 2.50 | -0.25 ± 1.67 | +8.9% ± 18.5% | 2/2 | 423 / 454 | 92% / 93% |
+| strong19:generated:par | 1.50 / 2.00 | +0.50 ± 0.57 | -9.2% ± 6.1% | 0/4 | 663 / 579 | 88% / 88% |
+| pricewar19:generated:par | 5.25 / 2.25 | -3.00 ± 2.40 | +50.3% ± 53.0% | 3/1 | 508 / 677 | 77% / 81% |
+| v3copies5:generated:par | 9.75 / 6.00 | -3.75 ± 9.00 | +28.7% ± 55.4% | 2/2 | 353 / 420 | 67% / 89% |
+| arena20:sunday40:par | 5.50 / 3.75 | -1.75 ± 2.70 | +16.5% ± 31.9% | 2/2 | 375 / 459 | 82% / 94% |
+| openai2:sunday40:par | 2.25 / 2.75 | +0.50 ± 0.98 | +3.4% ± 3.6% | 3/1 | 399 / 406 | 84% / 90% |
+| strong19:sunday40:par | 2.50 / 2.75 | +0.25 ± 1.23 | -5.3% ± 15.3% | 1/3 | 599 / 541 | 89% / 94% |
+| pricewar19:sunday40:par | 1.25 / 3.50 | +2.25 ± 1.67 | -22.2% ± 23.7% | 1/3 | 623 / 486 | 91% / 94% |
+| v3copies5:sunday40:par | 7.00 / 4.00 | -3.00 ± 8.58 | +19.9% ± 53.3% | 3/1 | 468 / 528 | 67% / 93% |
+| arena20:practice13:par | 2.75 / 3.25 | +0.50 ± 0.98 | -4.2% ± 6.9% | 0/2 | 505 / 505 | 94% / 94% |
+| openai2:practice13:par | 4.75 / 4.75 | +0.00 ± 0.00 | +0.0% ± 0.0% | 0/0 | 485 / 485 | 94% / 94% |
+| strong19:practice13:par | 3.50 / 4.00 | +0.50 ± 0.57 | -3.2% ± 3.7% | 1/3 | 561 / 543 | 85% / 94% |
+| pricewar19:practice13:par | 8.00 / 8.00 | +0.00 ± 0.00 | +0.0% ± 0.0% | 0/0 | 277 / 277 | 0% / 0% |
+| v3copies5:practice13:par | 5.00 / 6.00 | +1.00 ± 1.13 | -5.6% ± 8.2% | 1/3 | 527 / 480 | 74% / 94% |
+| arena20:practice17:par | 5.25 / 7.50 | +2.25 ± 2.02 | -10.9% ± 4.7% | 0/4 | 430 / 421 | 90% / 93% |
+| openai2:practice17:par | 1.25 / 7.25 | +6.00 ± 2.65 | -30.6% ± 7.0% | 0/4 | 528 / 496 | 82% / 94% |
+| strong19:practice17:par | 3.00 / 4.00 | +1.00 ± 1.79 | -6.8% ± 13.6% | 1/3 | 476 / 468 | 84% / 92% |
+| pricewar19:practice17:par | 1.00 / 1.75 | +0.75 ± 0.94 | -7.6% ± 9.9% | 1/3 | 715 / 691 | 94% / 94% |
+| v3copies5:practice17:par | 4.75 / 3.75 | -1.00 ± 1.79 | +13.2% ± 20.0% | 2/1 | 483 / 555 | 82% / 94% |
+| arena20:default:par | 5.25 / 5.75 | +0.50 ± 2.47 | -4.1% ± 12.5% | 1/1 | 174 / 160 | 87% / 87% |
+| openai2:default:par | 5.25 / 5.25 | +0.00 ± 0.00 | -1.1% ± 2.2% | 0/1 | 152 / 152 | 86% / 86% |
+| strong19:default:par | 4.75 / 5.00 | +0.25 ± 0.49 | -0.6% ± 1.2% | 0/1 | 198 / 198 | 79% / 79% |
+| pricewar19:default:par | 3.00 / 5.75 | +2.75 ± 4.11 | -18.0% ± 28.1% | 1/3 | 241 / 180 | 87% / 72% |
+| v3copies5:default:par | 8.25 / 8.00 | -0.25 ± 0.49 | +8.4% ± 16.5% | 1/0 | 136 / 160 | 73% / 86% |
+
+Pooled (+- is the 95% interval):
+
+| group | n | rank par-v3 | score par/v3-1 | better/worse | customers v3/par | paid v3/par |
+|---|---|---|---|---|---|---|
+| generated (3 stores per team) | 20 | -3.20 +- 2.49 | **+34.8% +- 26.2%** | 11/5 | 437/511 | 78%/86% |
+| sunday40 | 20 | -0.35 +- 1.85 | +2.5% +- 14.0% | 6/7 | 493/484 | 83%/93% |
+| practice13 | 20 | +0.40 +- 0.33 | **-2.6% +- 2.3%** | 0/5 | 471/458 | 70%/75% |
+| practice17 | 20 | +1.80 +- 1.30 | **-8.5% +- 7.9%** | 3/12 | 526/526 | 86%/93% |
+| default | 20 | +0.65 +- 0.99 | -3.1% +- 7.3% | 2/5 | 180/170 | 82%/82% |
+| strong19 (all maps) | 20 | +0.50 +- 0.44 | **-5.0% +- 4.1%** | 2/8 | 499/466 | 85%/89% |
+| all | 100 | -0.14 +- 0.76 | +4.6% +- 6.9% | 22/34 | 421/430 | 80%/86% |
+
+Reading:
+
+* Overall: no effect measured (+4.6% +- 6.9%), and the module loses more games than it wins
+  (22/34). The sign depends on the map, which is what the arithmetic of the first store predicts.
+* **Generated maps** (the module chooses both stores): +34.8% +- 26.2%, 74 more customers on
+  average; the gain is in arena20 (+96%: `enhanced_v3` itself bought only 236 customers there),
+  pricewar19 (+50%), v3copies5 (+29%), openai2 (+9%); **strong19 loses** (-9.2% +- 6.1%, 0/4:
+  579 customers against 663), as in the auction-only screens before the pause.
+* **Maps with 2 stores per team** (the module chooses only the second store): the plan spends all
+  but the seed money (94% in 64 of 100 games: 100,000 less 3% x 2 stores), against 70-90% for
+  `enhanced_v3`, and gets no more customers (526/526 on practice17, 471/458 on practice13).
+  practice17 -8.5% +- 7.9% (openai2 -30.6% +- 7.0%, 0/4; arena20 -10.9% +- 4.7%, 0/4), practice13
+  -2.6% +- 2.3% (0/5). With the customers equal, the loss is the cash: a team that starts the game
+  with 6,000 grows slowly or dies in our simulated shop (module `auction`: -10,000 of cash after the
+  auction costs 24% of the score).
+* Default: the module rarely acts (first store always at risk; one store in most games).
+
+### W2. The worth of cash does not explain the losses (seed `parallel-confirm1`, the games of W1)
+
+    $PY -m experiments.apex_parallel.arms --arm cap10='{..."modules":["parallel"],"set":{"parallel_capital_worth":10.0}}' \
+        --arm cap40='{... 40.0}' --cells <10 cells> --games 4 --seed parallel-confirm1 --out e1_capital.json
+    python3 -I experiments/apex_parallel/arms.py --compare r1 e1_capital.json
+
+`arms.py` plays extra arms in exactly the games of an `apex_bench` run (same seed string per cell and
+game), so they pair with its arms without replaying them. Raw:
+`experiments/apex_parallel/probes/results/e1_capital_confirm1.{txt,json}`. Score against
+`enhanced_v3`, 4 games a cell (`parallel_capital_ticks` = 2):
+
+| cell | plan as paused | capital worth 10 | capital worth 40 |
+|---|---|---|---|
+| arena20:generated | +95.6% (paid 77%) | +102.3% (75%) | +98.7% (75%) |
+| openai2:generated | +8.9% (93%) | +0.4% (89%) | +20.4% (86%) |
+| strong19:generated | -9.2% (88%) | -8.1% (87%) | -8.2% (88%) |
+| pricewar19:generated | +50.3% (81%) | +50.6% (79%) | +49.3% (77%) |
+| pricewar19:sunday40 | -22.2% (94%) | -22.3% (93%) | -10.9% (77%) |
+| v3copies5:sunday40 | +19.9% (93%) | +21.1% (90%) | +23.4% (80%) |
+| openai2:practice17 | -30.6% (94%) | -22.1% (90%) | -31.1% (85%) |
+| strong19:practice17 | -6.8% (92%) | -6.0% (90%) | -7.8% (87%) |
+| pricewar19:practice17 | -7.6% (94%) | -8.5% (89%) | +2.1% (82%) |
+| v3copies5:practice17 | +13.2% (94%) | +13.2% (94%) | -17.7% (85%; 334 customers) |
+| mean of the 10 cells | +11.2% | +12.1% | +11.8% |
+
+A premium of 40 brings the spend down to what `enhanced_v3` pays (77-87%), and the score does not
+follow: openai2:practice17 loses 31% with the same 496 customers at 85% paid as with 94%. The loss on
+the maps with 2 stores per team is the choice of the second store (where it shares its zones, how
+strong the zone-mates are), not the cash left. `parallel_capital_worth` stays 0 (off) and stays a
+setting for the supply agent's numbers.
+
+### W3. Decision: the module acts only on maps with stores to spare
+
+`parallel_spare_stores` = 1.25: the module decides only where the map has at least 1.25 stores per
+slot of all teams (stores / (teams x store cap)). Generated maps of the organizers' generator have
+1.5 (3 per team for 2 slots), Sunday40, practice13 and practice17 1.0, Default 0.6; `@fewstores` 0.75,
+`@cap3` 1.0, `@manystores` 2.5, `@cap1` 3.0. Elsewhere `enhanced_v3` decides every bid, which is what
+W1 says is best there (practice13 0/5, practice17 3/12). The threshold is a setting; 0 = every map.
+
+### W4. Confirmation with the switch, and the other arms (seed `parallel-confirm2`)
+
+    $PY -m experiments.apex_parallel.arms --arm v3='{"kind":"spicebot","strategy":"enhanced_v3"}' \
+        --arm par='{"kind":"spicebot","strategy":"apex_predator","modules":["parallel"]}' \
+        --arm v4='{"kind":"spicebot","strategy":"enhanced_v4"}' --arm integ='{"kind":"spicebot","strategy":"apex_predator"}' \
+        --arm nopar='{"kind":"spicebot","strategy":"apex_predator","modules":["supply","pricing","auction"]}' \
+        --cells <generated x arena20, openai2, strong19, pricewar19, v3copies5, investors19> --games 5 \
+        --seed parallel-confirm2 --workers 2 --out c2a.json
+    python3 -I experiments/apex_parallel/arms.py --table c2a.json --ref v3 --vs par,v4,integ
+    python3 -I experiments/apex_parallel/arms.py --table c2a.json --ref nopar --vs integ
+
+Code at `c91f75f` (the switch of W3 on). Raw: `experiments/apex_parallel/probes/results/c2a.{txt,json}`.
+Generated maps, 5 paired games a cell (score against the reference, 95% interval):
+
+| field | par vs v3 | integ vs nopar | v4 vs v3 | customers v3 / par / v4 | paid v3 / par / v4 |
+|---|---|---|---|---|---|
+| arena20 | +31.5% +- 32.1% (5/0) | +30.0% +- 32.1% (5/0) | +13.6% +- 58.3% (2/3) | 271 / 346 / 301 | 83 / 76 / 79% |
+| openai2 | +10.7% +- 27.0% (3/2) | +20.3% +- 36.6% (3/2) | +17.8% +- 41.1% (3/2) | 397 / 387 / 456 | 91 / 80 / 91% |
+| strong19 | -6.6% +- 10.9% (1/2) | -4.5% +- 12.2% (2/2) | +4.9% +- 3.9% (2/0) | 511 / 499 / 507 | 92 / 85 / 87% |
+| pricewar19 | -14.3% +- 31.9% (1/3) | -13.4% +- 36.8% (1/3) | +1.6% +- 4.1% (0/0) | 663 / 522 / 663 | 89 / 75 / 89% |
+| v3copies5 | +98.5% +- 76.3% (4/0) | +101.4% +- 72.3% (5/0) | +125.1% +- 90.4% (5/0) | 289 / 557 / 589 | 47 / 93 / 91% |
+| investors19 | -8.0% +- 9.3% (1/2) | -6.8% +- 8.1% (0/2) | -3.8% +- 37.4% (1/3) | 850 / 780 / 728 | 72 / 78 / 60% |
+| all 30 | **+18.6% +- 20.0%** (15/9), rank -1.90 +- 1.71 | **+21.2% +- 20.3%** (16/9), rank -2.03 +- 1.57 | +26.5% +- 24.5% (13/8), rank -2.03 +- 1.76 | 497 / 515 / 541 | 79 / 81 / 83% |
+
+No game without a store in any arm, no error.
+
+**What the gain on generated maps is made of** (W1 and W4 together, 50 paired games, par against v3):
+all fields +25.1% +- 15.9%, rank -2.42 +- 1.43 (26 better / 14 worse). But `arena20` holds one
+`enhanced_v3` rival and `v3copies5` five: there `enhanced_v3` in the focus seat chooses the same
+stores as its copies (271 and 289 customers, 1.4 stores in v3copies5), and any other logic gains:
++63.7% +- 33.2% (15/2; v4 gains the same way). **In the fields without a copy of `enhanced_v3`
+(openai2, strong19, pricewar19, investors19) the module is level: +3.4% +- 11.2%, rank
+-0.13 +- 1.02, 11 better / 12 worse**, with strong19 negative in both seeds (-9.2%, -6.6%).
+
+**Maps without stores to spare** (seed `parallel-confirm2`, `c2b`/`c2c` in the same results folder):
+with the switch the module stands aside there, and the games are the same game for game: on
+openai2:practice17 and pricewar19:sunday40 the module alone scored exactly what `enhanced_v3` scored
+(2,260,886 and 3,218,940) and the integrated bot exactly what it scores without this module
+(2,151,955 and 3,450,513). So on Sunday40, practice13, practice17 and Default both numbers are 0 by
+construction. `enhanced_v4` against `enhanced_v3` on those 20 cells (2 games each): rank
+-1.50 +- 1.20, 19 better / 6 worse (practice13 +11.7% +- 15.5%, practice17 +12.1% +- 10.8%, Sunday40
+-2.3% +- 8.4%, strong19 field +14.8% +- 4.6%, 4/0).
+
+**A store-less game of `enhanced_v3`**: v3copies5:default:par game 0, the focus `enhanced_v3` ended
+without a store (rank 18, 100,000) among five copies of itself on the Default map. This module is
+silent on Default, so the integrated bot would end the same way in that game: the first-store
+protections of `enhanced_v3`/adaptive are what fails, with copies of the same logic choosing the
+same rounds. `enhanced_v4` held two stores in that game.
+
+### W4b. Robustness scenarios (seed `parallel-confirm2`, arena20 on generated maps, 2 games each)
+
+    $PY -m experiments.apex_parallel.arms --arm v3=... --arm par=... --arm integ=... \
+        --cells arena20:generated:par@{cash50,cash300,cap1,cap3,fewstores,manystores,crowded,short,long} \
+        --games 2 --seed parallel-confirm2 --workers 2 --out v1_scen.json
+
+**No game without a store in any arm and any scenario** (including `@cap1`, `@fewstores`,
+`@crowded`), no error. Module alone against v3 (integrated against v3 in brackets):
+@cash50 +36.3% (+44.1%), @cash300 +102.6% (+118.4%), @cap1 +2.7% (+5.5%), @cap3 0 (-0.3%: the
+module stands aside, 1.0 store per slot), @fewstores 0 (+9.3%: stands aside, 0.75), @manystores
+**-16.1% +- 4.3%** (-11.1%), @crowded +89.8% (+103.9%), @short **-35.8% +- 6.5%** (0/2; 341 customers
+against 550: two auctions, the length is not announced so the auction is played as in any game),
+@long +4.4% (+6.7%). All 18: +20.4% +- 23.5% (8/5). arena20 holds a copy of `enhanced_v3` (W4), so
+the gains are inflated the same way; two games a cell decide nothing beyond "no DNQ, no error".
+
+### W4c. Decision time (integrated defaults, one game a cell, seed `parallel-confirm2`, loaded machine)
+
+    $PY -m arena.apex_timing --spec '{"kind":"spicebot","strategy":"apex_predator"}' \
+        --cells arena20:generated:par,strong19:generated:par --games 1 --seed parallel-confirm2 --budget-ms 150
+
+| cell | auction decisions | mean | p95 | p99 | max (ms) | ticks: mean / max (ms) |
+|---|---|---|---|---|---|---|
+| arena20:generated:par | 123 | 0.50 | 2.55 | 3.77 | 4.20 | 5.22 / 8.60 |
+| strong19:generated:par | 152 | 0.36 | 2.52 | 3.40 | 4.94 | 5.22 / 8.73 |
+
+Every auction decision under 5 ms (asked: under ~20 ms, worst under 150 ms).
+
+### W4d. Kept object against fresh ones (integrated defaults)
+
+    $PY -m arena.apex_series --a '{"kind":"spicebot","strategy":"apex_predator"}' --b '{same}' --keep b \
+        --cells strong19:generated:par --series 2 --rounds 3 --seed parallel-confirm2 --workers 2
+
+Every game of the 2 series x 3 rounds identical between the kept object and fresh ones.
+
+### W4e. What cash after the auction is worth to our shop with the supply module (`cash0.py`)
+
+    $PY -m experiments.apex_parallel.cash0 --cells strong19:generated:par --games 4 \
+        --levels 2000,6000,12000,20000,35000 --seed parallel-dev2 --workers 2 \
+        --focus '{"kind":"spicebot","strategy":"apex_predator","modules":["supply","parallel"]}'
+
+The same games (same stores: 594 customers) with the focus seat's balance set when the auction ends:
+
+| cash at tick 0 | profit over the game | worth of one more credit in that band |
+|---|---|---|
+| 2,000 | 3,124,289 | |
+| 6,000 | 3,193,199 | 18.2 +- 13.5 |
+| 12,000 | 3,237,145 | 8.3 +- 7.2 |
+| 20,000 | 3,252,324 | 2.9 +- 3.0 |
+| 35,000 | 3,278,824 | 2.8 +- 3.6 |
+
+With the supply module the game no longer dies at 2,000 (strong19 field, 594 customers), but a credit
+under about 12,000 is still worth several credits of score. In the terms of the setting: the need
+per store on a 20-team generated map is 11,476 at `parallel_capital_ticks` = 2 (23,000 for two
+stores), and the two first bands fit `parallel_capital_worth` of about 20-25. It stays 0 because W2
+found no effect on the score at 10 or at 40: the plan's choices are dominated by the worth of the
+customers, and the cash it keeps changes little. To revisit with the supply agent's numbers.
+
+### W4f. Full standings, arena field on generated maps with ZONE_PARALLEL (6 games)
+
+    $PY -m arena.apex_league --field arena --format generated-par --ours apex_predator,enhanced_v3,enhanced_v4 \
+        --games 6 --workers 2 --seed parallel-confirm2
+
+| team | mean place | wins | top 3 | DNQ | net worth / budget | paid |
+|---|---|---|---|---|---|---|
+| **apex_predator (integrated defaults)** | **3.67** | 50% | 67% | 0% | 23.52 +- 3.94 | 77% |
+| gpt62_sovereign_v2 | 4.50 | 33% | 50% | 0% | 23.20 +- 6.14 | 88% |
+| opus-panther | 5.00 | 17% | 67% | 0% | 22.36 +- 5.86 | 53% |
+| sol_compounder_v2 | 5.67 | 0% | 50% | 0% | 20.48 +- 3.64 | 90% |
+| kelly_bidder | 6.17 | 0% | 17% | 0% | 18.26 +- 3.35 | 28% |
+| enhanced_v4 | 7.17 | 0% | 0% | 0% | 18.24 +- 2.94 | 82% |
+| opus-gamma | 8.17 | 0% | 17% | 0% | 16.80 +- 2.46 | 81% |
+| enhanced_v3 | 9.83 | 0% | 0% | 0% | 14.77 +- 3.17 | 77% |
+| opus-geno | 12.33 | 0% | 0% | 0% | 12.24 +- 5.95 | 92% |
+
+(Full table: `experiments/apex_parallel/probes/results/v5_league.txt`.) In this line-up no rival plays
+`enhanced_v3` (our own `enhanced_v3` sits in the same games, but the apex seat does not bid like it),
+so the copy effect of W4 does not apply; six games are few (the baseline league before the
+modules had `enhanced_v3` at 8.67 over 30 games).
+
+### W4g. The real line-ups in ZONE_PARALLEL (`realpar`, seed `parallel-confirm2`, 2 games each)
+
+    $PY -m experiments.apex_parallel.arms --arm v3=... --arm par=... --arm v4=... \
+        --cells real20:sunday40:par,real13:practice13:par,real17:practice17:par,real20b:sunday40:par,realg20:practice20:par \
+        --games 2 --seed parallel-confirm2 --workers 2 --out w1_realpar.json
+
+All five are 40-store maps (practice20 too): the module stands aside and every game of `par` is the
+game of `enhanced_v3` (same scores to the credit). Mean place v3 / v4: real20 11.5 / 11.0, real13
+4.5 / 2.0, real17 6.5 / 6.5, real20b 9.0 / 4.0, realg20 7.5 / 10.5. No DNQ. (The clones never played
+this format and their late lots are softer than the real ones: one more field, not ground truth.)
+
+### W6. The worth of cash from the supply module's curve (06:30, at the coordinator's request)
+
+The supply agent measured, with the supply module on (confirm seed, same stores, cash set after the
+auction), a kept credit worth 6-9 at 5k, about 4 at 8k, about 2 at 15k and face value from 25k up.
+In the terms of the setting (marginal worth = `parallel_cash_value` + `parallel_capital_worth` x m^2,
+m = share of the need still missing): `parallel_capital_ticks` = 2.2 makes the need 25,200 for two
+stores on a 20-team generated map (11,476 per store at 2.0, W4e), and `parallel_capital_worth` = 9
+gives 6.8 at 5k, 5.2 at 8k, 2.5 at 15k and 1.0 from 25k. My own `cash0.py` (W4e: 18 / 8 / 3 / 3 in the
+bands 2-6k / 6-12k / 12-20k / 20-35k) agrees within its intervals. `parallel_cash_floor` = 0.05: no bid
+of the plan leaves less than 5,000 (credits under it are not measured; the seed money alone keeps 3,000
+per store). W2 found no effect of the premium on the score at 10 or 40 with `enhanced_v3`'s shop; the
+measurement with supply on:
+
+    $PY -m experiments.apex_parallel.arms --arm cap='{"kind":"spicebot","strategy":"apex_predator"}' \
+        --arm nocap='{... "set":{"parallel_capital_worth":0.0,"parallel_cash_floor":0.0}}' \
+        --cells openai2:generated:par,strong19:generated:par,pricewar19:generated:par --games 3 --seed parallel-confirm2
+
+Integrated defaults with the curve against the same without it, 9 paired games: **+3.9% +- 6.7%**, rank
+-0.11 +- 0.51, 1 better / 1 worse (openai2 -0.3%, strong19 +11.1% +- 19.6% with 553 customers against
+482, pricewar19 +0.8%); paid 80% against 81%; no DNQ. No effect measured: the curve rarely changes a
+bid, because what the plan expects from customers dwarfs the cash premium. It is on because the
+coordinator asked for it and nothing measured says it hurts; nine games cannot say it helps.
+
+### W7. The red team's DNQ on Default ZONE_PARALLEL (06:36)
+
+    cd <snapshot of 2778bf3>/spicebot; REDTEAM_SHADOW=apex_predator $PY -m arena.hostile_probe --auction-only \
+        --focus '{"kind":"spicebot","strategy":"apex_predator"}' --base arena20 \
+        --hostile hostile_coalition19,hostile_closer2_19 --map default --auction par --games 12 --workers 2 --seed redteam-dev4
+
+| line-up | DNQ | one store | customers | paid |
+|---|---|---|---|---|
+| arena20 | 0/12 | 12/12 | 148 +- 27 | 68,058 |
+| four deniers (`hostile_coalition19`) | **1/12** | 11/12 | 89 +- 16 (paired -59 +- 36) | 84,566 |
+| two closers (`hostile_closer2_19`) | **1/12** | 9/12 | 121 +- 41 (paired -26 +- 44) | 60,978 |
+
+**The integrated defaults reproduce the red team's DNQ exactly** (same seed, same rates as its
+`enhanced_v3` run). On Default the planner stands aside (`parallel_spare_stores`; 0.6 stores per slot)
+and every store-less call is "first store at risk" anyway, so these bids are the adaptive
+protections' (`AdaptiveAgent._first_store_bid` and the parallel path of `AdaptiveAgent._choose_bid`),
+the same code in both auction formats. NOT FIXED: the candidates (a team-name tie spread; all the cash,
+sent as the lot opens, once a DNQ is possible; the at-risk logic started before the last lot on scarce
+maps) change the protections every module relies on and need their own validation; the at-risk path
+of zone-parallel auctions is the next item of this module. The red team found no effect of walls of
+bids (`hostile_flooder`) on this planner (Default par, `redteam-dev8`: four flooders +35 +- 35
+customers, one flooder -13 +- 41; `docs/apex/redteam.md`, A4).
+
+### W5. Risks, when to switch it off, open questions
+
+* **What the module now does**: on maps with stores to spare (generated maps), it chooses both
+  stores of a team with one sealed bid per lot at the final call, planned against the lots still to
+  come; everywhere else, and whenever a first store is at risk, `enhanced_v3` decides.
+* **Simulator dependence.** Every number rests on the simulator's auction timing (one early answer
+  per slice, one sealed bid per lot that nobody can answer) and on our own opponents. On the
+  practice server rounds last 10 s; a live bot sees the first event of a lot possibly with one round
+  open (then the one-round logic answers an early call, which in `enhanced_v3` bids nothing before
+  the final call).
+* **Lobby count.** `parallel_spare_stores` divides by `obs.team_count`. With teams in the lobby that
+  do not play (24-27 counted for 20 in the practice matches) a generated map looks like 1.1-1.25
+  stores per slot and the module stands aside, unless the module `auction`'s
+  `auction_playing_teams` (on by default) corrects the count from the standings. Measured alone
+  (`"modules":["parallel"]`) in the simulator this cannot happen (no extra lobby teams).
+* **strong19 loses on generated maps** in every run so far (auction-only before the pause:
+  545 / 570 customers; W1 -9.2% +- 6.1%; W2 -8%). Not explained; a field of classic rivals that buy
+  well. If the real field looks like strong19 rather than arena20 or openai2, switch the module off.
+* **Switch off** (`parallel_plan = false`) if the confirm seeds do not show it level with
+  `enhanced_v3` on generated maps; with it off the bot is `enhanced_v3` in parallel auctions (test
+  `test_with_its_switch_off_every_answer_is_the_one_of_the_strategy_without_it`).
+* **Open**: why the plan's second store on full maps is worse than `enhanced_v3`'s (W1/W2: same
+  customers, lower score: zone-mates or rating dynamics, not measured); the plan spends all but the
+  seed money whenever its win-chance curve keeps rising (the rivals' "unit" is large late in the
+  auction); `parallel_foresight` below 1 (helped v3copies5 and pricewar19 in auction-only screens) never
+  tried in whole games; carrying the learned price curve between rounds of a series (kept apart in
+  `parallel_sales`, cleared today).
+
+## Findings before the pause (auction only, seed `parallel-dev`)
+
+### 1. The mechanism and the module (as written before the pause; still true)
 
 * **The mechanism, read from the Java** (`AuctionService.java` 57-148, `GameService.calculateBatches`
   900-940) and compared with `src/spicebot/sim/auction.py`:
@@ -285,82 +700,13 @@ generated maps: a team that waits for the last lots gets a store, but a poor one
 store bought early is shared later with the stores of its second zone's own lot (O46 of
 practice13 lot 1 shares zone 20 with O60, O69, O70 of lot 5), which the plan counts in expectation.
 
-### 3. What is implemented but not measured
+### 3-5. (Superseded)
 
-* The whole module in **full games**: no `arena.apex_bench` duel has been run. No rank, no score.
-* `arena20` cells (the Opus rivals) even auction-only; `sunday40`, `practice13`, `practice17`
-  and `default` maps with the planner; DNQ on Default; short and long games; `@round10`.
-* Decision time (`arena.apex_timing`). The plan computes every (slots, cash) state of every later
-  lot when a lot opens, once per lot; if the worst case is above 20 ms, restrict it to reachable
-  states and lower `parallel_grid`.
-* `parallel_jitter` (default 0 = off): a share of a store's worth that depends on the team name,
-  so that copies of this logic do not all pick the same of several identical stores. Untested;
-  the cells are `apexcopies5:generated:par`, `apexcopies10:generated:par`.
-* The reset for a new auction and `tests/unit/test_apex_parallel.py` (16 tests): written, compile,
-  pass `ruff`, **never run** (the one attempt never started). `tests/unit/test_apex_predator.py`
-  got one line of mine (`MEANT[ParallelMixin] = {"__init__", "_choose_bid"}`, a file I do not
-  own); before that line 4 of its 5 tests passed, including "every switch off = enhanced_v3" and
-  "whole games without an error"; not re-run since. `tests/unit/test_hardcoding_audit.py` and
-  `ruff check src` passed at `dd81b45`.
-* `experiments/apex_parallel/cash0.py`: written, never run.
-* Every default of the `parallel_` keys in `config/defaults.toml` is provisional (chosen by
-  reasoning and by the 60-auction screens above, none confirmed).
-* `seq` cells unchanged, and "all switches off prints +0.00": not run with `apex_bench`.
-
-### 4. What was in progress
-
-Two things were about to start: the first run of the unit tests, and a 240-auction screen of
-`parallel_foresight` (1.0 / 0.8 / 0.6 / 0.4). No process of mine is running.
-
-Pitfall met twice at the end: `until ! pgrep -f PATTERN; do sleep 2; done; next-command` never
-ends when it is typed in the same command line as PATTERN (pgrep finds the waiting shell
-itself). Wait for the completion notice of the background task instead.
-
-### 5. Next steps, in order
-
-    # 0. the tests that were never run; fix what fails
-    PYTHONPATH=src $PY -m pytest tests/unit/test_apex_parallel.py tests/unit/test_apex_predator.py tests/unit/test_hardcoding_audit.py -q -x -p no:cacheprovider
-    PYTHONPATH=src /home/razvan/SpiceRush/spicebot/.venv/bin/ruff check src arena
-
-    # 1. settle parallel_foresight (about 10 minutes); keep 1.0 unless a lower value wins in the sum of the four fields
-    PYTHONPATH=src $PY -m experiments.apex_parallel.quick --fields strong19,pricewar19,openai2,v3copies5 --games 240 --set '{}' --set '{"parallel_foresight": 0.8}' --set '{"parallel_foresight": 0.6}' --set '{"parallel_foresight": 0.4}'
-
-    # 2. the yardstick: paired full games against enhanced_v3 (fast fields first, then the slow arena20 cells)
-    PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' --cells strong19:generated:par,openai2:generated:par,pricewar19:generated:par,v3copies5:generated:par --games 20 --workers 3 --seed parallel-dev
-    PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' --cells arena20:generated:par,arena20:sunday40:par,arena20:default:par,strong19:default:par --games 20 --workers 3 --seed parallel-dev
-
-    # 3. the spend rule on maps with 2 stores per team (auction only is fast), then as full games
-    PYTHONPATH=src $PY -m experiments.apex_parallel.quick --fields strong19,openai2,pricewar19 --map sunday40 --games 120 --set '{}' --set '{"parallel_plan": false}'
-    #    the same with --map practice13 and --map practice17, and --map default (watch the column "none": games without a store)
-    PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' --cells strong19:practice13:par,strong19:practice17:par,arena20:practice13:par --games 20 --workers 3 --seed parallel-dev
-
-    # 4. what a credit of starting cash is worth in the simulator (second half of the kelly question)
-    PYTHONPATH=src $PY -m experiments.apex_parallel.cash0 --cells strong19:generated:par,openai2:generated:par --games 12 --levels 2000,10000,30000,60000,100000
-
-    # 5. is the early seed of gemini-carbon worth anything
-    PYTHONPATH=src $PY -m arena.apex_bench --a '{"kind":"spicebot","strategy":"gemini-carbon","set":{"parallel_seed_share":0}}' --b '{"kind":"spicebot","strategy":"gemini-carbon"}' --cells strong19:generated:par,openai2:generated:par,arena20:generated:par --games 20 --workers 3 --seed parallel-dev
-
-    # 6. decision time, then the seq cells and the switches-off identity
-    PYTHONPATH=src $PY -m arena.apex_timing --spec '{"kind":"spicebot","strategy":"apex_predator"}' --cells arena20:generated:par,arena20:sunday40:par
-    PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' --cells arena20:sunday40:seq,strong19:generated:seq --games 6 --workers 3 --seed parallel-dev
-    PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator","set":{"parallel_plan":false}}' --cells strong19:generated:par --games 6 --workers 3 --seed parallel-dev
-
-    # 7. copies and scenarios (a few games each: DNQ 0, no errors, no loss), then confirmation on a new seed
-    PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' --cells apexcopies5:generated:par,apexcopies10:generated:par,arena8:generated:par,arena12:generated:par,arena30:generated:par --games 8 --workers 3 --seed parallel-dev
-    PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' --cells arena20:generated:par@cash50,arena20:generated:par@cap1,arena20:generated:par@cap3,arena20:generated:par@round10,arena20:generated:par@short,arena20:generated:par@long,arena20:generated:par@fewstores,arena20:generated:par@manystores --games 6 --workers 3 --seed parallel-dev
-    #    headline cells again with --seed parallel-confirm --games 30
-
-8. Then, only if the full games show the planner at least level with `enhanced_v3` everywhere:
-   early bids. Plan: (a) with one free slot, an early lead on a second store priced below the
-   sealed bid ("this one, else that one": if both stand, the dearer is bought and the other falls
-   through at no cost); (b) with two free slots, the same made exclusive by cash (two bids whose
-   sum is above the balance); (c) an early low limit order in lots where the sealed bid passes.
-   Expected gain is small: a visible lead is topped in 64-81% of cases (2.4), and on the practice
-   server a round lasts 10 seconds (about twenty attempts per lot against four). At most
-   `slices / cooldown - 1` early bids per lot in the simulator, decided when the lot opens (the
-   agent has no clock), and never where it would block the final bid.
-9. Write the report proper under this section and remove the experiment-only `parallel_trace`
-   hooks from the module (or keep the one in `_par_sealed`).
+The lists "implemented but not measured", "in progress" and "next steps" of the pause are replaced
+by the STATUS section at the top: the unit tests have been run and fixed, whole games have been
+played (W1-W3), the `@scenario` cells, decision time, series and `cash0.py` are in STATUS.
+Not done from the old list: the 240-auction screen of `parallel_foresight`, the duel of
+`gemini-carbon`'s early seed bids, early bids of our own (old step 8).
 
 ### 6. Other things a successor needs to know
 

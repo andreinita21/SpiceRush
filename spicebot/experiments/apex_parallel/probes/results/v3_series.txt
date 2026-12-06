@@ -1,0 +1,12 @@
+A = {"kind": "spicebot", "strategy": "apex_predator"}
+B = {"kind": "spicebot", "strategy": "apex_predator"}
+păstrează agentul: b
+
+strong19:generated:par: 2 serii de 3 runde
+  runda 1: loc A  1.50  B  1.50   scor B/A-1 +0.000 ± 0.000   identice 2/2
+  runda 2: loc A  1.50  B  1.50   scor B/A-1 +0.000 ± 0.000   identice 2/2
+  runda 3: loc A  1.50  B  1.50   scor B/A-1 +0.000 ± 0.000   identice 2/2
+  serie:   loc A  1.00  B  1.00   scor B/A-1 +0.000 ± 0.000   loc 1: A 2/2  B 2/2
+
+(64 s)  toate jocurile identice între brațe
+detalii: /tmp/claude-1000/s/884759033213/scratchpad/parallel/runs/v3_series.json

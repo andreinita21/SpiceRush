@@ -114,6 +114,7 @@ class ApexPredatorConfig(EnhancedV3Config):
 
     # --- auction, rounds open together (keys start with ``parallel_``) ---
     parallel_plan: bool = setting()
+    parallel_spare_stores: float = setting(ge=0)
     parallel_ticks: int = setting(ge=1)
     parallel_memory: int = setting(ge=1)
     parallel_band: float = setting(gt=0)
@@ -128,6 +129,9 @@ class ApexPredatorConfig(EnhancedV3Config):
     parallel_floor: float = setting(ge=0, le=1)
     parallel_grid: int = setting(ge=2)
     parallel_cash_value: float = setting(ge=0)
+    parallel_capital_ticks: float = setting(ge=0)
+    parallel_capital_worth: float = setting(ge=0)
+    parallel_cash_floor: float = setting(ge=0, le=1)
     parallel_storeless_cost: float = setting(ge=0)
     parallel_jitter: float = setting(ge=0, le=1)
 
