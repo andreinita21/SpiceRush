@@ -1,0 +1,6 @@
+strong19:generated:par (500 ticks, 4 games): customers 594
+  cash at tick 0    2000: profit    3124289  rank  1.50
+  cash at tick 0    6000: profit    3193199  rank  1.50  one more credit above 2000 was worth 18.23 +- 13.50
+  cash at tick 0   12000: profit    3237145  rank  1.50  one more credit above 6000 was worth  8.32 +- 7.23
+  cash at tick 0   20000: profit    3252324  rank  1.50  one more credit above 12000 was worth  2.90 +- 3.02
+  cash at tick 0   35000: profit    3278824  rank  1.50  one more credit above 20000 was worth  2.77 +- 3.60

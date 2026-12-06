@@ -258,6 +258,51 @@ Every auction decision under 5 ms (asked: under ~20 ms, worst under 150 ms).
 
 Every game of the 2 series x 3 rounds identical between the kept object and fresh ones.
 
+### W4e. What cash after the auction is worth to our shop with the supply module (`cash0.py`)
+
+    $PY -m experiments.apex_parallel.cash0 --cells strong19:generated:par --games 4 \
+        --levels 2000,6000,12000,20000,35000 --seed parallel-dev2 --workers 2 \
+        --focus '{"kind":"spicebot","strategy":"apex_predator","modules":["supply","parallel"]}'
+
+The same games (same stores: 594 customers) with the focus seat's balance set when the auction ends:
+
+| cash at tick 0 | profit over the game | worth of one more credit in that band |
+|---|---|---|
+| 2,000 | 3,124,289 | |
+| 6,000 | 3,193,199 | 18.2 +- 13.5 |
+| 12,000 | 3,237,145 | 8.3 +- 7.2 |
+| 20,000 | 3,252,324 | 2.9 +- 3.0 |
+| 35,000 | 3,278,824 | 2.8 +- 3.6 |
+
+With the supply module the game no longer dies at 2,000 (strong19 field, 594 customers), but a credit
+under about 12,000 is still worth several credits of score. In the terms of the setting: the need
+per store on a 20-team generated map is 11,476 at `parallel_capital_ticks` = 2 (23,000 for two
+stores), and the two first bands fit `parallel_capital_worth` of about 20-25. It stays 0 because W2
+found no effect on the score at 10 or at 40: the plan's choices are dominated by the worth of the
+customers, and the cash it keeps changes little. To revisit with the supply agent's numbers.
+
+### W4f. Full standings, arena field on generated maps with ZONE_PARALLEL (6 games)
+
+    $PY -m arena.apex_league --field arena --format generated-par --ours apex_predator,enhanced_v3,enhanced_v4 \
+        --games 6 --workers 2 --seed parallel-confirm2
+
+| team | mean place | wins | top 3 | DNQ | net worth / budget | paid |
+|---|---|---|---|---|---|---|
+| **apex_predator (integrated defaults)** | **3.67** | 50% | 67% | 0% | 23.52 +- 3.94 | 77% |
+| gpt62_sovereign_v2 | 4.50 | 33% | 50% | 0% | 23.20 +- 6.14 | 88% |
+| opus-panther | 5.00 | 17% | 67% | 0% | 22.36 +- 5.86 | 53% |
+| sol_compounder_v2 | 5.67 | 0% | 50% | 0% | 20.48 +- 3.64 | 90% |
+| kelly_bidder | 6.17 | 0% | 17% | 0% | 18.26 +- 3.35 | 28% |
+| enhanced_v4 | 7.17 | 0% | 0% | 0% | 18.24 +- 2.94 | 82% |
+| opus-gamma | 8.17 | 0% | 17% | 0% | 16.80 +- 2.46 | 81% |
+| enhanced_v3 | 9.83 | 0% | 0% | 0% | 14.77 +- 3.17 | 77% |
+| opus-geno | 12.33 | 0% | 0% | 0% | 12.24 +- 5.95 | 92% |
+
+(Full table: `experiments/apex_parallel/probes/results/v5_league.txt`.) In this line-up no rival plays
+`enhanced_v3` (our own `enhanced_v3` sits in the same games, but the apex seat does not bid like it),
+so the copy effect of W4 does not apply; six games are few (the baseline league before the
+modules had `enhanced_v3` at 8.67 over 30 games).
+
 ### W5. Risks, when to switch it off, open questions
 
 * **What the module now does**: on maps with stores to spare (generated maps), it chooses both
