@@ -1,0 +1,308 @@
+01:41:03.916 INFO    spicebot.bot: identified team="Byte M3 Pro 2" balance=1039606
+01:41:05.125 INFO    spicebot.bot: world_discovered phase="FINISHED" stores=40 zones=14 suppliers=7 teams=20 store_slots=null membership_known=40 capacities_known=40 game=null map_id=1
+01:41:05.360 INFO    spicebot.sse: stream_connected connection=1
+01:42:15.752 WARNING spicebot.sse: stream_disconnected connection=1 reason="closed by server" retry_in_s=0.0
+01:42:15.902 WARNING spicebot.sse: stream_disconnected connection=2 reason="open refused: HTTP 502" retry_in_s=0.46
+01:42:16.516 INFO    spicebot.sse: stream_connected connection=3
+01:44:35.353 WARNING spicebot.sse: stream_disconnected connection=3 reason="closed by server" retry_in_s=0.0
+01:44:35.533 WARNING spicebot.sse: stream_disconnected connection=4 reason="open refused: HTTP 502" retry_in_s=0.44
+01:44:36.261 INFO    spicebot.sse: stream_connected connection=5
+01:45:24.419 WARNING spicebot.sse: stream_disconnected connection=5 reason="closed by server" retry_in_s=0.0
+01:45:24.598 WARNING spicebot.sse: stream_disconnected connection=6 reason="open refused: HTTP 502" retry_in_s=0.4
+01:45:25.165 WARNING spicebot.sse: stream_disconnected connection=7 reason="open refused: HTTP 502" retry_in_s=0.92
+01:45:26.243 INFO    spicebot.sse: stream_connected connection=8
+01:48:47.456 WARNING spicebot.sse: stream_disconnected connection=8 reason="closed by server" retry_in_s=0.0
+01:48:47.608 WARNING spicebot.sse: stream_disconnected connection=9 reason="open refused: HTTP 502" retry_in_s=0.4
+01:48:48.155 WARNING spicebot.sse: stream_disconnected connection=10 reason="open refused: HTTP 502" retry_in_s=0.99
+01:48:49.304 INFO    spicebot.sse: stream_connected connection=11
+01:49:12.019 INFO    spicebot.state: new_game_detected old_phase="FINISHED" new_phase="LOBBY"
+01:49:13.361 INFO    spicebot.bot: world_discovered phase="LOBBY" stores=40 zones=12 suppliers=7 teams=20 store_slots=40 membership_known=40 capacities_known=40 game="practice base" map_id=2
+01:49:17.397 INFO    spicebot.bot: clock_calibrated offset_ms=-9.6 uncertainty_ms=35.4 samples=512
+01:50:20.913 WARNING spicebot.bot: identify_failed error="GET /teams/me: could not connect: ConnectError"
+01:50:30.912 WARNING spicebot.bot: identify_failed error="GET /teams/me: circuit breaker is open"
+01:50:33.421 WARNING spicebot.sse: stream_disconnected connection=11 reason="no data for 40s" retry_in_s=0.0
+01:50:33.428 WARNING spicebot.sse: stream_disconnected connection=12 reason="transport error: ConnectError" retry_in_s=0.47
+01:50:33.901 WARNING spicebot.sse: stream_disconnected connection=13 reason="transport error: ConnectError" retry_in_s=0.91
+01:50:34.813 WARNING spicebot.sse: stream_disconnected connection=14 reason="transport error: ConnectError" retry_in_s=1.97
+01:50:36.787 INFO    spicebot.sse: stream_open_throttled wait_s=11.63
+01:50:41.150 WARNING spicebot.bot: identify_failed error="GET /teams/me: could not connect: ConnectError"
+01:50:48.428 WARNING spicebot.sse: stream_disconnected connection=15 reason="transport error: ConnectError" retry_in_s=2.48
+01:50:50.910 INFO    spicebot.sse: stream_open_throttled wait_s=12.51
+01:50:51.105 WARNING spicebot.bot: identify_failed error="GET /teams/me: circuit breaker is open"
+01:51:01.437 WARNING spicebot.bot: identify_failed error="GET /teams/me: could not connect: ConnectError"
+01:51:03.425 WARNING spicebot.sse: stream_disconnected connection=16 reason="transport error: ConnectError" retry_in_s=5.68
+01:51:09.109 INFO    spicebot.sse: stream_open_throttled wait_s=9.31
+01:51:11.384 WARNING spicebot.bot: identify_failed error="GET /teams/me: circuit breaker is open"
+01:51:18.428 WARNING spicebot.sse: stream_disconnected connection=17 reason="transport error: ConnectError" retry_in_s=10.63
+01:51:21.717 WARNING spicebot.bot: identify_failed error="GET /teams/me: could not connect: ConnectError"
+01:51:29.055 INFO    spicebot.sse: stream_open_throttled wait_s=4.37
+01:51:33.740 INFO    spicebot.sse: stream_connected connection=18
+01:51:45.946 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=89.1 attempt=1 code="BID_TOO_LOW"
+01:51:45.946 INFO    spicebot.bot: bid_refused round_id=289 store="Outpost 57" amount=1 final=false high_bid=0 code="BID_TOO_LOW" error="Bid must exceed current high bid of 500"
+01:51:46.533 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=85.6 attempt=1 code="BID_TOO_LOW"
+01:51:46.533 INFO    spicebot.bot: bid_refused round_id=289 store="Outpost 57" amount=4664 final=false high_bid=4596 code="BID_TOO_LOW" error="Bid must exceed current high bid of 6894"
+01:51:47.152 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=117.4 attempt=1 code="BID_TOO_LOW"
+01:51:47.152 INFO    spicebot.bot: bid_refused round_id=289 store="Outpost 57" amount=11662 final=false high_bid=11490 code="BID_TOO_LOW" error="Bid must exceed current high bid of 17235"
+01:51:47.152 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=117.5 attempt=1 code="BID_RATE_LIMITED"
+01:51:47.152 INFO    spicebot.bot: bid_refused round_id=289 store="Outpost 57" amount=6997 final=false high_bid=6894 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:51:47.747 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=93.6 attempt=1 code="BID_TOO_LOW"
+01:51:47.747 INFO    spicebot.bot: bid_refused round_id=289 store="Outpost 57" amount=17493 final=false high_bid=17235 code="BID_TOO_LOW" error="Bid must exceed current high bid of 46106"
+01:51:47.757 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=100.7 attempt=1 code="BID_RATE_LIMITED"
+01:51:47.757 INFO    spicebot.bot: bid_refused round_id=289 store="Outpost 57" amount=33530 final=false high_bid=33035 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:51:47.757 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=102.7 attempt=1 code="BID_RATE_LIMITED"
+01:51:47.757 INFO    spicebot.bot: bid_refused round_id=289 store="Outpost 57" amount=23908 final=false high_bid=23555 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:51:48.352 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=101.1 attempt=1 code="BID_TOO_LOW"
+01:51:48.352 INFO    spicebot.bot: bid_refused round_id=289 store="Outpost 57" amount=46797 final=false high_bid=46106 code="BID_TOO_LOW" error="Bid must exceed current high bid of 82719"
+01:51:56.211 INFO    spicebot.bot: bid_accepted round_id=290 store="Outpost 56" amount=1 final=false high_bid=0 ms=100.4
+01:51:56.826 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=114.3 attempt=1 code="BID_TOO_LOW"
+01:51:56.827 INFO    spicebot.bot: bid_refused round_id=290 store="Outpost 56" amount=4647 final=false high_bid=4579 code="BID_TOO_LOW" error="Bid must exceed current high bid of 6869"
+01:51:57.451 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=121.8 attempt=1 code="BID_TOO_LOW"
+01:51:57.451 INFO    spicebot.bot: bid_refused round_id=290 store="Outpost 56" amount=6972 final=false high_bid=6869 code="BID_TOO_LOW" error="Bid must exceed current high bid of 23469"
+01:51:57.452 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=123.3 attempt=1 code="BID_RATE_LIMITED"
+01:51:57.452 INFO    spicebot.bot: bid_refused round_id=290 store="Outpost 56" amount=11619 final=false high_bid=11448 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:51:57.489 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=139.3 attempt=1 code="BID_RATE_LIMITED"
+01:51:57.489 INFO    spicebot.bot: bid_refused round_id=290 store="Outpost 56" amount=17429 final=false high_bid=17172 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:51:58.064 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=111.2 attempt=1 code="BID_TOO_LOW"
+01:51:58.064 INFO    spicebot.bot: bid_refused round_id=290 store="Outpost 56" amount=33407 final=false high_bid=32914 code="BID_TOO_LOW" error="Bid must exceed current high bid of 45937"
+01:51:58.078 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=124.6 attempt=1 code="BID_RATE_LIMITED"
+01:51:58.078 INFO    spicebot.bot: bid_refused round_id=290 store="Outpost 56" amount=23821 final=false high_bid=23469 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:51:58.656 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=89.6 attempt=1 code="BID_TOO_LOW"
+01:51:58.656 INFO    spicebot.bot: bid_refused round_id=290 store="Outpost 56" amount=46626 final=false high_bid=45937 code="BID_TOO_LOW" error="Bid must exceed current high bid of 82415"
+01:52:57.762 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=269.8 attempt=1 code="BID_TOO_LOW"
+01:52:57.762 INFO    spicebot.bot: bid_refused round_id=296 store="Outpost 70" amount=1 final=false high_bid=0 code="BID_TOO_LOW" error="Bid must exceed current high bid of 4044"
+01:52:57.763 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=163.8 attempt=1 code="BID_RATE_LIMITED"
+01:52:57.763 INFO    spicebot.bot: bid_refused round_id=296 store="Outpost 70" amount=4104 final=false high_bid=4044 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:52:58.384 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=119.7 attempt=1 code="BID_TOO_LOW"
+01:52:58.384 INFO    spicebot.bot: bid_refused round_id=296 store="Outpost 70" amount=6156 final=false high_bid=6066 code="BID_TOO_LOW" error="Bid must exceed current high bid of 10110"
+01:52:58.467 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=112.3 attempt=1 code="BID_RATE_LIMITED"
+01:52:58.467 INFO    spicebot.bot: bid_refused round_id=296 store="Outpost 70" amount=10261 final=false high_bid=10110 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:52:59.028 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=99.2 attempt=1 code="BID_RATE_LIMITED"
+01:52:59.028 INFO    spicebot.bot: bid_refused round_id=296 store="Outpost 70" amount=17958 final=false high_bid=17693 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:52:59.029 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=144.0 attempt=1 code="BID_TOO_LOW"
+01:52:59.030 INFO    spicebot.bot: bid_refused round_id=296 store="Outpost 70" amount=13340 final=false high_bid=13143 code="BID_TOO_LOW" error="Bid must exceed current high bid of 17693"
+01:52:59.649 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=114.6 attempt=1 code="BID_RATE_LIMITED"
+01:52:59.650 INFO    spicebot.bot: bid_refused round_id=296 store="Outpost 70" amount=34250 final=false high_bid=33744 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:52:59.652 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=120.7 attempt=1 code="BID_TOO_LOW"
+01:52:59.652 INFO    spicebot.bot: bid_refused round_id=296 store="Outpost 70" amount=24885 final=false high_bid=24518 code="BID_TOO_LOW" error="Bid must exceed current high bid of 45561"
+01:53:00.254 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=99.9 attempt=1 code="BID_TOO_LOW"
+01:53:00.254 INFO    spicebot.bot: bid_refused round_id=296 store="Outpost 70" amount=46244 final=false high_bid=45561 code="BID_TOO_LOW" error="Bid must exceed current high bid of 65000"
+01:53:38.216 INFO    spicebot.bot: bid_accepted round_id=300 store="Outpost 46" amount=1 final=false high_bid=0 ms=109.9
+01:53:38.873 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=154.9 attempt=1 code="BID_TOO_LOW"
+01:53:38.873 INFO    spicebot.bot: bid_refused round_id=300 store="Outpost 46" amount=5099 final=false high_bid=5024 code="BID_TOO_LOW" error="Bid must exceed current high bid of 7536"
+01:53:40.007 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=103.7 attempt=1 code="BID_TOO_LOW"
+01:53:40.008 INFO    spicebot.bot: bid_refused round_id=300 store="Outpost 46" amount=12748 final=false high_bid=12560 code="BID_TOO_LOW" error="Bid must exceed current high bid of 30458"
+01:53:40.010 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=108.6 attempt=1 code="BID_RATE_LIMITED"
+01:53:40.011 INFO    spicebot.bot: bid_refused round_id=300 store="Outpost 46" amount=12748 final=false high_bid=12560 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:53:40.055 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=122.6 attempt=1 code="BID_RATE_LIMITED"
+01:53:40.055 INFO    spicebot.bot: bid_refused round_id=300 store="Outpost 46" amount=22309 final=false high_bid=21980 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:53:40.185 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=251.2 attempt=1 code="BID_RATE_LIMITED"
+01:53:40.186 INFO    spicebot.bot: bid_refused round_id=300 store="Outpost 46" amount=22309 final=false high_bid=21980 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:53:40.747 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=219.2 attempt=1 code="BID_TOO_LOW"
+01:53:40.748 INFO    spicebot.bot: bid_refused round_id=300 store="Outpost 46" amount=30914 final=false high_bid=30458 code="BID_TOO_LOW" error="Bid must exceed current high bid of 52831"
+01:53:41.450 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=200.7 attempt=1 code="BID_TOO_LOW"
+01:53:41.450 INFO    spicebot.bot: bid_refused round_id=300 store="Outpost 46" amount=53623 final=false high_bid=52831 code="BID_TOO_LOW" error="Bid must exceed current high bid of 71083"
+01:53:41.457 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=206.2 attempt=1 code="BID_RATE_LIMITED"
+01:53:41.458 INFO    spicebot.bot: bid_refused round_id=300 store="Outpost 46" amount=53623 final=false high_bid=52831 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:53:58.462 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=106.7 attempt=1 code="BID_TOO_LOW"
+01:53:58.462 INFO    spicebot.bot: bid_refused round_id=302 store="Outpost 2" amount=1 final=false high_bid=0 code="BID_TOO_LOW" error="Bid must exceed current high bid of 500"
+01:53:59.094 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=130.7 attempt=1 code="BID_TOO_LOW"
+01:53:59.095 INFO    spicebot.bot: bid_refused round_id=302 store="Outpost 2" amount=507 final=false high_bid=500 code="BID_TOO_LOW" error="Bid must exceed current high bid of 750"
+01:53:59.706 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=109.7 attempt=1 code="BID_TOO_LOW"
+01:53:59.707 INFO    spicebot.bot: bid_refused round_id=302 store="Outpost 2" amount=761 final=false high_bid=750 code="BID_TOO_LOW" error="Bid must exceed current high bid of 2188"
+01:53:59.708 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=109.5 attempt=1 code="BID_RATE_LIMITED"
+01:53:59.709 INFO    spicebot.bot: bid_refused round_id=302 store="Outpost 2" amount=1268 final=false high_bid=1250 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:53:59.711 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=95.5 attempt=1 code="BID_RATE_LIMITED"
+01:53:59.711 INFO    spicebot.bot: bid_refused round_id=302 store="Outpost 2" amount=1649 final=false high_bid=1625 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:54:00.303 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=94.5 attempt=1 code="BID_TOO_LOW"
+01:54:00.304 INFO    spicebot.bot: bid_refused round_id=302 store="Outpost 2" amount=2220 final=false high_bid=2188 code="BID_TOO_LOW" error="Bid must exceed current high bid of 4173"
+01:54:00.365 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=154.1 attempt=1 code="BID_RATE_LIMITED"
+01:54:00.365 INFO    spicebot.bot: bid_refused round_id=302 store="Outpost 2" amount=3077 final=false high_bid=3032 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:54:01.000 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=139.6 attempt=1 code="BID_RATE_LIMITED"
+01:54:01.000 INFO    spicebot.bot: bid_refused round_id=302 store="Outpost 2" amount=4235 final=false high_bid=4173 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:54:01.001 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=143.4 attempt=1 code="BID_TOO_LOW"
+01:54:01.002 INFO    spicebot.bot: bid_refused round_id=302 store="Outpost 2" amount=5719 final=false high_bid=5635 code="BID_TOO_LOW" error="Bid must exceed current high bid of 7640"
+01:54:01.003 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=113.8 attempt=1 code="BID_RATE_LIMITED"
+01:54:01.003 INFO    spicebot.bot: bid_refused round_id=302 store="Outpost 2" amount=7754 final=false high_bid=7640 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:54:01.704 INFO    spicebot.bot: bid_accepted round_id=302 store="Outpost 2" amount=14243 final=false high_bid=14033 ms=200.3
+01:54:01.706 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=200.8 attempt=1 code="BID_RATE_LIMITED"
+01:54:01.706 INFO    spicebot.bot: bid_refused round_id=302 store="Outpost 2" amount=10521 final=false high_bid=10366 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:54:02.348 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=140.5 attempt=1 code="BID_TOO_LOW"
+01:54:02.348 INFO    spicebot.bot: bid_refused round_id=302 store="Outpost 2" amount=26011 final=false high_bid=25627 code="BID_TOO_LOW" error="Bid must exceed current high bid of 33258"
+01:54:02.349 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=144.2 attempt=1 code="BID_RATE_LIMITED"
+01:54:02.350 INFO    spicebot.bot: bid_refused round_id=302 store="Outpost 2" amount=19247 final=false high_bid=18963 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:54:02.951 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=95.8 attempt=1 code="BID_RATE_LIMITED"
+01:54:02.952 INFO    spicebot.bot: bid_refused round_id=302 store="Outpost 2" amount=51429 final=false high_bid=50669 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:54:02.953 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=99.7 attempt=1 code="BID_RATE_LIMITED"
+01:54:02.953 INFO    spicebot.bot: bid_refused round_id=302 store="Outpost 2" amount=39033 final=false high_bid=38457 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:54:02.955 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=104.0 attempt=1 code="BID_TOO_LOW"
+01:54:02.956 INFO    spicebot.bot: bid_refused round_id=302 store="Outpost 2" amount=33756 final=false high_bid=33258 code="BID_TOO_LOW" error="Bid must exceed current high bid of 50669"
+01:54:08.106 INFO    spicebot.bot: bid_accepted round_id=302 store="Outpost 2" amount=56800 final=true high_bid=55000 ms=153.0
+01:54:28.999 INFO    spicebot.bot: bid_accepted round_id=305 store="Outpost 54" amount=1 final=false high_bid=0 ms=135.2
+01:54:29.612 INFO    spicebot.bot: bid_accepted round_id=305 store="Outpost 54" amount=1728 final=false high_bid=1703 ms=111.7
+01:54:30.242 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=129.1 attempt=1 code="BID_TOO_LOW"
+01:54:30.243 INFO    spicebot.bot: bid_refused round_id=305 store="Outpost 54" amount=3482 final=false high_bid=3431 code="BID_TOO_LOW" error="Bid must exceed current high bid of 4295"
+01:54:30.851 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=104.2 attempt=1 code="BID_RATE_LIMITED"
+01:54:30.852 INFO    spicebot.bot: bid_refused round_id=305 store="Outpost 54" amount=4359 final=false high_bid=4295 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:54:30.852 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=107.1 attempt=1 code="BID_TOO_LOW"
+01:54:30.852 INFO    spicebot.bot: bid_refused round_id=305 store="Outpost 54" amount=6087 final=false high_bid=5998 code="BID_TOO_LOW" error="Bid must exceed current high bid of 8146"
+01:54:31.062 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=211.4 attempt=1 code="BID_RATE_LIMITED"
+01:54:31.063 INFO    spicebot.bot: bid_refused round_id=305 store="Outpost 54" amount=8268 final=false high_bid=8146 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:54:31.543 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=106.8 attempt=1 code="BID_RATE_LIMITED"
+01:54:31.543 INFO    spicebot.bot: bid_refused round_id=305 store="Outpost 54" amount=10661 final=false high_bid=10504 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:54:31.545 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=107.6 attempt=1 code="BID_TOO_LOW"
+01:54:31.546 INFO    spicebot.bot: bid_refused round_id=305 store="Outpost 54" amount=14251 final=false high_bid=14041 code="BID_TOO_LOW" error="Bid must exceed current high bid of 18914"
+01:54:32.199 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=152.1 attempt=1 code="BID_TOO_LOW"
+01:54:32.199 INFO    spicebot.bot: bid_refused round_id=305 store="Outpost 54" amount=19197 final=false high_bid=18914 code="BID_TOO_LOW" error="Bid must exceed current high bid of 30642"
+01:54:32.226 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=177.9 attempt=1 code="BID_RATE_LIMITED"
+01:54:32.227 INFO    spicebot.bot: bid_refused round_id=305 store="Outpost 54" amount=25752 final=false high_bid=25372 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:54:32.228 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=102.4 attempt=1 code="BID_RATE_LIMITED"
+01:54:32.229 INFO    spicebot.bot: bid_refused round_id=305 store="Outpost 54" amount=31101 final=false high_bid=30642 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:54:32.836 INFO    spicebot.bot: bid_accepted round_id=305 store="Outpost 54" amount=41321 final=false high_bid=40711 ms=111.4
+01:54:33.479 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=141.3 attempt=1 code="BID_TOO_LOW"
+01:54:33.479 INFO    spicebot.bot: bid_refused round_id=305 store="Outpost 54" amount=50035 final=false high_bid=49296 code="BID_TOO_LOW" error="Bid must exceed current high bid of 53589"
+01:54:34.076 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=95.5 attempt=1 code="BID_TOO_LOW"
+01:54:34.077 INFO    spicebot.bot: bid_refused round_id=305 store="Outpost 54" amount=54392 final=false high_bid=53589 code="BID_TOO_LOW" error="Bid must exceed current high bid of 60028"
+01:54:49.213 INFO    spicebot.bot: bid_accepted round_id=307 store="Outpost 72" amount=1 final=false high_bid=0 ms=110.2
+01:54:59.828 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=97.4 attempt=1 code="BID_TOO_LOW"
+01:54:59.829 INFO    spicebot.bot: bid_refused round_id=308 store="Outpost 69" amount=1 final=false high_bid=0 code="BID_TOO_LOW" error="Bid must exceed current high bid of 5051"
+01:55:00.037 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=274.0 attempt=1 code="BID_RATE_LIMITED"
+01:55:00.038 INFO    spicebot.bot: bid_refused round_id=308 store="Outpost 69" amount=5126 final=false high_bid=5051 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:55:00.548 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=199.0 attempt=1 code="BID_TOO_LOW"
+01:55:00.549 INFO    spicebot.bot: bid_refused round_id=308 store="Outpost 69" amount=7690 final=false high_bid=7577 code="BID_TOO_LOW" error="Bid must exceed current high bid of 18942"
+01:55:01.181 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=130.9 attempt=1 code="BID_TOO_LOW"
+01:55:01.182 INFO    spicebot.bot: bid_refused round_id=308 store="Outpost 69" amount=12817 final=false high_bid=12628 code="BID_TOO_LOW" error="Bid must exceed current high bid of 36307"
+01:55:01.184 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=132.8 attempt=1 code="BID_RATE_LIMITED"
+01:55:01.184 INFO    spicebot.bot: bid_refused round_id=308 store="Outpost 69" amount=19226 final=false high_bid=18942 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:55:01.195 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=142.8 attempt=1 code="BID_RATE_LIMITED"
+01:55:01.195 INFO    spicebot.bot: bid_refused round_id=308 store="Outpost 69" amount=26276 final=false high_bid=25888 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:55:01.473 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=353.7 attempt=1 code="BID_RATE_LIMITED"
+01:55:01.474 INFO    spicebot.bot: bid_refused round_id=308 store="Outpost 69" amount=36851 final=false high_bid=36307 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:55:01.782 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=99.2 attempt=1 code="BID_TOO_LOW"
+01:55:01.783 INFO    spicebot.bot: bid_refused round_id=308 store="Outpost 69" amount=51432 final=false high_bid=50672 code="BID_TOO_LOW" error="Bid must exceed current high bid of 88029"
+01:55:09.472 INFO    spicebot.bot: bid_accepted round_id=309 store="Outpost 66" amount=1 final=false high_bid=0 ms=106.7
+01:55:10.091 INFO    spicebot.bot: bid_accepted round_id=309 store="Outpost 66" amount=497 final=false high_bid=490 ms=117.2
+01:55:10.715 INFO    spicebot.bot: bid_accepted round_id=309 store="Outpost 66" amount=1001 final=false high_bid=987 ms=122.3
+01:55:11.377 INFO    spicebot.bot: bid_accepted round_id=309 store="Outpost 66" amount=1513 final=false high_bid=1491 ms=160.1
+01:55:12.063 INFO    spicebot.bot: bid_accepted round_id=309 store="Outpost 66" amount=2033 final=false high_bid=2003 ms=185.2
+01:55:12.659 INFO    spicebot.bot: bid_accepted round_id=309 store="Outpost 66" amount=2560 final=false high_bid=2523 ms=94.2
+01:55:13.250 INFO    spicebot.bot: bid_accepted round_id=309 store="Outpost 66" amount=3095 final=false high_bid=3050 ms=89.7
+01:55:13.859 INFO    spicebot.bot: bid_accepted round_id=309 store="Outpost 66" amount=3638 final=false high_bid=3585 ms=107.1
+01:55:14.494 INFO    spicebot.bot: bid_accepted round_id=309 store="Outpost 66" amount=4189 final=false high_bid=4128 ms=133.4
+01:55:15.228 INFO    spicebot.bot: bid_accepted round_id=309 store="Outpost 66" amount=4749 final=false high_bid=4679 ms=232.6
+01:55:15.872 INFO    spicebot.bot: bid_accepted round_id=309 store="Outpost 66" amount=5384 final=false high_bid=5305 ms=142.2
+01:55:16.471 INFO    spicebot.bot: bid_accepted round_id=309 store="Outpost 66" amount=5962 final=false high_bid=5874 ms=98.2
+01:55:17.198 INFO    spicebot.bot: bid_accepted round_id=309 store="Outpost 66" amount=6667 final=false high_bid=6569 ms=225.6
+01:55:17.855 INFO    spicebot.bot: bid_accepted round_id=309 store="Outpost 66" amount=7264 final=false high_bid=7157 ms=155.4
+01:55:19.041 INFO    spicebot.bot: bid_accepted round_id=309 store="Outpost 66" amount=14434 final=true high_bid=8810 ms=107.0
+01:55:19.837 INFO    spicebot.bot: store_won store="Outpost 66" price=14434 outcome="HIGH_BIDDER" balance=85566
+01:55:29.956 INFO    spicebot.bot: bid_accepted round_id=311 store="Outpost 65" amount=1 final=false high_bid=0 ms=104.9
+01:55:30.573 INFO    spicebot.bot: bid_accepted round_id=311 store="Outpost 65" amount=500 final=false high_bid=493 ms=115.2
+01:55:31.183 INFO    spicebot.bot: bid_accepted round_id=311 store="Outpost 65" amount=1007 final=false high_bid=993 ms=108.4
+01:55:31.785 INFO    spicebot.bot: bid_accepted round_id=311 store="Outpost 65" amount=1522 final=false high_bid=1500 ms=99.8
+01:55:32.388 INFO    spicebot.bot: bid_accepted round_id=311 store="Outpost 65" amount=2045 final=false high_bid=2015 ms=102.0
+01:55:33.075 INFO    spicebot.bot: bid_accepted round_id=311 store="Outpost 65" amount=2576 final=false high_bid=2538 ms=147.3
+01:55:33.711 INFO    spicebot.bot: bid_accepted round_id=311 store="Outpost 65" amount=3115 final=false high_bid=3069 ms=135.2
+01:55:34.316 INFO    spicebot.bot: bid_accepted round_id=311 store="Outpost 65" amount=3704 final=false high_bid=3650 ms=102.8
+01:55:35.024 INFO    spicebot.bot: bid_accepted round_id=311 store="Outpost 65" amount=4259 final=false high_bid=4197 ms=206.2
+01:55:35.653 INFO    spicebot.bot: bid_accepted round_id=311 store="Outpost 65" amount=4823 final=false high_bid=4752 ms=127.9
+01:55:36.275 INFO    spicebot.bot: bid_accepted round_id=311 store="Outpost 65" amount=5395 final=false high_bid=5316 ms=120.0
+01:55:36.921 INFO    spicebot.bot: bid_accepted round_id=311 store="Outpost 65" amount=5976 final=false high_bid=5888 ms=144.8
+01:55:37.538 INFO    spicebot.bot: bid_accepted round_id=311 store="Outpost 65" amount=6566 final=false high_bid=6469 ms=115.9
+01:55:38.175 INFO    spicebot.bot: bid_accepted round_id=311 store="Outpost 65" amount=7164 final=false high_bid=7059 ms=135.9
+01:55:38.815 INFO    spicebot.bot: bid_accepted round_id=311 store="Outpost 65" amount=7874 final=false high_bid=7758 ms=138.6
+01:55:39.535 INFO    spicebot.bot: bid_accepted round_id=311 store="Outpost 65" amount=14942 final=true high_bid=8367 ms=93.5
+01:55:50.476 INFO    spicebot.bot: bid_accepted round_id=313 store="Outpost 60" amount=1 final=false high_bid=0 ms=114.5
+01:55:51.132 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=155.5 attempt=1 code="BID_TOO_LOW"
+01:55:51.133 INFO    spicebot.bot: bid_refused round_id=313 store="Outpost 60" amount=507 final=false high_bid=500 code="BID_TOO_LOW" error="Bid must exceed current high bid of 1250"
+01:55:51.233 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=109.0 attempt=1 code="BID_RATE_LIMITED"
+01:55:51.234 INFO    spicebot.bot: bid_refused round_id=313 store="Outpost 60" amount=761 final=false high_bid=750 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:55:51.804 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=160.0 attempt=1 code="BID_TOO_LOW"
+01:55:51.805 INFO    spicebot.bot: bid_refused round_id=313 store="Outpost 60" amount=1268 final=false high_bid=1250 code="BID_TOO_LOW" error="Bid must exceed current high bid of 2188"
+01:55:52.428 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=122.0 attempt=1 code="BID_TOO_LOW"
+01:55:52.428 INFO    spicebot.bot: bid_refused round_id=313 store="Outpost 60" amount=2220 final=false high_bid=2188 code="BID_TOO_LOW" error="Bid must exceed current high bid of 4173"
+01:55:52.437 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=128.5 attempt=1 code="BID_RATE_LIMITED"
+01:55:52.437 INFO    spicebot.bot: bid_refused round_id=313 store="Outpost 60" amount=3077 final=false high_bid=3032 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:55:52.453 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=145.6 attempt=1 code="BID_RATE_LIMITED"
+01:55:52.453 INFO    spicebot.bot: bid_refused round_id=313 store="Outpost 60" amount=1649 final=false high_bid=1625 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:55:52.579 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=226.1 attempt=1 code="BID_RATE_LIMITED"
+01:55:52.580 INFO    spicebot.bot: bid_refused round_id=313 store="Outpost 60" amount=4235 final=false high_bid=4173 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:55:53.075 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=131.5 attempt=1 code="BID_TOO_LOW"
+01:55:53.078 INFO    spicebot.bot: bid_refused round_id=313 store="Outpost 60" amount=5719 final=false high_bid=5635 code="BID_TOO_LOW" error="Bid must exceed current high bid of 7640"
+01:55:53.683 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=102.9 attempt=1 code="BID_RATE_LIMITED"
+01:55:53.684 INFO    spicebot.bot: bid_refused round_id=313 store="Outpost 60" amount=7754 final=false high_bid=7640 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:55:53.685 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=106.3 attempt=1 code="BID_TOO_LOW"
+01:55:53.685 INFO    spicebot.bot: bid_refused round_id=313 store="Outpost 60" amount=10521 final=false high_bid=10366 code="BID_TOO_LOW" error="Bid must exceed current high bid of 13463"
+01:55:53.721 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=99.7 attempt=1 code="BID_RATE_LIMITED"
+01:55:53.721 INFO    spicebot.bot: bid_refused round_id=313 store="Outpost 60" amount=13664 final=false high_bid=13463 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:55:54.310 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=123.2 attempt=1 code="BID_RATE_LIMITED"
+01:55:54.311 INFO    spicebot.bot: bid_refused round_id=313 store="Outpost 60" amount=18379 final=false high_bid=18108 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:55:54.313 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=124.2 attempt=1 code="BID_TOO_LOW"
+01:55:54.313 INFO    spicebot.bot: bid_refused round_id=313 store="Outpost 60" amount=24710 final=false high_bid=24345 code="BID_TOO_LOW" error="Bid must exceed current high bid of 32698"
+01:55:54.972 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=157.6 attempt=1 code="BID_TOO_LOW"
+01:55:54.973 INFO    spicebot.bot: bid_refused round_id=313 store="Outpost 60" amount=33188 final=false high_bid=32698 code="BID_TOO_LOW" error="Bid must exceed current high bid of 50954"
+01:55:54.974 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=157.5 attempt=1 code="BID_RATE_LIMITED"
+01:55:54.974 INFO    spicebot.bot: bid_refused round_id=313 store="Outpost 60" amount=39033 final=false high_bid=38457 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:55:54.975 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=128.9 attempt=1 code="BID_RATE_LIMITED"
+01:55:54.976 INFO    spicebot.bot: bid_refused round_id=313 store="Outpost 60" amount=51718 final=false high_bid=50954 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:55:55.584 INFO    spicebot.bot: bid_accepted round_id=313 store="Outpost 60" amount=60983 final=false high_bid=60082 ms=108.5
+01:55:56.224 INFO    spicebot.bot: bid_accepted round_id=313 store="Outpost 60" amount=65975 final=false high_bid=65000 ms=111.8
+01:56:00.746 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=102.0 attempt=1 code="BID_TOO_LOW"
+01:56:00.747 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=1 final=false high_bid=0 code="BID_TOO_LOW" error="Bid must exceed current high bid of 200"
+01:56:01.434 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=185.9 attempt=1 code="BID_TOO_LOW"
+01:56:01.435 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=203 final=false high_bid=200 code="BID_TOO_LOW" error="Bid must exceed current high bid of 600"
+01:56:02.062 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=126.5 attempt=1 code="BID_TOO_LOW"
+01:56:02.063 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=609 final=false high_bid=600 code="BID_TOO_LOW" error="Bid must exceed current high bid of 1100"
+01:56:02.103 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=165.5 attempt=1 code="BID_RATE_LIMITED"
+01:56:02.104 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=609 final=false high_bid=600 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:56:02.693 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=100.2 attempt=1 code="BID_RATE_LIMITED"
+01:56:02.694 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=1573 final=false high_bid=1550 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:56:02.701 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=110.0 attempt=1 code="BID_TOO_LOW"
+01:56:02.701 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=1116 final=false high_bid=1100 code="BID_TOO_LOW" error="Bid must exceed current high bid of 2125"
+01:56:02.703 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=95.7 attempt=1 code="BID_RATE_LIMITED"
+01:56:02.704 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=2156 final=false high_bid=2125 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:56:02.704 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=111.1 attempt=1 code="BID_RATE_LIMITED"
+01:56:02.704 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=812 final=false high_bid=800 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:56:03.344 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=141.3 attempt=1 code="BID_RATE_LIMITED"
+01:56:03.345 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=3990 final=false high_bid=3932 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:56:03.349 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=143.4 attempt=1 code="BID_TOO_LOW"
+01:56:03.349 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=2931 final=false high_bid=2888 code="BID_TOO_LOW" error="Bid must exceed current high bid of 3932"
+01:56:03.953 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=107.1 attempt=1 code="BID_TOO_LOW"
+01:56:03.953 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=5428 final=false high_bid=5348 code="BID_TOO_LOW" error="Bid must exceed current high bid of 9808"
+01:56:03.955 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=106.1 attempt=1 code="BID_RATE_LIMITED"
+01:56:03.956 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=7355 final=false high_bid=7247 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:56:04.550 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=95.7 attempt=1 code="BID_TOO_LOW"
+01:56:04.551 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=9955 final=false high_bid=9808 code="BID_TOO_LOW" error="Bid must exceed current high bid of 16445"
+01:56:04.585 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=108.8 attempt=1 code="BID_RATE_LIMITED"
+01:56:04.586 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=12937 final=false high_bid=12746 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:56:05.336 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=261.3 attempt=1 code="BID_TOO_LOW"
+01:56:05.337 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=21359 final=false high_bid=21044 code="BID_TOO_LOW" error="Bid must exceed current high bid of 27943"
+01:56:05.340 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=267.3 attempt=1 code="BID_RATE_LIMITED"
+01:56:05.340 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=16691 final=false high_bid=16445 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:56:05.341 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=236.8 attempt=1 code="BID_RATE_LIMITED"
+01:56:05.341 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=28362 final=false high_bid=27943 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:56:05.964 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=119.6 attempt=1 code="BID_RATE_LIMITED"
+01:56:05.965 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=37566 final=false high_bid=37011 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:56:05.970 INFO    spicebot.api: http route="POST /auction/bid" status=429 ms=121.6 attempt=1 code="BID_RATE_LIMITED"
+01:56:05.970 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=65975 final=false high_bid=65000 code="BID_RATE_LIMITED" error="Wait before bidding again"
+01:56:05.971 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=129.3 attempt=1 code="BID_TOO_LOW"
+01:56:05.971 INFO    spicebot.bot: bid_refused round_id=314 store="Outpost 9" amount=49881 final=false high_bid=49144 code="BID_TOO_LOW" error="Bid must exceed current high bid of 65000"
+01:56:10.267 INFO    spicebot.bot: bid_accepted round_id=314 store="Outpost 9" amount=69737 final=true high_bid=65000 ms=111.7
+01:56:11.175 INFO    spicebot.bot: store_won store="Outpost 9" price=69737 outcome="HIGH_BIDDER" balance=15829
+01:57:12.292 INFO    spicebot.bot: playing_started tick=0 stores=["Outpost 9", "Outpost 66"] balance=15829
+01:57:12.391 INFO    spicebot.api: http route="POST /contracts" status=400 ms=98.4 attempt=1 code=null
+01:57:12.392 INFO    spicebot.state: game_length_inferred duration_limit=50 playing_ticks_low=500 playing_ticks_high=509
+02:13:50.602 INFO    spicebot.bot: game_finished game="practice base" tick=500 rank=13 teams=20 score=1001544 classification=null top=[["Diana 1", 2532588, null], ["Diana 2", 2322022, null], ["Andrei", 1967968, null], ["Diana 3", 1942699, null], ["Stefan 1", 1529364, null]]
+02:14:00.744 WARNING spicebot.sse: stream_disconnected connection=18 reason="closed by server" retry_in_s=0.0
+02:14:00.925 WARNING spicebot.sse: stream_disconnected connection=19 reason="open refused: HTTP 502" retry_in_s=0.37
+02:14:01.375 INFO    spicebot.api: http route="GET /game/state" status=502 ms=128.5 attempt=1 code=null
+02:14:01.557 WARNING spicebot.sse: stream_disconnected connection=20 reason="open refused: HTTP 502" retry_in_s=0.97
+02:14:01.565 INFO    spicebot.api: http route="GET /game/state" status=502 ms=90.7 attempt=2 code=null
+02:14:01.764 INFO    spicebot.api: http route="GET /game/state" status=502 ms=91.4 attempt=3 code=null
+02:14:02.710 INFO    spicebot.sse: stream_connected connection=21
+02:14:31.671 WARNING spicebot.sse: stream_disconnected connection=21 reason="closed by server" retry_in_s=0.0
+02:14:31.895 WARNING spicebot.sse: stream_disconnected connection=22 reason="open refused: HTTP 502" retry_in_s=0.42
+02:14:32.539 INFO    spicebot.sse: stream_connected connection=23
+02:18:04.596 WARNING spicebot.sse: stream_disconnected connection=23 reason="closed by server" retry_in_s=0.0
+02:18:04.810 WARNING spicebot.sse: stream_disconnected connection=24 reason="open refused: HTTP 502" retry_in_s=0.31
+02:18:05.328 WARNING spicebot.sse: stream_disconnected connection=25 reason="open refused: HTTP 502" retry_in_s=0.71
+02:18:06.292 INFO    spicebot.sse: stream_connected connection=26

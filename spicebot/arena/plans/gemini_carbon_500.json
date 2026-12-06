@@ -1,0 +1,75 @@
+{
+  "focus": "gemini-carbon",
+  "about": "Cap la cap pe serverul oficial la 500 de tick-uri: gemini-carbon vs Enhanced v2 vs SpiceBot (adaptive) contra 17 adversari puternici, in licitatie secventiala si paralela.",
+  "scenarios": [
+    {
+      "name": "seq-500-gcarbon",
+      "repeats": 2,
+      "params": {
+        "map": "generated",
+        "tickIntervalMs": 500,
+        "auctionRoundDurationSeconds": 2,
+        "playingTicks": 500,
+        "announceLength": true,
+        "auctionStrategy": "SEQUENTIAL"
+      },
+      "roster": [
+        { "kind": "spicebot", "strategy": "gemini-carbon", "label": "gemini-carbon" },
+        { "kind": "spicebot", "strategy": "enhanced_v2", "label": "Enhanced v2" },
+        { "kind": "spicebot", "strategy": "adaptive", "label": "SpiceBot" },
+        { "kind": "opponent", "name": "kelly_bidder", "label": "kelly_bidder", "count": 1 },
+        { "kind": "opponent", "name": "minimax_regret", "label": "minimax_regret", "count": 1 },
+        { "kind": "opponent", "name": "pid_controller", "label": "pid_controller", "count": 1 },
+        { "kind": "opponent", "name": "bandit_pricer", "label": "bandit_pricer", "count": 1 },
+        { "kind": "opponent", "name": "zone_diversifier", "label": "zone_diversifier", "count": 1 },
+        { "kind": "opponent", "name": "supply_ladder", "label": "supply_ladder", "count": 1 },
+        { "kind": "opponent", "name": "tit_for_tat", "label": "tit_for_tat", "count": 1 },
+        { "kind": "opponent", "name": "scoreboard_gambler", "label": "scoreboard_gambler", "count": 1 },
+        { "kind": "opponent", "name": "claude_plan", "label": "claude_plan", "count": 1 },
+        { "kind": "opponent", "name": "gemini_plan", "label": "gemini_plan", "count": 1 },
+        { "kind": "opponent", "name": "shark", "label": "shark", "count": 1 },
+        { "kind": "opponent", "name": "monopolist", "label": "monopolist", "count": 1 },
+        { "kind": "opponent", "name": "price_warrior", "label": "price_warrior", "count": 1 },
+        { "kind": "opponent", "name": "supply_baron", "label": "supply_baron", "count": 1 },
+        { "kind": "opponent", "name": "lookahead_optimizer", "label": "lookahead_optimizer", "count": 1 },
+        { "kind": "opponent", "name": "zone_average_follower", "label": "zone_average_follower", "count": 1 },
+        { "kind": "opponent", "name": "market_controller", "label": "market_controller", "count": 1 }
+      ]
+    },
+    {
+      "name": "parallel-500-gcarbon",
+      "repeats": 2,
+      "params": {
+        "map": "generated",
+        "tickIntervalMs": 500,
+        "auctionRoundDurationSeconds": 2,
+        "playingTicks": 500,
+        "announceLength": true,
+        "auctionStrategy": "ZONE_PARALLEL"
+      },
+      "roster": [
+        { "kind": "spicebot", "strategy": "gemini-carbon", "label": "gemini-carbon" },
+        { "kind": "spicebot", "strategy": "enhanced_v2", "label": "Enhanced v2" },
+        { "kind": "spicebot", "strategy": "adaptive", "label": "SpiceBot" },
+        { "kind": "opponent", "name": "kelly_bidder", "label": "kelly_bidder", "count": 1 },
+        { "kind": "opponent", "name": "minimax_regret", "label": "minimax_regret", "count": 1 },
+        { "kind": "opponent", "name": "pid_controller", "label": "pid_controller", "count": 1 },
+        { "kind": "opponent", "name": "bandit_pricer", "label": "bandit_pricer", "count": 1 },
+        { "kind": "opponent", "name": "zone_diversifier", "label": "zone_diversifier", "count": 1 },
+        { "kind": "opponent", "name": "supply_ladder", "label": "supply_ladder", "count": 1 },
+        { "kind": "opponent", "name": "tit_for_tat", "label": "tit_for_tat", "count": 1 },
+        { "kind": "opponent", "name": "scoreboard_gambler", "label": "scoreboard_gambler", "count": 1 },
+        { "kind": "opponent", "name": "claude_plan", "label": "claude_plan", "count": 1 },
+        { "kind": "opponent", "name": "gemini_plan", "label": "gemini_plan", "count": 1 },
+        { "kind": "opponent", "name": "shark", "label": "shark", "count": 1 },
+        { "kind": "opponent", "name": "monopolist", "label": "monopolist", "count": 1 },
+        { "kind": "opponent", "name": "price_warrior", "label": "price_warrior", "count": 1 },
+        { "kind": "opponent", "name": "supply_baron", "label": "supply_baron", "count": 1 },
+        { "kind": "opponent", "name": "lookahead_optimizer", "label": "lookahead_optimizer", "count": 1 },
+        { "kind": "opponent", "name": "zone_average_follower", "label": "zone_average_follower", "count": 1 },
+        { "kind": "opponent", "name": "market_controller", "label": "market_controller", "count": 1 }
+      ]
+    }
+  ]
+}
+

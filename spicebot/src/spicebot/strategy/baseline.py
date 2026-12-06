@@ -78,6 +78,7 @@ class BaselineAgent:
         # supplier id -> last tick one of our contracts was still queued there a tick after it could
         # first have activated: the evidence that list + queue_premium loses that supplier's queue
         self._queue_lost: dict[int, int] = {}
+        self._seen_tick = -1
 
     # ------------------------------------------------------------------ auction
 
@@ -219,6 +220,11 @@ class BaselineAgent:
             ]
         if obs.phase != PHASE_PLAYING:
             return []
+        if obs.tick < self._seen_tick:
+            # A new game with the same agent object (the live bot builds its strategy once and plays
+            # every round with it): the queues of the previous game say nothing about this one.
+            self._queued_since, self._queue_lost = {}, {}
+        self._seen_tick = obs.tick
 
         cancels: list[Action] = []
         prices: list[Action] = []
@@ -419,7 +425,7 @@ class BaselineAgent:
         OpenAI bots) and is wasted against rivals who pay list price; our own queued contract is the
         evidence of which field we are in. 0 turns the evidence off."""
         lost = self._queue_lost.get(supplier_id)
-        if self.cfg.evidence_premium > 0 and lost is not None and obs.tick - lost <= self.cfg.evidence_memory:
+        if self.cfg.evidence_premium > 0 and lost is not None and 0 <= obs.tick - lost <= self.cfg.evidence_memory:
             return max(self.cfg.queue_premium, self.cfg.evidence_premium)
         return self.cfg.queue_premium
 

@@ -1,0 +1,953 @@
+{"t":1796516794.288,"kind":"discovered","phase":"FINISHED","stores":40,"zones":12,"teams":20}
+{"t":1796516794.751,"kind":"connected","reason":"open"}
+{"t":1796516878.4,"kind":"disconnected","reason":"closed by server"}
+{"t":1796516879.309,"kind":"connected","reason":"open"}
+{"t":1796516911.412,"kind":"discovered","phase":"LOBBY","stores":40,"zones":12,"teams":19}
+{"t":1796516941.521,"kind":"discovered","phase":"LOBBY","stores":40,"zones":12,"teams":19}
+{"t":1796516943.741,"kind":"discovered","phase":"LOBBY","stores":40,"zones":13,"teams":19}
+{"t":1796517022.141,"kind":"discovered","phase":"LOBBY","stores":40,"zones":12,"teams":19}
+{"t":1796517060.41,"kind":"auction","round_id":321,"store":"Outpost 205","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517069.294,"kind":"auction","round_id":321,"store":"Outpost 205","status":"OPEN","high":86,"leader":"Diana 3","outcome":null}
+{"t":1796517069.844,"kind":"auction","round_id":321,"store":"Outpost 205","status":"OPEN","high":147,"leader":"λ","outcome":null}
+{"t":1796517070.043,"kind":"auction","round_id":321,"store":"Outpost 205","status":"CLOSED","high":147,"leader":"λ","outcome":"HIGH_BIDDER"}
+{"t":1796517070.043,"kind":"auction","round_id":322,"store":"Outpost 216","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517079.294,"kind":"auction","round_id":322,"store":"Outpost 216","status":"OPEN","high":1,"leader":"λ","outcome":null}
+{"t":1796517079.813,"kind":"auction","round_id":322,"store":"Outpost 216","status":"OPEN","high":410,"leader":"Diana 3","outcome":null}
+{"t":1796517080.041,"kind":"auction","round_id":322,"store":"Outpost 216","status":"OPEN","high":519,"leader":"λ","outcome":null}
+{"t":1796517080.332,"kind":"auction","round_id":322,"store":"Outpost 216","status":"CLOSED","high":519,"leader":"λ","outcome":"HIGH_BIDDER"}
+{"t":1796517080.332,"kind":"auction","round_id":323,"store":"Outpost 212","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517090.589,"kind":"auction","round_id":323,"store":"Outpost 212","status":"CLOSED","high":0,"leader":null,"outcome":"NO_BIDS"}
+{"t":1796517090.692,"kind":"auction","round_id":324,"store":"Outpost 231","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517099.791,"kind":"auction","round_id":324,"store":"Outpost 231","status":"OPEN","high":4,"leader":"Diana 3","outcome":null}
+{"t":1796517100.821,"kind":"auction","round_id":324,"store":"Outpost 231","status":"CLOSED","high":4,"leader":"Diana 3","outcome":"HIGH_BIDDER"}
+{"t":1796517100.822,"kind":"auction","round_id":325,"store":"Outpost 201","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517111.051,"kind":"auction","round_id":325,"store":"Outpost 201","status":"CLOSED","high":0,"leader":null,"outcome":"NO_BIDS"}
+{"t":1796517111.051,"kind":"auction","round_id":326,"store":"Outpost 221","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517120.792,"kind":"auction","round_id":326,"store":"Outpost 221","status":"OPEN","high":35773,"leader":"Wildcard2","outcome":null}
+{"t":1796517121.296,"kind":"auction","round_id":326,"store":"Outpost 221","status":"CLOSED","high":35773,"leader":"Wildcard2","outcome":"HIGH_BIDDER"}
+{"t":1796517121.298,"kind":"auction","round_id":327,"store":"Outpost 207","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517121.544,"kind":"auction","round_id":327,"store":"Outpost 207","status":"OPEN","high":30638,"leader":"Sniper","outcome":null}
+{"t":1796517122.056,"kind":"auction","round_id":327,"store":"Outpost 207","status":"OPEN","high":45957,"leader":"ω","outcome":null}
+{"t":1796517122.292,"kind":"auction","round_id":327,"store":"Outpost 207","status":"OPEN","high":50344,"leader":"Sniper","outcome":null}
+{"t":1796517122.555,"kind":"auction","round_id":327,"store":"Outpost 207","status":"OPEN","high":65000,"leader":"ω","outcome":null}
+{"t":1796517131.045,"kind":"auction","round_id":327,"store":"Outpost 207","status":"OPEN","high":70000,"leader":"π","outcome":null}
+{"t":1796517131.543,"kind":"auction","round_id":327,"store":"Outpost 207","status":"CLOSED","high":70000,"leader":"π","outcome":"HIGH_BIDDER"}
+{"t":1796517131.545,"kind":"auction","round_id":328,"store":"Outpost 225","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517131.812,"kind":"auction","round_id":328,"store":"Outpost 225","status":"OPEN","high":31899,"leader":"Sniper","outcome":null}
+{"t":1796517132.293,"kind":"auction","round_id":328,"store":"Outpost 225","status":"OPEN","high":47849,"leader":"ω","outcome":null}
+{"t":1796517132.546,"kind":"auction","round_id":328,"store":"Outpost 225","status":"OPEN","high":57004,"leader":"Sniper","outcome":null}
+{"t":1796517132.793,"kind":"auction","round_id":328,"store":"Outpost 225","status":"OPEN","high":85506,"leader":"α","outcome":null}
+{"t":1796517141.043,"kind":"auction","round_id":328,"store":"Outpost 225","status":"OPEN","high":93417,"leader":"Diana 3","outcome":null}
+{"t":1796517141.799,"kind":"auction","round_id":328,"store":"Outpost 225","status":"CLOSED","high":93417,"leader":"Diana 3","outcome":"HIGH_BIDDER"}
+{"t":1796517141.8,"kind":"auction","round_id":329,"store":"Outpost 213","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517142.043,"kind":"auction","round_id":329,"store":"Outpost 213","status":"OPEN","high":31899,"leader":"Sniper","outcome":null}
+{"t":1796517142.549,"kind":"auction","round_id":329,"store":"Outpost 213","status":"OPEN","high":47849,"leader":"α","outcome":null}
+{"t":1796517142.793,"kind":"auction","round_id":329,"store":"Outpost 213","status":"OPEN","high":55710,"leader":"Sniper","outcome":null}
+{"t":1796517143.041,"kind":"auction","round_id":329,"store":"Outpost 213","status":"OPEN","high":83565,"leader":"α","outcome":null}
+{"t":1796517152.045,"kind":"auction","round_id":329,"store":"Outpost 213","status":"CLOSED","high":83565,"leader":"α","outcome":"HIGH_BIDDER"}
+{"t":1796517152.168,"kind":"auction","round_id":330,"store":"Outpost 227","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517160.552,"kind":"auction","round_id":330,"store":"Outpost 227","status":"OPEN","high":2,"leader":"Erikobot-2","outcome":null}
+{"t":1796517161.069,"kind":"auction","round_id":330,"store":"Outpost 227","status":"OPEN","high":13160,"leader":"Diana 1","outcome":null}
+{"t":1796517161.297,"kind":"auction","round_id":330,"store":"Outpost 227","status":"OPEN","high":13990,"leader":"Erikobot-2","outcome":null}
+{"t":1796517162.315,"kind":"auction","round_id":330,"store":"Outpost 227","status":"CLOSED","high":13990,"leader":"Erikobot-2","outcome":"HIGH_BIDDER"}
+{"t":1796517162.315,"kind":"auction","round_id":331,"store":"Outpost 194","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517162.544,"kind":"auction","round_id":331,"store":"Outpost 194","status":"OPEN","high":26343,"leader":"Sniper","outcome":null}
+{"t":1796517163.046,"kind":"auction","round_id":331,"store":"Outpost 194","status":"OPEN","high":39515,"leader":"ω","outcome":null}
+{"t":1796517163.293,"kind":"auction","round_id":331,"store":"Outpost 194","status":"OPEN","high":43286,"leader":"Sniper","outcome":null}
+{"t":1796517163.792,"kind":"auction","round_id":331,"store":"Outpost 194","status":"OPEN","high":51758,"leader":"ω","outcome":null}
+{"t":1796517172.292,"kind":"auction","round_id":331,"store":"Outpost 194","status":"CLOSED","high":51758,"leader":"ω","outcome":"HIGH_BIDDER"}
+{"t":1796517172.292,"kind":"auction","round_id":332,"store":"Outpost 206","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517172.605,"kind":"auction","round_id":332,"store":"Outpost 206","status":"OPEN","high":26659,"leader":"Sniper","outcome":null}
+{"t":1796517181.846,"kind":"auction","round_id":332,"store":"Outpost 206","status":"OPEN","high":28251,"leader":"Erikobot-2","outcome":null}
+{"t":1796517182.051,"kind":"auction","round_id":332,"store":"Outpost 206","status":"OPEN","high":48472,"leader":"Sniper","outcome":null}
+{"t":1796517182.3,"kind":"auction","round_id":332,"store":"Outpost 206","status":"CLOSED","high":48472,"leader":"Sniper","outcome":"HIGH_BIDDER"}
+{"t":1796517182.3,"kind":"auction","round_id":333,"store":"Outpost 203","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517182.576,"kind":"auction","round_id":333,"store":"Outpost 203","status":"OPEN","high":2400,"leader":"Sniper","outcome":null}
+{"t":1796517183.089,"kind":"auction","round_id":333,"store":"Outpost 203","status":"OPEN","high":3600,"leader":"α","outcome":null}
+{"t":1796517183.296,"kind":"auction","round_id":333,"store":"Outpost 203","status":"OPEN","high":5580,"leader":"Sniper","outcome":null}
+{"t":1796517183.552,"kind":"auction","round_id":333,"store":"Outpost 203","status":"OPEN","high":8370,"leader":"α","outcome":null}
+{"t":1796517191.296,"kind":"auction","round_id":333,"store":"Outpost 203","status":"OPEN","high":9622,"leader":"Diana 1","outcome":null}
+{"t":1796517192.554,"kind":"auction","round_id":333,"store":"Outpost 203","status":"CLOSED","high":9622,"leader":"Diana 1","outcome":"HIGH_BIDDER"}
+{"t":1796517192.554,"kind":"auction","round_id":334,"store":"Outpost 230","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517192.792,"kind":"auction","round_id":334,"store":"Outpost 230","status":"OPEN","high":2400,"leader":"Sniper","outcome":null}
+{"t":1796517202.045,"kind":"auction","round_id":334,"store":"Outpost 230","status":"OPEN","high":2549,"leader":"Erikobot-2","outcome":null}
+{"t":1796517202.295,"kind":"auction","round_id":334,"store":"Outpost 230","status":"OPEN","high":8000,"leader":"Sniper","outcome":null}
+{"t":1796517202.543,"kind":"auction","round_id":334,"store":"Outpost 230","status":"OPEN","high":9313,"leader":"Erikobot-2","outcome":null}
+{"t":1796517202.792,"kind":"auction","round_id":334,"store":"Outpost 230","status":"CLOSED","high":9313,"leader":"Erikobot-2","outcome":"HIGH_BIDDER"}
+{"t":1796517202.793,"kind":"auction","round_id":335,"store":"Outpost 217","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517203.314,"kind":"auction","round_id":335,"store":"Outpost 217","status":"OPEN","high":2400,"leader":"Sniper","outcome":null}
+{"t":1796517213.06,"kind":"auction","round_id":335,"store":"Outpost 217","status":"CLOSED","high":2400,"leader":"Sniper","outcome":"HIGH_BIDDER"}
+{"t":1796517213.06,"kind":"auction","round_id":336,"store":"Outpost 200","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517223.298,"kind":"auction","round_id":336,"store":"Outpost 200","status":"CLOSED","high":0,"leader":null,"outcome":"NO_BIDS"}
+{"t":1796517223.299,"kind":"auction","round_id":337,"store":"Outpost 198","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517233.553,"kind":"auction","round_id":337,"store":"Outpost 198","status":"CLOSED","high":0,"leader":null,"outcome":"NO_BIDS"}
+{"t":1796517233.553,"kind":"auction","round_id":338,"store":"Outpost 220","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517242.861,"kind":"auction","round_id":338,"store":"Outpost 220","status":"OPEN","high":35750,"leader":"γ","outcome":null}
+{"t":1796517243.308,"kind":"auction","round_id":338,"store":"Outpost 220","status":"OPEN","high":89027,"leader":"Wildcard1","outcome":null}
+{"t":1796517243.562,"kind":"auction","round_id":338,"store":"Outpost 220","status":"CLOSED","high":89027,"leader":"Wildcard1","outcome":"HIGH_BIDDER"}
+{"t":1796517243.563,"kind":"auction","round_id":339,"store":"Outpost 215","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517252.794,"kind":"auction","round_id":339,"store":"Outpost 215","status":"OPEN","high":35750,"leader":"γ","outcome":null}
+{"t":1796517253.899,"kind":"auction","round_id":339,"store":"Outpost 215","status":"CLOSED","high":35750,"leader":"γ","outcome":"HIGH_BIDDER"}
+{"t":1796517253.899,"kind":"auction","round_id":340,"store":"Outpost 229","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517262.795,"kind":"auction","round_id":340,"store":"Outpost 229","status":"OPEN","high":17078,"leader":"Diana 2","outcome":null}
+{"t":1796517263.556,"kind":"auction","round_id":340,"store":"Outpost 229","status":"OPEN","high":27651,"leader":"Wildcard2","outcome":null}
+{"t":1796517264.057,"kind":"auction","round_id":340,"store":"Outpost 229","status":"CLOSED","high":27651,"leader":"Wildcard2","outcome":"HIGH_BIDDER"}
+{"t":1796517264.057,"kind":"auction","round_id":341,"store":"Outpost 222","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517264.289,"kind":"auction","round_id":341,"store":"Outpost 222","status":"OPEN","high":200,"leader":"ω","outcome":null}
+{"t":1796517273.545,"kind":"auction","round_id":341,"store":"Outpost 222","status":"OPEN","high":6530,"leader":"Diana 2","outcome":null}
+{"t":1796517273.812,"kind":"auction","round_id":341,"store":"Outpost 222","status":"OPEN","high":11139,"leader":"ω","outcome":null}
+{"t":1796517274.317,"kind":"auction","round_id":341,"store":"Outpost 222","status":"CLOSED","high":11139,"leader":"ω","outcome":"HIGH_BIDDER"}
+{"t":1796517274.317,"kind":"auction","round_id":342,"store":"Outpost 193","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517284.043,"kind":"auction","round_id":342,"store":"Outpost 193","status":"OPEN","high":1123,"leader":"Wildcard1","outcome":null}
+{"t":1796517284.582,"kind":"auction","round_id":342,"store":"Outpost 193","status":"CLOSED","high":1123,"leader":"Wildcard1","outcome":"HIGH_BIDDER"}
+{"t":1796517284.582,"kind":"auction","round_id":343,"store":"Outpost 223","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517293.554,"kind":"auction","round_id":343,"store":"Outpost 223","status":"OPEN","high":6562,"leader":"Diana 2","outcome":null}
+{"t":1796517294.796,"kind":"auction","round_id":343,"store":"Outpost 223","status":"CLOSED","high":6562,"leader":"Diana 2","outcome":"HIGH_BIDDER"}
+{"t":1796517294.796,"kind":"auction","round_id":344,"store":"Outpost 214","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517305.051,"kind":"auction","round_id":344,"store":"Outpost 214","status":"CLOSED","high":0,"leader":null,"outcome":"NO_BIDS"}
+{"t":1796517305.051,"kind":"auction","round_id":345,"store":"Outpost 211","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517305.291,"kind":"auction","round_id":345,"store":"Outpost 211","status":"OPEN","high":283,"leader":"α","outcome":null}
+{"t":1796517314.797,"kind":"write","route":"POST /auction/bid","status":400,"ms":130.4,"attempt":1,"code":"BID_TOO_LOW","request":{"roundId":345,"amount":9735}}
+{"t":1796517314.797,"kind":"bid","round_id":345,"store":"Outpost 211","amount":9735,"final":true,"high_bid":283,"accepted":false,"code":"BID_TOO_LOW"}
+{"t":1796517314.797,"kind":"auction","round_id":345,"store":"Outpost 211","status":"OPEN","high":68498,"leader":"Diana 2","outcome":null}
+{"t":1796517315.213,"kind":"auction","round_id":345,"store":"Outpost 211","status":"CLOSED","high":68498,"leader":"Diana 2","outcome":"HIGH_BIDDER"}
+{"t":1796517315.213,"kind":"auction","round_id":346,"store":"Outpost 208","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517325.294,"kind":"auction","round_id":346,"store":"Outpost 208","status":"CLOSED","high":0,"leader":null,"outcome":"NO_BIDS"}
+{"t":1796517325.295,"kind":"auction","round_id":347,"store":"Outpost 202","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517334.544,"kind":"auction","round_id":347,"store":"Outpost 202","status":"OPEN","high":25700,"leader":"γ","outcome":null}
+{"t":1796517335.539,"kind":"auction","round_id":347,"store":"Outpost 202","status":"CLOSED","high":25700,"leader":"γ","outcome":"HIGH_BIDDER"}
+{"t":1796517335.54,"kind":"auction","round_id":348,"store":"Outpost 218","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517345.349,"kind":"auction","round_id":348,"store":"Outpost 218","status":"OPEN","high":21000,"leader":"π","outcome":null}
+{"t":1796517345.624,"kind":"auction","round_id":348,"store":"Outpost 218","status":"CLOSED","high":21000,"leader":"π","outcome":"HIGH_BIDDER"}
+{"t":1796517345.625,"kind":"auction","round_id":349,"store":"Outpost 224","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517355.118,"kind":"auction","round_id":349,"store":"Outpost 224","status":"OPEN","high":2,"leader":"Erikobot-1","outcome":null}
+{"t":1796517355.805,"kind":"auction","round_id":349,"store":"Outpost 224","status":"CLOSED","high":2,"leader":"Erikobot-1","outcome":"HIGH_BIDDER"}
+{"t":1796517355.806,"kind":"auction","round_id":350,"store":"Outpost 209","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517366.045,"kind":"auction","round_id":350,"store":"Outpost 209","status":"CLOSED","high":0,"leader":null,"outcome":"NO_BIDS"}
+{"t":1796517366.045,"kind":"auction","round_id":351,"store":"Outpost 197","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517369.318,"kind":"auction","round_id":351,"store":"Outpost 197","status":"OPEN","high":50,"leader":"Echipa 14","outcome":null}
+{"t":1796517376.324,"kind":"auction","round_id":351,"store":"Outpost 197","status":"CLOSED","high":50,"leader":"Echipa 14","outcome":"HIGH_BIDDER"}
+{"t":1796517376.324,"kind":"auction","round_id":352,"store":"Outpost 204","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517376.886,"kind":"auction","round_id":352,"store":"Outpost 204","status":"OPEN","high":50,"leader":"Echipa 14","outcome":null}
+{"t":1796517386.595,"kind":"auction","round_id":352,"store":"Outpost 204","status":"CLOSED","high":50,"leader":"Echipa 14","outcome":"HIGH_BIDDER"}
+{"t":1796517386.596,"kind":"auction","round_id":353,"store":"Outpost 232","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517396.801,"kind":"auction","round_id":353,"store":"Outpost 232","status":"CLOSED","high":0,"leader":null,"outcome":"NO_BIDS"}
+{"t":1796517396.801,"kind":"auction","round_id":354,"store":"Outpost 226","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517397.045,"kind":"auction","round_id":354,"store":"Outpost 226","status":"OPEN","high":735,"leader":"α","outcome":null}
+{"t":1796517397.667,"kind":"auction","round_id":354,"store":"Outpost 226","status":"OPEN","high":974,"leader":"Echipa 13","outcome":null}
+{"t":1796517397.841,"kind":"auction","round_id":354,"store":"Outpost 226","status":"OPEN","high":1709,"leader":"α","outcome":null}
+{"t":1796517398.309,"kind":"auction","round_id":354,"store":"Outpost 226","status":"OPEN","high":2199,"leader":"Echipa 13","outcome":null}
+{"t":1796517398.579,"kind":"auction","round_id":354,"store":"Outpost 226","status":"OPEN","high":2934,"leader":"α","outcome":null}
+{"t":1796517399.095,"kind":"auction","round_id":354,"store":"Outpost 226","status":"OPEN","high":3740,"leader":"Echipa 13","outcome":null}
+{"t":1796517399.302,"kind":"auction","round_id":354,"store":"Outpost 226","status":"OPEN","high":4756,"leader":"α","outcome":null}
+{"t":1796517399.542,"kind":"auction","round_id":354,"store":"Outpost 226","status":"OPEN","high":6032,"leader":"Echipa 13","outcome":null}
+{"t":1796517399.932,"kind":"auction","round_id":354,"store":"Outpost 226","status":"OPEN","high":7581,"leader":"α","outcome":null}
+{"t":1796517400.322,"kind":"auction","round_id":354,"store":"Outpost 226","status":"OPEN","high":9585,"leader":"Echipa 13","outcome":null}
+{"t":1796517400.334,"kind":"auction","round_id":354,"store":"Outpost 226","status":"OPEN","high":12508,"leader":"α","outcome":null}
+{"t":1796517400.543,"kind":"auction","round_id":354,"store":"Outpost 226","status":"OPEN","high":15782,"leader":"Echipa 13","outcome":null}
+{"t":1796517406.29,"kind":"auction","round_id":354,"store":"Outpost 226","status":"OPEN","high":66447,"leader":"Diana 1","outcome":null}
+{"t":1796517406.56,"kind":"auction","round_id":354,"store":"Outpost 226","status":"OPEN","high":83627,"leader":"Echipa 13","outcome":null}
+{"t":1796517407.05,"kind":"auction","round_id":354,"store":"Outpost 226","status":"CLOSED","high":83627,"leader":"Echipa 13","outcome":"HIGH_BIDDER"}
+{"t":1796517407.05,"kind":"auction","round_id":355,"store":"Outpost 199","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517407.324,"kind":"auction","round_id":355,"store":"Outpost 199","status":"OPEN","high":742,"leader":"α","outcome":null}
+{"t":1796517408.075,"kind":"auction","round_id":355,"store":"Outpost 199","status":"OPEN","high":983,"leader":"Echipa 13","outcome":null}
+{"t":1796517408.325,"kind":"auction","round_id":355,"store":"Outpost 199","status":"OPEN","high":1725,"leader":"α","outcome":null}
+{"t":1796517408.542,"kind":"auction","round_id":355,"store":"Outpost 199","status":"OPEN","high":2219,"leader":"Echipa 13","outcome":null}
+{"t":1796517408.796,"kind":"auction","round_id":355,"store":"Outpost 199","status":"OPEN","high":2961,"leader":"α","outcome":null}
+{"t":1796517409.293,"kind":"auction","round_id":355,"store":"Outpost 199","status":"OPEN","high":3774,"leader":"Echipa 13","outcome":null}
+{"t":1796517409.589,"kind":"auction","round_id":355,"store":"Outpost 199","status":"OPEN","high":5170,"leader":"α","outcome":null}
+{"t":1796517409.792,"kind":"auction","round_id":355,"store":"Outpost 199","status":"OPEN","high":6552,"leader":"Echipa 13","outcome":null}
+{"t":1796517410.041,"kind":"auction","round_id":355,"store":"Outpost 199","status":"OPEN","high":8348,"leader":"α","outcome":null}
+{"t":1796517410.419,"kind":"auction","round_id":355,"store":"Outpost 199","status":"OPEN","high":9823,"leader":"Echipa 13","outcome":null}
+{"t":1796517410.634,"kind":"auction","round_id":355,"store":"Outpost 199","status":"OPEN","high":12848,"leader":"α","outcome":null}
+{"t":1796517416.78,"kind":"write","route":"POST /auction/bid","status":400,"ms":122.2,"attempt":1,"code":"BID_TOO_LOW","request":{"roundId":355,"amount":13479}}
+{"t":1796517416.781,"kind":"bid","round_id":355,"store":"Outpost 199","amount":13479,"final":true,"high_bid":12848,"accepted":false,"code":"BID_TOO_LOW"}
+{"t":1796517417.128,"kind":"auction","round_id":355,"store":"Outpost 199","status":"OPEN","high":67642,"leader":"Diana 1","outcome":null}
+{"t":1796517417.87,"kind":"auction","round_id":355,"store":"Outpost 199","status":"CLOSED","high":67642,"leader":"Diana 1","outcome":"HIGH_BIDDER"}
+{"t":1796517417.87,"kind":"auction","round_id":356,"store":"Outpost 210","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517417.871,"kind":"auction","round_id":356,"store":"Outpost 210","status":"OPEN","high":744,"leader":"α","outcome":null}
+{"t":1796517418.093,"kind":"auction","round_id":356,"store":"Outpost 210","status":"OPEN","high":985,"leader":"Echipa 13","outcome":null}
+{"t":1796517418.316,"kind":"auction","round_id":356,"store":"Outpost 210","status":"OPEN","high":1729,"leader":"α","outcome":null}
+{"t":1796517418.802,"kind":"auction","round_id":356,"store":"Outpost 210","status":"OPEN","high":2224,"leader":"Echipa 13","outcome":null}
+{"t":1796517419.044,"kind":"auction","round_id":356,"store":"Outpost 210","status":"OPEN","high":2968,"leader":"α","outcome":null}
+{"t":1796517419.56,"kind":"auction","round_id":356,"store":"Outpost 210","status":"OPEN","high":3783,"leader":"Echipa 13","outcome":null}
+{"t":1796517419.855,"kind":"auction","round_id":356,"store":"Outpost 210","status":"OPEN","high":4810,"leader":"α","outcome":null}
+{"t":1796517420.073,"kind":"auction","round_id":356,"store":"Outpost 210","status":"OPEN","high":6100,"leader":"Echipa 13","outcome":null}
+{"t":1796517420.325,"kind":"auction","round_id":356,"store":"Outpost 210","status":"OPEN","high":7666,"leader":"α","outcome":null}
+{"t":1796517420.994,"kind":"auction","round_id":356,"store":"Outpost 210","status":"OPEN","high":9692,"leader":"Echipa 13","outcome":null}
+{"t":1796517421.328,"kind":"auction","round_id":356,"store":"Outpost 210","status":"OPEN","high":12647,"leader":"α","outcome":null}
+{"t":1796517427.168,"kind":"bid","round_id":356,"store":"Outpost 210","amount":21052,"final":true,"high_bid":12647,"accepted":null,"error":"POST /auction/bid: no response: ReadTimeout"}
+{"t":1796517427.185,"kind":"auction","round_id":356,"store":"Outpost 210","status":"OPEN","high":21052,"leader":"Byte M3 Pro","outcome":null}
+{"t":1796517427.546,"kind":"auction","round_id":356,"store":"Outpost 210","status":"CLOSED","high":21052,"leader":"Byte M3 Pro","outcome":"HIGH_BIDDER"}
+{"t":1796517427.546,"kind":"auction","round_id":357,"store":"Outpost 195","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517427.816,"kind":"auction","round_id":357,"store":"Outpost 195","status":"OPEN","high":740,"leader":"α","outcome":null}
+{"t":1796517427.879,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":108.7,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":125}}
+{"t":1796517427.879,"kind":"action","action":"price","tick":0,"outcome":"ok","detail":"SetPrice(store_id=218, price=125)"}
+{"t":1796517437.545,"kind":"auction","round_id":357,"store":"Outpost 195","status":"CLOSED","high":740,"leader":"α","outcome":"HIGH_BIDDER"}
+{"t":1796517437.545,"kind":"auction","round_id":358,"store":"Outpost 219","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517437.792,"kind":"auction","round_id":358,"store":"Outpost 219","status":"OPEN","high":50,"leader":"Echipa 13","outcome":null}
+{"t":1796517447.806,"kind":"auction","round_id":358,"store":"Outpost 219","status":"CLOSED","high":50,"leader":"Echipa 13","outcome":"HIGH_BIDDER"}
+{"t":1796517447.807,"kind":"auction","round_id":359,"store":"Outpost 196","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517458.047,"kind":"auction","round_id":359,"store":"Outpost 196","status":"CLOSED","high":0,"leader":null,"outcome":"NO_BIDS"}
+{"t":1796517458.047,"kind":"auction","round_id":360,"store":"Outpost 228","status":"OPEN","high":0,"leader":null,"outcome":null}
+{"t":1796517468.062,"kind":"auction","round_id":360,"store":"Outpost 228","status":"CLOSED","high":0,"leader":null,"outcome":"NO_BIDS"}
+{"t":1796517468.398,"kind":"write","route":"POST /contracts","status":400,"ms":89.4,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":1,"offeredPrice":18,"durationTicks":100001}}
+{"t":1796517468.622,"kind":"write","route":"POST /contracts","status":200,"ms":101.4,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":192,"offeredPrice":18,"durationTicks":15}}
+{"t":1796517468.622,"kind":"action","action":"order","tick":0,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=192, price=18, duration=15)"}
+{"t":1796517470.075,"kind":"tick","tick":1,"balance":27108,"standings":[["Stefan 1",100000],["Stefan 2",100000],["Stefan 3",100000],["Erikobot-1",99998],["Echipa 14",99900]]}
+{"t":1796517470.27,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":102.7,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":36}}
+{"t":1796517470.27,"kind":"action","action":"price","tick":1,"outcome":"ok","detail":"SetPrice(store_id=218, price=36)"}
+{"t":1796517472.064,"kind":"tick","tick":2,"balance":33732,"standings":[["Stefan 1",100000],["Stefan 2",100000],["Stefan 3",100000],["λ",80598],["Erikobot-1",80390]]}
+{"t":1796517474.098,"kind":"tick","tick":3,"balance":40356,"standings":[["Stefan 1",100000],["Stefan 2",100000],["Stefan 3",100000],["Erikobot-1",82352],["λ",81654]]}
+{"t":1796517476.07,"kind":"tick","tick":4,"balance":46980,"standings":[["Stefan 1",100000],["Stefan 2",100000],["Stefan 3",100000],["Erikobot-1",84526],["λ",83179]]}
+{"t":1796517478.17,"kind":"tick","tick":5,"balance":53604,"standings":[["Stefan 1",100000],["Stefan 2",100000],["Stefan 3",100000],["Erikobot-1",86699],["λ",84903]]}
+{"t":1796517480.084,"kind":"tick","tick":6,"balance":60228,"standings":[["Stefan 1",100000],["Stefan 2",100000],["Stefan 3",100000],["Erikobot-1",88885],["Byte M3 Pro",88596]]}
+{"t":1796517482.092,"kind":"tick","tick":7,"balance":66852,"standings":[["Stefan 1",100000],["Stefan 2",100000],["Stefan 3",100000],["Byte M3 Pro",92600],["Erikobot-1",91082]]}
+{"t":1796517484.096,"kind":"tick","tick":8,"balance":73476,"standings":[["Stefan 1",100000],["Stefan 2",100000],["Stefan 3",100000],["Byte M3 Pro",96603],["Erikobot-1",93280]]}
+{"t":1796517486.131,"kind":"tick","tick":9,"balance":80100,"standings":[["Byte M3 Pro",100606],["Stefan 1",100000],["Stefan 2",100000],["Stefan 3",100000],["Erikobot-1",95390]]}
+{"t":1796517488.223,"kind":"tick","tick":10,"balance":86724,"standings":[["Byte M3 Pro",104609],["Stefan 1",100000],["Stefan 2",100000],["Stefan 3",100000],["Erikobot-1",97510]]}
+{"t":1796517490.104,"kind":"tick","tick":11,"balance":93348,"standings":[["Byte M3 Pro",108612],["Stefan 1",100000],["Stefan 2",100000],["Stefan 3",100000],["Erikobot-1",99414]]}
+{"t":1796517492.132,"kind":"tick","tick":12,"balance":99972,"standings":[["Byte M3 Pro",112616],["Erikobot-1",101317],["Stefan 1",100000],["Stefan 2",100000],["Stefan 3",100000]]}
+{"t":1796517494.146,"kind":"tick","tick":13,"balance":106524,"standings":[["Byte M3 Pro",116583],["Erikobot-1",103230],["λ",100973],["Stefan 1",100000],["Stefan 2",100000]]}
+{"t":1796517494.359,"kind":"write","route":"POST /contracts","status":200,"ms":108.3,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":169,"offeredPrice":18,"durationTicks":21}}
+{"t":1796517494.36,"kind":"action","action":"order","tick":13,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=169, price=18, duration=21)"}
+{"t":1796517494.569,"kind":"write","route":"POST /contracts","status":200,"ms":317.4,"attempt":1,"code":null,"request":{"supplierId":38,"storeId":218,"quantityPerTick":24,"offeredPrice":19,"durationTicks":21}}
+{"t":1796517494.569,"kind":"action","action":"order","tick":13,"outcome":"ok","detail":"SubmitContract(supplier_id=38, store_id=218, qty=24, price=19, duration=21)"}
+{"t":1796517496.295,"kind":"tick","tick":14,"balance":39654,"standings":[["Byte M3 Pro",105877],["Erikobot-1",105143],["λ",103587],["Stefan 1",100000],["Stefan 2",100000]]}
+{"t":1796517496.497,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":99.1,"attempt":1,"code":null,"request":null}
+{"t":1796517496.497,"kind":"action","action":"cancel","tick":14,"outcome":"ok","detail":"CancelContract(contract_id=26395)"}
+{"t":1796517496.498,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":99.4,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":44}}
+{"t":1796517496.498,"kind":"action","action":"price","tick":14,"outcome":"ok","detail":"SetPrice(store_id=218, price=44)"}
+{"t":1796517498.106,"kind":"tick","tick":15,"balance":50772,"standings":[["Byte M3 Pro",109246],["Erikobot-1",107055],["λ",106034],["Stefan 1",100000],["Stefan 2",100000]]}
+{"t":1796517498.338,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":89.9,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":36}}
+{"t":1796517498.339,"kind":"action","action":"price","tick":15,"outcome":"ok","detail":"SetPrice(store_id=218, price=36)"}
+{"t":1796517500.101,"kind":"tick","tick":16,"balance":57324,"standings":[["Byte M3 Pro",113198],["Erikobot-1",108968],["λ",104834],["Echipa 14",100251],["Stefan 1",100000]]}
+{"t":1796517502.103,"kind":"tick","tick":17,"balance":63876,"standings":[["Byte M3 Pro",117150],["Erikobot-1",110898],["λ",106643],["Echipa 14",104548],["Stefan 1",100000]]}
+{"t":1796517504.089,"kind":"tick","tick":18,"balance":70428,"standings":[["Byte M3 Pro",121101],["Erikobot-1",112829],["λ",108977],["Echipa 14",108831],["Stefan 1",100000]]}
+{"t":1796517506.098,"kind":"tick","tick":19,"balance":76944,"standings":[["Byte M3 Pro",125035],["Erikobot-1",114760],["λ",111362],["Echipa 14",103156],["Stefan 1",100000]]}
+{"t":1796517508.153,"kind":"tick","tick":20,"balance":83460,"standings":[["Byte M3 Pro",128968],["Erikobot-1",116690],["λ",113741],["Echipa 14",106503],["Stefan 1",100000]]}
+{"t":1796517510.116,"kind":"tick","tick":21,"balance":89976,"standings":[["Byte M3 Pro",132902],["Erikobot-1",118621],["λ",114919],["Echipa 14",110734],["Diana 2",101302]]}
+{"t":1796517512.104,"kind":"tick","tick":22,"balance":96492,"standings":[["Byte M3 Pro",136836],["Erikobot-1",120551],["λ",117595],["Echipa 14",115035],["Diana 2",106505]]}
+{"t":1796517514.115,"kind":"tick","tick":23,"balance":103008,"standings":[["Byte M3 Pro",140769],["Erikobot-1",122491],["Echipa 14",119419],["λ",117083],["Diana 2",112415]]}
+{"t":1796517516.113,"kind":"tick","tick":24,"balance":109524,"standings":[["Byte M3 Pro",144703],["Erikobot-1",124431],["Echipa 14",123735],["Diana 2",120794],["λ",119908]]}
+{"t":1796517518.168,"kind":"tick","tick":25,"balance":116040,"standings":[["Byte M3 Pro",148636],["Echipa 14",128049],["Erikobot-1",126379],["λ",122286],["Diana 2",122267]]}
+{"t":1796517518.404,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":104.6,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":37}}
+{"t":1796517518.404,"kind":"action","action":"price","tick":25,"outcome":"ok","detail":"SetPrice(store_id=218, price=37)"}
+{"t":1796517520.116,"kind":"tick","tick":26,"balance":122478,"standings":[["Byte M3 Pro",152618],["Echipa 14",132306],["Erikobot-1",128337],["Diana 2",126995],["λ",126325]]}
+{"t":1796517522.133,"kind":"tick","tick":27,"balance":128916,"standings":[["Byte M3 Pro",156600],["Echipa 14",136563],["Diana 2",133475],["Erikobot-1",130294],["λ",126207]]}
+{"t":1796517524.116,"kind":"tick","tick":28,"balance":135354,"standings":[["Byte M3 Pro",160581],["Echipa 14",140806],["Diana 2",135691],["Erikobot-1",132252],["λ",130345]]}
+{"t":1796517526.123,"kind":"tick","tick":29,"balance":141792,"standings":[["Byte M3 Pro",164563],["Diana 2",139719],["λ",134481],["Erikobot-1",134210],["Sniper",129976]]}
+{"t":1796517528.125,"kind":"tick","tick":30,"balance":148230,"standings":[["Byte M3 Pro",168544],["Diana 2",145785],["Erikobot-1",136167],["λ",135362],["Sniper",135222]]}
+{"t":1796517530.169,"kind":"tick","tick":31,"balance":154668,"standings":[["Byte M3 Pro",172526],["Diana 2",150161],["λ",138357],["Erikobot-1",135519],["ω",132121]]}
+{"t":1796517530.367,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":102.4,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":36}}
+{"t":1796517530.367,"kind":"action","action":"price","tick":31,"outcome":"ok","detail":"SetPrice(store_id=218, price=36)"}
+{"t":1796517532.307,"kind":"tick","tick":32,"balance":161112,"standings":[["Byte M3 Pro",176424],["Diana 2",154668],["λ",142497],["ω",138342],["Erikobot-1",137004]]}
+{"t":1796517532.528,"kind":"write","route":"POST /contracts","status":200,"ms":117.9,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":112,"offeredPrice":18,"durationTicks":49}}
+{"t":1796517532.528,"kind":"action","action":"order","tick":32,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=112, price=18, duration=49)"}
+{"t":1796517532.638,"kind":"write","route":"POST /contracts","status":200,"ms":226.7,"attempt":1,"code":null,"request":{"supplierId":38,"storeId":218,"quantityPerTick":15,"offeredPrice":19,"durationTicks":49}}
+{"t":1796517532.638,"kind":"action","action":"order","tick":32,"outcome":"ok","detail":"SubmitContract(supplier_id=38, store_id=218, qty=15, price=19, duration=49)"}
+{"t":1796517534.122,"kind":"tick","tick":33,"balance":54807,"standings":[["Diana 2",160044],["Byte M3 Pro",157772],["λ",145579],["ω",140457],["Erikobot-1",129711]]}
+{"t":1796517536.143,"kind":"tick","tick":34,"balance":61251,"standings":[["Diana 2",169118],["Byte M3 Pro",156437],["λ",149713],["ω",145014],["Wildcard2",133765]]}
+{"t":1796517538.144,"kind":"tick","tick":35,"balance":67695,"standings":[["Diana 2",177784],["Byte M3 Pro",159701],["λ",153797],["ω",151235],["Wildcard2",138750]]}
+{"t":1796517538.405,"kind":"write","route":"POST /contracts","status":200,"ms":117.0,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":61,"offeredPrice":18,"durationTicks":43}}
+{"t":1796517538.405,"kind":"action","action":"order","tick":35,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=61, price=18, duration=43)"}
+{"t":1796517540.156,"kind":"tick","tick":36,"balance":26925,"standings":[["Diana 2",186375],["λ",157934],["Byte M3 Pro",153926],["ω",149980],["Wildcard2",143732]]}
+{"t":1796517542.135,"kind":"tick","tick":37,"balance":33369,"standings":[["Diana 2",194979],["λ",162068],["Byte M3 Pro",157593],["Wildcard2",148651],["Sniper",147283]]}
+{"t":1796517542.353,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":91.1,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":43}}
+{"t":1796517542.353,"kind":"action","action":"price","tick":37,"outcome":"ok","detail":"SetPrice(store_id=218, price=43)"}
+{"t":1796517544.2,"kind":"tick","tick":38,"balance":38959,"standings":[["Diana 2",203533],["λ",163122],["Byte M3 Pro",161288],["Wildcard2",153570],["α",150972]]}
+{"t":1796517544.438,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":102.1,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":36}}
+{"t":1796517544.439,"kind":"action","action":"price","tick":38,"outcome":"ok","detail":"SetPrice(store_id=218, price=36)"}
+{"t":1796517546.135,"kind":"tick","tick":39,"balance":45367,"standings":[["Diana 2",208140],["λ",167202],["Byte M3 Pro",165156],["Wildcard2",158488],["α",157271]]}
+{"t":1796517548.146,"kind":"tick","tick":40,"balance":51775,"standings":[["Diana 2",214832],["λ",171321],["Byte M3 Pro",169026],["α",163397],["Wildcard2",163394]]}
+{"t":1796517550.253,"kind":"tick","tick":41,"balance":58111,"standings":[["Diana 2",223295],["λ",175442],["Byte M3 Pro",172858],["Wildcard2",168310],["Sniper",162846]]}
+{"t":1796517552.196,"kind":"tick","tick":42,"balance":64447,"standings":[["Diana 2",231525],["λ",179445],["Byte M3 Pro",176691],["Wildcard2",173229],["Sniper",168127]]}
+{"t":1796517554.132,"kind":"tick","tick":43,"balance":70783,"standings":[["Diana 2",228206],["λ",183488],["Byte M3 Pro",180524],["Wildcard2",178148],["ω",173475]]}
+{"t":1796517556.132,"kind":"tick","tick":44,"balance":77119,"standings":[["Diana 2",231337],["λ",187583],["Byte M3 Pro",184356],["ω",179694],["Sniper",178531]]}
+{"t":1796517558.125,"kind":"tick","tick":45,"balance":83455,"standings":[["Diana 2",222231],["λ",191675],["Byte M3 Pro",188190],["Sniper",183734],["ω",181517]]}
+{"t":1796517560.138,"kind":"tick","tick":46,"balance":89755,"standings":[["Diana 2",225025],["λ",193893],["Byte M3 Pro",192004],["Sniper",188710],["ω",186015]]}
+{"t":1796517562.121,"kind":"tick","tick":47,"balance":96055,"standings":[["Diana 2",228783],["Byte M3 Pro",195819],["Sniper",193689],["λ",193111],["ω",192216]]}
+{"t":1796517564.149,"kind":"tick","tick":48,"balance":102355,"standings":[["Diana 2",232633],["Byte M3 Pro",199634],["Sniper",199044],["ω",198418],["λ",194055]]}
+{"t":1796517566.252,"kind":"tick","tick":49,"balance":108655,"standings":[["Diana 2",239770],["ω",204620],["Byte M3 Pro",203448],["Sniper",197816],["λ",192900]]}
+{"t":1796517568.153,"kind":"tick","tick":50,"balance":114919,"standings":[["Diana 2",246896],["ω",210820],["Byte M3 Pro",207246],["Echipa 14",193419],["α",190160]]}
+{"t":1796517570.152,"kind":"tick","tick":51,"balance":121183,"standings":[["Diana 2",254021],["ω",213061],["Byte M3 Pro",211042],["Echipa 14",197563],["α",196457]]}
+{"t":1796517572.154,"kind":"tick","tick":52,"balance":127447,"standings":[["Diana 2",261048],["ω",218441],["Byte M3 Pro",214839],["α",191934],["Echipa 14",191107]]}
+{"t":1796517574.213,"kind":"tick","tick":53,"balance":133711,"standings":[["Diana 2",268039],["ω",224690],["Byte M3 Pro",218636],["α",198234],["Echipa 14",194536]]}
+{"t":1796517576.167,"kind":"tick","tick":54,"balance":139975,"standings":[["Diana 2",275031],["ω",223580],["Byte M3 Pro",222432],["α",204526],["Echipa 14",195777]]}
+{"t":1796517578.206,"kind":"tick","tick":55,"balance":146239,"standings":[["Diana 2",282029],["Byte M3 Pro",226230],["ω",220033],["α",210823],["Echipa 14",200008]]}
+{"t":1796517580.14,"kind":"tick","tick":56,"balance":152503,"standings":[["Diana 2",286866],["Byte M3 Pro",230026],["ω",220374],["α",217104],["Sniper",202175]]}
+{"t":1796517582.126,"kind":"tick","tick":57,"balance":158695,"standings":[["Diana 2",288462],["Byte M3 Pro",233787],["ω",223617],["α",223390],["Sniper",207391]]}
+{"t":1796517584.253,"kind":"tick","tick":58,"balance":164887,"standings":[["Diana 2",295380],["Byte M3 Pro",237548],["α",229679],["ω",227171],["Sniper",212591]]}
+{"t":1796517586.198,"kind":"tick","tick":59,"balance":171079,"standings":[["Diana 2",302308],["Byte M3 Pro",241308],["α",235960],["ω",231355],["Sniper",218166]]}
+{"t":1796517588.181,"kind":"tick","tick":60,"balance":177271,"standings":[["Diana 2",309241],["Byte M3 Pro",244854],["α",242246],["ω",237504],["Sniper",223369]]}
+{"t":1796517588.393,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":103.3,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":37}}
+{"t":1796517588.393,"kind":"action","action":"price","tick":60,"outcome":"ok","detail":"SetPrice(store_id=218, price=37)"}
+{"t":1796517590.143,"kind":"tick","tick":61,"balance":183413,"standings":[["Diana 2",303231],["α",248527],["Byte M3 Pro",248384],["ω",243653],["Sniper",228582]]}
+{"t":1796517590.344,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":105.0,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":36}}
+{"t":1796517590.345,"kind":"action","action":"price","tick":61,"outcome":"ok","detail":"SetPrice(store_id=218, price=36)"}
+{"t":1796517592.168,"kind":"tick","tick":62,"balance":189569,"standings":[["Diana 2",297828],["α",254813],["Byte M3 Pro",251731],["ω",249788],["Sniper",233795]]}
+{"t":1796517594.135,"kind":"tick","tick":63,"balance":195725,"standings":[["Diana 2",291641],["α",261102],["Byte M3 Pro",255168],["ω",251573],["Sniper",239368]]}
+{"t":1796517594.555,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":258.0,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":37}}
+{"t":1796517594.556,"kind":"action","action":"price","tick":63,"outcome":"ok","detail":"SetPrice(store_id=218, price=37)"}
+{"t":1796517596.23,"kind":"tick","tick":64,"balance":201830,"standings":[["Diana 2",299933],["Byte M3 Pro",258661],["ω",255939],["Sniper",244581],["α",240575]]}
+{"t":1796517598.131,"kind":"tick","tick":65,"balance":207935,"standings":[["Diana 2",298002],["ω",262072],["Byte M3 Pro",262048],["Sniper",249537],["α",246846]]}
+{"t":1796517600.226,"kind":"tick","tick":66,"balance":214003,"standings":[["Diana 2",301962],["ω",268203],["Byte M3 Pro",265414],["Sniper",254750],["α",253112]]}
+{"t":1796517602.274,"kind":"tick","tick":67,"balance":220071,"standings":[["Diana 2",309438],["ω",274336],["Byte M3 Pro",268763],["Sniper",260145],["α",259368]]}
+{"t":1796517604.322,"kind":"tick","tick":68,"balance":226139,"standings":[["Diana 2",316909],["ω",280467],["Byte M3 Pro",272112],["α",265636],["Sniper",265036]]}
+{"t":1796517606.14,"kind":"tick","tick":69,"balance":232207,"standings":[["Diana 2",324370],["ω",282265],["Byte M3 Pro",275460],["α",271898],["Sniper",269911]]}
+{"t":1796517608.142,"kind":"tick","tick":70,"balance":238238,"standings":[["Diana 2",331488],["ω",286146],["Byte M3 Pro",278791],["α",278158],["Sniper",261866]]}
+{"t":1796517608.408,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":110.6,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":36}}
+{"t":1796517608.409,"kind":"action","action":"price","tick":70,"outcome":"ok","detail":"SetPrice(store_id=218, price=36)"}
+{"t":1796517610.128,"kind":"tick","tick":71,"balance":244322,"standings":[["Diana 2",337720],["ω",292235],["α",284424],["Byte M3 Pro",282047],["Sniper",262001]]}
+{"t":1796517612.155,"kind":"tick","tick":72,"balance":250406,"standings":[["Diana 2",332973],["ω",291517],["Byte M3 Pro",285412],["α",267926],["Wildcard2",266377]]}
+{"t":1796517614.169,"kind":"tick","tick":73,"balance":256490,"standings":[["Diana 2",331335],["ω",290918],["Byte M3 Pro",288777],["α",274185],["Wildcard2",271204]]}
+{"t":1796517616.157,"kind":"tick","tick":74,"balance":262538,"standings":[["Diana 2",338201],["Byte M3 Pro",292123],["ω",291088],["α",280714],["Wildcard2",276013]]}
+{"t":1796517618.163,"kind":"tick","tick":75,"balance":268586,"standings":[["Diana 2",339785],["ω",296564],["Byte M3 Pro",295453],["α",287231],["Wildcard2",280827]]}
+{"t":1796517618.425,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":108.2,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":37}}
+{"t":1796517618.426,"kind":"action","action":"price","tick":75,"outcome":"ok","detail":"SetPrice(store_id=218, price=37)"}
+{"t":1796517620.156,"kind":"tick","tick":76,"balance":274543,"standings":[["Diana 2",346834],["ω",299187],["Byte M3 Pro",298816],["α",293746],["Wildcard2",285638]]}
+{"t":1796517622.161,"kind":"tick","tick":77,"balance":280500,"standings":[["Diana 2",349431],["ω",304820],["Byte M3 Pro",302054],["α",290372],["Wildcard2",278136]]}
+{"t":1796517622.443,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":182.3,"attempt":1,"code":null,"request":null}
+{"t":1796517622.443,"kind":"action","action":"cancel","tick":77,"outcome":"ok","detail":"CancelContract(contract_id=27330)"}
+{"t":1796517624.164,"kind":"tick","tick":78,"balance":289971,"standings":[["Diana 2",356521],["ω",307346],["Byte M3 Pro",305558],["α",296842],["Wildcard2",282966]]}
+{"t":1796517624.404,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":122.7,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":38}}
+{"t":1796517624.404,"kind":"action","action":"price","tick":78,"outcome":"ok","detail":"SetPrice(store_id=218, price=38)"}
+{"t":1796517626.142,"kind":"tick","tick":79,"balance":295823,"standings":[["Diana 2",363645],["ω",313671],["Byte M3 Pro",309083],["α",303301],["Wildcard2",287792]]}
+{"t":1796517626.366,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":111.6,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":36}}
+{"t":1796517626.366,"kind":"action","action":"price","tick":79,"outcome":"ok","detail":"SetPrice(store_id=218, price=36)"}
+{"t":1796517626.367,"kind":"write","route":"POST /contracts","status":200,"ms":112.5,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":112,"offeredPrice":18,"durationTicks":50}}
+{"t":1796517626.367,"kind":"action","action":"order","tick":79,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=112, price=18, duration=50)"}
+{"t":1796517628.18,"kind":"tick","tick":80,"balance":200999,"standings":[["Diana 2",370761],["ω",320010],["α",309582],["Wildcard2",292610],["Byte M3 Pro",292357]]}
+{"t":1796517628.434,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":127.4,"attempt":1,"code":null,"request":null}
+{"t":1796517628.434,"kind":"action","action":"cancel","tick":80,"outcome":"ok","detail":"CancelContract(contract_id=27298)"}
+{"t":1796517628.437,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":131.1,"attempt":1,"code":null,"request":null}
+{"t":1796517628.437,"kind":"action","action":"cancel","tick":80,"outcome":"ok","detail":"CancelContract(contract_id=27297)"}
+{"t":1796517628.533,"kind":"write","route":"POST /contracts","status":200,"ms":225.9,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":39,"offeredPrice":18,"durationTicks":50}}
+{"t":1796517628.533,"kind":"action","action":"order","tick":80,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=39, price=18, duration=50)"}
+{"t":1796517630.229,"kind":"tick","tick":81,"balance":179011,"standings":[["Diana 2",377887],["ω",321940],["α",316040],["Wildcard2",297412],["Sniper",297314]]}
+{"t":1796517630.447,"kind":"write","route":"POST /contracts","status":200,"ms":113.6,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":24,"offeredPrice":18,"durationTicks":50}}
+{"t":1796517630.448,"kind":"action","action":"order","tick":81,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=24, price=18, duration=50)"}
+{"t":1796517632.138,"kind":"tick","tick":82,"balance":163387,"standings":[["Diana 2",385008],["ω",326512],["α",322483],["Sniper",302387],["Byte M3 Pro",287941]]}
+{"t":1796517634.145,"kind":"tick","tick":83,"balance":169363,"standings":[["Diana 2",392072],["ω",332779],["α",328941],["Sniper",307822],["Byte M3 Pro",291559]]}
+{"t":1796517636.151,"kind":"tick","tick":84,"balance":175339,"standings":[["Diana 2",398689],["ω",339049],["α",335389],["Sniper",312880],["Byte M3 Pro",295177]]}
+{"t":1796517638.177,"kind":"tick","tick":85,"balance":181315,"standings":[["Diana 2",403857],["ω",345318],["α",341826],["Sniper",317939],["Byte M3 Pro",298795]]}
+{"t":1796517638.479,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":147.5,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":37}}
+{"t":1796517638.48,"kind":"action","action":"price","tick":85,"outcome":"ok","detail":"SetPrice(store_id=218, price=37)"}
+{"t":1796517640.172,"kind":"tick","tick":86,"balance":187161,"standings":[["Diana 2",410504],["ω",351587],["α",348248],["Sniper",322998],["Byte M3 Pro",302427]]}
+{"t":1796517642.132,"kind":"tick","tick":87,"balance":193007,"standings":[["Diana 2",413550],["ω",354858],["α",354655],["Sniper",328332],["Byte M3 Pro",306059]]}
+{"t":1796517642.459,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":175.0,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":38}}
+{"t":1796517642.459,"kind":"action","action":"price","tick":87,"outcome":"ok","detail":"SetPrice(store_id=218, price=38)"}
+{"t":1796517644.16,"kind":"tick","tick":88,"balance":198783,"standings":[["Diana 2",417414],["α",361077],["ω",359324],["Sniper",333305],["Byte M3 Pro",309729]]}
+{"t":1796517646.31,"kind":"tick","tick":89,"balance":204559,"standings":[["Diana 2",424092],["ω",365544],["α",354966],["Sniper",338276],["Byte M3 Pro",313399]]}
+{"t":1796517648.148,"kind":"tick","tick":90,"balance":210297,"standings":[["Diana 2",426259],["ω",364618],["α",361376],["Sniper",343248],["Byte M3 Pro",317049]]}
+{"t":1796517650.129,"kind":"tick","tick":91,"balance":216035,"standings":[["Diana 2",420952],["α",367775],["ω",360636],["Sniper",348582],["Byte M3 Pro",320699]]}
+{"t":1796517650.365,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":107.1,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":37}}
+{"t":1796517650.365,"kind":"action","action":"price","tick":91,"outcome":"ok","detail":"SetPrice(store_id=218, price=37)"}
+{"t":1796517652.136,"kind":"tick","tick":92,"balance":221807,"standings":[["Diana 2",424807],["α",374153],["ω",363191],["Sniper",353554],["Byte M3 Pro",324293]]}
+{"t":1796517654.131,"kind":"tick","tick":93,"balance":227579,"standings":[["Diana 2",431749],["α",380547],["ω",368211],["Sniper",356057],["Byte M3 Pro",327545]]}
+{"t":1796517656.129,"kind":"tick","tick":94,"balance":233351,"standings":[["Diana 2",438730],["α",386932],["ω",370857],["Sniper",361413],["Wildcard2",331215]]}
+{"t":1796517658.155,"kind":"tick","tick":95,"balance":239123,"standings":[["Diana 2",445722],["α",393318],["ω",374251],["Sniper",366407],["Wildcard2",335896]]}
+{"t":1796517658.35,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":93.2,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":38}}
+{"t":1796517658.351,"kind":"action","action":"price","tick":95,"outcome":"ok","detail":"SetPrice(store_id=218, price=38)"}
+{"t":1796517660.238,"kind":"tick","tick":96,"balance":244823,"standings":[["Diana 2",452739],["α",399693],["ω",377098],["Sniper",371402],["Wildcard2",340563]]}
+{"t":1796517662.131,"kind":"tick","tick":97,"balance":250523,"standings":[["Diana 2",459756],["α",406059],["ω",381897],["Sniper",369366],["Wildcard2",345229]]}
+{"t":1796517664.154,"kind":"tick","tick":98,"balance":256185,"standings":[["Diana 2",466777],["α",412429],["ω",388093],["Sniper",365978],["Wildcard2",345337]]}
+{"t":1796517664.692,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":383.4,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":36}}
+{"t":1796517664.693,"kind":"action","action":"price","tick":98,"outcome":"ok","detail":"SetPrice(store_id=218, price=36)"}
+{"t":1796517666.157,"kind":"tick","tick":99,"balance":261945,"standings":[["Diana 2",473794],["α",418790],["ω",389728],["Sniper",366717],["Wildcard2",350087]]}
+{"t":1796517668.136,"kind":"tick","tick":100,"balance":267705,"standings":[["Diana 2",480813],["α",425152],["ω",394130],["Sniper",371697],["Wildcard2",354839]]}
+{"t":1796517670.286,"kind":"tick","tick":101,"balance":273465,"standings":[["Diana 2",487839],["α",431515],["ω",400295],["Sniper",371531],["Wildcard2",359590]]}
+{"t":1796517672.184,"kind":"tick","tick":102,"balance":279225,"standings":[["Diana 2",494865],["α",437857],["ω",406476],["Sniper",372895],["Wildcard2",364327]]}
+{"t":1796517674.263,"kind":"tick","tick":103,"balance":284985,"standings":[["Diana 2",495335],["α",444215],["ω",412674],["Sniper",377925],["Wildcard2",369066]]}
+{"t":1796517674.481,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":112.7,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":37}}
+{"t":1796517674.482,"kind":"action","action":"price","tick":103,"outcome":"ok","detail":"SetPrice(store_id=218, price=37)"}
+{"t":1796517676.212,"kind":"tick","tick":104,"balance":290646,"standings":[["Diana 2",502397],["α",450564],["ω",418870],["Sniper",382952],["Wildcard2",373803]]}
+{"t":1796517678.14,"kind":"tick","tick":105,"balance":296307,"standings":[["Diana 2",501771],["α",432974],["ω",422422],["Sniper",388355],["Wildcard2",378542]]}
+{"t":1796517680.135,"kind":"tick","tick":106,"balance":301968,"standings":[["Diana 2",508718],["α",439187],["ω",427602],["Sniper",393384],["Wildcard2",383244]]}
+{"t":1796517682.213,"kind":"tick","tick":107,"balance":307629,"standings":[["Diana 2",515784],["α",444848],["ω",433818],["Sniper",398411],["Wildcard2",387945]]}
+{"t":1796517684.137,"kind":"tick","tick":108,"balance":313290,"standings":[["Diana 2",522858],["α",449615],["ω",432736],["Sniper",403817],["Wildcard2",392647]]}
+{"t":1796517684.401,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":102.2,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":36}}
+{"t":1796517684.402,"kind":"action","action":"price","tick":108,"outcome":"ok","detail":"SetPrice(store_id=218, price=36)"}
+{"t":1796517686.138,"kind":"tick","tick":109,"balance":318978,"standings":[["Diana 2",512826],["α",454759],["ω",431108],["Sniper",408844],["Wildcard2",397348]]}
+{"t":1796517688.145,"kind":"tick","tick":110,"balance":324666,"standings":[["Diana 2",506616],["ω",433763],["α",432848],["Sniper",413857],["Wildcard2",402026]]}
+{"t":1796517690.163,"kind":"tick","tick":111,"balance":330354,"standings":[["Diana 2",499432],["ω",439424],["α",438397],["Sniper",419248],["Wildcard2",406704]]}
+{"t":1796517692.216,"kind":"tick","tick":112,"balance":336042,"standings":[["Diana 2",506560],["α",444284],["ω",441897],["Sniper",424261],["Wildcard2",409557]]}
+{"t":1796517694.145,"kind":"tick","tick":113,"balance":341730,"standings":[["Diana 2",513736],["α",450538],["ω",446701],["Sniper",429277],["Wildcard2",414269]]}
+{"t":1796517694.364,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":97.0,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":37}}
+{"t":1796517694.364,"kind":"action","action":"price","tick":113,"outcome":"ok","detail":"SetPrice(store_id=218, price=37)"}
+{"t":1796517696.182,"kind":"tick","tick":114,"balance":347317,"standings":[["Diana 2",520909],["α",456617],["ω",449606],["Sniper",434652],["Wildcard2",418967]]}
+{"t":1796517698.14,"kind":"tick","tick":115,"balance":352904,"standings":[["Diana 2",526468],["α",462874],["ω",454499],["Sniper",439651],["Wildcard2",412041]]}
+{"t":1796517700.171,"kind":"tick","tick":116,"balance":358491,"standings":[["Diana 2",533685],["α",469143],["ω",460715],["Sniper",444652],["Wildcard2",416809]]}
+{"t":1796517702.216,"kind":"tick","tick":117,"balance":364078,"standings":[["Diana 2",540792],["α",475403],["ω",462386],["Sniper",449651],["Wildcard2",421576]]}
+{"t":1796517704.233,"kind":"tick","tick":118,"balance":369628,"standings":[["Diana 2",547533],["α",481661],["ω",466810],["Sniper",454639],["Wildcard2",426263]]}
+{"t":1796517706.169,"kind":"tick","tick":119,"balance":375141,"standings":[["Diana 2",554288],["α",487911],["ω",473059],["Sniper",459810],["Wildcard2",430950]]}
+{"t":1796517708.145,"kind":"tick","tick":120,"balance":380654,"standings":[["Diana 2",561040],["α",494144],["ω",479309],["Sniper",441579],["Wildcard2",413292]]}
+{"t":1796517710.143,"kind":"tick","tick":121,"balance":386167,"standings":[["Diana 2",561840],["α",500377],["ω",485571],["Sniper",419414],["Wildcard2",417975]]}
+{"t":1796517712.141,"kind":"tick","tick":122,"balance":391680,"standings":[["Diana 2",568942],["α",506601],["ω",491852],["Sniper",424570],["Wildcard2",419300]]}
+{"t":1796517714.155,"kind":"tick","tick":123,"balance":397193,"standings":[["Diana 2",568665],["α",512823],["ω",495396],["Sniper",429585],["Byte M3 Pro",421685]]}
+{"t":1796517716.15,"kind":"tick","tick":124,"balance":402669,"standings":[["Diana 2",575854],["α",519049],["ω",500598],["Sniper",434600],["Wildcard2",425840]]}
+{"t":1796517718.152,"kind":"tick","tick":125,"balance":408145,"standings":[["Diana 2",577857],["α",516898],["ω",506865],["Sniper",439614],["Wildcard2",430584]]}
+{"t":1796517720.175,"kind":"tick","tick":126,"balance":413621,"standings":[["Diana 2",585069],["α",523098],["ω",505758],["Sniper",444560],["Wildcard2",435332]]}
+{"t":1796517722.288,"kind":"tick","tick":127,"balance":419060,"standings":[["Diana 2",592280],["α",529289],["ω",503847],["Sniper",449504],["Wildcard2",440011]]}
+{"t":1796517724.154,"kind":"tick","tick":128,"balance":424499,"standings":[["Diana 2",599491],["α",535116],["ω",506614],["Sniper",454825],["Wildcard2",444690]]}
+{"t":1796517724.364,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":106.9,"attempt":1,"code":null,"request":null}
+{"t":1796517724.364,"kind":"action","action":"cancel","tick":128,"outcome":"ok","detail":"CancelContract(contract_id=27748)"}
+{"t":1796517726.144,"kind":"tick","tick":129,"balance":433164,"standings":[["Diana 2",606702],["α",541300],["ω",512217],["Sniper",459770],["Wildcard2",449372]]}
+{"t":1796517726.348,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":83.0,"attempt":1,"code":null,"request":null}
+{"t":1796517726.348,"kind":"action","action":"cancel","tick":129,"outcome":"ok","detail":"CancelContract(contract_id=27752)"}
+{"t":1796517726.525,"kind":"write","route":"POST /contracts","status":200,"ms":259.3,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":81,"offeredPrice":18,"durationTicks":50}}
+{"t":1796517726.525,"kind":"action","action":"order","tick":129,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=81, price=18, duration=50)"}
+{"t":1796517728.14,"kind":"tick","tick":130,"balance":366827,"standings":[["Diana 2",613906],["α",547296],["ω",514828],["Sniper",464714],["Wildcard2",454036]]}
+{"t":1796517728.438,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":118.7,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":40}}
+{"t":1796517728.439,"kind":"action","action":"price","tick":130,"outcome":"ok","detail":"SetPrice(store_id=218, price=40)"}
+{"t":1796517728.546,"kind":"write","route":"POST /contracts","status":200,"ms":224.7,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":74,"offeredPrice":18,"durationTicks":50}}
+{"t":1796517728.546,"kind":"action","action":"order","tick":130,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=74, price=18, duration=50)"}
+{"t":1796517730.198,"kind":"tick","tick":131,"balance":305387,"standings":[["Diana 2",621118],["α",553491],["ω",519559],["Sniper",470022],["Wildcard2",458692]]}
+{"t":1796517730.448,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":146.8,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":62}}
+{"t":1796517730.448,"kind":"action","action":"price","tick":131,"outcome":"ok","detail":"SetPrice(store_id=218, price=62)"}
+{"t":1796517732.253,"kind":"tick","tick":132,"balance":305387,"standings":[["Diana 2",628338],["α",559497],["ω",522513],["Sniper",474952],["Wildcard2",463346]]}
+{"t":1796517732.541,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":175.8,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":48}}
+{"t":1796517732.541,"kind":"action","action":"price","tick":132,"outcome":"ok","detail":"SetPrice(store_id=218, price=48)"}
+{"t":1796517734.307,"kind":"tick","tick":133,"balance":309323,"standings":[["Diana 2",635558],["α",565683],["ω",528119],["Sniper",479883],["Wildcard2",468066]]}
+{"t":1796517734.52,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":100.6,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":49}}
+{"t":1796517734.52,"kind":"action","action":"price","tick":133,"outcome":"ok","detail":"SetPrice(store_id=218, price=49)"}
+{"t":1796517734.521,"kind":"write","route":"POST /contracts","status":200,"ms":100.7,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":72,"offeredPrice":18,"durationTicks":50}}
+{"t":1796517734.521,"kind":"action","action":"order","tick":133,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=72, price=18, duration=50)"}
+{"t":1796517734.521,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":102.3,"attempt":1,"code":null,"request":null}
+{"t":1796517734.521,"kind":"action","action":"cancel","tick":133,"outcome":"ok","detail":"CancelContract(contract_id=28069)"}
+{"t":1796517736.14,"kind":"tick","tick":134,"balance":301527,"standings":[["Diana 2",642758],["α",571875],["ω",534259],["Sniper",484814],["Wildcard2",472789]]}
+{"t":1796517736.401,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":130.6,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":48}}
+{"t":1796517736.402,"kind":"action","action":"price","tick":134,"outcome":"ok","detail":"SetPrice(store_id=218, price=48)"}
+{"t":1796517738.17,"kind":"tick","tick":135,"balance":305463,"standings":[["Diana 2",644121],["α",578057],["ω",536094],["Sniper",489744],["Wildcard2",477507]]}
+{"t":1796517740.15,"kind":"tick","tick":136,"balance":309303,"standings":[["Diana 2",648266],["α",584256],["ω",540605],["Sniper",494662],["Wildcard2",482163]]}
+{"t":1796517740.409,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":114.7,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":37}}
+{"t":1796517740.409,"kind":"action","action":"price","tick":136,"outcome":"ok","detail":"SetPrice(store_id=218, price=37)"}
+{"t":1796517742.152,"kind":"tick","tick":137,"balance":314594,"standings":[["Diana 2",653794],["α",578181],["ω",546954],["Sniper",499954],["Wildcard2",486733]]}
+{"t":1796517744.139,"kind":"tick","tick":138,"balance":319848,"standings":[["Diana 2",655667],["α",584290],["ω",553302],["Sniper",504871],["Wildcard2",491303]]}
+{"t":1796517746.174,"kind":"tick","tick":139,"balance":325102,"standings":[["Diana 2",651983],["α",590256],["ω",559650],["Sniper",509788],["Wildcard2",495942]]}
+{"t":1796517748.142,"kind":"tick","tick":140,"balance":330356,"standings":[["Diana 2",655919],["α",596403],["ω",565998],["Sniper",514704],["Wildcard2",500576]]}
+{"t":1796517750.244,"kind":"tick","tick":141,"balance":335573,"standings":[["Diana 2",663143],["α",602566],["ω",568623],["Sniper",519622],["Wildcard2",500806]]}
+{"t":1796517752.141,"kind":"tick","tick":142,"balance":340790,"standings":[["Diana 2",670424],["α",608541],["ω",574238],["Sniper",524502],["Wildcard2",505524]]}
+{"t":1796517754.161,"kind":"tick","tick":143,"balance":346007,"standings":[["Diana 2",677709],["α",614684],["ω",580371],["Sniper",529369],["Wildcard2",510241]]}
+{"t":1796517756.16,"kind":"tick","tick":144,"balance":351224,"standings":[["Diana 2",684994],["α",620834],["ω",580095],["Sniper",534235],["Wildcard2",514961]]}
+{"t":1796517758.135,"kind":"tick","tick":145,"balance":356441,"standings":[["Diana 2",692272],["α",626960],["ω",579237],["Sniper",539101],["Wildcard2",519676]]}
+{"t":1796517760.284,"kind":"tick","tick":146,"balance":361658,"standings":[["Diana 2",699560],["α",633103],["ω",583009],["Sniper",543864],["Wildcard2",524369]]}
+{"t":1796517762.151,"kind":"tick","tick":147,"balance":366875,"standings":[["Diana 2",706850],["α",639237],["ω",588992],["Sniper",548498],["Wildcard2",529061]]}
+{"t":1796517764.155,"kind":"tick","tick":148,"balance":372092,"standings":[["Diana 2",714453],["α",645356],["ω",591536],["Sniper",539198],["Wildcard2",533850]]}
+{"t":1796517764.374,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":115.5,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":36}}
+{"t":1796517764.375,"kind":"action","action":"price","tick":148,"outcome":"ok","detail":"SetPrice(store_id=218, price=36)"}
+{"t":1796517766.137,"kind":"tick","tick":149,"balance":377312,"standings":[["Diana 2",722056],["α",651470],["ω",589963],["Wildcard2",538642],["Sniper",536182]]}
+{"t":1796517768.195,"kind":"tick","tick":150,"balance":382532,"standings":[["Diana 2",729652],["α",657572],["ω",592760],["Wildcard2",543429],["Sniper",540989]]}
+{"t":1796517770.137,"kind":"tick","tick":151,"balance":387752,"standings":[["Diana 2",729928],["α",663691],["ω",597350],["Wildcard2",548186],["Sniper",545744]]}
+{"t":1796517772.134,"kind":"tick","tick":152,"balance":392972,"standings":[["Diana 2",737442],["α",669801],["ω",603763],["Wildcard2",552930],["Sniper",550498]]}
+{"t":1796517774.141,"kind":"tick","tick":153,"balance":398192,"standings":[["Diana 2",737497],["α",655748],["ω",605839],["Sniper",555252],["Wildcard2",547488]]}
+{"t":1796517776.127,"kind":"tick","tick":154,"balance":403412,"standings":[["Diana 2",744965],["α",661860],["ω",611404],["Sniper",560006],["Wildcard2",552205]]}
+{"t":1796517776.347,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":108.7,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":37}}
+{"t":1796517776.347,"kind":"action","action":"price","tick":154,"outcome":"ok","detail":"SetPrice(store_id=218, price=37)"}
+{"t":1796517778.141,"kind":"tick","tick":155,"balance":408555,"standings":[["Diana 2",752582],["α",667061],["ω",617376],["Sniper",564760],["Wildcard2",556919]]}
+{"t":1796517780.146,"kind":"tick","tick":156,"balance":413698,"standings":[["Diana 2",760201],["α",671383],["ω",623363],["Sniper",564955],["Wildcard2",561634]]}
+{"t":1796517782.148,"kind":"tick","tick":157,"balance":418804,"standings":[["Diana 2",750858],["α",676423],["ω",629371],["Sniper",569777],["Wildcard2",566336]]}
+{"t":1796517784.147,"kind":"tick","tick":158,"balance":423910,"standings":[["Diana 2",745030],["α",653883],["ω",635373],["Sniper",570024],["Wildcard2",548388]]}
+{"t":1796517786.187,"kind":"tick","tick":159,"balance":429016,"standings":[["Diana 2",739803],["α",659707],["ω",637578],["Sniper",574899],["Wildcard2",553084]]}
+{"t":1796517788.192,"kind":"tick","tick":160,"balance":434122,"standings":[["Diana 2",747415],["α",665850],["ω",642077],["Sniper",579773],["Wildcard2",554433]]}
+{"t":1796517790.216,"kind":"tick","tick":161,"balance":439191,"standings":[["Diana 2",755032],["α",672168],["ω",648067],["Sniper",584648],["Wildcard2",556238]]}
+{"t":1796517792.334,"kind":"tick","tick":162,"balance":444260,"standings":[["Diana 2",762638],["α",678479],["ω",650183],["Sniper",589509],["Wildcard2",560934]]}
+{"t":1796517794.151,"kind":"tick","tick":163,"balance":449329,"standings":[["Diana 2",770252],["α",684781],["ω",653378],["Sniper",594369],["Wildcard2",565612]]}
+{"t":1796517796.142,"kind":"tick","tick":164,"balance":454398,"standings":[["Diana 2",777846],["α",691097],["ω",656735],["Sniper",599230],["Wildcard2",570293]]}
+{"t":1796517798.152,"kind":"tick","tick":165,"balance":459467,"standings":[["Diana 2",785436],["α",697400],["ω",662602],["Sniper",604090],["Wildcard2",574972]]}
+{"t":1796517800.149,"kind":"tick","tick":166,"balance":464536,"standings":[["Diana 2",793151],["α",703714],["ω",665080],["Sniper",608951],["Wildcard2",579651]]}
+{"t":1796517800.382,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":98.5,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":38}}
+{"t":1796517800.382,"kind":"action","action":"price","tick":166,"outcome":"ok","detail":"SetPrice(store_id=218, price=38)"}
+{"t":1796517802.145,"kind":"tick","tick":167,"balance":469514,"standings":[["Diana 2",800856],["α",709996],["ω",661284],["Sniper",613812],["Wildcard2",584333]]}
+{"t":1796517804.18,"kind":"tick","tick":168,"balance":474454,"standings":[["Diana 2",808854],["α",716272],["ω",661279],["Sniper",618683],["Wildcard2",588997]]}
+{"t":1796517806.257,"kind":"tick","tick":169,"balance":479394,"standings":[["Diana 2",816855],["α",722562],["ω",666786],["Sniper",607527],["Wildcard2",593664]]}
+{"t":1796517808.15,"kind":"tick","tick":170,"balance":484334,"standings":[["Diana 2",824726],["α",728839],["ω",673022],["Wildcard2",598329],["Sniper",595641]]}
+{"t":1796517810.155,"kind":"tick","tick":171,"balance":489274,"standings":[["Diana 2",820911],["α",735127],["ω",675017],["Wildcard2",602981],["Sniper",600529]]}
+{"t":1796517810.365,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":101.8,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":37}}
+{"t":1796517810.365,"kind":"action","action":"price","tick":171,"outcome":"ok","detail":"SetPrice(store_id=218, price=37)"}
+{"t":1796517812.141,"kind":"tick","tick":172,"balance":494269,"standings":[["Diana 2",828818],["α",741409],["ω",679687],["Wildcard2",607636],["Sniper",605403]]}
+{"t":1796517814.183,"kind":"tick","tick":173,"balance":499264,"standings":[["Diana 2",832053],["α",746579],["ω",686089],["Wildcard2",612287],["Sniper",610275]]}
+{"t":1796517816.247,"kind":"tick","tick":174,"balance":504259,"standings":[["Diana 2",839972],["α",752742],["ω",692491],["Wildcard2",616941],["Sniper",615149]]}
+{"t":1796517818.242,"kind":"tick","tick":175,"balance":509254,"standings":[["Diana 2",847901],["α",758893],["ω",698894],["Wildcard2",621593],["Sniper",620022]]}
+{"t":1796517820.207,"kind":"tick","tick":176,"balance":514249,"standings":[["Diana 2",855819],["α",763342],["ω",705296],["Wildcard2",626245],["Sniper",624896]]}
+{"t":1796517820.445,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":128.5,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":38}}
+{"t":1796517820.445,"kind":"action","action":"price","tick":176,"outcome":"ok","detail":"SetPrice(store_id=218, price=38)"}
+{"t":1796517822.154,"kind":"tick","tick":177,"balance":519151,"standings":[["Diana 2",863730],["α",768376],["ω",707751],["Wildcard2",630900],["Sniper",629756]]}
+{"t":1796517824.141,"kind":"tick","tick":178,"balance":524053,"standings":[["Diana 2",871647],["α",773418],["ω",712510],["Wildcard2",635538],["Sniper",634614]]}
+{"t":1796517824.371,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":129.2,"attempt":1,"code":null,"request":null}
+{"t":1796517824.372,"kind":"action","action":"cancel","tick":178,"outcome":"ok","detail":"CancelContract(contract_id=28067)"}
+{"t":1796517824.584,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":340.7,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":36}}
+{"t":1796517824.584,"kind":"action","action":"price","tick":178,"outcome":"ok","detail":"SetPrice(store_id=218, price=36)"}
+{"t":1796517826.216,"kind":"tick","tick":179,"balance":533723,"standings":[["Diana 2",879554],["α",779270],["ω",718789],["Wildcard2",640179],["Sniper",639474]]}
+{"t":1796517828.177,"kind":"tick","tick":180,"balance":538727,"standings":[["Diana 2",887461],["α",785105],["ω",721411],["Wildcard2",644723],["Sniper",644333]]}
+{"t":1796517828.467,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":140.0,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":37}}
+{"t":1796517828.467,"kind":"action","action":"price","tick":180,"outcome":"ok","detail":"SetPrice(store_id=218, price=37)"}
+{"t":1796517828.536,"kind":"write","route":"POST /contracts","status":200,"ms":208.4,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":11,"offeredPrice":18,"durationTicks":50}}
+{"t":1796517828.536,"kind":"action","action":"order","tick":180,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=11, price=18, duration=50)"}
+{"t":1796517830.231,"kind":"tick","tick":181,"balance":533748,"standings":[["Diana 2",895368],["α",791129],["ω",726226],["Wildcard2",649267],["Sniper",649193]]}
+{"t":1796517830.483,"kind":"write","route":"POST /contracts","status":200,"ms":119.4,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":94,"offeredPrice":18,"durationTicks":50}}
+{"t":1796517830.484,"kind":"action","action":"order","tick":181,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=94, price=18, duration=50)"}
+{"t":1796517830.484,"kind":"write","route":"POST /contracts","status":200,"ms":119.2,"attempt":1,"code":null,"request":{"supplierId":38,"storeId":218,"quantityPerTick":35,"offeredPrice":19,"durationTicks":50}}
+{"t":1796517830.484,"kind":"action","action":"order","tick":181,"outcome":"ok","detail":"SubmitContract(supplier_id=38, store_id=218, qty=35, price=19, duration=50)"}
+{"t":1796517832.25,"kind":"tick","tick":182,"balance":420819,"standings":[["Diana 2",903268],["α",796974],["ω",729875],["Sniper",654039],["Wildcard2",653813]]}
+{"t":1796517832.48,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":115.4,"attempt":1,"code":null,"request":null}
+{"t":1796517832.48,"kind":"action","action":"cancel","tick":182,"outcome":"ok","detail":"CancelContract(contract_id=28081)"}
+{"t":1796517832.481,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":115.6,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":38}}
+{"t":1796517832.481,"kind":"action","action":"price","tick":182,"outcome":"ok","detail":"SetPrice(store_id=218, price=38)"}
+{"t":1796517834.291,"kind":"tick","tick":183,"balance":429831,"standings":[["Diana 2",911277],["α",802985],["ω",735133],["Sniper",658883],["Wildcard2",658356]]}
+{"t":1796517834.523,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":136.4,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":53}}
+{"t":1796517834.524,"kind":"action","action":"price","tick":183,"outcome":"ok","detail":"SetPrice(store_id=218, price=53)"}
+{"t":1796517836.155,"kind":"tick","tick":184,"balance":432375,"standings":[["Diana 2",919179],["α",809196],["ω",737444],["Sniper",663729],["Wildcard2",662889]]}
+{"t":1796517836.446,"kind":"write","route":"POST /contracts","status":200,"ms":192.1,"attempt":1,"code":null,"request":{"supplierId":38,"storeId":218,"quantityPerTick":55,"offeredPrice":19,"durationTicks":50}}
+{"t":1796517836.446,"kind":"action","action":"order","tick":184,"outcome":"ok","detail":"SubmitContract(supplier_id=38, store_id=218, qty=55, price=19, duration=50)"}
+{"t":1796517836.45,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":198.6,"attempt":1,"code":null,"request":null}
+{"t":1796517836.45,"kind":"action","action":"cancel","tick":184,"outcome":"ok","detail":"CancelContract(contract_id=28373)"}
+{"t":1796517836.451,"kind":"write","route":"POST /contracts","status":200,"ms":198.4,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":32,"offeredPrice":18,"durationTicks":50}}
+{"t":1796517836.452,"kind":"action","action":"order","tick":184,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=32, price=18, duration=50)"}
+{"t":1796517838.147,"kind":"tick","tick":185,"balance":421549,"standings":[["Diana 2",927020],["α",803805],["ω",735221],["Sniper",668574],["Wildcard2",667420]]}
+{"t":1796517838.342,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":98.6,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":43}}
+{"t":1796517838.342,"kind":"action","action":"price","tick":185,"outcome":"ok","detail":"SetPrice(store_id=218, price=43)"}
+{"t":1796517840.164,"kind":"tick","tick":186,"balance":425849,"standings":[["Diana 2",934826],["α",809998],["ω",735295],["Sniper",673420],["Wildcard2",667695]]}
+{"t":1796517840.563,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":240.9,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":38}}
+{"t":1796517840.563,"kind":"action","action":"price","tick":186,"outcome":"ok","detail":"SetPrice(store_id=218, price=38)"}
+{"t":1796517842.156,"kind":"tick","tick":187,"balance":430599,"standings":[["Diana 2",927190],["α",815991],["ω",738960],["Sniper",678266],["Wildcard2",672293]]}
+{"t":1796517844.146,"kind":"tick","tick":188,"balance":435349,"standings":[["Diana 2",928503],["α",822158],["ω",745352],["Sniper",683110],["Wildcard2",676887]]}
+{"t":1796517846.194,"kind":"tick","tick":189,"balance":440099,"standings":[["Diana 2",934035],["α",828162],["ω",747261],["Sniper",687956],["Wildcard2",681485]]}
+{"t":1796517848.146,"kind":"tick","tick":190,"balance":444849,"standings":[["Diana 2",941948],["α",834336],["ω",751875],["Sniper",692801],["Wildcard2",686080]]}
+{"t":1796517850.145,"kind":"tick","tick":191,"balance":449561,"standings":[["Diana 2",947163],["α",840517],["ω",758252],["Sniper",697658],["Wildcard2",680795]]}
+{"t":1796517852.171,"kind":"tick","tick":192,"balance":454235,"standings":[["Diana 2",955071],["α",846690],["ω",764627],["Sniper",702515],["Wildcard2",685387]]}
+{"t":1796517854.181,"kind":"tick","tick":193,"balance":458909,"standings":[["Diana 2",961679],["α",852844],["ω",771004],["Sniper",707356],["Wildcard2",689976]]}
+{"t":1796517856.162,"kind":"tick","tick":194,"balance":463583,"standings":[["Diana 2",969931],["α",859001],["ω",777381],["Sniper",712199],["Wildcard2",694554]]}
+{"t":1796517858.141,"kind":"tick","tick":195,"balance":468257,"standings":[["Diana 2",978177],["α",865146],["ω",779943],["Sniper",717041],["Wildcard2",699129]]}
+{"t":1796517860.212,"kind":"tick","tick":196,"balance":472931,"standings":[["Diana 2",986282],["α",871301],["ω",785544],["Sniper",721884],["Diana 1",690161]]}
+{"t":1796517860.465,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":159.9,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":39}}
+{"t":1796517860.465,"kind":"action","action":"price","tick":196,"outcome":"ok","detail":"SetPrice(store_id=218, price=39)"}
+{"t":1796517862.146,"kind":"tick","tick":197,"balance":477494,"standings":[["Diana 2",994235],["α",877448],["ω",791946],["Sniper",719683],["Diana 1",696192]]}
+{"t":1796517864.176,"kind":"tick","tick":198,"balance":482057,"standings":[["Diana 2",1002195],["α",883589],["ω",794505],["Sniper",710626],["Diana 1",702215]]}
+{"t":1796517866.138,"kind":"tick","tick":199,"balance":486620,"standings":[["Diana 2",1010159],["α",889746],["ω",799462],["Sniper",711059],["Diana 1",708217]]}
+{"t":1796517868.136,"kind":"tick","tick":200,"balance":491183,"standings":[["Diana 2",1018271],["α",895891],["ω",803028],["Sniper",715947],["Diana 1",714218]]}
+{"t":1796517870.15,"kind":"tick","tick":201,"balance":495746,"standings":[["Diana 2",1018467],["α",884573],["ω",808361],["Sniper",720820],["Diana 1",720218]]}
+{"t":1796517872.137,"kind":"tick","tick":202,"balance":500270,"standings":[["Diana 2",1026461],["α",890524],["ω",810552],["Sniper",725704],["Diana 1",722901]]}
+{"t":1796517874.145,"kind":"tick","tick":203,"balance":504794,"standings":[["Diana 2",1030885],["α",893777],["ω",808183],["Sniper",730587],["Diana 1",726362]]}
+{"t":1796517876.215,"kind":"tick","tick":204,"balance":509318,"standings":[["Diana 2",1039170],["α",897979],["ω",808124],["Sniper",735272],["Diana 1",717587]]}
+{"t":1796517878.152,"kind":"tick","tick":205,"balance":513842,"standings":[["Diana 2",1031605],["α",903220],["ω",813138],["Sniper",740090],["Diana 1",723590]]}
+{"t":1796517878.501,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":93.0,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":40}}
+{"t":1796517878.501,"kind":"action","action":"price","tick":205,"outcome":"ok","detail":"SetPrice(store_id=218, price=40)"}
+{"t":1796517880.172,"kind":"tick","tick":206,"balance":518242,"standings":[["Diana 2",1026439],["α",881867],["ω",819532],["Sniper",735977],["Diana 1",729639]]}
+{"t":1796517880.671,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":393.9,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":39}}
+{"t":1796517880.672,"kind":"action","action":"price","tick":206,"outcome":"ok","detail":"SetPrice(store_id=218, price=39)"}
+{"t":1796517882.137,"kind":"tick","tick":207,"balance":522727,"standings":[["Diana 2",1016474],["α",887454],["ω",821367],["Sniper",740858],["Diana 1",729450]]}
+{"t":1796517884.152,"kind":"tick","tick":208,"balance":527212,"standings":[["Diana 2",1024652],["α",893507],["ω",825952],["Sniper",745739],["Diana 1",734004]]}
+{"t":1796517886.141,"kind":"tick","tick":209,"balance":531697,"standings":[["Diana 2",1032993],["α",899749],["ω",832333],["Sniper",750620],["Diana 1",740029]]}
+{"t":1796517888.154,"kind":"tick","tick":210,"balance":536182,"standings":[["Diana 2",1041320],["α",905986],["ω",838728],["Sniper",755503],["Diana 1",746053]]}
+{"t":1796517888.35,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":99.6,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":38}}
+{"t":1796517888.35,"kind":"action","action":"price","tick":210,"outcome":"ok","detail":"SetPrice(store_id=218, price=38)"}
+{"t":1796517890.142,"kind":"tick","tick":211,"balance":540704,"standings":[["Diana 2",1049644],["α",912226],["ω",845139],["Sniper",760370],["Diana 1",752080]]}
+{"t":1796517892.146,"kind":"tick","tick":212,"balance":545226,"standings":[["Diana 2",1057966],["α",918283],["ω",851551],["Sniper",765237],["Diana 1",758118]]}
+{"t":1796517894.143,"kind":"tick","tick":213,"balance":549748,"standings":[["Diana 2",1066294],["α",924529],["ω",853858],["Sniper",770104],["Diana 1",764153]]}
+{"t":1796517896.134,"kind":"tick","tick":214,"balance":554270,"standings":[["Diana 2",1074623],["α",930775],["ω",857924],["Sniper",774971],["Diana 1",770191]]}
+{"t":1796517898.549,"kind":"tick","tick":215,"balance":558792,"standings":[["Diana 2",1082938],["α",937015],["ω",864293],["Sniper",779840],["Diana 1",776228]]}
+{"t":1796517898.764,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":96.7,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":39}}
+{"t":1796517898.765,"kind":"action","action":"price","tick":215,"outcome":"ok","detail":"SetPrice(store_id=218, price=39)"}
+{"t":1796517900.362,"kind":"tick","tick":216,"balance":563199,"standings":[["Diana 2",1091262],["α",943259],["ω",866803],["Sniper",784707],["Diana 1",782214]]}
+{"t":1796517902.328,"kind":"tick","tick":217,"balance":567606,"standings":[["Diana 2",1099566],["α",949499],["ω",871638],["Diana 1",785858],["Wildcard2",771986]]}
+{"t":1796517904.15,"kind":"tick","tick":218,"balance":572013,"standings":[["Diana 2",1107675],["α",955732],["ω",875072],["Diana 1",791886],["Wildcard2",776622]]}
+{"t":1796517906.158,"kind":"tick","tick":219,"balance":576420,"standings":[["Diana 2",1115569],["α",961965],["ω",880884],["Diana 1",797917],["Wildcard2",781245]]}
+{"t":1796517908.163,"kind":"tick","tick":220,"balance":580827,"standings":[["Diana 2",1123915],["α",968192],["ω",882961],["Diana 1",798664],["Wildcard2",785868]]}
+{"t":1796517908.443,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":156.4,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":38}}
+{"t":1796517908.443,"kind":"action","action":"price","tick":220,"outcome":"ok","detail":"SetPrice(store_id=218, price=38)"}
+{"t":1796517910.149,"kind":"tick","tick":221,"balance":585235,"standings":[["Diana 2",1127592],["α",973283],["ω",880061],["Diana 1",804776],["Wildcard2",790490]]}
+{"t":1796517912.164,"kind":"tick","tick":222,"balance":589643,"standings":[["Diana 2",1135897],["α",979505],["ω",880358],["Diana 1",805418],["Wildcard2",795113]]}
+{"t":1796517914.163,"kind":"tick","tick":223,"balance":594051,"standings":[["Diana 2",1140658],["α",985734],["ω",885210],["Diana 1",806133],["Wildcard2",799719]]}
+{"t":1796517916.145,"kind":"tick","tick":224,"balance":598459,"standings":[["Diana 2",1149091],["α",991782],["ω",891555],["Diana 1",812270],["Wildcard2",804313]]}
+{"t":1796517918.143,"kind":"tick","tick":225,"balance":602867,"standings":[["Diana 2",1157593],["α",997803],["ω",894028],["Diana 1",810844],["Wildcard2",808829]]}
+{"t":1796517920.143,"kind":"tick","tick":226,"balance":607275,"standings":[["Diana 2",1166105],["α",1003096],["ω",898699],["Diana 1",816906],["Wildcard2",813344]]}
+{"t":1796517920.528,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":200.1,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":39}}
+{"t":1796517920.528,"kind":"action","action":"price","tick":226,"outcome":"ok","detail":"SetPrice(store_id=218, price=39)"}
+{"t":1796517922.146,"kind":"tick","tick":227,"balance":611604,"standings":[["Diana 2",1174612],["α",1008525],["ω",905195],["Diana 1",823141],["Wildcard2",817859]]}
+{"t":1796517924.136,"kind":"tick","tick":228,"balance":615933,"standings":[["Diana 2",1183116],["α",1014005],["ω",911692],["Diana 1",829376],["Wildcard2",822373]]}
+{"t":1796517926.54,"kind":"tick","tick":229,"balance":620262,"standings":[["Diana 2",1191620],["α",1019818],["ω",918189],["Diana 1",835615],["Wildcard2",818224]]}
+{"t":1796517926.743,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":100.5,"attempt":1,"code":null,"request":null}
+{"t":1796517926.743,"kind":"action","action":"cancel","tick":229,"outcome":"ok","detail":"CancelContract(contract_id=28362)"}
+{"t":1796517928.523,"kind":"tick","tick":230,"balance":624908,"standings":[["Diana 2",1200109],["α",1025261],["ω",924684],["Diana 1",841850],["Wildcard2",822703]]}
+{"t":1796517928.804,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":173.1,"attempt":1,"code":null,"request":null}
+{"t":1796517928.805,"kind":"action","action":"cancel","tick":230,"outcome":"ok","detail":"CancelContract(contract_id=28372)"}
+{"t":1796517930.161,"kind":"tick","tick":231,"balance":630301,"standings":[["Diana 2",1208595],["α",1030931],["ω",926633],["Diana 1",848090],["Wildcard2",827181]]}
+{"t":1796517930.377,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":92.2,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":40}}
+{"t":1796517930.378,"kind":"action","action":"price","tick":231,"outcome":"ok","detail":"SetPrice(store_id=218, price=40)"}
+{"t":1796517932.16,"kind":"tick","tick":232,"balance":634461,"standings":[["Diana 2",1217076],["α",1037137],["ω",931442],["Diana 1",854325],["Wildcard2",831658]]}
+{"t":1796517932.4,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":140.1,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":39}}
+{"t":1796517932.4,"kind":"action","action":"price","tick":232,"outcome":"ok","detail":"SetPrice(store_id=218, price=39)"}
+{"t":1796517934.25,"kind":"tick","tick":233,"balance":638712,"standings":[["Diana 2",1225567],["α",1032277],["ω",937912],["Diana 1",856420],["Wildcard2",836135]]}
+{"t":1796517936.137,"kind":"tick","tick":234,"balance":642963,"standings":[["Diana 2",1234058],["α",1038474],["ω",940429],["Diana 1",862692],["Sniper",828260]]}
+{"t":1796517938.151,"kind":"tick","tick":235,"balance":647214,"standings":[["Diana 2",1242534],["α",1044487],["ω",945331],["Diana 1",867621],["Sniper",832936]]}
+{"t":1796517938.349,"kind":"write","route":"POST /contracts","status":200,"ms":101.3,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":68,"offeredPrice":18,"durationTicks":50}}
+{"t":1796517938.349,"kind":"action","action":"order","tick":235,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=68, price=18, duration=50)"}
+{"t":1796517938.536,"kind":"write","route":"POST /contracts","status":200,"ms":287.2,"attempt":1,"code":null,"request":{"supplierId":38,"storeId":218,"quantityPerTick":5,"offeredPrice":19,"durationTicks":50}}
+{"t":1796517938.536,"kind":"action","action":"order","tick":235,"outcome":"ok","detail":"SubmitContract(supplier_id=38, store_id=218, qty=5, price=19, duration=50)"}
+{"t":1796517940.169,"kind":"tick","tick":236,"balance":585476,"standings":[["Diana 2",1242851],["α",1050683],["ω",948703],["Diana 1",871287],["Sniper",837429]]}
+{"t":1796517940.422,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":129.2,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":52}}
+{"t":1796517940.422,"kind":"action","action":"price","tick":236,"outcome":"ok","detail":"SetPrice(store_id=218, price=52)"}
+{"t":1796517940.441,"kind":"write","route":"POST /contracts","status":200,"ms":146.8,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":24,"offeredPrice":18,"durationTicks":50}}
+{"t":1796517940.441,"kind":"action","action":"order","tick":236,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=24, price=18, duration=50)"}
+{"t":1796517940.574,"kind":"write","route":"POST /contracts","status":200,"ms":279.4,"attempt":1,"code":null,"request":{"supplierId":38,"storeId":218,"quantityPerTick":17,"offeredPrice":19,"durationTicks":50}}
+{"t":1796517940.574,"kind":"action","action":"order","tick":236,"outcome":"ok","detail":"SubmitContract(supplier_id=38, store_id=218, qty=17, price=19, duration=50)"}
+{"t":1796517942.141,"kind":"tick","tick":237,"balance":550170,"standings":[["Diana 2",1244227],["α",1056686],["ω",952998],["Diana 1",874916],["Sniper",841715]]}
+{"t":1796517942.371,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":108.5,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":42}}
+{"t":1796517942.371,"kind":"action","action":"price","tick":237,"outcome":"ok","detail":"SetPrice(store_id=218, price=42)"}
+{"t":1796517942.372,"kind":"write","route":"POST /contracts","status":200,"ms":109.5,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":8,"offeredPrice":18,"durationTicks":50}}
+{"t":1796517942.373,"kind":"action","action":"order","tick":237,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=8, price=18, duration=50)"}
+{"t":1796517944.154,"kind":"tick","tick":238,"balance":546918,"standings":[["Diana 2",1247040],["α",1062885],["ω",955396],["Diana 1",879804],["Sniper",846389]]}
+{"t":1796517944.458,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":194.6,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":43}}
+{"t":1796517944.459,"kind":"action","action":"price","tick":238,"outcome":"ok","detail":"SetPrice(store_id=218, price=43)"}
+{"t":1796517946.24,"kind":"tick","tick":239,"balance":550702,"standings":[["Diana 2",1250881],["α",1069082],["ω",952866],["Diana 1",886007],["Sniper",850664]]}
+{"t":1796517946.454,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":114.4,"attempt":1,"code":null,"request":null}
+{"t":1796517946.454,"kind":"action","action":"cancel","tick":239,"outcome":"ok","detail":"CancelContract(contract_id=28703)"}
+{"t":1796517946.458,"kind":"write","route":"POST /contracts","status":200,"ms":117.3,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":15,"offeredPrice":18,"durationTicks":50}}
+{"t":1796517946.458,"kind":"action","action":"order","tick":239,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=15, price=18, duration=50)"}
+{"t":1796517946.459,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":119.1,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":42}}
+{"t":1796517946.459,"kind":"action","action":"price","tick":239,"outcome":"ok","detail":"SetPrice(store_id=218, price=42)"}
+{"t":1796517948.184,"kind":"tick","tick":240,"balance":558388,"standings":[["Diana 2",1259285],["α",1075274],["ω",952921],["Diana 1",890906],["Sniper",855308]]}
+{"t":1796517948.553,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":176.8,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":41}}
+{"t":1796517948.553,"kind":"action","action":"price","tick":240,"outcome":"ok","detail":"SetPrice(store_id=218, price=41)"}
+{"t":1796517950.23,"kind":"tick","tick":241,"balance":562406,"standings":[["Diana 2",1267749],["α",1081469],["ω",958053],["Diana 1",897158],["Sniper",859564]]}
+{"t":1796517950.456,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":117.2,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":39}}
+{"t":1796517950.456,"kind":"action","action":"price","tick":241,"outcome":"ok","detail":"SetPrice(store_id=218, price=39)"}
+{"t":1796517952.173,"kind":"tick","tick":242,"balance":566540,"standings":[["Diana 2",1274018],["α",1087661],["ω",964643],["Diana 1",903418],["Sniper",864001]]}
+{"t":1796517954.229,"kind":"tick","tick":243,"balance":570635,"standings":[["Diana 2",1279075],["α",1093860],["ω",967359],["Diana 1",909677],["Sniper",868643]]}
+{"t":1796517956.156,"kind":"tick","tick":244,"balance":574730,"standings":[["Diana 2",1287826],["α",1100266],["ω",972396],["Diana 1",915941],["Sniper",872900]]}
+{"t":1796517958.131,"kind":"tick","tick":245,"balance":578825,"standings":[["Diana 2",1296554],["α",1106667],["ω",978990],["Diana 1",922316],["Sniper",877350]]}
+{"t":1796517960.23,"kind":"tick","tick":246,"balance":582920,"standings":[["Diana 2",1305288],["α",1113071],["ω",985584],["Diana 1",928698],["Sniper",881977]]}
+{"t":1796517960.582,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":252.7,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":40}}
+{"t":1796517960.582,"kind":"action","action":"price","tick":246,"outcome":"ok","detail":"SetPrice(store_id=218, price=40)"}
+{"t":1796517962.216,"kind":"tick","tick":247,"balance":586920,"standings":[["Diana 2",1314019],["α",1119472],["ω",992192],["Diana 1",935074],["Sniper",886623]]}
+{"t":1796517964.335,"kind":"tick","tick":248,"balance":590920,"standings":[["Diana 2",1322755],["α",1125880],["ω",998818],["Diana 1",941449],["Sniper",890999]]}
+{"t":1796517966.212,"kind":"tick","tick":249,"balance":594920,"standings":[["Diana 2",1331580],["α",1117642],["ω",1001051],["Diana 1",947887],["Erikobot-2",881622]]}
+{"t":1796517966.498,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":132.5,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":39}}
+{"t":1796517966.498,"kind":"action","action":"price","tick":249,"outcome":"ok","detail":"SetPrice(store_id=218, price=39)"}
+{"t":1796517968.135,"kind":"tick","tick":250,"balance":599015,"standings":[["Diana 2",1340238],["α",1123899],["ω",1005918],["Diana 1",954320],["Erikobot-2",885310]]}
+{"t":1796517970.14,"kind":"tick","tick":251,"balance":603110,"standings":[["Diana 2",1348902],["α",1127636],["ω",1012608],["Diana 1",960695],["Erikobot-2",892001]]}
+{"t":1796517972.166,"kind":"tick","tick":252,"balance":607205,"standings":[["Diana 2",1352806],["α",1131543],["ω",1015270],["Diana 1",953695],["Erikobot-2",898689]]}
+{"t":1796517974.156,"kind":"tick","tick":253,"balance":611261,"standings":[["Diana 2",1344667],["α",1136427],["ω",1020363],["Diana 1",954435],["Erikobot-2",905435]]}
+{"t":1796517976.15,"kind":"tick","tick":254,"balance":615317,"standings":[["Diana 2",1338647],["α",1113018],["ω",1023693],["Diana 1",960742],["Erikobot-2",912159]]}
+{"t":1796517978.166,"kind":"tick","tick":255,"balance":619373,"standings":[["Diana 2",1327280],["α",1118064],["ω",1029081],["Diana 1",961041],["Erikobot-2",918933]]}
+{"t":1796517980.142,"kind":"tick","tick":256,"balance":623390,"standings":[["Diana 2",1336017],["α",1124057],["ω",1031890],["Diana 1",964615],["Erikobot-2",925708]]}
+{"t":1796517982.143,"kind":"tick","tick":257,"balance":627407,"standings":[["Diana 2",1344741],["α",1130244],["ω",1029665],["Diana 1",971092],["Erikobot-2",924401]]}
+{"t":1796517984.204,"kind":"tick","tick":258,"balance":631424,"standings":[["Diana 2",1353465],["α",1136427],["ω",1030206],["Diana 1",977568],["Wildcard2",919209]]}
+{"t":1796517984.499,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":140.9,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":40}}
+{"t":1796517984.5,"kind":"action","action":"price","tick":258,"outcome":"ok","detail":"SetPrice(store_id=218, price=40)"}
+{"t":1796517986.143,"kind":"tick","tick":259,"balance":635344,"standings":[["Diana 2",1362196],["α",1142606],["ω",1035574],["Diana 1",984049],["Wildcard2",923772]]}
+{"t":1796517988.14,"kind":"tick","tick":260,"balance":639264,"standings":[["Diana 2",1370926],["α",1148797],["ω",1042313],["Diana 1",990524],["Wildcard2",928337]]}
+{"t":1796517990.197,"kind":"tick","tick":261,"balance":643184,"standings":[["Diana 2",1379663],["α",1154975],["ω",1045304],["Diana 1",996992],["Erikobot-2",934135]]}
+{"t":1796517990.387,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":91.4,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":39}}
+{"t":1796517990.388,"kind":"action","action":"price","tick":261,"outcome":"ok","detail":"SetPrice(store_id=218, price=39)"}
+{"t":1796517992.194,"kind":"tick","tick":262,"balance":647201,"standings":[["Diana 2",1388373],["α",1161159],["ω",1050516],["Diana 1",1003455],["Erikobot-2",938963]]}
+{"t":1796517994.152,"kind":"tick","tick":263,"balance":651218,"standings":[["Diana 2",1397083],["α",1167338],["ω",1057279],["Diana 1",1009917],["Erikobot-2",945759]]}
+{"t":1796517996.172,"kind":"tick","tick":264,"balance":655235,"standings":[["Diana 2",1405800],["α",1173499],["ω",1064056],["Diana 1",1016384],["Erikobot-2",950873]]}
+{"t":1796517998.16,"kind":"tick","tick":265,"balance":659213,"standings":[["Diana 2",1414516],["α",1179673],["ω",1070854],["Diana 1",1022845],["Erikobot-2",957685]]}
+{"t":1796518000.145,"kind":"tick","tick":266,"balance":663191,"standings":[["Diana 2",1423239],["α",1185837],["ω",1077648],["Diana 1",1029266],["Erikobot-2",964644]]}
+{"t":1796518002.193,"kind":"tick","tick":267,"balance":667169,"standings":[["Diana 2",1431949],["α",1192007],["ω",1080211],["Diana 1",1035683],["Erikobot-2",971606]]}
+{"t":1796518004.129,"kind":"tick","tick":268,"balance":671147,"standings":[["Diana 2",1440659],["α",1198172],["ω",1085309],["Diana 1",1038318],["Erikobot-2",978566]]}
+{"t":1796518006.232,"kind":"tick","tick":269,"balance":675086,"standings":[["Diana 2",1449376],["α",1203573],["ω",1092169],["Diana 1",1044706],["Erikobot-2",979452]]}
+{"t":1796518008.152,"kind":"tick","tick":270,"balance":679025,"standings":[["Diana 2",1457998],["α",1209742],["ω",1095216],["Diana 1",1051103],["Erikobot-2",985900]]}
+{"t":1796518010.16,"kind":"tick","tick":271,"balance":682925,"standings":[["Diana 2",1466805],["α",1215711],["ω",1100506],["Diana 1",1050927],["Erikobot-2",992768]]}
+{"t":1796518012.147,"kind":"tick","tick":272,"balance":686825,"standings":[["Diana 2",1475512],["α",1221688],["ω",1103928],["Diana 1",1057354],["Erikobot-2",999529]]}
+{"t":1796518014.205,"kind":"tick","tick":273,"balance":690725,"standings":[["Diana 2",1484218],["α",1227489],["ω",1109497],["Diana 1",1055197],["Erikobot-2",1006582]]}
+{"t":1796518016.186,"kind":"tick","tick":274,"balance":694625,"standings":[["Diana 2",1493010],["α",1233471],["ω",1112515],["Diana 1",1061710],["Erikobot-2",1013681]]}
+{"t":1796518018.135,"kind":"tick","tick":275,"balance":698525,"standings":[["Diana 2",1501786],["α",1239452],["ω",1110584],["Diana 1",1068216],["Erikobot-2",1020710]]}
+{"t":1796518020.285,"kind":"tick","tick":276,"balance":702425,"standings":[["Diana 2",1510570],["α",1245415],["ω",1111244],["Diana 1",1072386],["Erikobot-2",1027357]]}
+{"t":1796518022.144,"kind":"tick","tick":277,"balance":706325,"standings":[["Diana 2",1519341],["α",1251551],["ω",1116826],["Diana 1",1078897],["Erikobot-2",1029294]]}
+{"t":1796518024.149,"kind":"tick","tick":278,"balance":710225,"standings":[["Diana 2",1528111],["α",1257317],["ω",1123704],["Diana 1",1085448],["Erikobot-2",1032339]]}
+{"t":1796518026.215,"kind":"tick","tick":279,"balance":714125,"standings":[["Diana 2",1532798],["α",1262488],["ω",1126628],["Diana 1",1092008],["Erikobot-2",1033702]]}
+{"t":1796518028.272,"kind":"tick","tick":280,"balance":718025,"standings":[["Diana 2",1541611],["α",1268251],["ω",1131966],["Diana 1",1098561],["Erikobot-2",1040843]]}
+{"t":1796518030.142,"kind":"tick","tick":281,"balance":721925,"standings":[["Diana 2",1550464],["α",1263249],["ω",1138831],["Diana 1",1099898],["Erikobot-2",1047978]]}
+{"t":1796518032.26,"kind":"tick","tick":282,"balance":725825,"standings":[["Diana 2",1559304],["α",1269159],["ω",1145732],["Diana 1",1106426],["Erikobot-2",1055114]]}
+{"t":1796518034.205,"kind":"tick","tick":283,"balance":729725,"standings":[["Diana 2",1568143],["α",1274164],["ω",1152635],["Diana 1",1113000],["Erikobot-2",1062252]]}
+{"t":1796518036.145,"kind":"tick","tick":284,"balance":733586,"standings":[["Diana 2",1576973],["α",1280130],["ω",1159535],["Diana 1",1117036],["Erikobot-2",1069386]]}
+{"t":1796518036.45,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":96.0,"attempt":1,"code":null,"request":null}
+{"t":1796518036.45,"kind":"action","action":"cancel","tick":284,"outcome":"ok","detail":"CancelContract(contract_id=28688)"}
+{"t":1796518036.63,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":275.1,"attempt":1,"code":null,"request":null}
+{"t":1796518036.63,"kind":"action","action":"cancel","tick":284,"outcome":"ok","detail":"CancelContract(contract_id=28690)"}
+{"t":1796518038.155,"kind":"tick","tick":285,"balance":740498,"standings":[["Diana 2",1585645],["α",1286108],["ω",1161801],["Diana 1",1123587],["Erikobot-2",1076527]]}
+{"t":1796518038.366,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":108.1,"attempt":1,"code":null,"request":null}
+{"t":1796518038.366,"kind":"action","action":"cancel","tick":285,"outcome":"ok","detail":"CancelContract(contract_id=28704)"}
+{"t":1796518040.184,"kind":"tick","tick":286,"balance":744837,"standings":[["Diana 2",1590752],["α",1292078],["ω",1166925],["Diana 1",1128288],["Erikobot-2",1077118]]}
+{"t":1796518040.41,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":94.0,"attempt":1,"code":null,"request":null}
+{"t":1796518040.41,"kind":"action","action":"cancel","tick":286,"outcome":"ok","detail":"CancelContract(contract_id=28709)"}
+{"t":1796518042.15,"kind":"tick","tick":287,"balance":749120,"standings":[["Diana 2",1590243],["α",1298243],["ω",1173764],["Diana 1",1131922],["Erikobot-2",1066743]]}
+{"t":1796518042.405,"kind":"write","route":"POST /contracts","status":200,"ms":153.3,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":61,"offeredPrice":18,"durationTicks":50}}
+{"t":1796518042.405,"kind":"action","action":"order","tick":287,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=61, price=18, duration=50)"}
+{"t":1796518044.146,"kind":"tick","tick":288,"balance":698042,"standings":[["Diana 2",1595787],["α",1304400],["ω",1176734],["Diana 1",1137230],["Erikobot-2",1073808]]}
+{"t":1796518044.356,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":103.1,"attempt":1,"code":null,"request":null}
+{"t":1796518044.357,"kind":"action","action":"cancel","tick":288,"outcome":"ok","detail":"CancelContract(contract_id=28723)"}
+{"t":1796518044.36,"kind":"write","route":"POST /contracts","status":200,"ms":105.5,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":14,"offeredPrice":18,"durationTicks":50}}
+{"t":1796518044.36,"kind":"action","action":"order","tick":288,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=14, price=18, duration=50)"}
+{"t":1796518044.514,"kind":"write","route":"POST /contracts","status":200,"ms":259.1,"attempt":1,"code":null,"request":{"supplierId":38,"storeId":218,"quantityPerTick":28,"offeredPrice":19,"durationTicks":50}}
+{"t":1796518044.514,"kind":"action","action":"order","tick":288,"outcome":"ok","detail":"SubmitContract(supplier_id=38, store_id=218, qty=28, price=19, duration=50)"}
+{"t":1796518046.186,"kind":"tick","tick":289,"balance":663312,"standings":[["Diana 2",1602477],["α",1310552],["ω",1182049],["Diana 1",1143807],["Erikobot-2",1080371]]}
+{"t":1796518048.166,"kind":"tick","tick":290,"balance":667134,"standings":[["Diana 2",1606810],["α",1316723],["ω",1185507],["Diana 1",1150380],["Erikobot-2",1086586]]}
+{"t":1796518050.263,"kind":"tick","tick":291,"balance":670956,"standings":[["Diana 2",1613308],["α",1322876],["ω",1190974],["Diana 1",1156951],["Erikobot-2",1091254]]}
+{"t":1796518052.158,"kind":"tick","tick":292,"balance":674778,"standings":[["Diana 2",1622017],["α",1329041],["ω",1193735],["Diana 1",1163525],["Erikobot-2",1098342]]}
+{"t":1796518054.154,"kind":"tick","tick":293,"balance":678600,"standings":[["Diana 2",1630723],["α",1335198],["ω",1191721],["Diana 1",1170096],["Erikobot-2",1103976]]}
+{"t":1796518056.225,"kind":"tick","tick":294,"balance":682422,"standings":[["Diana 2",1639435],["α",1341350],["ω",1192344],["Diana 1",1176673],["Erikobot-2",1111058]]}
+{"t":1796518058.341,"kind":"tick","tick":295,"balance":686244,"standings":[["Diana 2",1648145],["α",1347521],["ω",1197873],["Diana 1",1183262],["Erikobot-2",1118140]]}
+{"t":1796518060.213,"kind":"tick","tick":296,"balance":690066,"standings":[["Diana 2",1656863],["α",1353674],["ω",1204745],["Diana 1",1189849],["Erikobot-2",1124539]]}
+{"t":1796518062.206,"kind":"tick","tick":297,"balance":693888,"standings":[["Diana 2",1660157],["α",1347959],["ω",1207743],["Diana 1",1196497],["Erikobot-2",1131637]]}
+{"t":1796518064.314,"kind":"tick","tick":298,"balance":697710,"standings":[["Diana 2",1668956],["α",1353998],["ω",1213078],["Diana 1",1203126],["Erikobot-2",1132889]]}
+{"t":1796518066.141,"kind":"tick","tick":299,"balance":701454,"standings":[["Diana 2",1677911],["α",1355474],["ω",1220011],["Diana 1",1209761],["Erikobot-2",1139238]]}
+{"t":1796518068.149,"kind":"tick","tick":300,"balance":705198,"standings":[["Diana 2",1686864],["α",1359440],["ω",1226944],["Diana 1",1208996],["Erikobot-2",1146337]]}
+{"t":1796518070.45,"kind":"tick","tick":301,"balance":708942,"standings":[["Diana 2",1680791],["α",1364244],["ω",1233879],["Diana 1",1206703],["Erikobot-2",1153435]]}
+{"t":1796518072.157,"kind":"tick","tick":302,"balance":712686,"standings":[["Diana 2",1675215],["α",1340599],["ω",1240811],["Diana 1",1211106],["Erikobot-2",1160534]]}
+{"t":1796518074.248,"kind":"tick","tick":303,"balance":716430,"standings":[["Diana 2",1659058],["α",1345650],["ω",1243033],["Diana 1",1212330],["Erikobot-2",1167631]]}
+{"t":1796518076.19,"kind":"tick","tick":304,"balance":720174,"standings":[["Diana 2",1668009],["α",1351639],["ω",1248096],["Diana 1",1216506],["Erikobot-2",1174920]]}
+{"t":1796518078.244,"kind":"tick","tick":305,"balance":723918,"standings":[["Diana 2",1676954],["α",1357831],["ω",1255030],["Diana 1",1223189],["Erikobot-2",1182209]]}
+{"t":1796518080.183,"kind":"tick","tick":306,"balance":727662,"standings":[["Diana 2",1685903],["α",1363630],["ω",1258037],["Diana 1",1229868],["Erikobot-2",1188843]]}
+{"t":1796518082.136,"kind":"tick","tick":307,"balance":731406,"standings":[["Diana 2",1694853],["α",1369815],["ω",1263450],["Diana 1",1236555],["Erikobot-2",1195001]]}
+{"t":1796518084.184,"kind":"tick","tick":308,"balance":735150,"standings":[["Diana 2",1703798],["α",1376011],["ω",1266892],["Diana 1",1243240],["Erikobot-2",1191923]]}
+{"t":1796518086.155,"kind":"tick","tick":309,"balance":738894,"standings":[["Diana 2",1712749],["α",1382194],["ω",1272479],["Diana 1",1249929],["Erikobot-2",1197644]]}
+{"t":1796518088.152,"kind":"tick","tick":310,"balance":742638,"standings":[["Diana 2",1721694],["α",1388392],["ω",1275461],["Diana 1",1256612],["Erikobot-2",1204865]]}
+{"t":1796518090.321,"kind":"tick","tick":311,"balance":746382,"standings":[["Diana 2",1730643],["α",1394576],["ω",1273417],["Diana 1",1263291],["Erikobot-2",1212234]]}
+{"t":1796518092.206,"kind":"tick","tick":312,"balance":750126,"standings":[["Diana 2",1739593],["α",1400761],["ω",1273956],["Diana 1",1269978],["Erikobot-2",1219603]]}
+{"t":1796518094.157,"kind":"tick","tick":313,"balance":753870,"standings":[["Diana 2",1748538],["α",1406957],["ω",1279579],["Diana 1",1276663],["Erikobot-2",1226969]]}
+{"t":1796518096.155,"kind":"tick","tick":314,"balance":757614,"standings":[["Diana 2",1757489],["α",1413140],["ω",1286563],["Diana 1",1283352],["Erikobot-2",1234338]]}
+{"t":1796518098.151,"kind":"tick","tick":315,"balance":761358,"standings":[["Diana 2",1766434],["α",1419338],["Diana 1",1290035],["ω",1289444],["Erikobot-2",1240960]]}
+{"t":1796518100.142,"kind":"tick","tick":316,"balance":765063,"standings":[["Diana 2",1775383],["α",1425536],["ω",1294829],["Diana 1",1293294],["Erikobot-2",1227299]]}
+{"t":1796518102.218,"kind":"tick","tick":317,"balance":768729,"standings":[["Diana 2",1784333],["α",1431735],["ω",1301769],["Diana 1",1299974],["Erikobot-2",1233355]]}
+{"t":1796518104.209,"kind":"tick","tick":318,"balance":772395,"standings":[["Diana 2",1793152],["α",1437948],["ω",1308709],["Diana 1",1306668],["Erikobot-2",1240176]]}
+{"t":1796518104.465,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":130.6,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":40}}
+{"t":1796518104.465,"kind":"action","action":"price","tick":318,"outcome":"ok","detail":"SetPrice(store_id=218, price=40)"}
+{"t":1796518106.128,"kind":"tick","tick":319,"balance":775995,"standings":[["Diana 2",1801797],["α",1444148],["ω",1315650],["Diana 1",1306346],["Erikobot-2",1247411]]}
+{"t":1796518108.171,"kind":"tick","tick":320,"balance":779595,"standings":[["Diana 2",1810436],["α",1449999],["ω",1322591],["Diana 1",1313049],["Erikobot-2",1253302]]}
+{"t":1796518110.199,"kind":"tick","tick":321,"balance":783195,"standings":[["Diana 2",1819079],["α",1455663],["ω",1324852],["Diana 1",1319749],["Erikobot-2",1260598]]}
+{"t":1796518112.238,"kind":"tick","tick":322,"balance":786795,"standings":[["Diana 2",1827723],["α",1461491],["ω",1329913],["Diana 1",1326282],["Erikobot-2",1267040]]}
+{"t":1796518114.281,"kind":"tick","tick":323,"balance":790395,"standings":[["Diana 2",1836346],["α",1467531],["ω",1336875],["Diana 1",1330116],["Erikobot-2",1273278]]}
+{"t":1796518116.199,"kind":"tick","tick":324,"balance":793995,"standings":[["Diana 2",1844975],["α",1473392],["ω",1339895],["Diana 1",1333136],["Erikobot-2",1279657]]}
+{"t":1796518118.13,"kind":"tick","tick":325,"balance":797555,"standings":[["Diana 2",1853724],["α",1479815],["ω",1345306],["Diana 1",1339781],["Erikobot-2",1286878]]}
+{"t":1796518120.155,"kind":"tick","tick":326,"balance":801115,"standings":[["Diana 2",1862261],["α",1486041],["ω",1348648],["Diana 1",1346423],["Erikobot-2",1293717]]}
+{"t":1796518122.134,"kind":"tick","tick":327,"balance":804675,"standings":[["Diana 2",1870799],["α",1492084],["ω",1354235],["Diana 1",1350371],["Erikobot-2",1295209]]}
+{"t":1796518124.174,"kind":"tick","tick":328,"balance":808235,"standings":[["Diana 2",1879676],["α",1498478],["ω",1357221],["Diana 1",1357073],["Erikobot-2",1301738]]}
+{"t":1796518126.166,"kind":"tick","tick":329,"balance":811755,"standings":[["Diana 2",1888637],["α",1494371],["Diana 1",1358175],["ω",1355191],["Erikobot-2",1305595]]}
+{"t":1796518128.147,"kind":"tick","tick":330,"balance":815275,"standings":[["Diana 2",1897574],["α",1500659],["Diana 1",1364752],["ω",1355919],["Erikobot-2",1312839]]}
+{"t":1796518128.462,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":178.1,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":39}}
+{"t":1796518128.462,"kind":"action","action":"price","tick":330,"outcome":"ok","detail":"SetPrice(store_id=218, price=39)"}
+{"t":1796518130.496,"kind":"tick","tick":331,"balance":818863,"standings":[["Diana 2",1906497],["α",1505512],["Diana 1",1371439],["ω",1361544],["Erikobot-2",1320081]]}
+{"t":1796518132.153,"kind":"tick","tick":332,"balance":822451,"standings":[["Diana 2",1915421],["α",1511673],["Diana 1",1378132],["ω",1368570],["Erikobot-2",1327323]]}
+{"t":1796518134.244,"kind":"tick","tick":333,"balance":826039,"standings":[["Diana 2",1924340],["α",1518024],["Diana 1",1384856],["ω",1371489],["Erikobot-2",1334563]]}
+{"t":1796518136.144,"kind":"tick","tick":334,"balance":829627,"standings":[["Diana 2",1933266],["α",1524361],["Diana 1",1388929],["ω",1376872],["Erikobot-2",1341807]]}
+{"t":1796518138.135,"kind":"tick","tick":335,"balance":833215,"standings":[["Diana 2",1942117],["α",1530523],["Diana 1",1392774],["ω",1383897],["Erikobot-2",1349149]]}
+{"t":1796518140.19,"kind":"tick","tick":336,"balance":836803,"standings":[["Diana 2",1945211],["α",1536877],["Diana 1",1397517],["ω",1390920],["Erikobot-2",1356413]]}
+{"t":1796518140.446,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":164.5,"attempt":1,"code":null,"request":null}
+{"t":1796518140.446,"kind":"action","action":"cancel","tick":336,"outcome":"ok","detail":"CancelContract(contract_id=28989)"}
+{"t":1796518142.239,"kind":"tick","tick":337,"balance":842148,"standings":[["Diana 2",1949260],["α",1543230],["Diana 1",1404261],["ω",1397946],["Erikobot-2",1359285]]}
+{"t":1796518142.547,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":167.9,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":40}}
+{"t":1796518142.547,"kind":"action","action":"price","tick":337,"outcome":"ok","detail":"SetPrice(store_id=218, price=40)"}
+{"t":1796518144.135,"kind":"tick","tick":338,"balance":845668,"standings":[["Diana 2",1951916],["α",1549592],["Diana 1",1411002],["ω",1404969],["Erikobot-2",1362838]]}
+{"t":1796518144.355,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":119.8,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":39}}
+{"t":1796518144.355,"kind":"action","action":"price","tick":338,"outcome":"ok","detail":"SetPrice(store_id=218, price=39)"}
+{"t":1796518146.23,"kind":"tick","tick":339,"balance":849256,"standings":[["Diana 2",1957313],["α",1555945],["Diana 1",1417740],["ω",1407257],["Erikobot-2",1370059]]}
+{"t":1796518146.422,"kind":"write","route":"POST /contracts","status":200,"ms":97.2,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":14,"offeredPrice":18,"durationTicks":50}}
+{"t":1796518146.422,"kind":"action","action":"order","tick":339,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=14, price=18, duration=50)"}
+{"t":1796518148.191,"kind":"tick","tick":340,"balance":840244,"standings":[["Diana 2",1966152],["α",1562305],["Diana 1",1424479],["ω",1412429],["Erikobot-2",1377281]]}
+{"t":1796518148.463,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":149.9,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":41}}
+{"t":1796518148.463,"kind":"action","action":"price","tick":340,"outcome":"ok","detail":"SetPrice(store_id=218, price=41)"}
+{"t":1796518148.539,"kind":"write","route":"POST /contracts","status":200,"ms":225.6,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":74,"offeredPrice":18,"durationTicks":50}}
+{"t":1796518148.54,"kind":"action","action":"order","tick":340,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=74, price=18, duration=50)"}
+{"t":1796518150.146,"kind":"tick","tick":341,"balance":777047,"standings":[["Diana 2",1973731],["α",1568659],["Diana 1",1431216],["ω",1419486],["Erikobot-2",1384500]]}
+{"t":1796518152.188,"kind":"tick","tick":342,"balance":780450,"standings":[["Diana 2",1982597],["α",1575012],["Diana 1",1437960],["ω",1422618],["Erikobot-2",1391377]]}
+{"t":1796518154.146,"kind":"tick","tick":343,"balance":783853,"standings":[["Diana 2",1991476],["α",1581374],["Diana 1",1444701],["ω",1428142],["Erikobot-2",1396828]]}
+{"t":1796518156.167,"kind":"tick","tick":344,"balance":787215,"standings":[["Diana 2",2000378],["α",1587727],["Diana 1",1451439],["ω",1431435],["Erikobot-2",1404149]]}
+{"t":1796518158.126,"kind":"tick","tick":345,"balance":790577,"standings":[["Diana 2",2007837],["α",1582927],["Diana 1",1458178],["ω",1437047],["Erikobot-2",1390154]]}
+{"t":1796518160.128,"kind":"tick","tick":346,"balance":793939,"standings":[["Diana 2",2016765],["α",1589269],["Diana 1",1464915],["ω",1439734],["Erikobot-2",1396051]]}
+{"t":1796518160.457,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":197.6,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":39}}
+{"t":1796518160.458,"kind":"action","action":"price","tick":346,"outcome":"ok","detail":"SetPrice(store_id=218, price=39)"}
+{"t":1796518160.476,"kind":"write","route":"POST /contracts","status":200,"ms":215.2,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":7,"offeredPrice":18,"durationTicks":50}}
+{"t":1796518160.476,"kind":"action","action":"order","tick":346,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=7, price=18, duration=50)"}
+{"t":1796518162.144,"kind":"tick","tick":347,"balance":791149,"standings":[["Diana 2",2025695],["α",1591108],["Diana 1",1470579],["ω",1438104],["Erikobot-2",1402854]]}
+{"t":1796518164.131,"kind":"tick","tick":348,"balance":794659,"standings":[["Diana 2",2034621],["α",1595099],["Diana 1",1477320],["ω",1438886],["Erikobot-2",1410174]]}
+{"t":1796518166.134,"kind":"tick","tick":349,"balance":798169,"standings":[["Diana 2",2032595],["α",1599731],["Diana 1",1473851],["ω",1445406],["Erikobot-2",1416202]]}
+{"t":1796518166.465,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":163.9,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":40}}
+{"t":1796518166.466,"kind":"action","action":"price","tick":349,"outcome":"ok","detail":"SetPrice(store_id=218, price=40)"}
+{"t":1796518168.133,"kind":"tick","tick":350,"balance":801569,"standings":[["Diana 2",2022397],["α",1577282],["Diana 1",1473273],["ω",1452575],["Erikobot-2",1423525]]}
+{"t":1796518170.139,"kind":"tick","tick":351,"balance":804969,"standings":[["Diana 2",1998047],["α",1582052],["Diana 1",1473288],["ω",1455487],["Erikobot-2",1430067]]}
+{"t":1796518172.124,"kind":"tick","tick":352,"balance":808369,"standings":[["Diana 2",2006920],["α",1586879],["Diana 1",1480027],["ω",1460997],["Erikobot-2",1436795]]}
+{"t":1796518174.143,"kind":"tick","tick":353,"balance":811769,"standings":[["Diana 2",2015946],["α",1593262],["Diana 1",1485384],["ω",1468168],["Erikobot-2",1443980]]}
+{"t":1796518176.147,"kind":"tick","tick":354,"balance":815169,"standings":[["Diana 2",2024970],["α",1599326],["Diana 1",1492087],["ω",1475353],["Erikobot-2",1451263]]}
+{"t":1796518176.349,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":107.2,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":41}}
+{"t":1796518176.349,"kind":"action","action":"price","tick":354,"outcome":"ok","detail":"SetPrice(store_id=218, price=41)"}
+{"t":1796518178.279,"kind":"tick","tick":355,"balance":818490,"standings":[["Diana 2",2029902],["α",1605848],["Diana 1",1498791],["ω",1482558],["Erikobot-2",1458032]]}
+{"t":1796518180.339,"kind":"tick","tick":356,"balance":821811,"standings":[["Diana 2",2038962],["α",1612375],["Diana 1",1499796],["ω",1489761],["Erikobot-2",1461552]]}
+{"t":1796518182.209,"kind":"tick","tick":357,"balance":825091,"standings":[["Diana 2",2048086],["α",1618911],["Diana 1",1506588],["ω",1491720],["Erikobot-2",1465045]]}
+{"t":1796518184.125,"kind":"tick","tick":358,"balance":828371,"standings":[["Diana 2",2057213],["α",1625453],["Diana 1",1513378],["ω",1496925],["Erikobot-2",1470853]]}
+{"t":1796518186.162,"kind":"tick","tick":359,"balance":831651,"standings":[["Diana 2",2066338],["α",1631991],["Diana 1",1520165],["ω",1504030],["Erikobot-2",1477159]]}
+{"t":1796518188.162,"kind":"tick","tick":360,"balance":834931,"standings":[["Diana 2",2075460],["α",1638528],["Diana 1",1526953],["ω",1506956],["Erikobot-2",1484519]]}
+{"t":1796518188.357,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":98.6,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":39}}
+{"t":1796518188.357,"kind":"action","action":"price","tick":360,"outcome":"ok","detail":"SetPrice(store_id=218, price=39)"}
+{"t":1796518190.149,"kind":"tick","tick":361,"balance":838324,"standings":[["Diana 2",2084584],["α",1645070],["Diana 1",1533742],["ω",1512432],["Erikobot-2",1491875]]}
+{"t":1796518190.899,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":634.7,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":41}}
+{"t":1796518190.899,"kind":"action","action":"price","tick":361,"outcome":"ok","detail":"SetPrice(store_id=218, price=41)"}
+{"t":1796518192.442,"kind":"tick","tick":362,"balance":841563,"standings":[["Diana 2",2093708],["α",1651769],["Diana 1",1540534],["ω",1515533],["Erikobot-2",1498890]]}
+{"t":1796518194.162,"kind":"tick","tick":363,"balance":844802,"standings":[["Diana 2",2102835],["α",1658490],["Diana 1",1547324],["ω",1521039],["Erikobot-2",1506260]]}
+{"t":1796518196.128,"kind":"tick","tick":364,"balance":848041,"standings":[["Diana 2",2111960],["α",1665207],["Diana 1",1551591],["ω",1523896],["Erikobot-2",1513625]]}
+{"t":1796518198.14,"kind":"tick","tick":365,"balance":851280,"standings":[["Diana 2",2121082],["α",1671923],["Diana 1",1558362],["ω",1521779],["Erikobot-2",1520994]]}
+{"t":1796518200.253,"kind":"tick","tick":366,"balance":854519,"standings":[["Diana 2",2129936],["α",1678644],["Diana 1",1565199],["Erikobot-2",1524740],["ω",1522605]]}
+{"t":1796518202.143,"kind":"tick","tick":367,"balance":857758,"standings":[["Diana 2",2138502],["α",1685359],["Diana 1",1564299],["Erikobot-2",1528230],["ω",1527608]]}
+{"t":1796518202.66,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":356.2,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":39}}
+{"t":1796518202.66,"kind":"action","action":"price","tick":367,"outcome":"ok","detail":"SetPrice(store_id=218, price=39)"}
+{"t":1796518204.151,"kind":"tick","tick":368,"balance":861112,"standings":[["Diana 2",2147071],["α",1692080],["Diana 1",1570609],["Erikobot-2",1535599],["ω",1534643]]}
+{"t":1796518206.239,"kind":"tick","tick":369,"balance":864466,"standings":[["Diana 2",2155638],["α",1698790],["Diana 1",1576896],["Erikobot-2",1543002],["ω",1537499]]}
+{"t":1796518208.14,"kind":"tick","tick":370,"balance":867820,"standings":[["Diana 2",2164202],["α",1705488],["Diana 1",1583168],["Erikobot-2",1550407],["ω",1542845]]}
+{"t":1796518210.133,"kind":"tick","tick":371,"balance":871174,"standings":[["Diana 2",2172768],["α",1712185],["Diana 1",1589437],["Erikobot-2",1557762],["ω",1549910]]}
+{"t":1796518212.178,"kind":"tick","tick":372,"balance":874528,"standings":[["Diana 2",2181334],["α",1718873],["Diana 1",1595925],["Erikobot-2",1564913],["ω",1556993]]}
+{"t":1796518212.375,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":93.8,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":38}}
+{"t":1796518212.376,"kind":"action","action":"price","tick":372,"outcome":"ok","detail":"SetPrice(store_id=218, price=38)"}
+{"t":1796518214.127,"kind":"tick","tick":373,"balance":877910,"standings":[["Diana 2",2189903],["α",1725576],["Diana 1",1602630],["Erikobot-2",1570100],["ω",1564077]]}
+{"t":1796518216.13,"kind":"tick","tick":374,"balance":881292,"standings":[["Diana 2",2198470],["α",1732290],["Diana 1",1609331],["ω",1571157],["Erikobot-2",1556414]]}
+{"t":1796518218.162,"kind":"tick","tick":375,"balance":884674,"standings":[["Diana 2",2207034],["α",1738823],["Diana 1",1616035],["ω",1573271],["Erikobot-2",1562391]]}
+{"t":1796518218.375,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":115.5,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":39}}
+{"t":1796518218.375,"kind":"action","action":"price","tick":375,"outcome":"ok","detail":"SetPrice(store_id=218, price=39)"}
+{"t":1796518220.13,"kind":"tick","tick":376,"balance":888028,"standings":[["Diana 2",2215600],["α",1745359],["Diana 1",1622682],["ω",1578327],["Erikobot-2",1569270]]}
+{"t":1796518220.327,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":101.8,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":38}}
+{"t":1796518220.327,"kind":"action","action":"price","tick":376,"outcome":"ok","detail":"SetPrice(store_id=218, price=38)"}
+{"t":1796518222.232,"kind":"tick","tick":377,"balance":891410,"standings":[["Diana 2",2224166],["α",1744333],["Diana 1",1629332],["ω",1585483],["Erikobot-2",1576669]]}
+{"t":1796518224.163,"kind":"tick","tick":378,"balance":894792,"standings":[["Diana 2",2232735],["α",1750858],["Diana 1",1631372],["ω",1588734],["Erikobot-2",1582776]]}
+{"t":1796518226.17,"kind":"tick","tick":379,"balance":898174,"standings":[["Diana 2",2241302],["α",1756443],["Diana 1",1637998],["ω",1594271],["Erikobot-2",1590174]]}
+{"t":1796518226.528,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":209.8,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":39}}
+{"t":1796518226.529,"kind":"action","action":"price","tick":379,"outcome":"ok","detail":"SetPrice(store_id=218, price=39)"}
+{"t":1796518228.175,"kind":"tick","tick":380,"balance":901528,"standings":[["Diana 2",2249866],["α",1763289],["Diana 1",1641965],["Erikobot-2",1597542],["ω",1597091]]}
+{"t":1796518228.419,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":127.1,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":41}}
+{"t":1796518228.419,"kind":"action","action":"price","tick":380,"outcome":"ok","detail":"SetPrice(store_id=218, price=41)"}
+{"t":1796518230.142,"kind":"tick","tick":381,"balance":904685,"standings":[["Diana 2",2258511],["α",1770134],["Diana 1",1648628],["Erikobot-2",1604923],["ω",1602649]]}
+{"t":1796518232.145,"kind":"tick","tick":382,"balance":907842,"standings":[["Diana 2",2266940],["α",1776972],["Diana 1",1649354],["Erikobot-2",1612356],["ω",1605612]]}
+{"t":1796518234.234,"kind":"tick","tick":383,"balance":910999,"standings":[["Diana 2",2275372],["α",1783818],["Diana 1",1653820],["Erikobot-2",1619788],["ω",1604393]]}
+{"t":1796518236.143,"kind":"tick","tick":384,"balance":914156,"standings":[["Diana 2",2283802],["α",1790654],["Diana 1",1657300],["Erikobot-2",1627159],["ω",1605250]]}
+{"t":1796518238.18,"kind":"tick","tick":385,"balance":917313,"standings":[["Diana 2",2292117],["α",1797494],["Diana 1",1664005],["Erikobot-2",1634169],["ω",1612002]]}
+{"t":1796518240.122,"kind":"tick","tick":386,"balance":920470,"standings":[["Diana 2",2296943],["α",1804335],["Diana 1",1670802],["Erikobot-2",1640438],["ω",1619280]]}
+{"t":1796518240.332,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":98.6,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":39}}
+{"t":1796518240.332,"kind":"action","action":"price","tick":386,"outcome":"ok","detail":"SetPrice(store_id=218, price=39)"}
+{"t":1796518242.151,"kind":"tick","tick":387,"balance":923746,"standings":[["Diana 2",2298297],["α",1811186],["Diana 1",1677601],["Erikobot-2",1641497],["ω",1622259]]}
+{"t":1796518244.136,"kind":"tick","tick":388,"balance":927022,"standings":[["Diana 2",2304221],["α",1818046],["Diana 1",1684402],["Erikobot-2",1646566],["ω",1627991]]}
+{"t":1796518244.383,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":114.4,"attempt":1,"code":null,"request":null}
+{"t":1796518244.383,"kind":"action","action":"cancel","tick":388,"outcome":"ok","detail":"CancelContract(contract_id=29259)"}
+{"t":1796518246.139,"kind":"tick","tick":389,"balance":930702,"standings":[["Diana 2",2309469],["α",1824916],["Diana 1",1691202],["Erikobot-2",1653967],["ω",1635392]]}
+{"t":1796518246.551,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":228.3,"attempt":1,"code":null,"request":null}
+{"t":1796518246.551,"kind":"action","action":"cancel","tick":389,"outcome":"ok","detail":"CancelContract(contract_id=29261)"}
+{"t":1796518248.131,"kind":"tick","tick":390,"balance":936110,"standings":[["Diana 2",2317810],["α",1831790],["Diana 1",1698002],["Erikobot-2",1661367],["ω",1642540]]}
+{"t":1796518250.167,"kind":"tick","tick":391,"balance":939386,"standings":[["Diana 2",2324354],["α",1838665],["Diana 1",1704799],["Erikobot-2",1668377],["ω",1649637]]}
+{"t":1796518252.15,"kind":"tick","tick":392,"balance":942662,"standings":[["Diana 2",2332732],["α",1845533],["Diana 1",1711598],["Erikobot-2",1675779],["ω",1656732]]}
+{"t":1796518252.457,"kind":"write","route":"POST /contracts","status":200,"ms":168.8,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":29,"offeredPrice":18,"durationTicks":50}}
+{"t":1796518252.457,"kind":"action","action":"order","tick":392,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=29, price=18, duration=50)"}
+{"t":1796518254.161,"kind":"tick","tick":393,"balance":919838,"standings":[["Diana 2",2338954],["α",1843950],["Diana 1",1718380],["Erikobot-2",1683178],["ω",1658861]]}
+{"t":1796518254.48,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":165.2,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":43}}
+{"t":1796518254.48,"kind":"action","action":"price","tick":393,"outcome":"ok","detail":"SetPrice(store_id=218, price=43)"}
+{"t":1796518254.887,"kind":"write","route":"POST /contracts","status":200,"ms":570.7,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":53,"offeredPrice":18,"durationTicks":50}}
+{"t":1796518254.887,"kind":"action","action":"order","tick":393,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=53, price=18, duration=50)"}
+{"t":1796518256.168,"kind":"tick","tick":394,"balance":875148,"standings":[["Diana 2",2347349],["α",1850768],["Diana 1",1725161],["Erikobot-2",1690580],["ω",1663969]]}
+{"t":1796518256.355,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":90.7,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":39}}
+{"t":1796518256.355,"kind":"action","action":"price","tick":394,"outcome":"ok","detail":"SetPrice(store_id=218, price=39)"}
+{"t":1796518256.367,"kind":"write","route":"POST /contracts","status":200,"ms":101.5,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":6,"offeredPrice":18,"durationTicks":50}}
+{"t":1796518256.367,"kind":"action","action":"order","tick":394,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=6, price=18, duration=50)"}
+{"t":1796518258.259,"kind":"tick","tick":395,"balance":872985,"standings":[["Diana 2",2355741],["α",1852550],["Diana 1",1731942],["Erikobot-2",1695660],["ω",1671093]]}
+{"t":1796518258.539,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":155.5,"attempt":1,"code":null,"request":null}
+{"t":1796518258.539,"kind":"action","action":"cancel","tick":395,"outcome":"ok","detail":"CancelContract(contract_id=29297)"}
+{"t":1796518260.136,"kind":"tick","tick":396,"balance":876525,"standings":[["Diana 2",2364135],["α",1856459],["Diana 1",1738699],["Erikobot-2",1698399],["ω",1674440]]}
+{"t":1796518262.119,"kind":"tick","tick":397,"balance":879762,"standings":[["Diana 2",2372527],["α",1861998],["Diana 1",1739877],["Erikobot-2",1705835],["ω",1680060]]}
+{"t":1796518264.218,"kind":"tick","tick":398,"balance":882999,"standings":[["Diana 2",2378269],["α",1840186],["Diana 1",1738446],["Erikobot-2",1713268],["ω",1682773]]}
+{"t":1796518266.14,"kind":"tick","tick":399,"balance":886236,"standings":[["Diana 2",2350995],["α",1846259],["Diana 1",1738136],["Erikobot-2",1720703],["ω",1688175]]}
+{"t":1796518268.123,"kind":"tick","tick":400,"balance":889473,"standings":[["Diana 2",2350192],["α",1852147],["Diana 1",1744916],["Erikobot-2",1728136],["Echipa 13",1692774]]}
+{"t":1796518270.195,"kind":"tick","tick":401,"balance":892710,"standings":[["Diana 2",2356134],["α",1859112],["Diana 1",1751719],["Erikobot-2",1735568],["Echipa 13",1699898]]}
+{"t":1796518272.182,"kind":"tick","tick":402,"balance":895947,"standings":[["Diana 2",2365158],["α",1865899],["Diana 1",1758503],["Erikobot-2",1740549],["Echipa 13",1694741]]}
+{"t":1796518274.228,"kind":"tick","tick":403,"balance":899184,"standings":[["Diana 2",2368620],["α",1872670],["Diana 1",1765289],["Erikobot-2",1726923],["Echipa 13",1700693]]}
+{"t":1796518276.128,"kind":"tick","tick":404,"balance":902421,"standings":[["Diana 2",2377749],["α",1879643],["Diana 1",1772073],["Erikobot-2",1734234],["ω",1700235]]}
+{"t":1796518278.131,"kind":"tick","tick":405,"balance":905658,"standings":[["Diana 2",2386946],["α",1886632],["Diana 1",1778777],["Erikobot-2",1741619],["ω",1703157]]}
+{"t":1796518280.132,"kind":"tick","tick":406,"balance":908895,"standings":[["Diana 2",2396141],["α",1893447],["Diana 1",1782737],["Erikobot-2",1748598],["ω",1708767]]}
+{"t":1796518282.138,"kind":"tick","tick":407,"balance":912132,"standings":[["Diana 2",2405335],["α",1900454],["Diana 1",1789449],["Erikobot-2",1754754],["ω",1715918]]}
+{"t":1796518284.128,"kind":"tick","tick":408,"balance":915330,"standings":[["Diana 2",2414548],["α",1907456],["Diana 1",1796162],["Erikobot-2",1761725],["ω",1723069]]}
+{"t":1796518286.222,"kind":"tick","tick":409,"balance":918528,"standings":[["Diana 2",2423764],["α",1914468],["Diana 1",1802913],["Erikobot-2",1769165],["ω",1730221]]}
+{"t":1796518288.129,"kind":"tick","tick":410,"balance":921726,"standings":[["Diana 2",2432980],["α",1921478],["Diana 1",1809668],["Erikobot-2",1776602],["ω",1737372]]}
+{"t":1796518290.141,"kind":"tick","tick":411,"balance":924924,"standings":[["Diana 2",2442250],["α",1928485],["Diana 1",1816430],["Erikobot-2",1784039],["Echipa 13",1744119]]}
+{"t":1796518292.131,"kind":"tick","tick":412,"balance":928122,"standings":[["Diana 2",2451519],["α",1935492],["Diana 1",1823194],["Erikobot-2",1791478],["Echipa 13",1751280]]}
+{"t":1796518294.149,"kind":"tick","tick":413,"balance":931320,"standings":[["Diana 2",2460788],["α",1942574],["Diana 1",1829908],["Erikobot-2",1798916],["Echipa 13",1758439]]}
+{"t":1796518296.163,"kind":"tick","tick":414,"balance":934518,"standings":[["Diana 2",2470060],["α",1949666],["Diana 1",1836621],["Erikobot-2",1806356],["Echipa 13",1765580]]}
+{"t":1796518298.267,"kind":"tick","tick":415,"balance":937716,"standings":[["Diana 2",2479344],["α",1956775],["Diana 1",1834877],["Erikobot-2",1813717],["Echipa 13",1772722]]}
+{"t":1796518300.132,"kind":"tick","tick":416,"balance":940914,"standings":[["Diana 2",2488626],["α",1963881],["Diana 1",1841609],["Erikobot-2",1814501],["Echipa 13",1779866]]}
+{"t":1796518302.145,"kind":"tick","tick":417,"balance":944112,"standings":[["Diana 2",2497907],["α",1970987],["Diana 1",1847262],["Erikobot-2",1820359],["Echipa 13",1787010]]}
+{"t":1796518304.159,"kind":"tick","tick":418,"balance":947310,"standings":[["Diana 2",2507188],["α",1978088],["Diana 1",1854013],["Erikobot-2",1826824],["Echipa 13",1794161]]}
+{"t":1796518306.133,"kind":"tick","tick":419,"balance":950508,"standings":[["Diana 2",2516472],["α",1985218],["Diana 1",1860788],["Erikobot-2",1833920],["Echipa 13",1801307]]}
+{"t":1796518308.448,"kind":"tick","tick":420,"balance":953706,"standings":[["Diana 2",2525630],["α",1992346],["Diana 1",1867560],["Erikobot-2",1840975],["Echipa 13",1808449]]}
+{"t":1796518310.126,"kind":"tick","tick":421,"balance":956904,"standings":[["Diana 2",2534462],["α",1999471],["Diana 1",1874334],["Erikobot-2",1848419],["Echipa 13",1815593]]}
+{"t":1796518312.123,"kind":"tick","tick":422,"balance":960102,"standings":[["Diana 2",2543313],["α",2006596],["Diana 1",1881108],["Erikobot-2",1855863],["Echipa 13",1822746]]}
+{"t":1796518314.258,"kind":"tick","tick":423,"balance":963300,"standings":[["Diana 2",2552164],["α",2013716],["Diana 1",1886799],["Erikobot-2",1863307],["Echipa 13",1817218]]}
+{"t":1796518316.136,"kind":"tick","tick":424,"balance":966498,"standings":[["Diana 2",2561018],["α",2020842],["Diana 1",1893574],["Erikobot-2",1870493],["Echipa 13",1823361]]}
+{"t":1796518318.136,"kind":"tick","tick":425,"balance":969696,"standings":[["Diana 2",2569872],["α",2026343],["Diana 1",1900346],["Erikobot-2",1872994],["Echipa 13",1817880]]}
+{"t":1796518320.147,"kind":"tick","tick":426,"balance":972894,"standings":[["Diana 2",2578724],["α",2033339],["Diana 1",1902282],["Erikobot-2",1879026],["Echipa 13",1820433]]}
+{"t":1796518322.15,"kind":"tick","tick":427,"balance":976092,"standings":[["Diana 2",2587575],["α",2037831],["Diana 1",1909086],["Erikobot-2",1886458],["Echipa 13",1827124]]}
+{"t":1796518324.131,"kind":"tick","tick":428,"balance":979290,"standings":[["Diana 2",2596426],["α",2043602],["Diana 1",1913546],["Erikobot-2",1893938],["Echipa 13",1832641]]}
+{"t":1796518326.119,"kind":"tick","tick":429,"balance":982488,"standings":[["Diana 2",2605280],["α",2049789],["Diana 1",1920343],["Erikobot-2",1901417],["Echipa 13",1837823]]}
+{"t":1796518328.133,"kind":"tick","tick":430,"balance":985686,"standings":[["Diana 2",2614134],["α",2056168],["Diana 1",1921916],["Erikobot-2",1908895],["Echipa 13",1844636]]}
+{"t":1796518330.247,"kind":"tick","tick":431,"balance":988884,"standings":[["Diana 2",2622986],["α",2062924],["Diana 1",1926717],["Erikobot-2",1916085],["Echipa 13",1843388]]}
+{"t":1796518332.16,"kind":"tick","tick":432,"balance":992082,"standings":[["Diana 2",2631837],["α",2069902],["Diana 1",1930267],["Erikobot-2",1904046],["Echipa 13",1849870]]}
+{"t":1796518334.13,"kind":"tick","tick":433,"balance":995280,"standings":[["Diana 2",2640688],["α",2077058],["Diana 1",1937051],["Erikobot-2",1908584],["Echipa 13",1856936]]}
+{"t":1796518336.157,"kind":"tick","tick":434,"balance":998478,"standings":[["Diana 2",2649562],["α",2084225],["Diana 1",1943839],["Erikobot-2",1916019],["Echipa 13",1863979]]}
+{"t":1796518338.14,"kind":"tick","tick":435,"balance":1001676,"standings":[["Diana 2",2658386],["α",2091386],["Diana 1",1950623],["Erikobot-2",1923051],["Echipa 13",1871021]]}
+{"t":1796518340.187,"kind":"tick","tick":436,"balance":1004874,"standings":[["Diana 2",2662931],["α",2098551],["Diana 1",1957410],["Erikobot-2",1929420],["Echipa 13",1878064]]}
+{"t":1796518342.208,"kind":"tick","tick":437,"balance":1008072,"standings":[["Diana 2",2666252],["α",2105732],["Diana 1",1964199],["Erikobot-2",1936101],["Echipa 13",1885106]]}
+{"t":1796518344.152,"kind":"tick","tick":438,"balance":1011270,"standings":[["Diana 2",2673559],["α",2112928],["Diana 1",1971014],["Erikobot-2",1943536],["Echipa 13",1892149]]}
+{"t":1796518344.418,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":147.2,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":40}}
+{"t":1796518344.419,"kind":"action","action":"price","tick":438,"outcome":"ok","detail":"SetPrice(store_id=218, price=40)"}
+{"t":1796518346.134,"kind":"tick","tick":439,"balance":1014430,"standings":[["Diana 2",2679637],["α",2120135],["Diana 1",1977833],["Erikobot-2",1950968],["Echipa 13",1899192]]}
+{"t":1796518348.157,"kind":"tick","tick":440,"balance":1017590,"standings":[["Diana 2",2686579],["α",2127336],["Diana 1",1984648],["Erikobot-2",1958400],["Echipa 13",1906234]]}
+{"t":1796518350.187,"kind":"tick","tick":441,"balance":1020750,"standings":[["Diana 2",2692523],["α",2130171],["Diana 1",1991466],["Erikobot-2",1965833],["Echipa 13",1913277]]}
+{"t":1796518350.428,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":130.3,"attempt":1,"code":null,"request":null}
+{"t":1796518350.428,"kind":"action","action":"cancel","tick":441,"outcome":"ok","detail":"CancelContract(contract_id=29509)"}
+{"t":1796518352.267,"kind":"tick","tick":442,"balance":1025163,"standings":[["Diana 2",2701317],["α",2137267],["Diana 1",1998286],["Erikobot-2",1973271],["Echipa 13",1920319]]}
+{"t":1796518352.573,"kind":"write","route":"DELETE /contracts/{id}","status":200,"ms":180.0,"attempt":1,"code":null,"request":null}
+{"t":1796518352.573,"kind":"action","action":"cancel","tick":442,"outcome":"ok","detail":"CancelContract(contract_id=29514)"}
+{"t":1796518354.145,"kind":"tick","tick":443,"balance":1029890,"standings":[["Diana 2",2710178],["α",2138779],["Diana 1",2005106],["Erikobot-2",1980713],["Echipa 13",1927362]]}
+{"t":1796518356.152,"kind":"tick","tick":444,"balance":1033090,"standings":[["Diana 2",2718825],["α",2142653],["Diana 1",2011930],["Erikobot-2",1988152],["Echipa 13",1934405]]}
+{"t":1796518356.546,"kind":"write","route":"POST /contracts","status":200,"ms":301.5,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":55,"offeredPrice":18,"durationTicks":50}}
+{"t":1796518356.546,"kind":"action","action":"order","tick":444,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=55, price=18, duration=50)"}
+{"t":1796518358.207,"kind":"tick","tick":445,"balance":986790,"standings":[["Diana 2",2727473],["α",2147604],["Diana 1",2016770],["Erikobot-2",1994815],["Echipa 13",1934967]]}
+{"t":1796518358.409,"kind":"write","route":"POST /contracts","status":200,"ms":97.3,"attempt":1,"code":null,"request":{"supplierId":40,"storeId":218,"quantityPerTick":29,"offeredPrice":18,"durationTicks":50}}
+{"t":1796518358.409,"kind":"action","action":"order","tick":445,"outcome":"ok","detail":"SubmitContract(supplier_id=40, store_id=218, qty=29, price=18, duration=50)"}
+{"t":1796518360.156,"kind":"tick","tick":446,"balance":963890,"standings":[["Diana 2",2736142],["α",2125954],["Diana 1",2014701],["Erikobot-2",2001756],["Echipa 13",1941448]]}
+{"t":1796518362.141,"kind":"tick","tick":447,"balance":967090,"standings":[["Diana 2",2728691],["α",2131739],["Diana 1",2014249],["Erikobot-2",2007702],["Echipa 13",1948448]]}
+{"t":1796518362.524,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":217.4,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":42}}
+{"t":1796518362.524,"kind":"action","action":"price","tick":447,"outcome":"ok","detail":"SetPrice(store_id=218, price=42)"}
+{"t":1796518364.146,"kind":"tick","tick":448,"balance":970198,"standings":[["Diana 2",2724213],["α",2137888],["Diana 1",2020999],["Erikobot-2",2013705],["Echipa 13",1955424]]}
+{"t":1796518366.154,"kind":"tick","tick":449,"balance":973306,"standings":[["Diana 2",2726700],["α",2144603],["Diana 1",2027753],["Erikobot-2",2019696],["Echipa 13",1962401]]}
+{"t":1796518366.372,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":112.9,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":40}}
+{"t":1796518366.373,"kind":"action","action":"price","tick":449,"outcome":"ok","detail":"SetPrice(store_id=218, price=40)"}
+{"t":1796518368.147,"kind":"tick","tick":450,"balance":976546,"standings":[["Diana 2",2735758],["α",2151502],["Diana 1",2034502],["Erikobot-2",2025683],["Echipa 13",1969376]]}
+{"t":1796518370.156,"kind":"tick","tick":451,"balance":979786,"standings":[["Diana 2",2734727],["α",2158766],["Diana 1",2041250],["Erikobot-2",2031419],["Echipa 13",1976322]]}
+{"t":1796518372.179,"kind":"tick","tick":452,"balance":983066,"standings":[["Diana 2",2743879],["α",2165693],["Diana 1",2048004],["Erikobot-2",2037154],["Echipa 13",1971299]]}
+{"t":1796518374.176,"kind":"tick","tick":453,"balance":986346,"standings":[["Diana 2",2753030],["α",2173017],["Diana 1",2052854],["Erikobot-2",2042892],["Echipa 13",1977450]]}
+{"t":1796518376.143,"kind":"tick","tick":454,"balance":989626,"standings":[["Diana 2",2759659],["α",2180348],["Diana 1",2057617],["Erikobot-2",2048049],["Echipa 13",1984470]]}
+{"t":1796518378.15,"kind":"tick","tick":455,"balance":992906,"standings":[["Diana 2",2768882],["α",2187688],["Diana 1",2064398],["Erikobot-2",2052697],["Echipa 13",1991489]]}
+{"t":1796518380.228,"kind":"tick","tick":456,"balance":996186,"standings":[["Diana 2",2778098],["α",2195054],["Diana 1",2071178],["Erikobot-2",2057243],["Echipa 13",1998508]]}
+{"t":1796518380.565,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":195.0,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":42}}
+{"t":1796518380.565,"kind":"action","action":"price","tick":456,"outcome":"ok","detail":"SetPrice(store_id=218, price=42)"}
+{"t":1796518382.152,"kind":"tick","tick":457,"balance":999378,"standings":[["Diana 2",2787296],["α",2202444],["Diana 1",2077964],["Erikobot-2",2061788],["Echipa 13",2005529]]}
+{"t":1796518384.122,"kind":"tick","tick":458,"balance":1002570,"standings":[["Diana 2",2796493],["α",2209849],["Diana 1",2084747],["Erikobot-2",2066335],["Echipa 13",2012548]]}
+{"t":1796518386.144,"kind":"tick","tick":459,"balance":1005762,"standings":[["Diana 2",2805692],["α",2217261],["Diana 1",2091532],["Erikobot-2",2070881],["Echipa 13",2019568]]}
+{"t":1796518388.167,"kind":"tick","tick":460,"balance":1008954,"standings":[["Diana 2",2814893],["α",2224685],["Diana 1",2098313],["Erikobot-2",2075426],["Echipa 13",2026587]]}
+{"t":1796518390.131,"kind":"tick","tick":461,"balance":1012146,"standings":[["Diana 2",2824087],["α",2232114],["Diana 1",2105093],["Erikobot-2",2077707],["Echipa 13",2033606]]}
+{"t":1796518392.153,"kind":"tick","tick":462,"balance":1015338,"standings":[["Diana 2",2833285],["α",2239567],["Diana 1",2111900],["Erikobot-2",2078326],["Echipa 13",2040649]]}
+{"t":1796518392.386,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":131.4,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":40}}
+{"t":1796518392.386,"kind":"action","action":"price","tick":462,"outcome":"ok","detail":"SetPrice(store_id=218, price=40)"}
+{"t":1796518394.199,"kind":"tick","tick":463,"balance":1018698,"standings":[["Diana 2",2842503],["α",2247014],["Diana 1",2114920],["Erikobot-2",2078731],["Echipa 13",2047690]]}
+{"t":1796518396.126,"kind":"tick","tick":464,"balance":1022058,"standings":[["Diana 2",2851744],["α",2254489],["Diana 1",2120844],["Erikobot-2",2079090],["Echipa 13",2054732]]}
+{"t":1796518398.141,"kind":"tick","tick":465,"balance":1025418,"standings":[["Diana 2",2860987],["α",2261955],["Diana 1",2126414],["Erikobot-2",2079301],["Echipa 13",2061751]]}
+{"t":1796518398.398,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":130.7,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":42}}
+{"t":1796518398.398,"kind":"action","action":"price","tick":465,"outcome":"ok","detail":"SetPrice(store_id=218, price=42)"}
+{"t":1796518400.183,"kind":"tick","tick":466,"balance":1028652,"standings":[["Diana 2",2870244],["α",2269447],["Diana 1",2132353],["Erikobot-2",2079352],["Echipa 13",2068770]]}
+{"t":1796518402.136,"kind":"tick","tick":467,"balance":1031886,"standings":[["Diana 2",2879526],["α",2276942],["Diana 1",2139124],["Erikobot-2",2079352],["Echipa 13",2075791]]}
+{"t":1796518404.133,"kind":"tick","tick":468,"balance":1035120,"standings":[["Diana 2",2888828],["α",2284452],["Diana 1",2145893],["Echipa 13",2082810],["Erikobot-2",2079352]]}
+{"t":1796518406.145,"kind":"tick","tick":469,"balance":1038396,"standings":[["Diana 2",2898153],["α",2291969],["Diana 1",2152659],["Echipa 13",2089830],["Erikobot-2",2079352]]}
+{"t":1796518408.126,"kind":"tick","tick":470,"balance":1041672,"standings":[["Diana 2",2905493],["α",2299498],["Diana 1",2159427],["Echipa 13",2096849],["Erikobot-2",2079352]]}
+{"t":1796518410.144,"kind":"tick","tick":471,"balance":1044948,"standings":[["Diana 2",2914919],["α",2307053],["Diana 1",2164999],["Echipa 13",2103845],["Erikobot-2",2079352]]}
+{"t":1796518412.146,"kind":"tick","tick":472,"balance":1048224,"standings":[["Diana 2",2924371],["α",2314611],["Diana 1",2171788],["Echipa 13",2110736],["Erikobot-2",2079352]]}
+{"t":1796518414.161,"kind":"tick","tick":473,"balance":1051500,"standings":[["Diana 2",2933843],["α",2322184],["Diana 1",2178576],["Echipa 13",2109930],["Erikobot-2",2079352]]}
+{"t":1796518416.22,"kind":"tick","tick":474,"balance":1054776,"standings":[["Diana 2",2943317],["α",2329731],["Diana 1",2185316],["Echipa 13",2113678],["Erikobot-2",2079352]]}
+{"t":1796518418.159,"kind":"tick","tick":475,"balance":1058052,"standings":[["Diana 2",2952834],["α",2336711],["Diana 1",2191960],["Echipa 13",2120335],["Erikobot-2",2079352]]}
+{"t":1796518418.605,"kind":"write","route":"PUT /stores/{id}/pricing","status":200,"ms":292.5,"attempt":1,"code":null,"request":{"productCategory":"PRODUCE","qualityTier":"STANDARD","price":41}}
+{"t":1796518418.605,"kind":"action","action":"price","tick":475,"outcome":"ok","detail":"SetPrice(store_id=218, price=41)"}
