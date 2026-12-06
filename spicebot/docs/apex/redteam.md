@@ -79,7 +79,7 @@ Reference run on the current `apex_predator` (seed `redteam-accept-ref1`): see b
 | A3 | (a) DNQ / one store, exploiter | deniers take our rounds by one credit; copies of our bot tie our at-risk bid, which keeps a reserve | Default sequential, 2 deniers: one store 19/32 -> 30/32, customers **-51 ± 19**; members hold more customers than we do; DNQ 1 in 48 per arm (2%, 0.4-11%); Default ZONE_PARALLEL: DNQ 1/12 with 4 deniers (customers -59 ± 36), 1/12 with 2 closers | **confirm3** (DNQ: dev4 only) | bids that are a function of public data; `AdaptiveAgent._first_store_bid` (reserve, `at_the_top` timing); no tie spread in v2/v3 | auction |
 | C1 | (c) griefer | a rival next door selling at cost | in `real20` two dumpers **-31.5% ± 12.7%** at 500 ticks, **-21.8% ± 4.3%** at 300 (confirm4); in `investors19` **-24.8% ± 7.3%** (6/0, dev9); in `arena20` two dumpers **-15.7% ± 6.7%** at 500 ticks, -7.6% ± 6.7% at 300; one dumper -14.0% ± 12.9% (300); predator -10.6% ± 8.2% (300), -4.0% ± 10.2% (500) | **confirm1, confirm4** | `AdaptiveAgent._best_for_rating`, `_learn_rival_prices` | pricing |
 | V4 | (a) one store | `enhanced_v4` (not our base) loses its second store with no attacker | one store 3/6 with no attacker, 6/6 with 3 closers; rank 10.2 / 14.5 | dev7 only | `shade_to_market` in `strategy/enhanced_v4.py` | (team's v4) |
-| V4b | (c) supply trap | one blinker destroys `enhanced_v4` (not our base): 212 queued cancels a game | **-95.1% ± 2.8%** (6/0), rank 4.3 -> 15.0 | dev11 only | `BaselineAgent` queue patience + v4/gemini supplier choice | (team's v4); apex: queued |
+| V4b | (c) supply trap | one blinker destroys `enhanced_v4` (not our base): 212 queued cancels a game | **-95.1% ± 2.8%** (6/0), rank 4.3 -> 15.0 | dev11 only | `BaselineAgent` queue patience + v4/gemini supplier choice | (team's v4); `apex_predator`: +1.8% ± 12.6%, robust |
 | A5 | (a) DNQ / one store | ZONE_PARALLEL, generated map: coalitions; walls make us wait to the end | 4 deniers: one store 10/12, customers **-167 ± 67**; 4 flooders: **DNQ 1/12** (24 stores unsold) | dev16 only | `EnhancedV2Agent._choose_in_batch` keeps the slot for later | parallel |
 | A4 | (a) searched, negative | walls of bids in ZONE_PARALLEL | Sunday40: one store 3/16 with one flooder, customers -17 ± 84; Default: +2 ± 39 (one), -24 ± 37 (four): no effect measured on those maps (but see A5) | dev4 | `_choose_in_batch` never bids under a bid in view | parallel |
 
@@ -569,7 +569,13 @@ supplier, `growth_start`, `evidence_premium` = 2 where v3 uses 5): it keeps orde
 an offer the trapper tops, and pays the penalty 212 times. Even without a trap v4 cancels 40.7 queued
 contracts a game (99,459 lost). **Do not take v4's supply into `apex_predator` without this test.** Suggested
 fix: after a cancelled queue at a supplier, do not order there again at the same offer within the block's
-cycle; cap what queue patience may burn per 100 ticks. `apex_predator` against the same trap: queued.
+cycle; cap what queue patience may burn per 100 ticks.
+
+**`apex_predator` against the same trap** (same seed and command, focus `apex_predator`,
+`REDTEAM_SHADOW=apex_predator`, `dev11_apex_supply_sunday_seq_300.txt`): one blinker **+1.8% ± 12.6%** (2 / 4), four
+-2.7% ± 8.6% (3 / 3): no effect measured. Its queued cancels rise from 5.2 to 19.8 a game (lost 7,454 -> 37,312)
+and its unit cost from 20.20 to 20.50, but its supply module absorbs the trap (profit per customer 3,505 against
+3,179 without it). The integrated bot's supply is robust where v4's collapses.
 
 ### P. `apex_predator` with its merged defaults attacked (dev, before the checkpoint)
 
