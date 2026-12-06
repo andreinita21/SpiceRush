@@ -1,0 +1,20 @@
+practice13, seq, 500 tick-uri, sămânța redteam-dev13, 16 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+real13                   n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   0 ( 0.0% [0.0, 19.4])  customers   457 ±  49  paid  80980
+    bids refused by the auction (same-slice races included): Focus 1.25/auction
+hostile_closer_real13    n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   1 ( 6.2% [1.1, 28.3])  customers   408 ±  53  paid  79085  paired customers -49 ± 76, stores fewer/more 1/0
+    one-store games: 3.0 stores closed unbid while the focus held one (potential 100 customers each); focus bids lost with one store 3.0
+    hostile_closer         stores 1.88 customers   424 paid  77904 cash  22096 free_store_bids 0.8 topped 2.1
+    bids refused by the auction (same-slice races included): Focus 1.94/auction, hostile_closer 0.69/auction
+hostile_closer3_real13   n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   4 (25.0% [10.2, 49.5])  customers   327 ±  48  paid  61723  paired customers -130 ± 67, stores fewer/more 4/0
+    one-store games: 5.0 stores closed unbid while the focus held one (potential 121 customers each); focus bids lost with one store 4.2
+    hostile_closer #1      stores 1.94 customers   410 paid  75896 cash  24104 free_store_bids 1.8 topped 1.7
+    hostile_closer #2      stores 1.94 customers   361 paid  70568 cash  29432 free_store_bids 2.1 topped 1.7
+    hostile_closer #3      stores 1.94 customers   391 paid  77680 cash  22320 free_store_bids 2.5 topped 1.1
+    bids refused by the auction (same-slice races included): Focus 2.75/auction, hostile_closer #1 1.56/auction, hostile_closer #2 1.69/auction, hostile_closer #3 1.56/auction
+hostile_coalition2_real13 n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   0 ( 0.0% [0.0, 19.4])  customers   418 ±  36  paid  84366  paired customers -38 ± 50, stores fewer/more 0/0
+    hostile_denier #1      stores 2.00 customers   304 paid  38416 cash  61584 topped 3.1
+    hostile_denier #2      stores 2.00 customers   300 paid  45732 cash  54268 topped 2.8
+    bids refused by the auction (same-slice races included): Focus 3.75/auction, hostile_denier #1 0.94/auction, hostile_denier #2 0.50/auction
+(20 s)
+detalii: var/arena/redteam/dev13_real13_auction.json

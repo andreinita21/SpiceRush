@@ -1,0 +1,18 @@
+practice17, seq, 500 tick-uri, sămânța redteam-dev13, 16 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+real17                   n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   0 ( 0.0% [0.0, 19.4])  customers   503 ±  29  paid  77673
+    bids refused by the auction (same-slice races included): Focus 0.69/auction
+hostile_closer_real17    n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   0 ( 0.0% [0.0, 19.4])  customers   521 ±  34  paid  79356  paired customers +19 ± 35, stores fewer/more 0/0
+    hostile_closer         stores 2.00 customers   464 paid  63698 cash  36302 free_store_bids 1.2 topped 1.6
+    bids refused by the auction (same-slice races included): Focus 1.50/auction, hostile_closer 0.69/auction
+hostile_closer3_real17   n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   0 ( 0.0% [0.0, 19.4])  customers   435 ±  38  paid  80466  paired customers -67 ± 41, stores fewer/more 0/0
+    hostile_closer #1      stores 2.00 customers   444 paid  69592 cash  30408 free_store_bids 2.0 topped 1.6
+    hostile_closer #2      stores 2.00 customers   408 paid  63653 cash  36347 free_store_bids 2.4 topped 1.2
+    hostile_closer #3      stores 2.00 customers   348 paid  60652 cash  39348 free_store_bids 2.3 topped 1.2
+    bids refused by the auction (same-slice races included): Focus 2.81/auction, hostile_closer #1 1.69/auction, hostile_closer #2 1.50/auction, hostile_closer #3 1.44/auction
+hostile_coalition2_real17 n= 16 DNQ   0 ( 0.0% [0.0, 19.4])  one store   0 ( 0.0% [0.0, 19.4])  customers   437 ±  45  paid  81422  paired customers -66 ± 53, stores fewer/more 0/0
+    hostile_denier #1      stores 2.00 customers   434 paid  57355 cash  42645 topped 3.2
+    hostile_denier #2      stores 2.00 customers   483 paid  75680 cash  24320 topped 2.4
+    bids refused by the auction (same-slice races included): Focus 3.44/auction, hostile_denier #1 0.88/auction, hostile_denier #2 0.19/auction
+(15 s)
+detalii: var/arena/redteam/dev13_real17_auction.json

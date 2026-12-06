@@ -437,6 +437,20 @@ same command with `--seed redteam-confirm4 --games 8`, arms plain, zone2, closer
 | 2 dumpers | **+2.38 ± 2.31, -21.8% ± 4.3%, 8 / 0** | **+6.50 ± 2.96, -31.5% ± 12.7%, 7 / 1** | **2.07** |
 | 3 closers | +2.00 ± 3.43, **-11.8% ± 11.6%**, 7 / 1 | +2.88 ± 4.72, -10.0% ± 25.1%, 5 / 3 | 4.32 |
 
+**The other real-field cells** (auction only, 16 per arm, `redteam-dev13`, 10 s rounds, `dev13_<cell>_auction.txt`;
+`--base <cell> --hostile hostile_closer_<cell>,hostile_closer3_<cell>,hostile_coalition2_<cell> --param
+auctionRoundDurationSeconds=10 --map <map> --auction seq --games 16`):
+
+| cell (map) | no attacker: one store, customers | 1 closer | 3 closers: one store, customers | 2 deniers |
+|---|---|---|---|---|
+| `real13` (practice13) | 0/16, 457 ± 49 | -49 ± 76 (one store 1/16) | **4/16, -130 ± 67** (4 / 0) | -38 ± 50 |
+| `real17` (practice17) | 0/16, 503 ± 29 | +19 ± 35 | 0/16, **-67 ± 41** | **-66 ± 53** |
+| `real20b` (Sunday40, game 7) | 0/16, 506 ± 28 | +14 ± 40 | 0/16, **-116 ± 42** | **-70 ± 53** |
+| `realg20` (practice20) | **1/16** (A1: 4 stores of about 141 customers passed unbid), 430 ± 40 | -33 ± 52 | **4/16**, -61 ± 62 (3 / 0) | -4 ± 54 |
+
+Three closers cost us 61-130 customers in every real-field cell; the last-slot hazard (A1) appears in a real
+field too (`realg20`), and three closers make it 4 in 16 in two of the four.
+
 In the most realistic field we have, the zone attack and the closer coalition both hurt: two dumpers take a
 fifth of our score, three closers a sixth (by worse stores, not by a lost slot). Our rating is already stuck
 near 2.9 there without attackers, because we price 4 credits above the zone.
