@@ -1,9 +1,80 @@
 # apex_predator, module `pricing`
 
-## STATUS AT PAUSE (6 December 2026, about 04:05; paused on the user's request)
+## STATUS (resumed 6 December 2026, 04:17; this update 06:28)
 
-Everything below this section is the earlier DRAFT of the report (sections 1 and 2 are valid; sections
-3 onwards are not written). This section is the hand-over: a later session can continue from this
+Resumed from the STATUS AT PAUSE below (kept as the hand-over of the first session). Branch
+`apex-pricing`, merged with `apex-predator` at 04:20 (d076ea8), 04:50 (e5d892e: game 20,
+`rating_investor`, `investors19`, `enhanced_v4`) and 05:58 (5352791: the five real-field cells).
+
+**Defaults: every pricing switch stays OFF** (`pricing_plan`, `pricing_exact_reading`,
+`pricing_top_reading`); with them off the module is `enhanced_v3` (unit test). Nothing measured in
+the full simulator wins; see "Headline" for what would be switched on, and why one might.
+
+**Headline** (paired duels against `enhanced_v3`, score B/A - 1, 95% interval, B better / A better):
+
+| arm (module alone, `"modules":["pricing"]`) | where | seed | games | score |
+|---|---|---|---|---|
+| plan alone | 14 cells (sec. 4.2) | `pricing-dev2` | 56 | -0.7% +/- 1.3% (23/33) |
+| plan + exact + top, value x0.7 ("PXT7") | 15 cells (sec. 4.2) | `pricing-dev2` | 60 | +0.3% +/- 1.0% (31/29) |
+| PXT7 | the five real-field cells (`real`) and four others | `pricing-confirm2` | 36 | -0.3% +/- 1.1% (16/20); real cells alone 0.0% +/- 1.6% (9/11) |
+| plan alone / PXT7 | red team's dumpers and predator, 300 ticks | `pricing-dev3` | 18 / 18 | 0.0% +/- 2.1% / +0.1% +/- 2.3% |
+| PXT7 inside the integrated bot (defaults + PXT7 against defaults) | 8 cells | `pricing-dev2` | 32 | -0.1% +/- 1.0% (17/15) |
+| `enhanced_v4` against `enhanced_v3` (the arm asked for; a whole strategy, mostly its auction) | 8 cells | `pricing-dev2` | 32 | +8.3% +/- 10.4% (22/10); `investors19`, same stores: +13.3% +/- 2.0% (4/0) |
+
+Outside the simulator (rivals scripted or frozen, so the field does not answer): zone laboratory,
+the plan +1 to +8% of a store's profit in every field, never below v3 (sec. 4.1, 4.5), and +2.6 to
++17% next to a dumper or the predator, within 1 to 6% of the best path with foresight where v3 is 8
+to 17% below it (sec. 4.3); real seats with rivals frozen, game 20: plan +2.6%, PXT7 +3.0% over v3 on
+six stores of the winners (sec. 4.5); game 13 (paused session): +8.5% / +3.1% plan, +14.9% / +7.4% plan
+with exact reading, v3 +2.8% / +1.9% over as played.
+
+**Why the simulator and the rest disagree (open).** In the simulator's generic fields the zone
+follows the plan down (probe of `pricewar19:default`: zone average 0.7 lower, the extra rating paid
+for by the lower price) and the added units cost more (+0.35 to +1.08 a delivered unit, a supply
+interaction that the integrated supply module removes there). The real leaders do NOT follow their
+zones (`following` on five exports: slope -0.10 to +0.16 for Nutmeg, Clove, Diana 2, Andrei,
+Diana 1, αZ; our own bots 0.33 to 0.79), which is the case the laboratory and the replays describe.
+But the real-field clones, which price by such schedules, show no effect either (0.0% +/- 1.6% on
+the five `real` cells, confirm seed): so a non-answering field is not enough, and what else the
+replays leave out (goods without limit at list cost, the supply plan answering the plan's volumes)
+is the likely rest. The probe on `real13` says it: against the game-13 clones (zone at about 30) both
+arms stay above the zone, our goods cost 21 to 25 a unit, and the plan's one-credit cut buys no
+rating (sec. 4.2). The simulator says "no effect", not "harm".
+
+**Done since the resume**
+* Tests: every test of `tests/unit/test_apex_pricing.py` switches the other modules off
+  (`OTHERS_OFF` = `"modules": ["pricing"]`; supply's defaults had broken the identity test). New
+  tests: the solver (`_pricing_solve`), the exact reading against a known rival, the top reading
+  with the switch on. 19 pass.
+* `pricing_top_reading` did nothing when first switched on (the bound it reads at the top equals
+  the belief whenever we charge the hold price). Fixed with `pricing_top_step` (0.25): the belief
+  creeps up while the rating stays at the top and our price tests it; the next dip gives an exact
+  reading. Test: rival 30 -> 34 while we hold the top; belief stays 30.14 without, reaches 34.0 with.
+* Discount guard under the exact reading (priority 1): a tighter guard is not the fix (0.15 and 0.10
+  trade the -4.8% for losses where rivals do not react); hedging the values (x0.7) removes it
+  (+1.7%) at -2.2% against three v3 rivals (sec. 4.1). The loss is the plan's model treating the
+  field's lagged following as an immediate partial response.
+* Full simulator, both arms, 15 cells; hostile cells; probe of the worst cell; lab of the leaders'
+  rule and the investor in our seat; lab of five zone attacks with the best path; `following` on
+  five exports; replay of game 20; timing; series; scenarios (sec. 4.2 to 4.7).
+
+**Not done / not verified**: a plan without half measures (cut deep enough to gain rating, or not at
+all; sec. 4.2, probe of `real13`); a marginal unit cost in the plan (would address part of the supply
+interaction); `@target95` and `@crowded` scenarios; copies (`apexcopies5/10`) in the simulator (the
+lab's four copies do not race: each earns 1.4% (plan) to 11.2% (exact reading, x0.7) more than four copies of v3); the
+`replay --best` search in real seats; a fall-back when the readings do not fit hidden settings
+(scenarios at 2 games each: `@ratefast` -4.6% and `@dpc1` -8.6%, both 0/2, are the ones to repeat).
+
+**Next** (if the coordinator wants more): decide by policy, not by the simulator, whether the real
+field answers; if one wants the plan on in a real match, PXT7 is the configuration
+(`{"pricing_plan":true,"pricing_exact_reading":true,"pricing_top_reading":true,"pricing_value_weight":0.7}`),
+no effect measured in the simulator (alone +0.3% +/- 1.0%, inside the integrated bot -0.1% +/- 1.0%),
++3.0% over v3 in the game-20 winners' seats with the rivals frozen, +1 to +8% in the laboratory.
+
+## STATUS AT PAUSE (6 December 2026, about 04:05; paused on the user's request; hand-over of the first session)
+
+Kept as written at the pause (its "next steps" are superseded by the STATUS above; sections 3 to 7
+were written after the resume). This section is the hand-over: a later session can continue from this
 file and the branch `apex-pricing` alone.
 
 **In one paragraph.** The mathematics is done (section 1) and the plan built on it works in the zone
@@ -465,4 +536,506 @@ react, pricing alone was worth 2 to 3% of those stores' profit, not more; (2) th
 credit the rating our price would have taken from rivals (their ratings are replayed), and it
 cannot charge us for their reaction; (3) goods are unlimited at 20.17 here.
 
-TODO: sections 3 onwards (algorithm, full-game measurements, robustness, risks).
+
+## 3. The algorithm as implemented (`strategy/apex/pricing.py`)
+
+Every decision of `enhanced_v3` goes through `AdaptiveAgent._price_plan`; this module changes three
+of its inputs and nothing else, so that with every switch off the decision is `enhanced_v3`'s
+(unit test: 80 ticks, identical actions).
+
+1. **What the rivals charge** (`pricing_exact_reading`, `_pricing_read_rivals`). `enhanced_v3`
+   fits a whole rival price to our own rating change; the price term is a hump in the rivals'
+   price (dear rivals sell nothing and leave the average to us), so a positive reading has two
+   solutions and the fit jumps between them. Here the equation is solved on the rising branch
+   (`_pricing_solve`: a scan of at most 96 prices, then 8 halvings), which for a store with one
+   zone and rivals that served their demand is the zone's sales-weighted average exactly (section
+   STATUS AT PAUSE, `recon`: 29,012 real readings, error 0.0). A rival short of stock reads dearer
+   than it is (the model gives it its whole demand): +4 credits in a unit-test world where the
+   rival sold out at 30.
+2. **At the top rating** (`pricing_top_reading`, `pricing_top_step`). The change is cut off at
+   5.0, so a reading there only bounds the rivals' price from below; the belief creeps up by a
+   step a tick while our price tests it, and an exact reading comes back as soon as the rating
+   dips (STATUS above).
+3. **What a rating point is worth** (`pricing_plan`, `_pricing_view`, `_pricing_sweep`). Per store
+   and tick: the zones are projected to the end of the game on `pricing_plan_steps` (16) steps,
+   our rating under a planned price path, every rival's rating from the drift it shows
+   (`pricing_drift_memory`); the co-states (value of one more point of ours, of one less for each
+   rival) are summed backwards; the path moves one grid price per sweep towards the price that
+   maximises the Hamiltonian (`pricing_plan_sweeps` 2 a tick, warm start from the last tick's
+   path; values averaged over ticks with `pricing_value_memory` 0.8). The shelf price is then
+   `enhanced_v3`'s search over the same candidates with `value = own co-state` and the rivals'
+   co-states added (`_pricing_decide`), scaled by `pricing_value_weight`.
+   Guards: the price never goes below cost x (1 + `min_margin`) nor below the believed rival price
+   x (1 - `pricing_max_discount`); the measured slope of the rivals' price on ours
+   (`_pricing_response`, prior `pricing_field_response`) enters the model, and from
+   `pricing_follow_limit` (0.8) up `enhanced_v3` decides for that store; while cash cannot pay the
+   longest contract for the plan's units the supply plan is `enhanced_v3`'s (`pricing_cash_guard`);
+   any arithmetic or lookup error, a missing zone or no rival: `enhanced_v3` (`super()`).
+4. **State.** Everything is reset when the tick goes back (a new game with the same object); what
+   could be carried to the next round is kept apart in `PricingKnowledge` (nothing is carried).
+
+## 4. Measurements since the resume
+
+### 4.1 Zone laboratory: the discount guard under the exact reading
+
+`PYTHONPATH=src:. $PY experiments/apex_pricing/lab_table.py '<arms>'` (profit of our store against
+`enhanced_v3` in the same seat; fields as in the STATUS AT PAUSE table; deterministic, no seed).
+`plan` alone (v3's fit, discount 0.2) is the paused session's column, re-checked unchanged.
+
+| field | plan | +exact 0.2 | +exact 0.15 | +exact 0.10 | +exact, response prior 0.3 | +exact, value x0.7 | +exact +top | plan 0.15 |
+|---|---|---|---|---|---|---|---|---|
+| fixed33 | +7.0% | +6.9% | +5.4% | +4.1% | +7.1% | +7.2% | +7.0% | +5.4% |
+| leader31 | +8.0% | +7.8% | +6.4% | +5.2% | +8.1% | +7.3% | +7.9% | +6.4% |
+| collapse | +8.0% | +7.8% | +6.4% | +5.0% | +7.9% | +7.9% | +7.8% | +6.2% |
+| followers | +2.2% | +1.7% | +0.9% | -2.1% | +1.9% | +2.3% | +1.7% | +0.7% |
+| mixed | +1.6% | +0.8% | +0.3% | +0.2% | +1.3% | +1.5% | +1.3% | +0.5% |
+| attack28 | +5.5% | +3.1% | +3.8% | +3.4% | +2.3% | +5.0% | +3.1% | +5.2% |
+| fixed38 | +1.3% | +1.7% | -0.2% | -2.7% | +1.7% | +1.2% | +1.7% | -0.7% |
+| myopic | +2.0% | +2.2% | -0.8% | -4.4% | +2.2% | +2.1% | +2.2% | -1.4% |
+| three `enhanced_v3` | +2.3% | -0.4% | +0.5% | -1.8% | -0.6% | -2.2% | -0.4% | +1.1% |
+| real zone 10 | +0.1% | +1.3% | +1.3% | +1.1% | +1.4% | -0.3% | +1.3% | -0.7% |
+| real zones 3, 7 | +1.3% | +0.3% | +0.5% | +1.3% | +2.0% | +1.2% | +0.7% | +0.6% |
+| fixed33, 150 ticks | +2.3% | +2.4% | +2.4% | +2.4% | +2.5% | +2.0% | +2.4% | +2.3% |
+| followers, 150 ticks | +3.1% | +2.3% | +3.3% | +2.0% | +3.0% | +2.9% | +2.3% | +2.7% |
+| fixed33, two zones | +7.0% | +6.9% | +5.4% | +4.1% | +7.1% | +7.2% | +7.0% | +5.4% |
+| followers, two zones | +2.2% | +1.7% | +0.9% | -2.1% | +1.9% | +2.3% | +1.7% | +0.7% |
+| mixed, two zones | +1.1% | **-4.8%** | -0.1% | +0.9% | -3.6% | +1.7% | -1.4% | +0.8% |
+| sum | +54.0% | +41.7% | +36.5% | +16.8% | +46.1% | +49.5% | +46.2% | +35.3% |
+| four copies of the arm (profit of one; v3 copies 492,645) | 499,456 | 504,403 | 506,142 | 513,100 | 554,821 | 547,873 | 504,403 | 505,525 |
+
+Reading. A tighter guard is not the fix: 0.15 and 0.10 trade the loss in "mixed, two zones" for
+losses where rivals do not react (fixed38, myopic, followers). The loss is not the guard binding:
+in "mixed, two zones" the plan with the exact reading charges 24.7 / 27.6 / 35.8 by phase against
+a zone at 28.5 / 29.7 / 35.6 (13% under, inside any guard tested); it reaches 5.0 by tick 200 and
+holds 303 customers against 262, but the followers and the 10% attacker have dragged the zone
+2.8 credits lower for the rest of the game (the plan alone: 28.3 / 31.9 / 39.0 against 30.4 / 32.1 /
+38.4). The model treats the response as immediate and partial (measured slope); here it is lagged
+and cumulative. Hedging the values (`pricing_value_weight` 0.7) removes the loss (+1.7%) and keeps
+most of the gains (sum +49.5%), but it costs 2.2% against three `enhanced_v3` rivals. The plan
+alone, with v3's biased fit (1 to 3 credits too dear), stays the most robust arm of the lab: no
+field loses. The exact reading adds nothing in the lab on average; its gain is in the real replay
+with frozen rivals (STATUS AT PAUSE, `replay`), which is the case most favourable to it.
+
+### 4.2 Full simulator, the module alone against `enhanced_v3`
+
+    cd spicebot; PY=/home/razvan/SpiceRush/spicebot/.venv/bin/python
+    PYTHONPATH=src $PY -m arena.apex_bench --a '{"kind":"spicebot","strategy":"enhanced_v3"}' \
+      --b '{"kind":"spicebot","strategy":"apex_predator","modules":["pricing"],"set":{...}}' \
+      --cells <the cells below> --games 4 --workers 3 --seed pricing-dev2
+
+Score B/A - 1 with the bench's 95% interval and the count B better / A better, per cell (4 paired
+games each; the rank difference is inside its interval in every cell); "pooled" is over all games
+of the run, 95% interval of the mean. Arm "plan alone": `pricing_plan` (v3's fit as the belief,
+discount guard 0.2, cash guard on). Arm "plan + exact + top, value x0.7": `pricing_plan`,
+`pricing_exact_reading`, `pricing_top_reading` (step 0.25), `pricing_value_weight` 0.7 (the best
+arm of the lab with the exact reading). `investors19:sunday40:seq` was added after the plan-alone
+run (coordinator, 05:00).
+
+| cell | plan alone | plan + exact + top, value x0.7 |
+|---|---|---|
+| arena20:sunday40:seq | -3.4% ± 3.1% (1/3) | -2.8% ± 4.9% (2/2) |
+| openai2:sunday40:seq | -0.9% ± 1.6% (2/2) | -1.4% ± 0.5% (0/4) |
+| strong19:sunday40:seq | +0.1% ± 2.9% (2/2) | +3.0% ± 3.7% (3/1) |
+| pricewar19:sunday40:seq | -0.3% ± 1.9% (2/2) | -0.5% ± 1.1% (1/3) |
+| arena20:generated:seq | +2.4% ± 8.2% (2/2) | +2.3% ± 6.7% (1/3) |
+| openai2:generated:seq | -0.1% ± 5.5% (2/2) | -0.9% ± 1.7% (2/2) |
+| strong19:generated:seq | -1.5% ± 3.4% (1/3) | +0.2% ± 2.0% (2/2) |
+| pricewar19:generated:seq | +2.4% ± 7.5% (2/2) | +3.3% ± 4.7% (3/1) |
+| arena20:default:seq | +2.0% ± 2.0% (3/1) | +2.7% ± 2.9% (3/1) |
+| openai2:default:seq | +2.6% ± 7.8% (2/2) | -1.0% ± 4.6% (2/2) |
+| strong19:default:seq | -2.7% ± 4.6% (1/3) | +3.0% ± 2.9% (3/1) |
+| pricewar19:default:seq | -5.2% ± 1.9% (0/4) | -3.6% ± 3.7% (1/3) |
+| arena20:generated:par | -4.3% ± 2.5% (0/4) | -1.2% ± 5.3% (2/2) |
+| real20:sunday40:seq | -0.7% ± 3.3% (3/1) | -0.3% ± 3.0% (3/1) |
+| investors19:sunday40:seq |  | +1.8% ± 2.1% (3/1) |
+| pooled | -0.7% ± 1.3% (n=56, 23/33) | +0.3% ± 1.0% (n=60, 31/29) |
+
+Reading: **no effect measured** for either arm (plan alone -0.7% +/- 1.3%, 23/33; the other +0.3% +/-
+1.0%, 31/29). Losses that look real at 4 games: `pricewar19:default:seq` in both arms (-5.2%, 0/4;
+-3.6%, 1/3), and for the plan alone `arena20:generated:par` (-4.3%, 0/4) and `arena20:sunday40:seq`
+(-3.4%, 1/3). The customers bought at the auction are identical in every pair (the module does
+not touch the auction), so the differences are the shop's. The lab's +1 to +8% of a store's
+profit does not survive the simulator's fields: rivals there move with the zone (the `openai_plans`
+opponents follow the average by construction; the investors and leaders move on schedules) and
+goods are not unlimited at a fixed cost.
+
+**Confirm seed** (`--a enhanced_v3 --b <PXT7, modules pricing> --cells real,arena20:sunday40:seq,
+openai2:sunday40:seq,pricewar19:default:seq,investors19:sunday40:seq --games 4 --workers 3 --seed
+pricing-confirm2`, after the merge of 5352791: `real` is the five real-field cells, clones of the
+teams of games 12, 13, 17, 7 and 20 on their own maps, whose price paths follow the real ones to
+within a credit, docs/apex/realfield.md):
+
+| cell | PXT7 against enhanced_v3, pricing-confirm2 |
+|---|---|
+| real20:sunday40:seq | -0.8% ± 5.3% (1/3) |
+| real13:practice13:seq | -1.8% ± 2.4% (1/3) |
+| real17:practice17:seq | -0.2% ± 4.7% (2/2) |
+| real20b:sunday40:seq | +0.9% ± 2.7% (2/2) |
+| realg20:practice20:seq | +1.9% ± 3.2% (3/1) |
+| arena20:sunday40:seq | -1.5% ± 1.6% (1/3) |
+| openai2:sunday40:seq | -0.1% ± 2.8% (2/2) |
+| pricewar19:default:seq | -0.3% ± 4.5% (2/2) |
+| investors19:sunday40:seq | -0.4% ± 1.8% (2/2) |
+| pooled | -0.3% ± 1.1% (n=36, 16/20) |
+
+**Confirmed: no effect** (-0.3% +/- 1.1%, rank -0.06 +/- 0.25). On the five real-field cells alone:
+0.0% +/- 1.6% (20 games, 9/11). These clones are the most realistic rivals available, they price by
+schedules like the real teams, and the gain of the frozen replays (+3.0% on game 20, more on game
+13) still does not appear: so it is not only that the simulator's generic opponents answer. What
+else separates a replay from a simulated game (goods not unlimited, our supply plan answering the
+plan's volumes, the rivals' ratings moving with ours, and the clones' rules reading their own
+rating) was not separated in this session. A probe on `real13` (`arena.apex_pricing_probe --a
+enhanced_v3 --b <PXT7> --cell real13:practice13:seq --games 4 --seed pricing-confirm2`; the probe
+plays the arena's 2 s auction rounds, not the cell's 10 s, so these are not the bench's games;
+means of 4 games, A / B):
+
+| ticks | price (zone) A | price (zone) B | units a tick | customers vs start | rating at end | cost per delivered unit | profit per customer-tick |
+|---|---|---|---|---|---|---|---|
+| 0-100 | 31.3 (30.8) | 32.0 (30.9) | 371 / 353 | 0.994 / 0.979 | 3.21 / 3.08 | 24.64 / 25.39 | 4.77 / 4.47 |
+| 100-300 | 32.6 (30.8) | 31.7 (30.3) | 356 / 366 | 0.935 / 0.936 | 3.38 / 3.41 | 20.90 / 21.52 | 8.07 / 7.21 |
+| 300-500 | 39.0 (35.6) | 39.5 (35.6) | 247 / 244 | 0.817 / 0.821 | 3.08 / 2.98 | 20.29 / 20.54 | 8.98 / 8.95 |
+
+Score 2,021,432 against 1,901,688. Against the clones of game 13, which sell at about 30 in
+mid-game, BOTH arms price above the zone all game (+2 to +11%) and lose share (0.82 of the start in
+the last 200 ticks): the investor's path is not what the plan does here. With goods at 24.6 to 25.4 a
+unit in the first 100 ticks and 21 later, the margin at the zone's price is thin, so a point of
+rating is worth little to the plan; it cuts by about one credit in ticks 100-300, which buys no
+rating (still 4% above the zone) and costs 11% of the profit per customer. So in real-like zones
+the binding constraint is our unit cost, not the price rule: at equal unit cost our pricing was
+within +2% to -8% of the winners' (STATUS AT PAUSE, `rating`), and here the price that would buy
+rating is near our cost. A plan that either cuts deep enough to gain rating or not at all (no half
+measures where the price term stays negative) is a candidate fix; not built.
+
+**Where the loss comes from** (`PYTHONPATH=src $PY -m arena.apex_pricing_probe --a <v3> --b <plan
+alone> --cell pricewar19:default:seq --games 4 --seed pricing-dev2`, the same games as the bench;
+means over the 4 games, plan alone against `enhanced_v3`, same stores):
+
+| ticks | price (zone) A | price (zone) B | units a tick A / B | customers vs start A / B | rating at end A / B | cost per delivered unit A / B | profit per customer-tick A / B |
+|---|---|---|---|---|---|---|---|
+| 0-100 | 34.9 (35.5) | 34.5 (35.1) | 167.8 / 166.9 | 1.025 / 1.017 | 3.44 / 3.41 | 25.79 / 26.87 | 6.32 / 5.21 |
+| 100-300 | 36.6 (36.0) | 35.4 (35.3) | 165.4 / 173.2 | 1.037 / 1.042 | 4.04 / 4.18 | 22.10 / 22.49 | 9.95 / 9.21 |
+| 300-500 | 41.5 (40.1) | 40.6 (39.4) | 132.1 / 141.2 | 0.995 / 1.028 | 4.48 / 4.66 | 20.98 / 21.33 | 11.23 / 11.23 |
+
+Score 1,189,006 against 1,127,503 (-5.2%). The plan does what it is meant to do: a lower price
+from tick 100, a higher rating (4.66 against 4.48) and 3% more customers in the last 200 ticks.
+But (1) the zone follows it down (the zone average is 0.7 lower in both later phases), so the
+last phase earns exactly what v3 earns, the rating gain paid for by the lower price; and (2) every
+delivered unit costs more in every phase (+1.08, +0.39, +0.35): about 42,000 of the 61,500 lost,
+from the supply plan that the plan's larger volumes ask for (the units sold in ticks 0-100 are the
+same, so it is the contract mix, not the volume, that costs more early; the cash guard does not
+catch it). The supply module of the integrated bot changes that mix (section 4.6). A marginal
+unit cost in the plan would remove part of (2), not (1); it is not implemented.
+
+### 4.3 A zone-mate that sells at its cost (priority 3)
+
+**What the rules allow.** Let a dumper sell at `d` (its unit cost) with full shelves, our store at
+`p` with unit cost `c`. Our rating holds while `p <= 1.08 A` (identity 3), and `A` is the sales-weighted
+average that the dumper's volume pulls down. Two cases bracket the answer:
+
+* *The dumper alone with us, equal volumes:* `p = 1.08 (p + d) / 2` gives a holding price of
+  `1.174 d`, 24.7 for `d = 21`: a margin of about 4 where the one-tick price (41) has 20.
+* *The dumper as one of four sellers (the others at 33):* `A` falls to about 30, the holding price
+  is about 32 to 35 and its margin 11 to 14.
+
+Neither "hold" nor "let go" is the answer, and a first back-of-the-envelope of mine (letting go
+pays against a lone dumper) was wrong: it assumed a slow fall of the rating, but at 41 against an
+average of 25 the rating falls 0.03 a tick and is at the floor within 80 ticks. The zone
+laboratory gives the best path with foresight against scripted fields, and the answer is the same
+in all five: **build early, harvest late**. Price low at the start (22 to 24, before the dumper's
+own rating has climbed), then raise the price steadily and let the rating run down in the last
+third of the game; never follow the dumper to cost, never jump to the one-tick price.
+(`PYTHONPATH=src:. $PY -u experiments/apex_pricing/lab_dumper.py`; one zone of 470, 500 ticks,
+goods at 20.17 for us, the dumper at 21 with full shelves; profit of our store, deterministic.)
+
+| field | best path (foresight) | `enhanced_v3` | plan | plan + exact + top, x0.7 | let go (one-tick price) | follow to cost + 5% |
+|---|---|---|---|---|---|---|
+| dumper + 2 rivals at 33 | 508,626 | -16.2% | -2.4% | -3.8% | -54.3% | -59.8% |
+| dumper + 2 followers | 308,932 | -11.3% | -6.3% | -6.7% | -43.5% | -60.5% |
+| dumper alone with us | 422,320 | -9.6% | -1.0% | -5.1% | -18.6% | -53.5% |
+| predator (cost + 3% to rating 4.7, then its one-tick price) + 2 at 33 | 608,598 | -8.2% | -5.8% | -4.3% | -61.5% | -12.3% |
+| dumper in one of our two zones (the other: 3 at 33) | 1,210,471 | -17.1% | -2.8% | -5.2% | -62.4% | -27.8% |
+
+Best paths (price per 25 ticks): next to a dumper and two at 33 `22 22 22 22 23 24 26 27 28 29 29 30
+30 31 32 33 33 34 36 39`; dumper alone with us `22 22 23 23 24 24 24 24 25 25 26 26 27 27 29 29 30 31
+33 36`; predator `22 22 22 22 23 29 32 33 35 36 37 39 39 39 40 39 40 39 39 40` (the predator harvests
+from about tick 100 and the zone rises with it). `enhanced_v3` loses 8 to 17% of the best path in
+every case: its price is a fixed share of a one-tick value that the dumper drags down, and its
+rating sinks to the floor by the end (0.50 in four of five fields). The plan stays within 1 to 6%
+of the best path and above `enhanced_v3` by 2.6 to 17%: **in the laboratory the plan is the
+defence**. With the exact reading and the hedge (x0.7) it is a little worse here (it values a
+point less).
+
+**In the full simulator the attack costs much less and the plan's defence is not measurable**
+(red team's line-ups: two dumpers or the predator take the seats of the weakest rivals of
+`arena20` and buy next to the focus seat; 300 ticks as in the red team's runs; seed
+`pricing-dev3`, 6 paired games a cell; A = `enhanced_v3` in the focus seat, B = the module):
+
+| cell | plan alone | plan + exact + top, x0.7 |
+|---|---|---|
+| hostile_zone2_19:sunday40:seq | -0.7% ± 4.7% (2/4) | -0.8% ± 5.3% (3/3) |
+| hostile_predator19:sunday40:seq | +2.2% ± 2.5% (4/2) | +0.9% ± 3.4% (4/2) |
+| hostile_zone19:sunday40:seq | -1.6% ± 3.3% (2/4) | +0.4% ± 3.7% (3/3) |
+| pooled | -0.0% ± 2.1% (n=18, 8/10) | +0.1% ± 2.3% (n=18, 10/8) |
+
+Command: `PYTHONPATH=src $PY -m arena.apex_bench --a <enhanced_v3> --b <arm> --cells
+hostile_zone2_19:sunday40:seq,hostile_predator19:sunday40:seq,hostile_zone19:sunday40:seq --ticks 300
+--games 6 --workers 2 --seed pricing-dev3`. **No effect measured** (pooled 0.0% +/- 2.1% and +0.1% +/-
+2.3%). The red team measured the attack's cost to `enhanced_v3` at -8.3% +/- 6.4% (two dumpers) and
+-10.1% +/- 4.7% (predator) of the whole team's score; the store next to the attacker is one of two,
+the arena's zones have more sellers than the laboratory's, and the zone price the red team saw
+next to its dumpers was 35.6 to 38.1 (docs/apex/redteam.md) where the arena's zones sell at 38 to
+41, against 33 falling to 25 in the laboratory (why the simulated attack moves the zone so much
+less was not looked into). The laboratory's 3 to 17% of a store's profit becomes, for the team, a difference
+the 18-game runs cannot resolve. No separate defence switch was built: in the laboratory the plan
+is already within 1 to 6% of the best path with foresight against every attack tried, and a rule
+of its own (detect the attacker, then price by a schedule) would be a second model of the same
+trade with nothing measured to choose it.
+
+### 4.4 The "rating investor" of practice game 20 against the plan's value of a point
+
+The team's reading of game 20 (E47, `rating_investor` in `sim/opponents/observed.py`): Diana 1 and 3
+and Erikobot-1 sold at 26 (0.64 of the one-tick price 41) to about tick 225 while their zones sold
+at 28 to 31, gained 0.006 to 0.007 rating a tick (2.6 to 4.7 by the end), then rose in a line to
+39. The raw table confirms it (Diana 3, zone of 634: 26 in ticks 100-200 against 26 to 31 around it,
+units 250 to 268 a tick against 154 at tick 50).
+
+What that price says a rating point is worth: at the best price the profit given up for one more
+unit of rating change equals the value of a point (section 1.3, first-order condition),
+`lambda = C m'(p) A / kappa`. With `C` = 300 customers, `p` = 26, `R` = 61.7, `c` = 20, `A` = 30:
+`m'(26)` = 1.5 (1 - 2p/R + c/R) = 0.75 per customer and credit, so `lambda` = 300 x 0.75 x 30 / 0.05
+= about 134,000 credits a point. What a point brings if the rivals stood still: `dC/dr` = P (S - r)/S^2
+= 634 x 9 / 144 = 40 customers, at about 9 credits a customer-tick for the 400 ticks left: about
+144,000. So the investor prices as if a point were worth the frozen-field co-state of section 1.3
+at the start of the game: the same valuation as the plan when the rivals do not react, and twice
+`enhanced_v3`'s (rating_weight 0.5 x ticks left). The plan reaches the same kind of path
+(rush, then hold) wherever its measured drifts say the rivals do not keep up; where they do (the
+simulator's fields, section 4.2) it does not, and it should not: a point is worth only the share
+that the others do not also gain. The idea is the plan's own; the question is only the field.
+
+### 4.5 Is the real winners' path a best response? (priority 2)
+
+**In the zone laboratory**, the leaders' rule (a fixed low price until the rating is at the top,
+then the dearest price that holds it; `Leader(27..33)`) and the game-20 investor (0.64 of the
+one-tick price to 45% of the game, then a ramp to 0.96) in OUR seat, against the lab's fields;
+profit of our store against `enhanced_v3` in the same seat
+(`PYTHONPATH=src:. $PY experiments/apex_pricing/lab_leader.py`; deterministic):
+
+| field | plan | leader 27 | leader 29 | leader 31 | leader 33 | investor |
+|---|---|---|---|---|---|---|
+| fixed33 | +7.0% | +6.2% | +4.7% | +2.0% | -4.6% | -2.4% |
+| leader31 | +8.0% | +4.6% | +1.9% | -4.4% | -8.1% | -0.6% |
+| followers | +2.2% | -9.1% | -4.8% | -1.0% | +1.5% | -23.6% |
+| mixed | +1.6% | +1.3% | +0.8% | -0.5% | -2.0% | -9.0% |
+| attack28 | +5.5% | -7.0% | -1.4% | -9.9% | -25.6% | +5.1% |
+| fixed38 | +1.3% | +3.1% | +2.1% | +1.1% | -0.4% | +9.7% |
+| myopic | +2.0% | +6.7% | +5.1% | +3.0% | +1.3% | +45.6% |
+| three `enhanced_v3` | +2.3% | +0.8% | +2.6% | +6.3% | +6.2% | -4.7% |
+| three investors | +8.2% | +3.1% | -10.0% | -17.0% | -32.0% | +8.6% |
+| real zone 10 (E43, rivals as recorded) | +0.1% | -0.1% | -0.3% | -2.2% | -4.3% | -13.3% |
+| real zones 3 and 7 | +1.3% | -0.8% | -0.2% | -1.1% | -4.7% | -15.4% |
+| followers, two zones | +2.2% | -9.1% | -4.8% | -1.0% | +1.5% | -23.6% |
+| mixed, two zones | +1.1% | -0.4% | -0.5% | -1.1% | -2.8% | -8.2% |
+| mean | +3.3% | -0.1% | -0.4% | -2.0% | -5.7% | -2.4% |
+| worst | +0.1% | -9.1% | -10.0% | -17.0% | -32.0% | -23.6% |
+
+Reading. The winners' paths are best responses to fields that do not answer: the investor makes
++45.6% against rivals that keep their one-tick price and +9.7% against a field fixed at 38, the
+low leaders +3 to +7% against fixed fields. Against rivals that answer (followers, attackers, a
+zone of investors for the leaders' rule) the same schedules lose 9 to 32%. The plan, which reads
+the drift and the response, is never below `enhanced_v3` in the lab (worst +0.1%) and its mean
+(+3.3%) is the highest. So copying the winners' schedule is a bet on the field; the plan takes the
+same path where the field allows it.
+
+**When rivals react.** The frozen replay of our two game-13 seats gave the plan with the exact
+reading +14.9% / +7.4% over what we earned and `enhanced_v3` +2.8% / +1.9% (STATUS AT PAUSE, `replay`):
+a lead of 5.5 to 12 points over v3 with nobody answering. In the simulator, where every rival
+answers through its own rules, the same arm is at -0.3% +/- 3.0% against v3 on the clones of the
+game-12 field (`real20`) and +1.8% +/- 2.1% on `investors19` (section 4.2): the lead is gone. The
+replay's gain is what a non-reacting field leaves on the table; the simulator says that rivals
+built like ours take it back. Which of the two the real field is: see the next paragraph (the
+real leaders do not follow their zones); note that the clones of `real20` are fitted to game 12
+only (median clone/real score 0.96, docs/apex/realfield.md), so `real20` is not the real field.
+
+**Do the real rivals answer?** (`PYTHONPATH=src $PY -m arena.apex_pricing_real following` on games
+7, 12, 13, 17 and 20, ticks 60 on.) Per team with two stores: the slope of the difference between
+its two shelf prices on the difference between what their zone-mates charged the tick before
+(1 = each store follows its own zone, 0 = it does not look; the team's rule, cash and clock are
+common to both stores, so only the zones differ). The winners do not follow their zones: Nutmeg
+House 0.01 (share of variance explained 0.00), Clove House 0.01, Diana 2 (game 12) -0.03, Andrei 70%
+0.00, Diana 1 (game 13) 0.12 (0.01), Andrei (game 13) 0.02, Diana 2 (game 17) -0.10, αZ (game 20)
+0.01, Diana 1 (game 20) 0.16 (0.03); Diana 3 (game 20) 0.45 (0.13) and Stefan 1 (game 20) 0.42
+(0.21) a little. Our own bots follow: `Byte M3 Pro` 0.79 (0.30) in game 7, 0.33 (0.24) in game 12,
+0.75 (0.64) in game 13. So the leaders of the real field are schedules in this sense (the test
+cannot see a rule that follows the market as a whole, which moves both stores alike), the
+frozen-field branch of the model fits them better than it fits the simulator's opponents (the
+`openai_plans` rule follows the zone average by construction), and the replay's gain is the more
+relevant number for them. The simulator cannot confirm it: its fields answer.
+
+**Game 20, the investors' own seats, rivals frozen** (`PYTHONPATH=src $PY -m arena.apex_pricing_real
+replay <game 20> --team "Diana 3" --team "Erikobot-1" --team "αZ" --arm plan=... --arm pxt7=...`;
+every other store charges and holds what it did, ratings by the rules, goods without limit at the
+seat's list cost from tick 1; "as played" is not comparable (the real teams started cash-poor and
+sold 47 to 113 units a tick in ticks 0-50), so the arms are compared with `enhanced_v3`):
+
+| seat (store) | `enhanced_v3` | plan | plan + exact + top, x0.7 |
+|---|---|---|---|
+| Diana 3 (298, one zone) | 697,870 | +3.0% | +6.4% |
+| Diana 3 (307, two zones) | 1,405,116 | +1.8% | +0.9% |
+| Erikobot-1 (303, one zone) | 584,666 | +6.2% | +4.6% |
+| Erikobot-1 (311, two zones) | 1,434,378 | +0.7% | +1.5% |
+| αZ (289, two zones) | 1,277,408 | +3.6% | +4.9% |
+| αZ (290, one zone) | 520,640 | +3.4% | +1.6% |
+| six stores | 5,920,078 | +2.6% | +3.0% |
+
+Against a real field that does not answer, the plan gains 0.7 to 6.2% of a store's profit over
+`enhanced_v3`, as in the laboratory; its last-phase profit is close to what the investors earned
+at their high ratings (store 311: 630k against 659k as played and 558k for v3). The exact reading
+is the most accurate belief here (mean error -0.1 to +0.04 credit, absolute 0.10 to 0.19, against
++0.2 to +0.6 and 0.5 to 0.9 for v3's fit). No decision error in 3,000 decisions; decision time of
+the whole agent 8.5 to 9.5 ms mean, p99 17 to 22 ms (two stores; v3 6.4 to 7.0 and 14 to 16).
+
+### 4.6 Inside the integrated bot, and the `enhanced_v4` arm
+
+**The module inside the integrated bot** (A = `{"kind":"spicebot","strategy":"apex_predator"}`, the
+integrated defaults: supply on, auction `playing_teams`, parallel plan, pricing off; B = the same
+with PXT7 set; 8 cells, 4 games, seed `pricing-dev2`, so the games are those of the module-alone
+runs except that both arms now play the integrated bot):
+
+| cell | module alone (PXT7 vs v3), pricing-dev2 | inside the integrated bot (defaults + PXT7 vs defaults) |
+|---|---|---|
+| arena20:sunday40:seq | -2.8% ± 4.9% (2/2) | -1.7% ± 3.6% (1/3) |
+| openai2:sunday40:seq | -1.4% ± 0.5% (0/4) | -1.9% ± 3.8% (2/2) |
+| pricewar19:sunday40:seq | -0.5% ± 1.1% (1/3) | +0.1% ± 4.9% (3/1) |
+| strong19:generated:seq | +0.2% ± 2.0% (2/2) | +0.8% ± 0.8% (3/1) |
+| pricewar19:default:seq | -3.6% ± 3.7% (1/3) | +0.1% ± 0.8% (2/2) |
+| arena20:generated:par | -1.2% ± 5.3% (2/2) | -0.1% ± 1.2% (2/2) |
+| real20:sunday40:seq | -0.3% ± 3.0% (3/1) | +2.3% ± 4.0% (3/1) |
+| investors19:sunday40:seq | +1.8% ± 2.1% (3/1) | -0.4% ± 0.5% (1/3) |
+| pooled | +0.3% +/- 1.0% (60 games, 15 cells) | -0.1% +/- 1.0% (32 games, 17/15) |
+
+**No effect measured inside the integrated bot either.** One thing the supply module does change:
+the loss of the module alone on `pricewar19:default` (-3.6%, and -5.2% for the plan alone, two
+thirds of it dearer units) is gone (+0.1% +/- 0.8%), which fits the probe's reading that the loss
+there was the supply plan's, not the price's. The integration decision this asks for: leave
+pricing off in the defaults; switching PXT7 on inside the integrated bot costs nothing measurable
+in the simulator.
+
+
+**`enhanced_v4` as an arm** (coordinator, 05:00; `--a enhanced_v3 --b '{"kind":"spicebot","strategy":
+"enhanced_v4"}'`, 8 cells, 4 games, seed `pricing-dev2`, the same games as the module's runs):
+
+| cell | enhanced_v4 against enhanced_v3 |
+|---|---|
+| arena20:sunday40:seq | -31.6% ± 24.3% (0/4) |
+| openai2:sunday40:seq | +36.0% ± 13.7% (4/0) |
+| pricewar19:sunday40:seq | +16.5% ± 20.3% (3/1) |
+| investors19:sunday40:seq | +13.3% ± 2.0% (4/0) |
+| strong19:generated:seq | +3.0% ± 10.1% (3/1) |
+| pricewar19:default:seq | -10.0% ± 18.6% (2/2) |
+| arena20:generated:par | +17.1% ± 56.1% (2/2) |
+| real20:sunday40:seq | +21.8% ± 11.6% (4/0) |
+| pooled | +8.3% ± 10.4% (n=32, 22/10) |
+
+Customers bought at the auction, v3 / v4: 361 / 277, 411 / 585, 572 / 688, 670 / 670, 524 / 499,
+241 / 227, 282 / 306, 410 / 499 (in the order of the table); share of the budget paid 78 / 60, 80 / 82,
+82 / 79, 75 / 58, 78 / 63, 83 / 77, 82 / 84, 65 / 68 (%). `enhanced_v4` is a different whole strategy
+(gemini-carbon on `enhanced_v2`, with its own auction and start-up), so these numbers are mostly
+its auction: the stores differ in seven of eight cells. Its shelf price is `AdaptiveAgent`'s (the
+same search as v3's) with gemini-carbon's rival reading and an end-of-game sell-off; it has no
+plan. The one cell where the stores are the same, `investors19`, gives v4 +13.3% +/- 2.0% (4/0)
+while paying 17% less of the budget (about 17,000 credits, 1.5% of the score): about 12% of score
+comes from its shop there (price and supply together; not separated here). That is the largest
+shop effect measured in this session, and it is not pricing of the kind this module does: worth a
+probe (`arena.apex_pricing_probe --a enhanced_v3 --b enhanced_v4 --cell investors19:sunday40:seq`).
+
+
+### 4.7 Validation of the switches on (PXT7)
+
+* **Decision time** (`PYTHONPATH=src $PY -m arena.apex_timing --spec <spec> --games 2 --seed
+  pricing-timing`, cells `arena20:sunday40:seq` and `arena20:generated:par`, ms per tick decision of
+  the whole agent; v3 / PXT7): Sunday40 mean 6.15 / 8.18, p95 8.43 / 11.39, p99 9.50 / 12.35, max
+  16.7 / 21.7; generated map with ZONE_PARALLEL mean 6.96 / 8.65, p99 20.7 / 17.9, max 44.0 / 30.0. The
+  module's share: about 2 ms on average and 3 ms at p99. Auction decisions unchanged.
+* **Unit suite** (`PYTHONPATH=src $PY -m pytest tests/unit -q`): all pass except three that are not
+  this module's: `test_apex_parallel.py::test_a_new_first_lot_is_a_new_auction_even_if_nothing_closed_before`,
+  `test_apex_parallel.py::test_it_bids_once_per_lot_at_the_final_call_and_within_its_means` (module
+  `parallel`, failing on the integrated branch as merged), and the known
+  `test_opponents_opus.py::...[11-blind-parallel]`. `ruff check src arena`: the six findings of the
+  team's merge (`arena/campaign.py`, `live.py`, `server.py`, `sim/opponents/challengers.py`), none in
+  this module's files.
+
+* **The same agent object over a series** (`PYTHONPATH=src $PY -m arena.apex_series --a <PXT7> --b <PXT7>
+  --keep b --series 2 --rounds 3 --workers 3 --seed pricing-series`, `arena20:sunday40:seq`): a kept
+  object against fresh ones, every one of the 6 games identical between the arms. Unit test with
+  every switch on (`test_a_second_game_with_the_same_agent_is_played_like_the_first[everything]`).
+
+* **Hidden settings and game length, switches on** (`--a enhanced_v3 --b <PXT7> --cells
+  arena20:sunday40:seq@k2,...@long --games 2 --seed pricing-confirm1`; and `--ticks 800`): no error,
+  no rejected action, no DNQ in any game; score B/A - 1 (2 paired games each, B better / A better):
+
+  | scenario | score |
+  |---|---|
+  | `@k2` (demand elasticity 2) | +1.1% +/- 5.4% (1/1) |
+  | `@k45` | -1.4% +/- 1.2% (0/2) |
+  | `@ratefast` (rating scales doubled) | -4.6% +/- 7.1% (0/2) |
+  | `@rateslow` (halved) | +3.5% +/- 9.9% (1/1) |
+  | `@dpc1` (1 unit a customer) | -8.6% +/- 12.8% (0/2) |
+  | `@dpc25` | +4.0% +/- 2.9% (2/0) |
+  | `@short` (150 ticks) | +1.7% +/- 0.3% (2/0) |
+  | `@long` (1000 ticks) | -1.4% +/- 3.5% (1/1) |
+  | 800 ticks | -2.1% +/- 2.4% (0/2) |
+  | all 16 scenario games | -0.7% +/- 2.7% |
+
+  Two games a cell cannot show a misfire of a few percent; `@ratefast` and `@dpc1` (0/2 each) are
+  the ones to repeat before any default goes on. The module reads every rule constant from
+  `obs.params`; under a hidden rating scale the exact reading solves the wrong equation, and there is
+  no check that the readings fit (sec. 6).
+
+* **Switches off = `enhanced_v3`** (`--a enhanced_v3 --b '{"kind":"spicebot","strategy":"apex_predator",
+  "modules":["pricing"]}' --cells arena20:sunday40:seq,pricewar19:default:seq --games 2 --seed
+  pricing-off`, the shipped defaults): +0.00 in every game, rank and score.
+
+
+## 5. What did not work
+
+* **A tighter discount guard** under the exact reading (0.15, 0.10): trades the -4.8% of "mixed,
+  two zones" for losses of 1 to 4% against rivals that do not react (sec. 4.1).
+* **A response prior** (`pricing_field_response` 0.3): -3.6% in "mixed, two zones" and -0.6% against
+  three v3 rivals; it shrinks every cut alike instead of the ones that start a slide.
+* **The top reading as first written** (a lower bound only): inert by construction (STATUS).
+* **The plan in the simulator**: no effect in 15 cells for either arm, and a loss on
+  `pricewar19:default` in both (-5.2% 0/4, -3.6% 1/3 at 4 games), whose mechanism is the zone
+  following us down and dearer units (sec. 4.2).
+* **The winners' schedules in our seat** (low until the top, then hold; the game-20 investor): best
+  against fields that keep their prices (+3 to +46%), 9 to 32% worse than v3 against fields that
+  answer (sec. 4.5). Not built into the bot.
+* **A back-of-the-envelope answer to the dumper** ("let go of the zone pays") was wrong; the best
+  path is "build early, harvest late" (sec. 4.3).
+
+## 6. Risks, and when to keep the module off
+
+* The plan's model assumes the drift each rival shows continues and that rivals follow our price
+  only as far as the measured slope says. Fields that follow with a lag (the simulator's
+  `openai_plans` rule; any bot that prices off the zone average) make its cuts drag the zone down:
+  keep it off against such a field (the response estimate catches only fast, strong following,
+  `pricing_follow_limit` 0.8).
+* The plan sizes supply from its own free plan; larger volumes cost more per unit when the cheap
+  suppliers are full (+0.35 to +1.08 a unit in the probe). With the supply module on, check the
+  integrated number (sec. 4.6) before switching it on.
+* The exact reading assumes the announced rule constants: a hidden rating scale or fulfilment target
+  makes it solve the wrong equation. There is no check that the readings fit; the scenarios
+  `@ratefast` and `@rateslow` (sec. 4.7) are the test, with two games each.
+* A rival short of stock reads dearer than it is (+4 credits in the unit-test world): the belief is
+  biased up where rivals run out, which makes the plan cut less, not more.
+* Decision time: the module adds about 2 to 4 ms a tick on average (sec. 4.7); the worst tick is the
+  first one of a store with no plan yet (a full set of sweeps).
+
+## 7. Open questions
+
+* Whether the competition's field answers a price cut. The exports say the leaders do not follow
+  their zones; the simulator's fields do. A live match with the plan on would settle it for the
+  real field (measure the slope of the zone on our price, `_pricing_response`, in the journal).
+* A marginal unit cost in the plan (the price of the next supplier with room, times the overhead)
+  instead of the average of current contracts.
+* Carrying `PricingKnowledge` (rivals' drift, measured response, last plan, game length) to the next
+  round on the same map: kept apart, not carried.

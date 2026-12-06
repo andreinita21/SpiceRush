@@ -361,7 +361,8 @@ supply_growth_duration = true   # short of capital: the contract length whose st
 # branch instead of taking the closest whole price (which jumps to a second, absurd solution).
 pricing_exact_reading = false  # off = the fit of enhanced_v3, unchanged
 pricing_reading_memory = 0.3   # weight of the previous belief when a new reading arrives (enhanced_v3: rival_price_memory)
-pricing_top_reading = false    # with the exact reading: at the top rating, raise the belief to the least the rivals must charge for us to have stayed there (NOT MEASURED YET)
+pricing_top_reading = false    # with the exact reading: at the top rating, where the change is cut off, the belief is raised to the least the rivals must charge for us to have stayed there ...
+pricing_top_step = 0.25       # ... plus this many credits per tick spent at the top: a price we keep at the top only tells that the zone is not lower, so the belief creeps up until the rating dips and the reading is exact again (0 = the bound alone, which never moves a store that prices at the hold price)
 # The price as an optimal-control problem (docs/apex/pricing.md): what a rating point is worth comes
 # from a plan of the rest of the game instead of rating_weight x today's profit x ticks left.
 pricing_plan = false           # off = the valuation of enhanced_v3, unchanged
@@ -377,6 +378,11 @@ pricing_response_doubt = 20.0  # evidence the prior counts for, in credits squar
 pricing_follow_limit = 0.8     # a measured slope from here up = the field follows us: enhanced_v3 decides for that store
 pricing_max_discount = 0.2     # never price further below what the rivals seem to charge than this share (1 = no limit)
 pricing_drift_memory = 0.8     # weight of the past in each store's rating change per tick
+# Defence of a store whose rating is bleeding (a zone-mate at cost, docs/apex/redteam.md C1): enhanced_v3 values a point
+# at rating_weight (0.5) x today's profit per customer x the customers it brings x the ticks left; a point lost now is
+# lost for every tick left, so a store that loses rating to its price values the point at up to the full product.
+pricing_defend = false        # off = the valuation of enhanced_v3 (applies when the plan is off or cannot decide)
+pricing_defend_weight = 1.0   # ... the weight once the store loses the whole fulfilment reward a tick (0.004), in proportion below that (under rating_weight: let it go)
 pricing_trace = false          # keep what the plan held every tick (arena probes only)
 
 # --- auction, one round at a time (src/spicebot/strategy/apex/auction.py; keys start with auction_) ---

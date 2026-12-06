@@ -16,7 +16,7 @@ from spicebot.core.model import AuctionRules, SetPrice
 from spicebot.rules.engine import Store, Supplier, World, Zone
 from spicebot.rules.formulas import GameParams
 from spicebot.sim.adapter import apply, observe
-from spicebot.strategy.apex.pricing import PricingKnowledge, _Model, _Seller
+from spicebot.strategy.apex.pricing import PricingKnowledge, PricingMixin, _Model, _Seller
 from spicebot.strategy.apex_predator import ApexPredatorAgent
 from spicebot.strategy.forecast import zone_pools
 from spicebot.strategy.registry import make_agent_from
@@ -29,8 +29,15 @@ PLAN = {"pricing_plan": True}
 RICH = {"pricing_plan": True, "pricing_cash_guard": False}
 
 
+#: The switches of the other modules: off in these tests, so that "pricing off" is ``enhanced_v3`` (their
+#: defaults may be on on the integrated branch, e.g. supply changes the contract offers).
+OTHERS_OFF = {key: False for key, value in STRATEGY["apex_predator"].items()
+              if isinstance(value, bool) and key.startswith(("supply_", "auction_", "parallel_"))}
+
+
 def apex(**changes: Any) -> ApexPredatorAgent:
-    table = {**STRATEGY, "name": "apex_predator", "apex_predator": {**STRATEGY["apex_predator"], **changes}}
+    """``apex_predator`` with only the module ``pricing`` (as ``"modules": ["pricing"]`` in a spec)."""
+    table = {**STRATEGY, "name": "apex_predator", "apex_predator": {**STRATEGY["apex_predator"], **OTHERS_OFF, **changes}}
     agent = make_agent_from(table)
     assert isinstance(agent, ApexPredatorAgent)
     return agent
@@ -90,13 +97,19 @@ def test_the_plan_changes_prices_and_never_errs_in_a_whole_game() -> None:
     assert planned != plain, "the plan decides something"
 
 
-def test_a_second_game_with_the_same_agent_is_played_like_the_first() -> None:
+#: Every behaviour of the module on, as measured in docs/apex/pricing.md ("PXT7").
+EVERYTHING = {"pricing_plan": True, "pricing_exact_reading": True, "pricing_top_reading": True,
+              "pricing_value_weight": 0.7}
+
+
+@pytest.mark.parametrize("changes", [PLAN, EVERYTHING], ids=["plan", "everything"])
+def test_a_second_game_with_the_same_agent_is_played_like_the_first(changes: dict[str, Any]) -> None:
     """The live bot keeps one strategy object for every round of the evening."""
-    veteran = apex(**PLAN)
+    veteran = apex(**changes)
     play(world(ticks=90), {"A": veteran, "B": v3(), "C": v3()}, 89)
     assert veteran.pricing_knowledge.drift and veteran.pricing_knowledge.path
     again = play(world(), {"A": veteran, "B": v3(), "C": v3()}, 100)
-    fresh = play(world(), {"A": apex(**PLAN), "B": v3(), "C": v3()}, 100)
+    fresh = play(world(), {"A": apex(**changes), "B": v3(), "C": v3()}, 100)
     assert again == fresh
 
 
@@ -283,3 +296,121 @@ def test_what_a_later_stage_could_carry_between_rounds_is_kept_apart() -> None:
     play(world(ticks=60), {"A": agent, "B": v3(), "C": v3()}, 40)
     know = agent.pricing_knowledge
     assert know.last_tick == 39 and set(know.drift) >= {1, 2, 3, 4} and know.path and know.response
+
+
+# ---------------------------------------------------------------------- the exact reading
+
+
+def test_the_reading_takes_the_rising_branch_and_knows_when_there_is_nothing_to_solve() -> None:
+    # A term that rises to a peak at 40 and falls again: a positive reading has two solutions.
+    def hump(price: float) -> float:
+        return price * (80.0 - price) / 1600.0
+    solved = PricingMixin._pricing_solve(hump, hump(25.0), 80)
+    assert solved == pytest.approx(25.0, abs=80 / 96 / 2**8 + 1e-9), "the solution under the peak, not 55"
+    assert PricingMixin._pricing_solve(hump, 2.0, 80) == pytest.approx(40.0, abs=1.0), "above the peak: the peak"
+    assert PricingMixin._pricing_solve(hump, -1.0, 80) == 1.0, "below anything: the lowest price"
+    assert PricingMixin._pricing_solve(lambda price: 0.0, 0.0, 80) is None, "no rival sells at any price"
+
+
+def test_the_exact_reading_finds_the_one_rival_of_a_one_zone_store() -> None:
+    """Store 1 of team A has one rival in its zone (store 2): the solved price is store 2's price."""
+    agent = apex(pricing_exact_reading=True)
+    w = world()
+    agents = {"A": agent, "B": v3(), "C": v3()}
+    checked = 0
+    charged: int | None = None
+    for _ in range(80):
+        before = agent._rival_price.get(1)
+        for team, bot in agents.items():
+            assert not apply(w, team, list(bot.actions(observe(w, team, auction=RULES))))
+            if team == "A":
+                after = agent._rival_price.get(1)
+                if charged is not None and after is not None and after != before and before is not None:
+                    # A new reading moves the belief to memory x old + (1 - memory) x solved.
+                    keep = agent.cfg.pricing_reading_memory
+                    solved = (after - keep * before) / (1.0 - keep)
+                    # Store 2 also serves zone 2: its units in zone 1 are modelled, not seen.
+                    assert solved == pytest.approx(charged, abs=0.5)
+                    checked += 1
+        charged = w.stores[2].price  # what store 2 charges in the step that the next reading covers
+        w.step()
+    assert checked >= 10
+
+
+class _Scripted:
+    """``enhanced_v3`` whose shelf prices follow ``schedule`` (from tick -> price)."""
+
+    def __init__(self, schedule: dict[int, int]) -> None:
+        self.inner, self.schedule = v3(), sorted(schedule.items())
+
+    def actions(self, obs: Any) -> list[Any]:
+        out = list(self.inner.actions(obs))
+        price = next((p for t, p in reversed(self.schedule) if obs.tick >= t), None)
+        if price is not None:
+            out = [SetPrice(a.store_id, price) if isinstance(a, SetPrice) else a for a in out]
+        return out
+
+
+def test_at_the_top_the_belief_follows_a_zone_that_moves_up_and_never_far_above_it() -> None:
+    """At the top rating the change is cut off. Store 1 (one zone, one rival that always has stock:
+    a rival short of stock reads dearer than it is) climbs to the top against a rival at 30, so that the dearest price holding the top is what binds; from tick 100
+    the rival charges 34. Without the top reading the belief stays at 30 for ever; with it the
+    belief creeps up a step a tick while the rating holds, follows the zone up, and never runs more
+    than a few steps above what the rival charges."""
+    finals = {}
+    for top in (False, True):
+        agent = apex(pricing_plan=True, pricing_exact_reading=True, pricing_top_reading=top)
+        step = agent.cfg.pricing_top_step
+        w = world(ticks=500, ratings=(4.9, 3.0, 3.0, 4.9))
+        agents = {"A": agent, "B": _Scripted({1: 30, 100: 34}), "C": v3()}
+        charged: int | None = None
+        for _ in range(180):
+            for team, bot in agents.items():
+                assert not apply(w, team, list(bot.actions(observe(w, team, auction=RULES))))
+                belief = agent._rival_price.get(1)
+                if team == "A" and charged is not None and belief is not None:
+                    assert belief <= charged + 4 * step + 0.5, (belief, charged)
+            charged = w.stores[2].price
+            w.stores[2].stock = w.stores[2].capacity  # the rival serves every customer it has
+            w.step()
+        assert agent.pricing_errors == 0
+        finals[top] = (agent._rival_price[1], w.stores[1].price)
+    (off, price_off), (on, price_on) = finals[False], finals[True]
+    assert off < 31 and on > 33 and price_on > price_off, finals
+
+
+# ---------------------------------------------------------------------- the defence of a bleeding rating
+
+
+def test_the_defence_raises_the_value_of_a_point_only_while_the_rating_bleeds() -> None:
+    agent = apex(pricing_defend=True, pricing_defend_weight=1.0)
+    obs = observe(world(), "A", auction=RULES)
+    reward = (1.0 - P.fulfillment_target) * P.fulfillment_reward_scale  # 0.004 a tick
+    full = 1.0 / agent.cfg.rating_weight
+    for drift, factor in ((None, 1.0), (0.003, 1.0), (0.0, 1.0), (-reward / 2, (1.0 + full) / 2),
+                          (-reward, full), (-0.04, full)):
+        agent.pricing_knowledge.drift.clear()
+        if drift is not None:
+            agent.pricing_knowledge.drift[1] = drift
+        assert agent._pricing_defence(obs, 1) == pytest.approx(factor), drift
+
+
+def test_the_defence_switched_on_plays_whole_games_without_error_and_changes_a_bleeding_store() -> None:
+    """Store 1 starts at the top against a rival at 30 that always has goods: enhanced_v3 lets its
+    rating bleed (it prices near the profit price); the defence values the point more there."""
+    decided = {}
+    for on in (False, True):
+        agent = apex(pricing_defend=on)
+        w = world(ticks=300, ratings=(4.5, 3.0, 3.0, 4.5))
+        agents = {"A": agent, "B": _Scripted({1: 30}), "C": v3()}
+        prices = []
+        for _ in range(150):
+            for team, bot in agents.items():
+                assert not apply(w, team, list(bot.actions(observe(w, team, auction=RULES))))
+            prices.append(w.stores[1].price)
+            w.stores[2].stock = w.stores[2].capacity
+            w.step()
+        assert agent.pricing_errors == 0
+        decided[on] = (prices, w.stores[1].rating)
+    assert decided[True][0] != decided[False][0]
+    assert decided[True][1] >= decided[False][1], "valuing the point more never loses more rating"

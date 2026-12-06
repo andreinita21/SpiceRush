@@ -69,6 +69,7 @@ class ApexPredatorConfig(EnhancedV3Config):
     pricing_exact_reading: bool = setting()
     pricing_reading_memory: float = setting(ge=0, le=1)
     pricing_top_reading: bool = setting()
+    pricing_top_step: float = setting(ge=0)
     pricing_plan: bool = setting()
     pricing_cash_guard: bool = setting()
     pricing_plan_steps: int = setting(ge=1)
@@ -82,6 +83,8 @@ class ApexPredatorConfig(EnhancedV3Config):
     pricing_follow_limit: float = setting(gt=0)
     pricing_max_discount: float = setting(ge=0, le=1)
     pricing_drift_memory: float = setting(ge=0, le=1)
+    pricing_defend: bool = setting()
+    pricing_defend_weight: float = setting(ge=0)
     pricing_trace: bool = setting()
 
     # --- auction, one round at a time (keys start with ``auction_``) ---

@@ -243,6 +243,20 @@ class Leader(_Averaging):
         return max(self.low, min(ctx.myopic(), math.floor(self.estimate * (1.0 + slack)))), True
 
 
+class Investor(Policy):
+    """``rating_investor`` of sim/opponents/observed.py (the bots that came back to win practice game
+    20, E47): 0.64 of the one-tick profit price until 45% of the game, then a straight line up to
+    0.96 of it at the end."""
+
+    low, high, until = 0.64, 0.96, 0.45
+
+    def decide(self, ctx: Ctx) -> tuple[int, bool]:
+        done = ctx.tick / ctx.lab.ticks
+        ramp = max(0.0, min(1.0, (done - self.until) / (1.0 - self.until)))
+        factor = self.low + (self.high - self.low) * ramp
+        return max(math.ceil(ctx.lab.unit_cost), round(factor * ctx.myopic())), True
+
+
 class Follower(_Averaging):
     """The price rule shared by the OpenAI plans (sim/opponents/openai_plans.py): the one-tick profit
     price, capped at a multiple of the estimated zone average that depends on the rating."""
@@ -532,7 +546,7 @@ APEX = {"kind": "spicebot", "strategy": "apex_predator"}
 
 def _field(kind: str, ids: Sequence[int]) -> Callable[[], dict[int, Policy]]:
     """Rival line-ups by name: fixedNN, leaderNN, followers, attackNN (one attacker NN% under the
-    average, the rest followers), myopic, mixed, collapse (one rival empties at tick 200)."""
+    average, the rest followers), myopic, mixed, collapse (one rival empties at tick 200), investors."""
     def make() -> dict[int, Policy]:
         if kind.startswith("fixed"):
             return {i: Fixed(int(kind[5:])) for i in ids}
@@ -548,6 +562,8 @@ def _field(kind: str, ids: Sequence[int]) -> Callable[[], dict[int, Policy]]:
         if kind == "mixed":
             kinds: list[Callable[[], Policy]] = [lambda: Leader(31), Follower, lambda: Fixed(36), lambda: Attacker(0.10, 230)]
             return {i: kinds[n % len(kinds)]() for n, i in enumerate(ids)}
+        if kind == "investors":
+            return {i: Investor() for i in ids}
         if kind == "collapse":
             return {i: (Collapsing(Fixed(33), 200) if n == 0 else Fixed(33)) for n, i in enumerate(ids)}
         if kind == "v3":
