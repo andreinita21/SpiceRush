@@ -390,6 +390,17 @@ Here our rating falls even without an attacker (we sell at 37.6 in zones at 31.3
 quarter of our score: the zone attack is worst where the field already prices low, which is what the real
 practice matches look like (27-30 in mid-game).
 
+**In the other arena fields** (Sunday40, sequential, 300 ticks, 6 whole games per arm, `redteam-dev15`,
+`dev15_openai_sunday_seq_300.txt`, `dev15_strong_sunday_seq_300.txt`):
+
+| field | our rank without | plain control | 2 dumpers | predator | 3 closers |
+|---|---|---|---|---|---|
+| `openai2` | 1.50 ± 0.67 (first in 4 of 6) | +1.8% ± 5.1% | -0.3% ± 9.7% | -0.6% ± 4.7% | -6.5% ± 25.7% (one store 1/6, 13th) |
+| `strong19` | 1.67 ± 0.83 (first in 4 of 6) | +3.9% ± 7.0% | **-22.9% ± 4.0%** (6 / 0), no win left | -4.8% ± 5.3% | -13.9% ± 13.6% (5 / 1; one store 1/6) |
+
+In `openai2` the dumpers take the seats of the astra bots, which already sell low in our zones; in `strong19`
+they take the zone price from a field that prices high, and cost us a fifth of the score.
+
 **The decision that fails.** `AdaptiveAgent._best_for_rating` (`strategy/adaptive.py`, inherited by
 `enhanced_v3` and `apex_predator`, whose `pricing_plan` and `pricing_exact_reading` are off by default)
 chooses the price between the cost floor and the profit price that maximises profit now plus `value x`
