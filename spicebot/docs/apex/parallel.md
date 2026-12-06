@@ -133,9 +133,48 @@ Reading:
   auction costs 24% of the score).
 * Default: the module rarely acts (first store always at risk; one store in most games).
 
+### W2. The worth of cash does not explain the losses (seed `parallel-confirm1`, the games of W1)
+
+    $PY -m experiments.apex_parallel.arms --arm cap10='{..."modules":["parallel"],"set":{"parallel_capital_worth":10.0}}' \
+        --arm cap40='{... 40.0}' --cells <10 cells> --games 4 --seed parallel-confirm1 --out e1_capital.json
+    python3 -I experiments/apex_parallel/arms.py --compare r1 e1_capital.json
+
+`arms.py` plays extra arms in exactly the games of an `apex_bench` run (same seed string per cell and
+game), so they pair with its arms without replaying them. Raw:
+`experiments/apex_parallel/probes/results/e1_capital_confirm1.{txt,json}`. Score against
+`enhanced_v3`, 4 games a cell (`parallel_capital_ticks` = 2):
+
+| cell | plan as paused | capital worth 10 | capital worth 40 |
+|---|---|---|---|
+| arena20:generated | +95.6% (paid 77%) | +102.3% (75%) | +98.7% (75%) |
+| openai2:generated | +8.9% (93%) | +0.4% (89%) | +20.4% (86%) |
+| strong19:generated | -9.2% (88%) | -8.1% (87%) | -8.2% (88%) |
+| pricewar19:generated | +50.3% (81%) | +50.6% (79%) | +49.3% (77%) |
+| pricewar19:sunday40 | -22.2% (94%) | -22.3% (93%) | -10.9% (77%) |
+| v3copies5:sunday40 | +19.9% (93%) | +21.1% (90%) | +23.4% (80%) |
+| openai2:practice17 | -30.6% (94%) | -22.1% (90%) | -31.1% (85%) |
+| strong19:practice17 | -6.8% (92%) | -6.0% (90%) | -7.8% (87%) |
+| pricewar19:practice17 | -7.6% (94%) | -8.5% (89%) | +2.1% (82%) |
+| v3copies5:practice17 | +13.2% (94%) | +13.2% (94%) | -17.7% (85%; 334 customers) |
+| mean of the 10 cells | +11.2% | +12.1% | +11.8% |
+
+A premium of 40 brings the spend down to what `enhanced_v3` pays (77-87%), and the score does not
+follow: openai2:practice17 loses 31% with the same 496 customers at 85% paid as with 94%. The loss on
+the maps with 2 stores per team is the choice of the second store (where it shares its zones, how
+strong the zone-mates are), not the cash left. `parallel_capital_worth` stays 0 (off) and stays a
+setting for the supply agent's numbers.
+
+### W3. Decision: the module acts only on maps with stores to spare
+
+`parallel_spare_stores` = 1.25: the module decides only where the map has at least 1.25 stores per
+slot of all teams (stores / (teams x store cap)). Generated maps of the organizers' generator have
+1.5 (3 per team for 2 slots), Sunday40, practice13 and practice17 1.0, Default 0.6; `@fewstores` 0.75,
+`@cap3` 1.0, `@manystores` 2.5, `@cap1` 3.0. Elsewhere `enhanced_v3` decides every bid, which is what
+W1 says is best there (practice13 0/5, practice17 3/12). The threshold is a setting; 0 = every map.
+
 ## Findings before the pause (auction only, seed `parallel-dev`)
 
-### 1. What is finished
+### 1. The mechanism and the module (as written before the pause; still true)
 
 * **The mechanism, read from the Java** (`AuctionService.java` 57-148, `GameService.calculateBatches`
   900-940) and compared with `src/spicebot/sim/auction.py`:
@@ -404,82 +443,13 @@ generated maps: a team that waits for the last lots gets a store, but a poor one
 store bought early is shared later with the stores of its second zone's own lot (O46 of
 practice13 lot 1 shares zone 20 with O60, O69, O70 of lot 5), which the plan counts in expectation.
 
-### 3. What is implemented but not measured
+### 3-5. (Superseded)
 
-* The whole module in **full games**: no `arena.apex_bench` duel has been run. No rank, no score.
-* `arena20` cells (the Opus rivals) even auction-only; `sunday40`, `practice13`, `practice17`
-  and `default` maps with the planner; DNQ on Default; short and long games; `@round10`.
-* Decision time (`arena.apex_timing`). The plan computes every (slots, cash) state of every later
-  lot when a lot opens, once per lot; if the worst case is above 20 ms, restrict it to reachable
-  states and lower `parallel_grid`.
-* `parallel_jitter` (default 0 = off): a share of a store's worth that depends on the team name,
-  so that copies of this logic do not all pick the same of several identical stores. Untested;
-  the cells are `apexcopies5:generated:par`, `apexcopies10:generated:par`.
-* The reset for a new auction and `tests/unit/test_apex_parallel.py` (16 tests): written, compile,
-  pass `ruff`, **never run** (the one attempt never started). `tests/unit/test_apex_predator.py`
-  got one line of mine (`MEANT[ParallelMixin] = {"__init__", "_choose_bid"}`, a file I do not
-  own); before that line 4 of its 5 tests passed, including "every switch off = enhanced_v3" and
-  "whole games without an error"; not re-run since. `tests/unit/test_hardcoding_audit.py` and
-  `ruff check src` passed at `dd81b45`.
-* `experiments/apex_parallel/cash0.py`: written, never run.
-* Every default of the `parallel_` keys in `config/defaults.toml` is provisional (chosen by
-  reasoning and by the 60-auction screens above, none confirmed).
-* `seq` cells unchanged, and "all switches off prints +0.00": not run with `apex_bench`.
-
-### 4. What was in progress
-
-Two things were about to start: the first run of the unit tests, and a 240-auction screen of
-`parallel_foresight` (1.0 / 0.8 / 0.6 / 0.4). No process of mine is running.
-
-Pitfall met twice at the end: `until ! pgrep -f PATTERN; do sleep 2; done; next-command` never
-ends when it is typed in the same command line as PATTERN (pgrep finds the waiting shell
-itself). Wait for the completion notice of the background task instead.
-
-### 5. Next steps, in order
-
-    # 0. the tests that were never run; fix what fails
-    PYTHONPATH=src $PY -m pytest tests/unit/test_apex_parallel.py tests/unit/test_apex_predator.py tests/unit/test_hardcoding_audit.py -q -x -p no:cacheprovider
-    PYTHONPATH=src /home/razvan/SpiceRush/spicebot/.venv/bin/ruff check src arena
-
-    # 1. settle parallel_foresight (about 10 minutes); keep 1.0 unless a lower value wins in the sum of the four fields
-    PYTHONPATH=src $PY -m experiments.apex_parallel.quick --fields strong19,pricewar19,openai2,v3copies5 --games 240 --set '{}' --set '{"parallel_foresight": 0.8}' --set '{"parallel_foresight": 0.6}' --set '{"parallel_foresight": 0.4}'
-
-    # 2. the yardstick: paired full games against enhanced_v3 (fast fields first, then the slow arena20 cells)
-    PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' --cells strong19:generated:par,openai2:generated:par,pricewar19:generated:par,v3copies5:generated:par --games 20 --workers 3 --seed parallel-dev
-    PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' --cells arena20:generated:par,arena20:sunday40:par,arena20:default:par,strong19:default:par --games 20 --workers 3 --seed parallel-dev
-
-    # 3. the spend rule on maps with 2 stores per team (auction only is fast), then as full games
-    PYTHONPATH=src $PY -m experiments.apex_parallel.quick --fields strong19,openai2,pricewar19 --map sunday40 --games 120 --set '{}' --set '{"parallel_plan": false}'
-    #    the same with --map practice13 and --map practice17, and --map default (watch the column "none": games without a store)
-    PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' --cells strong19:practice13:par,strong19:practice17:par,arena20:practice13:par --games 20 --workers 3 --seed parallel-dev
-
-    # 4. what a credit of starting cash is worth in the simulator (second half of the kelly question)
-    PYTHONPATH=src $PY -m experiments.apex_parallel.cash0 --cells strong19:generated:par,openai2:generated:par --games 12 --levels 2000,10000,30000,60000,100000
-
-    # 5. is the early seed of gemini-carbon worth anything
-    PYTHONPATH=src $PY -m arena.apex_bench --a '{"kind":"spicebot","strategy":"gemini-carbon","set":{"parallel_seed_share":0}}' --b '{"kind":"spicebot","strategy":"gemini-carbon"}' --cells strong19:generated:par,openai2:generated:par,arena20:generated:par --games 20 --workers 3 --seed parallel-dev
-
-    # 6. decision time, then the seq cells and the switches-off identity
-    PYTHONPATH=src $PY -m arena.apex_timing --spec '{"kind":"spicebot","strategy":"apex_predator"}' --cells arena20:generated:par,arena20:sunday40:par
-    PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' --cells arena20:sunday40:seq,strong19:generated:seq --games 6 --workers 3 --seed parallel-dev
-    PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator","set":{"parallel_plan":false}}' --cells strong19:generated:par --games 6 --workers 3 --seed parallel-dev
-
-    # 7. copies and scenarios (a few games each: DNQ 0, no errors, no loss), then confirmation on a new seed
-    PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' --cells apexcopies5:generated:par,apexcopies10:generated:par,arena8:generated:par,arena12:generated:par,arena30:generated:par --games 8 --workers 3 --seed parallel-dev
-    PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' --cells arena20:generated:par@cash50,arena20:generated:par@cap1,arena20:generated:par@cap3,arena20:generated:par@round10,arena20:generated:par@short,arena20:generated:par@long,arena20:generated:par@fewstores,arena20:generated:par@manystores --games 6 --workers 3 --seed parallel-dev
-    #    headline cells again with --seed parallel-confirm --games 30
-
-8. Then, only if the full games show the planner at least level with `enhanced_v3` everywhere:
-   early bids. Plan: (a) with one free slot, an early lead on a second store priced below the
-   sealed bid ("this one, else that one": if both stand, the dearer is bought and the other falls
-   through at no cost); (b) with two free slots, the same made exclusive by cash (two bids whose
-   sum is above the balance); (c) an early low limit order in lots where the sealed bid passes.
-   Expected gain is small: a visible lead is topped in 64-81% of cases (2.4), and on the practice
-   server a round lasts 10 seconds (about twenty attempts per lot against four). At most
-   `slices / cooldown - 1` early bids per lot in the simulator, decided when the lot opens (the
-   agent has no clock), and never where it would block the final bid.
-9. Write the report proper under this section and remove the experiment-only `parallel_trace`
-   hooks from the module (or keep the one in `_par_sealed`).
+The lists "implemented but not measured", "in progress" and "next steps" of the pause are replaced
+by the STATUS section at the top: the unit tests have been run and fixed, whole games have been
+played (W1-W3), the `@scenario` cells, decision time, series and `cash0.py` are in STATUS.
+Not done from the old list: the 240-auction screen of `parallel_foresight`, the duel of
+`gemini-carbon`'s early seed bids, early bids of our own (old step 8).
 
 ### 6. Other things a successor needs to know
 
