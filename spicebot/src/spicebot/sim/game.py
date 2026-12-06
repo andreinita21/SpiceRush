@@ -103,6 +103,7 @@ def run_game(
         strategy=config.auction_strategy,
         reveal_game_length=config.reveal_game_length,
         membership_known=config.membership_known,
+        beliefs=config.beliefs,
     )
     owned = {t: len(world.stores_of(t)) for t in agents}
     classification = {t: CLASS_DNQ for t in agents if owned[t] == 0}
