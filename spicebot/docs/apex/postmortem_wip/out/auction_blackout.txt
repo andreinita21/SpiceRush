@@ -1,0 +1,42 @@
+ # store       zones                  cust sold for to             | seen high    value P75 left floor worth    cap  market  n final bid   sent   real
+ 1 Outpost 7   Tribe 16 691/4          173    59450 Echipa 14      | not seen: the stream was down 
+ 2 Outpost 5   Tribe 4 507/4, Tribe 6 678/4  338    81067 Stefan 2       | not seen: the stream was down 
+ 3 Outpost 64  Tribe 15 504/5          101      534 Diana 3        | not seen: the stream was down 
+ 4 Outpost 59  Tribe 17 349/4           87      351 Echipa 13      | not seen: the stream was down 
+ 5 Outpost 58  Tribe 5 599/4           150    36707 Bot 8          | not seen: the stream was down 
+ 6 Outpost 6   Tribe 15 504/5          101      249 Echipa 13      | not seen: the stream was down 
+   [agent sees: team_count 20, playing_ticks None, max_contract_duration None, balance 100000, reservation 64.3, cost guess 22.50, demand/customer 1.5]
+ 7 Outpost 47  Tribe 18 376/4          125      205 Echipa 14      |       205   539389  1988279  0.50 False  60000   30000  0     32401      - 
+ 8 Outpost 49  Tribe 17 349/4           87        1 Bot 1          |         1   481360  1994763  0.50 False  60000   30000  1     32401      - 
+ 9 Outpost 57  Tribe 6 678/4, Tribe 8 714/4  348    91358 Diana 3        |     46106  1968335  2001633  0.50  True  60000   30000  2     47906  47906 (early 46797) [1, 4664, 11662, 6997, 17493, 33530, 23908, 46797]
+10 Outpost 56  Tribe 8 714/4, Tribe 16 691/4  351    88039 Diana 1        |     45937  1946622  2008927  0.50  True  60000   30000  3     47737  47737 (early 46626) [1, 4647, 6972, 11619, 17429, 33407, 23821, 46626]
+11 Outpost 53  Tribe 15 504/5          101     6775 Bot 8          |      6775   550004  2016683  0.50 False  60000   30000  4     32401      - 
+12 Outpost 42  Tribe 3 667/4           167    14310 Byte M3 Pro    |      6577   974488  2024948  0.50 False  60000   11979  5     12938      - 
+13 Outpost 55  Tribe 17 349/4           87     6826 Byte M3 Pro    |      6826   464840  1986415  0.50 False  60000    5714  6      8626      - 
+14 Outpost 3   Tribe 5 599/4           150     4374 Bot 1          |      4374   838884  1994054  0.50 False  60000   12265  7     13247      - 
+15 Outpost 61  Tribe 18 376/4          125        0 -              |         0   528229  2002238  0.50 False  60000    7723  8      8342      - 
+16 Outpost 70  Tribe 7 719/4, Tribe 15 504/5  281    77827 Stefan 1       |     45561  1571822  1965061  0.50  True  60000   22981  8     47361  47361 (early 46244) [1, 4104, 6156, 10261, 17958, 13340, 34250, 24885, 46244]
+17 Outpost 63  Tribe 16 691/4          173    14149 Erikobot-1     |     14149   918003  1925016  0.50 False  60000   13422  9     15949      - 
+18 Outpost 71  Tribe 5 599/4           150    35750 Bot 2          |     35750   796974  1931069  0.50 False  60000   11652 10     37550      - 
+19 Outpost 4   Tribe 2 416/4           139        0 -              |         0   611536  1937597  0.50 False  60000    8968 11      9686      - 
+20 Outpost 46  Tribe 3 667/4, Tribe 7 719/4  346    88088 Diana 2        |     52831  1905765  1905765  0.50  True  60000   27946 11     54631  54631 (early 53623) [1, 5099, 12748, 12748, 22309, 22309, 30914, 53623, 53623]
+21 Outpost 52  Tribe 4 507/4           169     3752 Diana 1        |      3752   699282  1624795  0.50 False  60000   10762 12     11623      - 
+22 Outpost 2   Tribe 8 714/4           178    71613 Erikobot-2     |     55000   946912  1627779  0.50  True  60000   13886 13     56800  56800 (early 55825) [1, 507, 761, 1268, 1649, 2220, 3077, 4235, 5719, 7754, 14243, 10521, 26011, 19247, 51429, 39033, 33756, 56800]
+23 Outpost 67  Tribe 9 481/4           160     3777 Diana 2        |      3777   699873  1631023  0.50 False  60000   10263 14     11085      - 
+24 Outpost 50  Tribe 4 507/4           169        0 -              |         0   674832  1634565  0.50 False  60000    9896 15     10688      - 
+25 Outpost 54  Tribe 5 599/4, Tribe 17 349/4  237    76000 Bot 5          |     53589  1206954  1616380  0.50  True  60000   17699 15     55389  55389 (early 54392) [1, 1728, 3482, 4359, 6087, 8268, 10661, 14251, 19197, 25752, 31101, 41321, 50035, 54392]
+26 Outpost 45  Tribe 2 416/4           139     2880 Bot 5          |      2880   780513  1619495  0.50 False  60000   12012 16     12973      - 
+27 Outpost 72  Tribe 2 416/4           139    25700 Bot 2          |         0   743346  1622936  0.50 False  60000   10900 17     11773      - [1]
+28 Outpost 69  Tribe 7 719/4, Tribe 18 376/4  305    88029 Andrei         |     50672  1626757  1626757  0.50  True  60000   23855 18     52472  52472 (early 51432) [1, 5126, 7690, 12817, 19226, 26276, 36851, 51432]
+29 Outpost 66  Tribe 4 507/4           169    14434 Byte M3 Pro 2  |      8810   860655  1547813  0.50  True  60000   13245 19     14305  14305 (early 8942) [1, 497, 1001, 1513, 2033, 2560, 3095, 3638, 4189, 4749, 5384, 5962, 6667, 7264, 14434]
+30 Outpost 43  Tribe 18 376/4          125        2 Erikobot-2     |         2   638277  1551405  0.50 False  71505   10705 20     11561      - 
+31 Outpost 65  Tribe 3 667/4           167    19081 Erikobot-1     |      8367   890960  1555492  0.50  True  69897   13712 21     14809  14809 (early 8492) [1, 500, 1007, 1522, 2045, 2576, 3115, 3704, 4259, 4823, 5395, 5976, 6566, 7164, 7874, 14942]
+32 Outpost 8   Tribe 2 416/4           139      492 Andrei         |       492   706179  1560185  0.50 False  71073   10868 22     11738      - 
+33 Outpost 60  Tribe 7 719/4           180    70000 Bot 3          |     65000   915401  1565628  0.25  True  69742   14088 23     69742  69742 (early 65975) [1, 507, 761, 1268, 2220, 3077, 1649, 4235, 5719, 7754, 10521, 13664, 18379, 24710, 33188, 39033, 51718, 60983, 65975]
+34 Outpost 9   Tribe 6 678/4           170    69737 Byte M3 Pro 2  |     65000   916051  1572019  0.25  True  69737   15363 24     69737  69737 (early 65975) [1, 203, 609, 609, 1573, 1116, 2156, 812, 3990, 2931, 5428, 7355, 9955, 12937, 21359, 16691, 28362, 37566, 65975, 49881, 69737]
+35 Outpost 41  Tribe 9 481/4           160        0 -              |         0 two stores owned: no more bids 
+36 Outpost 48  Tribe 9 481/4, Tribe 15 504/5  261    65000 Bot 4          |     65000 two stores owned: no more bids 
+37 Outpost 51  Tribe 3 667/4           167    55000 Bot 6          |     55000 two stores owned: no more bids 
+38 Outpost 44  Tribe 6 678/4           170    22500 Bot 6          |     22500 two stores owned: no more bids 
+39 Outpost 62  Tribe 8 714/4           178    21542 Bot 7          |     21542 two stores owned: no more bids 
+40 Outpost 68  Tribe 9 481/4, Tribe 16 691/4  333    21542 Bot 7          |     21542 two stores owned: no more bids 

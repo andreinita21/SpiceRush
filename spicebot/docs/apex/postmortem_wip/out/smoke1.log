@@ -1,0 +1,37 @@
+run smoke1: focus {"kind": "spicebot", "strategy": "apex_predator"} in arena20; output in /home/razvan/SpiceRush-wt/apex-postmortem/spicebot/var/arena/apex/live/smoke1
+game server on port 8080, pid 388902
+match                  g who                    rank     score st | rej  dl bid late unsn  fb exc unc 429 | signed live lag p99 dec ms recon
+smoke1-sunday-seq-m01  1 Focus                     3    144856  2 |   0   0   0    0    0   0   0   0   0 |    148   12     233   24.0     1
+      tick     score     cash live units ord can stock  sold  want  price / rating
+         0     19921    19921    0     0   4   0     0     0     0  0/0.00  0/0.00
+        10     42135    25629   12   329  35  19    49   207   207  43/3.01  42/3.04
+        20     75006    57341   11   325  38  35    12   208   208  43/3.04  42/3.09
+        30    109357    91957   11   309  37  33    53   205   205  42/3.09  43/3.14
+        40    144856   124629   12   407  34  34   186   189   189  45/3.13  44/3.19
+smoke1-sunday-seq-m01  1 gpt62_apex_v2            14     44999  2 |   0   0   0    0    0   0   0   0   0 |     34    6     176   9.37     1
+      tick     score     cash live units ord can stock  sold  want  price / rating
+         0     12126    12126    0     0   1   0     0     0     0  0/0.00  0/0.00
+        10     10673     2917    1   124   3   0    12    55    55  62/2.99  44/3.01
+        20     17588     9406    3   187   8   0     9    55    55  62/3.00  44/2.99
+        30     29424    19350    3   173  10   1     5   172   172  43/3.03  45/2.98
+        40     44999    44963    0     0  12   0     2    97    97  55/3.05  44/2.98
+  game 1: replay agrees with the server; server ticks median 501 ms, p95 532.7, max 709, late 0/39; lobby 20/20
+smoke1-sunday-seq-m01  2 Focus                     6    113376  1 |   0   0   0    0    0   0   0   0   0 |     68    8     227  26.53     0
+      tick     score     cash live units ord can stock  sold  want  price / rating
+         0     72138    72138    0     0   3   0     0     0     0  0/0.00
+        10     81065    77737    3    61  17  14    26    61    61  43/3.02
+        20     91947    88486    3    61  17  17    19    58    58  44/3.06
+        30    102767    98466    3    69  16  16    51    62    62  43/3.11
+        40    113376   107308    6   114  15  15    78    52    52  46/3.15
+smoke1-sunday-seq-m01  2 gpt62_apex_v2            13     50833  2 |   0   0   0    0    0   0   0   0   0 |     39    5     195   9.37     0
+      tick     score     cash live units ord can stock  sold  want  price / rating
+         0     11807    11807    0     0   1   0     0     0     0  0/0.00  0/0.00
+        10     18253     8589    3   167   7   1    31   163   163  45/3.02  44/3.01
+        20     32812    21749    4   177  15   1     1    38    38  56/3.02  62/3.01
+        30     40819    32828    3   170  10   0     5   168   168  44/3.05  44/3.00
+        40     50833    50797    0     0   6   0     2   103   103  46/3.06  62/3.01
+  game 2: replay agrees with the server; server ticks median 502 ms, p95 553.3000000000001, max 660, late 0/39; lobby 20/20
+game server stopped
+rej rejected actions · dl actions that missed the tick deadline · bid decisive bids that arrived late · late answers after the next tick · unsn ticks never seen · fb fallbacks · exc exceptions · unc uncertain writes · signed/live contracts in the game / most at once (limits 5000 / 256) · lag p99 ms from the tick event to the answer · dec ms longest decision of the process so far · recon stream connections in the game
+TOTAL {"run": "smoke1", "focus": {"kind": "spicebot", "strategy": "apex_predator"}, "field": "arena20", "games": 2, "rejected": 0, "deadlines_missed": 0, "late_bids": 0, "late_actions": 0, "ticks_unseen": 0, "fallbacks": 0, "exceptions": 0, "uncertain_writes": 0, "http_429": 0, "withheld_stale": 0, "rank_mean": 4.5, "score_mean": 129116, "contracts_signed_max": 148, "contracts_peak_live_max": 12, "games_with_findings": 0, "invalid_games": 0}
+details: /home/razvan/SpiceRush-wt/apex-postmortem/spicebot/var/arena/apex/live/smoke1/matches/*.json
