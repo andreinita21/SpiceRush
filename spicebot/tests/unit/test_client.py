@@ -451,6 +451,91 @@ def test_circuit_breaker_fails_fast_then_probes() -> None:
     assert call(script, go, clock, overrides) == "Team Alpha"
 
 
+# ---------------------------------------------------------------- the bids' own connection
+
+BID_CONNECTION = {"auction": {"bid_connection": True}}
+
+
+def test_bids_share_the_pool_unless_the_setting_gives_them_a_connection_of_their_own() -> None:
+    script = Script(ok())
+
+    async def go(api: ApiClient) -> None:
+        assert api._bid_http is None
+        await api.warm_bid_connection()  # nothing to warm: nothing is sent
+        assert script.requests == []
+        await api.place_bid(1, 100)
+
+    call(script, go)
+    assert [(r.method, r.url.path) for r in script.requests] == [("POST", "/auction/bid")]
+
+
+def test_with_a_connection_of_their_own_bids_and_the_warming_read_never_use_the_common_pool() -> None:
+    script = Script(ok(fixture_json("teams_me.json")), ok(), ok(fixture_json("teams_me.json")))
+
+    async def go(api: ApiClient) -> None:
+        assert api._bid_http is not None and api._bid_http is not api._http
+        common, used = api._http.request, []
+
+        async def watched(*args: Any, **kwargs: Any) -> httpx.Response:
+            used.append(args)
+            return await common(*args, **kwargs)
+
+        api._http.request = watched  # type: ignore[method-assign]
+        await api.warm_bid_connection()
+        await api.place_bid(1, 100)
+        assert used == [], "neither went through the common pool"
+        await api.get_me()
+        assert len(used) == 1, "every other request still does"
+
+    call(script, go, overrides=BID_CONNECTION)
+    assert [(r.method, r.url.path) for r in script.requests] == [
+        ("GET", "/teams/me"),
+        ("POST", "/auction/bid"),
+        ("GET", "/teams/me"),
+    ]
+    assert all(r.headers["x-api-key"] == TEST_KEY for r in script.requests)
+
+
+def test_the_warming_read_is_not_shared_with_a_read_of_the_same_path_on_the_common_pool() -> None:
+    script = Script(ok(fixture_json("teams_me.json")), ok(fixture_json("teams_me.json")))
+
+    async def go(api: ApiClient) -> None:
+        await asyncio.gather(api.get_me(), api.warm_bid_connection())
+
+    call(script, go, overrides=BID_CONNECTION)
+    assert len(script.requests) == 2, "two requests: one would have left the bids' connection cold"
+
+
+def test_a_bid_with_its_own_connection_goes_out_while_the_breaker_is_open() -> None:
+    overrides = {"breaker": {"failure_threshold": 2, "open_s": 5.0}, "retry": {"read_attempts": 1}, **BID_CONNECTION}
+    script = Script(httpx.ConnectError("down"), httpx.ConnectError("down"), ok())
+
+    async def go(api: ApiClient) -> int:
+        for _ in range(2):
+            with pytest.raises(TransportError):
+                await api.get_me()
+        with pytest.raises(CircuitOpen):
+            await api.get_me()  # every other request still waits for the probe
+        return (await api.place_bid(1, 100)).status
+
+    assert call(script, go, overrides=overrides) == 200
+
+
+def test_without_it_an_open_breaker_holds_the_bid_back_as_before() -> None:
+    overrides = {"breaker": {"failure_threshold": 2, "open_s": 5.0}, "retry": {"read_attempts": 1}}
+    script = Script(httpx.ConnectError("down"), httpx.ConnectError("down"))
+
+    async def go(api: ApiClient) -> None:
+        for _ in range(2):
+            with pytest.raises(TransportError):
+                await api.get_me()
+        with pytest.raises(CircuitOpen):
+            await api.place_bid(1, 100)
+
+    call(script, go, overrides=overrides)
+    assert len(script.requests) == 2
+
+
 def test_game_rule_rejections_do_not_trip_the_breaker() -> None:
     overrides = {"breaker": {"failure_threshold": 2, "open_s": 5.0}}
     script = Script(*[err(409, "WRONG_PHASE") for _ in range(5)])

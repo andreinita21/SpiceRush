@@ -102,6 +102,7 @@ class LiveBot:
         self._early_task: asyncio.Task[None] | None = None
         self._bids_in_flight = 0
         self._bid_sent_at = 0.0
+        self._bid_warm_task: asyncio.Task[None] | None = None
         #: Local wall time at which this game was last seen in its lobby, and whether the stream
         #: has been reconnected since (then rounds may have opened and closed unseen).
         self._lobby_seen_wall_ms: float | None = None
@@ -690,7 +691,14 @@ class LiveBot:
                 await self._bid(round_id, final=True, deadline=None)
                 return
             send_at, _ = timing
-            prewarm_at = send_at - self.settings.auction.prewarm_ms / 1000.0
+            cfg = self.settings.auction
+            if cfg.bid_connection and cfg.bid_warm_ms > cfg.prewarm_ms:
+                await self.clock.sleep(send_at - cfg.bid_warm_ms / 1000.0 - self.clock.monotonic())
+                if round_id not in self.state.open_rounds:
+                    return
+                self._warm_bid_connection(send_at)
+                await asyncio.sleep(0)  # let that request leave now, before we wait for the refresh
+            prewarm_at = send_at - cfg.prewarm_ms / 1000.0
             await self.clock.sleep(prewarm_at - self.clock.monotonic())
             if round_id not in self.state.open_rounds:
                 return
@@ -704,6 +712,17 @@ class LiveBot:
         except Exception:
             self.counters.agent_errors += 1
             log.exception("round_task_failed")
+
+    def _warm_bid_connection(self, deadline: float) -> None:
+        """Have the bids' own connection opened or checked, in the background: it must be idle and
+        alive when the decisive bid leaves, and nothing waits for it. One at a time (rounds that
+        end together share it)."""
+        if self._bid_warm_task is None or self._bid_warm_task.done():
+            self._bid_warm_task = self._spawn(self._bid_connection_warmed(deadline))
+
+    async def _bid_connection_warmed(self, deadline: float) -> None:
+        with contextlib.suppress(ApiError):
+            await self.api.warm_bid_connection(deadline=deadline)
 
     async def _refresh_before_bid(self, deadline: float) -> None:
         """Keeps connections warm and refreshes owners and our balance just before deciding."""

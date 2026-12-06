@@ -74,6 +74,15 @@ assumed_rtt_ms = 150         # round-trip time assumed until it has been measure
 calibration_samples = 30     # light requests used to align our clock with the server's
 calibration_spacing_ms = 35
 prewarm_ms = 400             # refresh the connection this long before the decisive bid
+# The decisive bid on a connection of its own. Without it the bid shares the connections of the
+# refresh above: when the server answers that refresh too slowly, the requests are cut off at the
+# moment the bid has to leave, their connections are closed and the bid has to open a new one in
+# the 0.2 s it has left (6 December, practice server: three of our bots lost the same store that
+# way, "could not connect: ConnectTimeout", E50). With it on, bids go out on a connection that is
+# opened or checked bid_warm_ms earlier by a light request and that nothing else uses, and the
+# circuit breaker never holds a bid back.
+bid_connection = false       # off = bids share the connection pool, as before
+bid_warm_ms = 1500           # how long before the decisive bid its connection is opened or checked
 latency_percentile = 95      # the decisive bid leaves this percentile of the measured latency before the deadline
 latency_min_samples = 3      # measurements needed before the measured latency replaces assumed_rtt_ms
 # After the last round closes, PLAYING starts at the server's next auction poll. The bot looks for

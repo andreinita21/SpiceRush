@@ -386,6 +386,90 @@ def test_standings_are_read_before_a_decisive_bid_and_their_failure_costs_nothin
     assert other.counters.agent_errors == 0
 
 
+class FinalBidder(Scripted):
+    def auction_bid(self, obs: Observation, rnd: RoundInfo, *, final: bool) -> int | None:
+        return rnd.high_bid + 10 if final else None
+
+
+def _decisive_bid_requests(bid_connection: bool) -> tuple[list[tuple[float, str, str]], float, LiveBot]:
+    """(seconds before the round's end, method, path) of every request of one round, from its
+    opening to its decisive bid; the seconds before the end at which the bid left; the bot."""
+    server, clock = FakeServer("AUCTION"), FakeClock()
+    for sid in OWN:
+        server.stores[sid]["owner"] = None
+    settings = make_settings(
+        {"lifecycle": {"forever": False}, "runtime": {"journal": False}, "auction": {"bid_connection": bid_connection}}
+    )
+    api = ApiClient(settings, transport=httpx.MockTransport(server), clock=clock)
+    bot = LiveBot(settings, FinalBidder(), api=api, stream=NoStream(), clock=clock)  # type: ignore[arg-type]
+    bot.state.me = ME
+    ends_in_s = 8.0
+    at: list[float] = []
+    seen = server.__call__
+
+    def timed(request: httpx.Request) -> httpx.Response:
+        at.append(clock.monotonic())
+        return seen(request)
+
+    async def scenario() -> float:
+        await bot._discover(full=True)
+        assert bot.state.auction is not None
+        end = clock.monotonic() + ends_in_s
+        data = {
+            "roundId": 1,
+            "storeName": server.stores[5]["name"],
+            "shelfCapacity": 400,
+            "currentHighBid": 100,
+            "currentLeader": "Team Beta",
+            "endsAtEpochMs": int(clock.wall_ms() + ends_in_s * 1000),
+            "restricted": False,
+            "status": "OPEN",
+            "zoneNames": [],
+            "winOutcome": None,
+        }
+        bot.state.apply_auction(AuctionEvent.from_json(data))
+        bot._round_first_seen_ms[1] = clock.wall_ms() - (bot.state.auction.round_duration_s - ends_in_s) * 1000.0
+        del server.requests[:]
+        api._http._transport = httpx.MockTransport(timed)  # type: ignore[attr-defined]
+        if api._bid_http is not None:
+            api._bid_http._transport = httpx.MockTransport(timed)  # type: ignore[attr-defined]
+        await bot._play_round(1)
+        for _ in range(5):
+            await asyncio.sleep(0)
+        return end
+
+    end = run(scenario())
+    rows = [(round(end - t, 3), m, path) for t, (m, path, _) in zip(at, server.requests, strict=True)]
+    bids = [before for before, m, path in rows if (m, path) == ("POST", "/auction/bid")]
+    assert len(bids) == 1 and bot.counters.bids_accepted == 1 and bot.counters.agent_errors == 0
+    return rows, bids[0], bot
+
+
+def test_the_decisive_bid_is_prepared_as_before_while_bids_share_the_pool() -> None:
+    rows, bid_at, bot = _decisive_bid_requests(bid_connection=False)
+    cfg = bot.settings.auction
+    refresh_at = round(bid_at + cfg.prewarm_ms / 1000.0, 3)
+    assert sorted(rows[:-1]) == sorted(
+        [(refresh_at, "GET", "/game/state"), (refresh_at, "GET", "/teams/me"), (refresh_at, "GET", "/leaderboard")]
+    )
+    assert rows[-1] == (bid_at, "POST", "/auction/bid")
+
+
+def test_with_a_connection_of_its_own_the_decisive_bid_has_it_warmed_before_the_refresh() -> None:
+    rows, bid_at, bot = _decisive_bid_requests(bid_connection=True)
+    cfg = bot.settings.auction
+    assert cfg.bid_warm_ms > cfg.prewarm_ms
+    warm_at = round(bid_at + cfg.bid_warm_ms / 1000.0, 3)
+    refresh_at = round(bid_at + cfg.prewarm_ms / 1000.0, 3)
+    assert rows[0] == (warm_at, "GET", "/teams/me"), "first, and alone: the light read on the bids' connection"
+    assert sorted(rows[1:-1]) == sorted(
+        [(refresh_at, "GET", "/game/state"), (refresh_at, "GET", "/teams/me"), (refresh_at, "GET", "/leaderboard")]
+    )
+    assert rows[-1] == (bid_at, "POST", "/auction/bid"), "the bid leaves when it did before"
+    plain, plain_bid_at, _ = _decisive_bid_requests(bid_connection=False)
+    assert bid_at == plain_bid_at and sorted(rows[1:]) == sorted(plain), "everything else is as without it"
+
+
 def test_only_one_bot_per_server_and_key_on_this_machine(tmp_path: Path) -> None:
     first = InstanceLock("http://game.test", "secret-key", tmp_path)
     second = InstanceLock("http://game.test", "secret-key", tmp_path)

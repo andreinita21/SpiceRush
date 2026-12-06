@@ -133,6 +133,8 @@ class AuctionTimingSettings:
     calibration_samples: int = _f(ge=0, le=200)
     calibration_spacing_ms: float = _f(gt=0)
     prewarm_ms: float = _f(ge=0)
+    bid_connection: bool = _f()
+    bid_warm_ms: float = _f(ge=0)
     latency_percentile: float = _f(gt=0, le=100)
     latency_min_samples: int = _f(ge=1)
     playing_wait_polls: float = _f(ge=0)

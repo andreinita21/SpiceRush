@@ -86,6 +86,9 @@ def main() -> int:
         "runtime": {"log_format": os.environ.get("ARENA_LOG_FORMAT", "json"),
                     "log_level": os.environ.get("ARENA_LOG_LEVEL", "INFO")},
     }
+    if os.environ.get("ARENA_BID_CONNECTION") == "1":
+        # A campaign that tries auction.bid_connection (the arena hands no SPICEBOT_* variable on).
+        overrides["auction"] = {"bid_connection": True}
     settings = load_settings(os.environ.get("SPICEBOT_PROFILE", "development"), overrides=overrides, require_server=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
     redactor = configure_logging(

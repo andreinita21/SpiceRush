@@ -68,6 +68,10 @@ from spicebot.util.timeutil import SYSTEM_CLOCK, Clock
 log = logging.getLogger("spicebot.api")
 
 
+#: The light read that opens or checks the bids' own connection (its latency is kept apart).
+ROUTE_BID_WARM = "GET /teams/me (bid connection)"
+
+
 class RequestKind(Enum):
     READ = "read"
     IDEMPOTENT_WRITE = "idempotent_write"
@@ -121,19 +125,10 @@ class ApiClient:
         self._timeout = httpx.Timeout(
             connect=h.connect_timeout_s, read=h.read_timeout_s, write=h.write_timeout_s, pool=h.pool_timeout_s
         )
-        self._http = httpx.AsyncClient(
-            base_url=settings.server.base_url,
-            headers={c.HEADER_API_KEY: settings.server.api_key, "Accept": "application/json"},
-            timeout=self._timeout,
-            limits=httpx.Limits(
-                max_connections=h.max_connections,
-                max_keepalive_connections=h.max_keepalive_connections,
-                keepalive_expiry=h.keepalive_expiry_s,
-            ),
-            verify=settings.server.verify_tls,
-            transport=transport,
-            follow_redirects=False,
-        )
+        self._http = self._new_http(transport)
+        #: A pool of its own for bids, so that no other request can hold or lose the connection a
+        #: decisive bid is about to use (``auction.bid_connection``).
+        self._bid_http = self._new_http(transport) if settings.auction.bid_connection else None
         rl = settings.rate_limit
         common = {
             "decrease_factor": rl.decrease_factor,
@@ -150,8 +145,26 @@ class ApiClient:
         self._inflight: dict[str, asyncio.Future[CallResult]] = {}
         self.clock_sync = ClockSync()
 
+    def _new_http(self, transport: httpx.AsyncBaseTransport | None) -> httpx.AsyncClient:
+        h = self._settings.http
+        return httpx.AsyncClient(
+            base_url=self._settings.server.base_url,
+            headers={c.HEADER_API_KEY: self._settings.server.api_key, "Accept": "application/json"},
+            timeout=self._timeout,
+            limits=httpx.Limits(
+                max_connections=h.max_connections,
+                max_keepalive_connections=h.max_keepalive_connections,
+                keepalive_expiry=h.keepalive_expiry_s,
+            ),
+            verify=self._settings.server.verify_tls,
+            transport=transport,
+            follow_redirects=False,
+        )
+
     async def aclose(self) -> None:
         await self._http.aclose()
+        if self._bid_http is not None:
+            await self._bid_http.aclose()
 
     async def __aenter__(self) -> ApiClient:
         return self
@@ -202,6 +215,21 @@ class ApiClient:
         )
         return TeamInfo.from_json(res.body)
 
+    async def warm_bid_connection(self, *, deadline: float | None = None) -> None:
+        """Open, or check, the connection bids go out on, with a light read. Nothing when bids
+        share the pool (``auction.bid_connection`` off). Not through :meth:`_get`: that would
+        share the request of a concurrent ``get_me``, which is on the other pool."""
+        if self._bid_http is None:
+            return
+        await self._execute(
+            "GET",
+            c.PATH_ME,
+            route=ROUTE_BID_WARM,
+            kind=RequestKind.READ,
+            deadline=deadline,
+            http=self._bid_http,
+        )
+
     async def place_bid(self, round_id: int, amount: int, *, deadline: float | None = None) -> CallResult:
         """Single bid attempt. Raises Rejected/Conflict/RateLimited with the server's code on refusal."""
         body = {
@@ -216,6 +244,7 @@ class ApiClient:
                 kind=RequestKind.BID,
                 json_body=body,
                 deadline=deadline,
+                http=self._bid_http,
             )
         except RateLimited as e:
             if e.budget == c.BUDGET_AUCTION_BID or e.code == c.CODE_BID_RATE_LIMITED:
@@ -388,7 +417,13 @@ class ApiClient:
         kind: RequestKind,
         json_body: Any = None,
         deadline: float | None = None,
+        http: httpx.AsyncClient | None = None,
     ) -> CallResult:
+        """``http``: the pool to send on (the bids' own, when there is one); the common pool otherwise."""
+        http = http or self._http
+        # A bid is one request that cannot wait for a probe: with a connection of its own it goes
+        # out whatever the breaker has seen on the other requests.
+        gated = not (kind is RequestKind.BID and self._bid_http is not None)
         max_attempts = self._max_attempts(kind)
         r = self._settings.retry
         attempt = 0
@@ -397,7 +432,7 @@ class ApiClient:
         while True:
             attempt += 1
             left = self._remaining(deadline, route)
-            if not self._breaker.allow():
+            if gated and not self._breaker.allow():
                 self._count("circuit_open")
                 if last_error is not None:
                     raise last_error  # the breaker opened during our own retries: report the real cause
@@ -422,7 +457,7 @@ class ApiClient:
             error: ApiError
             delay: float | None = None  # None = do not retry
             try:
-                response = await self._http.request(method, path, json=json_body, timeout=timeout)
+                response = await http.request(method, path, json=json_body, timeout=timeout)
             except (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout) as exc:
                 # The request never reached the server, so repeating it is safe for every kind.
                 self._breaker.record_failure()
