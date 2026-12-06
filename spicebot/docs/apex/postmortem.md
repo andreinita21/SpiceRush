@@ -20,6 +20,9 @@ Commands run from `spicebot/` with
 | `09409b9` | runtime: no order while the agent cannot see the orders of the previous decision (3.3, found live) |
 | `4fc8bc8` | `apex_live --outage`: the focus bot alone loses the server, as in game 13; journal records `rounds_closed` |
 | `e3cc279` | runtime: a reconnected stream closes the REST circuit breaker at once (3.2; one public method added to `api/client.py`) |
+| `540a366` | runtime: the end of an auction is recognised after rounds were missed (3.2) |
+| `a022b4b` | `apex_live`: supply after a restart measured by the median and by deliveries (a one-tick peak flagged V3C2 wrongly) |
+| `5edc9ce` | runtime: the first contracts are sized with the cash left after the last round (3.3b, found live) |
 | report commits | this file; `postmortem_wip/report_at_pause.md` (the report as it was at the pause), blackout's shop tables, scripts `sweep_final_call.py`, `field_bids.py` |
 
 Tests: `tests/unit/test_runtime_hardening.py` (new, 11 tests, virtual time), `test_sse.py` (+1, one
@@ -343,6 +346,16 @@ stale contracts mirror). In the steady state nothing changes: the next decision 
 next contracts event. Test: tick 0's order in flight during tick 1's decision is sent once; the next one
 goes out at tick 2.
 
+### 3.3b The first contracts sized with the cash from before the last payment (found live in V4D, fixed, `5edc9ce`)
+
+V4D (`enhanced_v4`, Default map, 24 rounds): the bot won the last round (55,155). The server closes the
+last round and starts PLAYING at the same poll; the bot found PLAYING by its state poll before it had
+handled that round's CLOSED frame, and `_begin_playing` sent the tick-0 orders sized with the cash from
+before the payment: all three refused ("Insufficient balance: need 16,796 / 9,384 / 12,240"; the bot had
+2,653 at tick 1). Its first contracts were signed a tick later. Any strategy that wins the last round can
+meet this. The balance is now read (`GET /teams/me`) before the tick-0 decision. Test: the cash held before
+the last payment would have paid for an order, the server's balance does not: the order is not sent.
+
 ### 3.4 Restart in the middle of a game (live: R2)
 
 What the runtime does (code): a process that starts after the lobby (`_saw_pre_playing` false) does not
@@ -476,6 +489,7 @@ uncertain writes, HTTP 429. "Valid": the replay agrees with the server and at mo
 | V3D | `enhanced_v3` | Default map SEQ, 500 ms | 1 | 1 | 1,034,709 | all 0 | 194 | 34.5 | yes (1) |
 | V3C2 | `enhanced_v3` | generated map PAR, 500 ms, killed at tick 120 | 1 | 1 | 3,986,561 | 1 final bid of unknown outcome (first lot, ReadTimeout on a cold server, 4,000 against a winning 72,000) | 188 | 21.4 | yes (1); restart 3.4 |
 | V3B | `enhanced_v3` | practice map SEQ, 2,000 ms, 10 s rounds | 1 | 2 | 2,196,699 | all 0 | 220 | 26.5 | yes (0 late) |
+| V4D | `enhanced_v4` | Default map SEQ, 500 ms | 1 | 2 | 1,062,364 | 3 rejected: tick-0 orders sized with stale cash (3.3b, runtime, fixed) | 177 | 30.6 | yes (1) |
 | V4C | `enhanced_v4` | generated map PAR, 500 ms, killed at tick 120 | 1 | 6 | 1,873,290 | all 0 | 193 | 28.1 | yes (1); restart: profit per tick 3,170 then 3,901 (1.23) |
 | R1 | `apex_predator` (d076ea8 runtime) | practice map SEQ, 500 ms, one process | 1 | 6 | 1,652,989 | 2 rejected, 1 uncertain (3.3) | 190 | 33.6 | yes (1) |
 | R1 | | | 2 | 3 | 2,065,263 | all 0 | 107 | 33.6 | yes (0) |
