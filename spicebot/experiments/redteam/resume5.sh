@@ -15,6 +15,9 @@ V3='{"kind": "spicebot", "strategy": "enhanced_v3"}'
 run confirm3_default_seq_v3 --auction-only --focus "$V3" --base arena20 \
     --hostile hostile_coalition2_19,hostile_coalition19,hostile_closer2_19 \
     --map default --auction seq --ticks 300 --games 32 --seed redteam-confirm3
+# The closer in whole games: does a member finish above us, and what does the second slot cost in score?
+run confirm2_closer_sunday_seq_300_v3 --focus "$V3" --base arena20 --hostile hostile_closer19,hostile_closer3_19 \
+    --map sunday40 --auction seq --ticks 300 --games 8 --seed redteam-confirm2
 # Does the sniper (an exploiter) finish above us where stores are scarce? Whole games.
 run dev10_default_seq_300_v3 --focus "$V3" --base arena20 --hostile hostile_auction19,hostile_coalition2_19 \
     --map default --auction seq --ticks 300 --games 8 --seed redteam-dev10

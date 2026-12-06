@@ -140,7 +140,21 @@ each) while it held one store, and lost 5.4-6.6 bids with one store. What the me
 1.05-1.45 stores and 231-312 customers for 62-80 thousand; the first member topped 4.2-4.7 of our
 bids per auction (paying only for those it won). Base rate on this seed: 4/20, so 6 of 50 base auctions
 pooled with dev3 (12%, 5.6-23.8%).
-Confirmation on `redteam-confirm2` with the corrected closer: in the queue (`experiments/redteam/resume4.sh`).
+**Confirmed** on `redteam-confirm2` with the corrected closer, 24 auctions per arm
+(`docs/apex/redteam_runs/confirm2_closer_sunday_seq_v3.txt`):
+
+    $PY -m arena.hostile_probe --auction-only --base arena20 --hostile hostile_closer19,hostile_closer3_19 \
+        --map sunday40 --auction seq --ticks 300 --games 24 --workers 2 --seed redteam-confirm2
+
+| line-up | focus with one store | 95% interval | paired customers | fewer / more | each member |
+|---|---|---|---|---|---|
+| arena20 | 1/24 | 0.7-20.2% | (385 ± 32) | | |
+| 1 closer | 5/24 | 9.2-40.5% | **-72 ± 55** | 5 / 1 | 1.96 stores, 367 customers for 74,415 |
+| 3 closers | 8/24 | 18.0-53.3% | **-130 ± 55** | 7 / 0 | 1.92-2.00 stores, 352-387 customers for 77-81 thousand |
+
+The members lose nothing at the auction: each ends with about the customers our bot holds when nobody
+attacks it (385). One closer ends with more customers than we do in the same games (367 against 313):
+it is an exploiter, not a griefer. Whole games (score and rank): `resume5.sh`, queued.
 
 ### A3. DNQ on the Default map: deniers in the middle, copies of our bot at the end — rank (a)
 
