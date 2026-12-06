@@ -280,6 +280,9 @@ class LiveBot:
         if signal.kind is SignalKind.CONNECTED:
             self._stream_opened_at = now
             self._reconnected_since_lobby = True
+            # The stream reached the server, so the network is back: without this, the breaker
+            # opened by the outage refused every request (a final bid too) for up to open_s more.
+            self.api.note_server_reachable()
             # Events may have been missed while disconnected: rebuild from the server, then let the
             # snapshot that follows on the stream fill in market, contracts and open rounds.
             self.counters.resyncs += 1

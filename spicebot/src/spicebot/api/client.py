@@ -287,6 +287,11 @@ class ApiClient:
             deadline=deadline,
         )
 
+    def note_server_reachable(self) -> None:
+        """Another connection (the event stream) has just reached the server: the failures that
+        opened the circuit breaker are over, so requests need not wait for its probe."""
+        self._breaker.record_success()
+
     # ------------------------------------------------------------------ bid cooldown
 
     def set_bid_cooldown_ms(self, cooldown_ms: int | None) -> None:

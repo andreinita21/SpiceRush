@@ -409,3 +409,29 @@ def test_orders_the_agent_cannot_see_yet_are_not_ordered_again() -> None:
     prices = server.sent("PUT", "/stores/")
     assert prices, "prices were never held back"
     assert bot.counters.actions_rejected == 0
+
+
+def test_a_reconnected_stream_closes_the_circuit_breaker_at_once() -> None:
+    """After an outage the REST breaker is open (every failed attempt counted) and would refuse
+    every request, the final bid of the round shown by the reconnect snapshot too, for up to
+    breaker.open_s. The stream reaching the server is proof enough that the network is back."""
+    clock = VirtualClock()
+    server = AuctionServer(clock, one_way_s=0.01)
+    bot = auction_bot(server, Outbidder(final_raise=5_000), clock)
+
+    async def scenario() -> None:
+        await clock.drive(bot._discover(full=True))
+        bot.api.clock_sync.observe_date_header(clock.wall_ms(), clock.wall_ms(), int(clock.wall_ms() // 1000))
+        for _ in range(bot.settings.breaker.failure_threshold):
+            bot.api._breaker.record_failure()  # the outage
+        assert not bot.api._breaker.allow()
+        await clock.drive(bot._on_signal(StreamSignal(SignalKind.CONNECTED, "open", 2, clock.monotonic())))
+        server.open_round(310, 9, 10.0)
+        server.ends_at -= 9.0  # it opened 9 s ago: its final call is due well within open_s
+        frame = server.frame()
+        await clock.drive(bot._on_auction(AuctionEvent.from_json(frame), stream_event(clock, "auction", frame)))
+        await clock.run_until(server.ends_at + 0.5)
+
+    run(scenario())
+    final = [b for b in server.bids if b["amount"] >= 5_000]
+    assert len(final) == 1 and final[0]["code"] == "OK", server.bids
