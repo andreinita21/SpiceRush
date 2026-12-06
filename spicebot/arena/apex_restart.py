@@ -57,11 +57,10 @@ def _contract_row(obs: Any, cid: int) -> dict[str, Any]:
     if c is None:
         return {"id": cid}
     signed = c.end_tick - c.duration
-    if c.active:
-        unused = max(0, c.end_tick - obs.tick)
-        cost = round((1 - REFUND_SHARE) * unused * c.qty * c.price)
-    else:
-        cost = round((1 - REFUND_SHARE) * c.duration * c.qty * c.price)  # a queued contract counts all its ticks
+    # The refund counts the ticks left from activation (GAME_RULES.md, cancellation): all of them for a
+    # queued contract, duration - (tick - start_tick) for an active one. The penalty is what is lost.
+    unused = c.duration if c.start_tick is None else max(0, c.duration - (obs.tick - c.start_tick))
+    cost = round((1 - REFUND_SHARE) * unused * c.qty * c.price)
     return {"id": cid, "state": "active" if c.active else "queued", "age": obs.tick - signed, "qty": c.qty,
             "price": c.price, "duration": c.duration, "left": c.end_tick - obs.tick, "cost": cost}
 
@@ -131,7 +130,7 @@ def main() -> int:
     ap.add_argument("--spec", default='{"kind": "spicebot", "strategy": "apex_predator"}')
     ap.add_argument("--cells", default="arena20:sunday40:seq,arena20:generated:par")
     ap.add_argument("--games", type=int, default=6, help="games per cell")
-    ap.add_argument("--at", type=int, default=100, help="tick of the restart")
+    ap.add_argument("--at", type=int, default=100, help="tick of the restart (past the end: no restart, the control)")
     ap.add_argument("--ticks", type=int, default=500)
     ap.add_argument("--seed", default="restart")
     ap.add_argument("--hold-first", action="store_true", help="drop the fresh object's cancellations at its first decision")
@@ -161,6 +160,10 @@ def main() -> int:
                                     "params": params})
             if rec.get("error"):
                 print(f"{cell} g{i}: game failed: {rec['error'].splitlines()[0]}")
+            focus = next((r for r in rec.get("rows", []) if r["entry"] == FOCUS), None)
+            if focus is not None:
+                print(f"{cell} g{i}: focus rank {focus['rank']} score {focus['score']} stores {focus['stores']} "
+                      f"wasted {focus['wasted']}", flush=True)
     random.seed(0)
     by_rule: dict[str, Counter[str]] = {"kept": Counter(), "fresh": Counter()}
     cost = {"kept": 0, "fresh": 0}
