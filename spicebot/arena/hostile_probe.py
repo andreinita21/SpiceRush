@@ -97,7 +97,7 @@ def run_probed(game_map: Any, agents: dict[str, Any], config: GameConfig, rng: r
     playing = {**agents, **recorders}
     auction = run_auction(world, playing, config.rules, rng, strategy=config.auction_strategy,
                           reveal_game_length=config.reveal_game_length,
-                          membership_known=config.membership_known)
+                          membership_known=config.membership_known, beliefs=config.beliefs)
     owned = {t: [s.id for s in world.stores_of(t)] for t in agents}
     classification = {t: CLASS_DNQ for t in agents if not owned[t]}
     customers: dict[str, float] = dict.fromkeys(agents, 0.0)

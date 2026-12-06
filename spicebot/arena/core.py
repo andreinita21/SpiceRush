@@ -47,7 +47,8 @@ def base_settings() -> Any:
 
 
 #: Strategies a SpiceBot entry can play (``"strategy"`` in its spec); the first is the shipped one.
-SPICEBOT_STRATEGIES = ("adaptive", "enhanced", "enhanced_v2", "enhanced_v3", "apex_predator")
+SPICEBOT_STRATEGIES = ("adaptive", "enhanced", "enhanced_v2", "enhanced_v3", "apex_predator", "gemini-carbon",
+                       "gemini_carbon")
 
 
 def strategy_table(spec: dict[str, Any], strategy: dict[str, Any]) -> dict[str, Any]:
@@ -117,6 +118,7 @@ GROUP_LABELS = {
     "challengers": "Provocatori noi (arenă)",
     "opus": "Opus (Claude): adversari independenți",
     "openai_plans": "Planuri OpenAI (ChatGPT, Codex)",
+    "observed": "Observați pe serverul de antrenament (E42, E43)",
     "hostile": "Echipa roșie: adversari care joacă împotriva lui SpiceBot",
     "holdout": "Adversari de evaluare (scriși separat)",
     "strategists": "Dezvoltare: modele și adaptare",
@@ -183,6 +185,9 @@ def catalog() -> dict[str, Any]:
         "enhanced_v3_switches": _v3_switches(),
         "apex_predator_switches": _switch_docs("apex_predator") + [
             d for d in _v3_switches() if d["key"] not in {x["key"] for x in _switch_docs("apex_predator")}
+        ],
+        "gemini_carbon_switches": _switch_docs("gemini-carbon") + [
+            d for d in _enhanced_switches("enhanced_v2") if d["key"] not in {x["key"] for x in _switch_docs("gemini-carbon")}
         ],
         "baseline_switches": _switch_docs("baseline"),
         "params": DEFAULT_PARAMS,
