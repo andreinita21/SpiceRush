@@ -265,3 +265,18 @@ def test_a_pair_seed_gives_every_arm_the_same_map_and_the_same_rivals(tmp_path: 
         assert os.environ.get("ARENA_RNG_SEED") == before, "the environment is left as it was"
     finally:
         lab.LabLiveMatch._spawn = original  # type: ignore[method-assign]
+
+
+def test_the_final_set_pairs_every_arm_on_the_same_games() -> None:
+    from arena import apex_final
+
+    runs = apex_final.plan(["apex", "v4", "v3"], "s")
+    paired = [r for r in runs if "--pair-seed" in r[2]]
+    for cell, _ in apex_final.PAIRED:
+        mine = [r for r in paired if r[0].startswith(f"{cell}-")]
+        assert sorted(arm for _, arm, _ in mine) == ["apex", "v3", "v4"]
+        seeds = {a[a.index("--pair-seed") + 1] for _, _, a in mine}
+        assert seeds == {f"s/{cell}"}, "one pair seed per cell, the same for every arm"
+    firsts = [next(r for r in paired if r[0].startswith(f"{cell}-"))[1] for cell, _ in apex_final.PAIRED]
+    assert len(set(firsts)) == 3, "the arm that plays first changes from cell to cell"
+    assert all(arm == "apex" for name, arm, a in runs if "--pair-seed" not in a), "safety runs: the bot under test"
