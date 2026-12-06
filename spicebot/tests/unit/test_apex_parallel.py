@@ -14,6 +14,8 @@ import itertools
 import random
 from typing import Any
 
+from arena.fastsim import expand_roster, play_one
+
 from conftest import make_settings
 from sim_harness import auction_observation, round_for
 from spicebot.core.model import AuctionRules, Observation, RoundInfo
@@ -159,6 +161,46 @@ def test_with_its_switch_off_every_answer_is_the_one_of_the_strategy_without_it(
         assert any(amount is not None for *_, amount in off.asked), "the comparison saw bids"
 
 
+def auction_switches(on: bool) -> dict[str, bool]:
+    """Every on/off switch of the module ``auction`` (one round at a time), all set to ``on``."""
+    return {key: on for key, value in STRATEGY["apex_predator"].items()
+            if key.startswith("auction_") and isinstance(value, bool)}
+
+
+def test_with_the_auction_module_on_too_rounds_open_together_are_bid_as_with_this_module_alone() -> None:
+    # AuctionMixin comes first in the class order and overrides _choose_bid too: it must hand every
+    # question of a zone-parallel auction to this module untouched, whatever its own switches say.
+    for seed in (1, 2, 7, 8):
+        both = auction(town(seed), apex(**auction_switches(True)), seed=seed)
+        alone = auction(town(seed), apex(**auction_switches(False)), seed=seed)
+        assert both.asked == alone.asked, seed
+        assert any(amount is not None for *_, amount in both.asked)
+
+
+def test_with_the_auction_module_on_too_a_whole_parallel_game_is_the_same() -> None:
+    def play(spec: dict[str, Any]) -> list[tuple[Any, ...]]:
+        roster = [{"kind": "spicebot", "label": "Focus"},
+                  *[{"kind": "opponent", "name": n, "label": n}
+                    for n in ("kelly_bidder", "shark", "price_warrior", "supply_baron", "claude_plan", "monopolist")]]
+        seats = expand_roster(roster)
+        for seat in seats:
+            if seat["entry"] == "Focus":
+                seat["spec"] = spec
+        rec = play_one({"index": 0, "series": 0, "seed": "par-auction", "map_seed": "par-auction", "seats": seats,
+                        "params": {"map": "generated", "playingTicks": 60, "auctionStrategy": ZONE_PARALLEL,
+                                   "auctionRoundDurationSeconds": 2, "announceLength": False}})
+        assert rec["error"] is None, rec["error"]
+        return [(r["team"], r["rank"], r["score"], r["stores"], r["paid"], r["sold"], r["rejected"], r["errors"])
+                for r in rec["rows"]]
+
+    alone = play({"kind": "spicebot", "strategy": "apex_predator", "modules": ["parallel"]})
+    both = play({"kind": "spicebot", "strategy": "apex_predator", "modules": ["parallel", "auction"],
+                 "set": auction_switches(True)})
+    assert both == alone
+    focus = next(row for row in alone if row[0] == "Focus")
+    assert focus[3] >= 1 and focus[6] == 0 and focus[7] == 0
+
+
 def test_one_round_at_a_time_is_left_to_the_strategy_below() -> None:
     on = auction(town(3), apex(), SEQUENTIAL, seed=3)
     plain = auction(town(3), without_parallel(), SEQUENTIAL, seed=3)
@@ -204,30 +246,65 @@ def test_a_second_auction_with_the_same_agent_is_bid_exactly_like_a_first_one() 
 
 
 def test_a_new_first_lot_is_a_new_auction_even_if_nothing_closed_before() -> None:
+    # Maps with stores to spare: with a first store at risk the protections of the strategy below
+    # decide and this module builds nothing (with 6 stores for 6 teams it would never look).
     agent = apex()
-    world = city({1: (1, 2, 3), 2: (4, 5, 6)})
-    rounds = tuple(round_for(world, sid, round_id=sid) for sid in (1, 2, 3))
-    agent.auction_bid(auction_observation(world, "Me", rules=RULES, open_rounds=rounds), rounds[0], final=True)
-    assert agent._par_lots == [(1, 2, 3), (4, 5, 6)]
-    other = city({1: (11, 12), 2: (13, 14, 15)})
-    rounds = (round_for(other, 11, round_id=1), round_for(other, 12, round_id=2))
+    members = {z: tuple(range(10 * z + 1, 10 * z + 7)) for z in range(1, 5)}
+    world = city(members)
+    rounds = tuple(round_for(world, sid, round_id=i) for i, sid in enumerate(members[1], 1))
+    obs = auction_observation(world, "Me", rules=RULES, open_rounds=rounds)
+    assert not agent._first_store_at_risk(obs)
+    agent.auction_bid(obs, rounds[0], final=True)
+    assert agent._par_lots == [members[z] for z in sorted(members)] and set(agent._par_seen) == set(members[1])
+    others = {z: tuple(range(100 * z + 1, 100 * z + 6)) for z in range(1, 6)}
+    other = city(others)
+    rounds = tuple(round_for(other, sid, round_id=i) for i, sid in enumerate(others[1], 1))
     agent.auction_bid(auction_observation(other, "Me", rules=RULES, open_rounds=rounds), rounds[0], final=False)
-    assert agent._par_lots == [(11, 12), (13, 14, 15)] and set(agent._par_seen) == {11, 12}
+    assert agent._par_lots == [others[z] for z in sorted(others)] and set(agent._par_seen) == set(others[1])
 
 
 # ---------------------------------------------------------------------------- the sealed bid
 
 
+class Watched(ApexPredatorAgent):
+    """`apex_predator` that notes, for every answer, whether this module took the decision."""
+
+    def __init__(self) -> None:
+        super().__init__(ApexPredatorConfig.from_strategy(STRATEGY))
+        #: (stores open, final call, answer, decided here, first store at risk) per question.
+        self.answers: list[tuple[tuple[int, ...], bool, int | None, bool, bool]] = []
+        self.decided = False
+
+    def _par_look(self, obs: Observation, rnd: RoundInfo) -> Any:
+        outlook = super()._par_look(obs, rnd)
+        self.decided = outlook is not None
+        return outlook
+
+    def auction_bid(self, obs: Observation, rnd: RoundInfo, *, final: bool) -> int | None:
+        self.decided = False
+        at_risk = self._first_store_at_risk(obs)
+        amount = super().auction_bid(obs, rnd, final=final)
+        open_now = tuple(sorted(r.store_id for r in obs.open_rounds if r.store_id is not None))
+        self.answers.append((open_now, final, amount, self.decided, at_risk))
+        return amount
+
+
 def test_it_bids_once_per_lot_at_the_final_call_and_within_its_means() -> None:
     for seed in (7, 8):
         world = town(seed)
-        log = auction(world, apex(), seed=seed)
-        bids = [(open_now, store, final, amount) for open_now, store, final, amount in log.asked if amount is not None]
-        assert bids, seed
-        assert all(final for _, _, final, _ in bids), "nothing is shown before the final call"
-        lots = [open_now for open_now, *_ in bids]
+        agent = Watched()
+        auction(world, agent, seed=seed)
+        ours = [(lot, final, amount) for lot, final, amount, decided, _ in agent.answers if decided and amount is not None]
+        assert ours, seed
+        assert all(final for _, final, _ in ours), "nothing is shown before the final call"
+        lots = [lot for lot, *_ in ours]
         assert len(lots) == len(set(lots)), "one bid per lot"
-        assert all(RULES.min_bid <= amount <= RULES.starting_balance for *_, amount in bids)
+        # Where it did not decide, a first store was at risk (its protections bid early on purpose)
+        # or the strategy below took a question this module does not answer.
+        assert all(at_risk for _, final, amount, decided, at_risk in agent.answers
+                   if not decided and amount is not None and not final), seed
+        bids = [amount for _, _, amount, _, _ in agent.answers if amount is not None]
+        assert all(RULES.min_bid <= amount <= RULES.starting_balance for amount in bids)
         assert 1 <= len(world.stores_of("Me")) <= RULES.max_stores_per_team
         assert world.balance["Me"] >= 0
 
