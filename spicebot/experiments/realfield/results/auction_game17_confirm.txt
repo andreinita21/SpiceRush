@@ -1,24 +1,33 @@
-game17: auction check, 10 auction(s) 'realfield-confirm', real order of the stores
-rk team           seat                 stores r/s   paid real -> sim (sd)        customers real -> sim (sd)
- 1 Diana 2        real_diana17         2/2.0   75,060 ->  80,540 ( 5,857)    681 ->  556 ( 49)
- 2 α              real_andrei          2/2.0   84,305 ->  73,178 (22,971)    551 ->  518 ( 49)
- 3 Diana 1        real_diana17         2/2.0   77,264 ->  87,041 ( 7,653)    452 ->  555 ( 80)
- 4 Echipa 13      real_echipa13_late   2/2.0   83,677 ->  16,411 (29,586)    479 ->  343 ( 86)
- 5 ω              real_bot4            2/2.0   62,897 ->  64,144 ( 7,413)    484 ->  652 (148)
- 6 Diana 3        real_diana17         2/2.0   93,421 ->  82,757 ( 7,683)    486 ->  509 ( 46)
- 7 Erikobot-2     real_erikobot        2/2.0   23,303 ->  29,374 ( 8,957)    530 ->  332 ( 44)
- 8 Sniper         real_sniper_late     2/2.0   50,872 ->  36,391 ( 5,977)    417 ->  485 (147)
- 9 λ              real_scavenger       2/2.0      666 ->   3,817 ( 3,101)    383 ->  303 ( 44)
-10 Wildcard2      real_wildcard2       2/2.0   63,424 ->  62,380 (     0)    390 ->  391 ( 50)
-11 Wildcard1      real_wildcard1       2/1.9   90,150 ->  89,990 (   330)    379 ->  356 (124)
-12 Echipa 14      real_echipa14_late   2/2.0      100 ->   1,842 ( 3,095)    348 ->  288 ( 53)
-13 π              real_bot3            2/2.0   91,000 ->  91,000 (     0)    408 ->  537 ( 84)
-14 Byte M3 Pro    gemini_plan          1/1.0   21,052 ->  28,642 (20,098)    290 ->  199 ( 27)
-15 γ              real_fixed35         2/2.0   61,450 ->  61,450 (     0)    242 ->  322 ( 37)
-16 Erikobot-1     real_erikobot        1/2.0        2 ->  23,120 ( 6,498)    183 ->  355 ( 34)
-17 Stefan 1       real_idle            0/0.0        0 ->       0 (     0)      0 ->    0 (  0)
-18 Stefan 2       real_idle            0/0.0        0 ->       0 (     0)      0 ->    0 (  0)
-19 Stefan 3       real_idle            0/0.0        0 ->       0 (     0)      0 ->    0 (  0)
-closing prices, sum by third of the auction (real -> sim mean): rounds 1-13: 407,267 -> 448,578 | rounds 14-26: 251,463 -> 268,741 | rounds 27-40: 219,913 -> 114,759
-total paid: 878,643 -> 832,078; stores without a winner: 10 -> 9.1; sold under 1,000: 8 -> 6.7
-top four, customers real -> sim: Diana 2 681 -> 556, α 551 -> 518, Diana 1 452 -> 555, Echipa 13 479 -> 343
+game17: auction check, 30 auction(s) 'realfield-confirm', real order of the stores
+rk team           seat                 stores r/s   paid real -> sim (sd)        customers real -> sim (sd) | purchase rounds real -> sim mean (first, second)
+ 1 Diana 2        real_diana17         2/2.0   75,060 ->  81,672 ( 7,608)    681 ->  521 ( 68) | R23 R25 -> 13.1 27.7
+ 2 α              real_andrei          2/2.0   84,305 ->  77,153 (11,399)    551 ->  533 ( 73) | R09 R37 ->  8.5 25.1
+ 3 Diana 1        real_diana17         2/2.0   77,264 ->  84,613 ( 7,935)    452 ->  499 ( 76) | R13 R35 -> 11.8 24.9
+ 4 Echipa 13      real_echipa13_late   2/2.0   83,677 ->  10,312 (14,306)    479 ->  325 ( 65) | R34 R38 ->  5.6 13.4
+ 5 ω              real_bot4            2/2.0   62,897 ->  60,093 (13,895)    484 ->  515 (144) | R11 R21 -> 12.7 28.7
+ 6 Diana 3        real_diana17         2/2.0   93,421 ->  82,894 ( 7,840)    486 ->  501 ( 53) | R04 R08 -> 11.9 26.0
+ 7 Erikobot-2     real_erikobot        2/2.0   23,303 ->  25,611 (27,509)    530 ->  420 ( 91) | R10 R14 ->  4.5 15.1
+ 8 Sniper         real_sniper_late     2/2.0   50,872 ->  39,596 (12,334)    417 ->  522 (116) | R12 R15 -> 27.0 29.5
+ 9 λ              real_scavenger       2/2.0      666 ->   1,982 ( 1,231)    383 ->  267 ( 44) | R01 R02 ->  2.6  3.7
+10 Wildcard2      real_wildcard2       2/2.0   63,424 ->  62,380 (     0)    390 ->  376 ( 72) | R06 R20 -> 10.2 15.8
+11 Wildcard1      real_wildcard1       2/2.0   90,150 ->  90,100 (     0)    379 ->  346 ( 53) | R18 R22 -> 20.2 26.8
+12 Echipa 14      real_echipa14_late   2/2.0      100 ->   3,642 ( 4,862)    348 ->  305 ( 47) | R31 R32 -> 11.6 20.5
+13 π              real_bot3            2/2.0   91,000 ->  91,000 (     0)    408 ->  594 (102) | R07 R28 ->  9.9 15.4
+14 Byte M3 Pro    gemini_plan          1/1.0   21,052 ->  42,319 (21,331)    290 ->  204 ( 52) | R36   - -> 36.9  0.0
+15 γ              real_fixed35         2/2.0   61,450 ->  61,450 (     0)    242 ->  341 ( 49) | R19 R27 -> 18.4 27.0
+16 Erikobot-1     real_erikobot        1/2.0        2 ->  32,263 (25,019)    183 ->  432 (105) | R29   - ->  4.8 15.6
+17 Stefan 1       real_idle            0/0.0        0 ->       0 (     0)      0 ->    0 (  0) |   -   - ->  0.0  0.0
+18 Stefan 2       real_idle            0/0.0        0 ->       0 (     0)      0 ->    0 (  0) |   -   - ->  0.0  0.0
+19 Stefan 3       real_idle            0/0.0        0 ->       0 (     0)      0 ->    0 (  0) |   -   - ->  0.0  0.0
+by block of rounds: closing prices summed, real -> sim mean; customers per 1,000 credits, real -> sim mean
+  rounds  1-10:   297,415 ->   290,243 (0.98) | customers per 1,000 credits   6.16 ->   7.47
+  rounds 11-26:   361,315 ->   386,499 (1.07) | customers per 1,000 credits   7.73 ->   7.85
+  rounds 27-40:   219,913 ->   170,337 (0.77) | customers per 1,000 credits   9.44 ->   8.79
+  all rounds:   878,643 ->   847,079 (0.96) | customers per 1,000 credits   7.63 ->   7.91 | credits per customer  131.1 ->  126.4
+  clones' stores only (our seats left out): credits per customer  133.8 ->  123.9 (sim/real 0.926)
+BIAS (per auction, mean +- 95%): credits per customer sim/real, all stores 0.964 +- 0.014; clones' stores 0.926 +- 0.013; rounds 27-40 1.081 +- 0.115; rounds 27-40 closing sum sim/real 0.775 +- 0.083
+teams without a store and with at least 50,000 at the start of rounds 11 / 27 / 34: real 13 / 7 / 5 -> sim 11.3 / 4.7 / 4.6
+round by round (real order only meaningful): same winner as in the game 0.24 of the rounds; closing price off by 11,433 on average
+stores without a winner: 10 -> 9.0; sold under 1,000: 8 -> 7.9
+Dianas' top store (0.7 and up), round real -> sim: Diana 2 R25 -> 24.0, Diana 1 R35 -> 19.9, Diana 3 R08 -> 21.9; share of Dianas with one: real 1.00 -> sim 1.00; share of the auction when bought: real 0.54 -> sim 0.52
+top four, customers real -> sim: Diana 2 681 -> 521, α 551 -> 533, Diana 1 452 -> 499, Echipa 13 479 -> 325

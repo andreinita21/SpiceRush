@@ -1,0 +1,34 @@
+game12: auction check, 30 auction(s) 'realfield-confirm', random order of the stores
+rk team           seat                 stores r/s   paid real -> sim (sd)        customers real -> sim (sd) | purchase rounds real -> sim mean (first, second)
+ 1 Diana 2        real_diana2          2/2.0   90,161 ->  81,423 ( 7,032)    432 ->  396 ( 75) | R12 R21 -> 10.8 16.0
+ 2 Andrei 70%     real_andrei70        2/1.4   48,255 ->  67,008 (21,263)    449 ->  336 (122) | R27 R37 -> 22.9 31.4
+ 3 Ioan 1         real_ioan1           2/1.7   78,748 ->  62,645 ( 6,399)    497 ->  443 (121) | R11 R26 -> 13.4 36.0
+ 4 Andrei 30%     real_andrei30        2/1.8   87,768 ->  58,107 (26,414)    387 ->  350 (109) | R15 R38 -> 22.9 30.1
+ 5 Andrei 5%      real_andrei5         2/1.9   91,745 ->  88,825 ( 8,775)    413 ->  464 ( 79) | R08 R28 -> 14.7 33.7
+ 6 Stefan 1       real_stefan1         2/2.0   93,243 ->  92,922 ( 3,561)    381 ->  403 ( 45) | R05 R16 ->  4.2 26.3
+ 7 Byte M3 Pro    enhanced_v2          2/2.0   57,006 ->  72,958 (11,180)    371 ->  450 ( 62) | R04 R19 -> 15.7 26.7
+ 8 Andrei 20%     real_andrei20        2/2.0   91,231 ->  68,883 ( 9,902)    367 ->  390 ( 35) | R17 R18 -> 13.8 19.4
+ 9 Octabot 4      real_octabot4        2/2.0   48,656 ->  29,616 (15,056)    377 ->  326 ( 48) | R03 R24 ->  6.0 21.2
+10 Octabot 3      real_octabot3        2/2.0   46,605 ->  26,525 (17,683)    381 ->  305 ( 53) | R01 R25 ->  5.6 18.8
+11 Stefan 2       real_stefan2         2/2.0   87,501 ->  91,189 ( 3,690)    283 ->  370 ( 64) | R06 R13 ->  3.4 24.4
+12 Diana 3        real_diana3          2/2.0   93,750 ->  73,380 (11,205)    244 ->  278 ( 66) | R23 R39 -> 22.7 29.9
+13 Diana 1        real_diana1          2/2.0   80,401 ->  76,599 ( 8,872)    223 ->  305 ( 79) | R22 R32 -> 22.6 30.4
+14 Ioan 2         real_ioan2           2/1.9   68,282 ->  69,773 ( 2,712)    262 ->  310 ( 87) | R35 R36 -> 35.1 37.6
+15 Byte M3 Pro 2  adaptive             2/2.0   20,060 ->  24,416 (14,634)    223 ->  246 ( 34) | R02 R07 ->  1.5  3.3
+16 Q Jumper       real_q_jumper        2/2.0   14,519 ->  15,398 (17,086)    269 ->  263 ( 65) | R20 R31 -> 15.4 23.8
+17 Echipa 13      real_echipa13        2/1.9   11,731 ->  12,435 (18,377)    240 ->  248 ( 72) | R33 R34 -> 16.4 27.5
+18 Rival Leader   real_rival_leader    2/2.0   62,105 ->  62,745 (15,875)    366 ->  405 ( 66) | R14 R29 -> 22.1 26.1
+19 Sniper         real_sniper          2/1.7   72,897 ->   5,404 (10,335)    407 ->  223 ( 61) | R09 R30 -> 19.8 25.1
+20 Echipa 14      real_echipa14        1/1.6       50 ->      78 (    33)    127 ->  190 ( 84) | R10   - -> 17.6 29.0
+by block of rounds: closing prices summed, real -> sim mean; customers per 1,000 credits, real -> sim mean
+  rounds  1-10:   264,979 ->   285,042 (1.08) | customers per 1,000 credits   6.33 ->   6.07
+  rounds 11-26:   774,393 ->   521,388 (0.67) | customers per 1,000 credits   4.12 ->   5.26
+  rounds 27-40:   205,342 ->   273,900 (1.33) | customers per 1,000 credits   8.92 ->   8.14
+  all rounds: 1,244,714 -> 1,080,330 (0.87) | customers per 1,000 credits   5.38 ->   6.20 | credits per customer  185.8 ->  161.2
+  clones' stores only (our seats left out): credits per customer  191.2 ->  163.7 (sim/real 0.856)
+BIAS (per auction, mean +- 95%): credits per customer sim/real, all stores 0.868 +- 0.016; clones' stores 0.856 +- 0.017; rounds 27-40 1.094 +- 0.057; rounds 27-40 closing sum sim/real 1.334 +- 0.092
+teams without a store and with at least 50,000 at the start of rounds 11 / 27 / 34: real 11 / 3 / 1 -> sim 11.8 / 3.0 / 1.8
+round by round (real order only meaningful): same winner as in the game 0.12 of the rounds; closing price off by 25,547 on average
+stores without a winner: 1 -> 2.2; sold under 1,000: 3 -> 8.7
+Dianas' top store (0.7 and up), round real -> sim: Diana 2 R12 ->  9.4, Diana 3 R00 -> 22.3, Diana 1 R00 -> 24.9; share of Dianas with one: real 0.33 -> sim 0.50; share of the auction when bought: real 0.28 -> sim 0.35
+top four, customers real -> sim: Diana 2 432 -> 396, Andrei 70% 449 -> 336, Ioan 1 497 -> 443, Andrei 30% 387 -> 350

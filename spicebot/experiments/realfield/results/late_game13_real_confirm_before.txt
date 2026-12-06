@@ -1,0 +1,34 @@
+game13: auction check, 30 auction(s) 'realfield-confirm', real order of the stores
+rk team           seat                 stores r/s   paid real -> sim (sd)        customers real -> sim (sd) | purchase rounds real -> sim mean (first, second)
+ 1 Diana 1        real_diana13         2/2.0   91,791 ->  92,761 ( 1,714)    520 ->  497 ( 51) | R10 R21 -> 11.0 24.7
+ 2 Diana 2        real_diana13         2/2.0   91,865 ->  93,134 ( 1,680)    507 ->  503 ( 59) | R20 R23 -> 11.0 26.5
+ 3 Andrei         real_andrei          2/2.0   88,521 ->  80,463 (15,533)    444 ->  443 ( 52) | R28 R32 -> 23.3 26.2
+ 4 Diana 3        real_diana13         2/2.0   91,892 ->  93,228 ( 1,488)    449 ->  523 ( 51) | R03 R09 -> 11.8 24.9
+ 5 Stefan 1       real_stefan13        1/1.0   77,827 ->  80,864 ( 8,248)    281 ->  284 ( 30) | R16   - ->  7.5  0.0
+ 6 Bot 2          real_fixed35         2/2.0   61,450 ->  61,450 (     0)    288 ->  282 ( 30) | R18 R27 -> 18.2 28.7
+ 7 Stefan 2       real_stefan13        1/1.0   81,067 ->  82,831 ( 4,717)    338 ->  298 ( 33) | R02   - ->  8.3  0.0
+ 8 Erikobot-2     real_erikobot        2/2.0   71,615 ->  18,073 (24,202)    304 ->  221 ( 34) | R22 R30 ->  5.6 10.8
+ 9 Bot 1          real_scavenger       2/2.0    4,375 ->   1,581 ( 1,490)    237 ->  194 ( 20) | R08 R14 ->  6.1  9.3
+10 Echipa 14      real_echipa14_late   2/2.0   59,655 ->     810 (    90)    298 ->  221 ( 36) | R01 R07 -> 16.1 21.1
+11 Byte M3 Pro    gpt62_apex_v2        2/2.0   21,136 ->  76,228 ( 3,940)    254 ->  283 ( 31) | R12 R13 ->  2.3  4.0
+12 Bot 5          real_bot5            2/2.0   78,880 ->  78,880 (     0)    376 ->  380 ( 37) | R25 R26 -> 24.0 25.6
+13 Byte M3 Pro 2  gpt62_blackout_v2    2/2.0   84,171 ->  64,946 (11,001)    338 ->  349 ( 53) | R29 R34 -> 22.0 26.7
+14 Bot 4          real_bot4            1/2.0   65,000 ->  55,260 (14,622)    261 ->  373 ( 47) | R36   - -> 32.5 36.7
+15 Bot 8          real_bot8            2/2.0   43,482 ->  46,440 ( 2,628)    251 ->  277 ( 32) | R05 R11 -> 16.6 20.6
+16 Erikobot-1     real_erikobot        2/2.0   33,230 ->  12,013 (18,886)    340 ->  217 ( 36) | R17 R31 ->  5.1 10.2
+17 Echipa 13      real_echipa13_late   2/1.8      600 ->     111 (   115)    188 ->  253 ( 97) | R04 R06 -> 28.7 33.3
+18 Bot 3          real_bot3            1/2.0   70,000 ->  91,000 (     0)    180 ->  422 ( 73) | R33   - -> 28.8 34.7
+19 Bot 6          real_bot6            2/2.0   77,500 ->  51,977 (15,373)    336 ->  357 ( 28) | R37 R38 -> 13.5 28.7
+20 Bot 7          real_bot7            2/1.7   43,084 ->  36,718 (22,739)    512 ->  323 (115) | R39 R40 -> 32.7 36.6
+by block of rounds: closing prices summed, real -> sim mean; customers per 1,000 credits, real -> sim mean
+  rounds  1-10:   357,961 ->   377,085 (1.05) | customers per 1,000 credits   5.20 ->   5.07
+  rounds 11-26:   406,121 ->   421,289 (1.04) | customers per 1,000 credits   5.76 ->   6.28
+  rounds 27-40:   473,059 ->   320,392 (0.68) | customers per 1,000 credits   5.29 ->   6.70
+  all rounds: 1,237,141 -> 1,118,767 (0.90) | customers per 1,000 credits   5.42 ->   5.99 | credits per customer  184.6 ->  167.0
+  clones' stores only (our seats left out): credits per customer  185.3 ->  161.1 (sim/real 0.869)
+BIAS (per auction, mean +- 95%): credits per customer sim/real, all stores 0.904 +- 0.015; clones' stores 0.869 +- 0.017; rounds 27-40 0.790 +- 0.032; rounds 27-40 closing sum sim/real 0.677 +- 0.028
+teams without a store and with at least 50,000 at the start of rounds 11 / 27 / 34: real 13 / 6 / 3 -> sim 12.7 / 4.3 / 1.4
+round by round (real order only meaningful): same winner as in the game 0.18 of the rounds; closing price off by 12,633 on average
+stores without a winner: 4 -> 2.6; sold under 1,000: 7 -> 9.4
+Dianas' top store (0.7 and up), round real -> sim: Diana 1 R10 -> 19.7, Diana 2 R20 -> 16.4, Diana 3 R09 -> 14.9; share of Dianas with one: real 1.00 -> sim 1.00; share of the auction when bought: real 0.30 -> sim 0.40
+top four, customers real -> sim: Diana 1 520 -> 497, Diana 2 507 -> 503, Andrei 444 -> 443, Diana 3 449 -> 523
