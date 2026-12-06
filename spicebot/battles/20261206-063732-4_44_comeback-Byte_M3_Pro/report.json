@@ -1,0 +1,4344 @@
+{
+ "team": "Byte M3 Pro",
+ "games": [
+  {
+   "discovered": {
+    "t": 1796531856.653,
+    "kind": "discovered",
+    "phase": "LOBBY",
+    "stores": 40,
+    "zones": 14,
+    "teams": 14
+   },
+   "rounds": 3,
+   "sold": 2,
+   "unsold": 0,
+   "fallbacks": 0,
+   "price_median": 54120.5,
+   "price_max": 78556,
+   "price_min": 29685,
+   "auction": [
+    {
+     "round": 721,
+     "store": "Outpost 19",
+     "bids_seen": 24,
+     "first_t": 1796532136.353,
+     "status": "CLOSED",
+     "high": 29685,
+     "leader": "Echipa 14",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532145.907
+    },
+    {
+     "round": 722,
+     "store": "Outpost 04",
+     "bids_seen": 5,
+     "first_t": 1796532145.907,
+     "status": "CLOSED",
+     "high": 78556,
+     "leader": "Durlea-1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532156.179
+    }
+   ],
+   "buyers": [
+    [
+     "Echipa 14",
+     1
+    ],
+    [
+     "Durlea-1",
+     1
+    ]
+   ],
+   "spent": [
+    [
+     "Durlea-1",
+     78556
+    ],
+    [
+     "Echipa 14",
+     29685
+    ]
+   ],
+   "ours": [],
+   "bids": [],
+   "balance": [],
+   "standings_over_time": [],
+   "finished": {
+    "t": 1796532159.407,
+    "kind": "game_finished",
+    "game": "practice fixed",
+    "tick": 0,
+    "rank": 4,
+    "teams": 19,
+    "score": 100000,
+    "classification": "DNQ",
+    "top": [
+     [
+      "Echipa 13",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Q Jumper",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Rival Leader",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Byte M3 Pro",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Byte M3 Pro 2",
+      100000,
+      "DNQ"
+     ]
+    ],
+    "counters": {
+     "decisions": 0,
+     "decision_ms_max": 0.0,
+     "actions_sent": 0,
+     "actions_rejected": 0,
+     "actions_skipped": 0,
+     "deadlines_missed": 0,
+     "uncertain_writes": 0,
+     "agent_errors": 0,
+     "strategy_fallbacks": 0,
+     "bids_accepted": 0,
+     "bids_refused": 0,
+     "resyncs": 2,
+     "games_finished": 1
+    }
+   },
+   "rejected_writes": [],
+   "actions": {},
+   "counters": null
+  },
+  {
+   "discovered": {
+    "t": 1796532165.421,
+    "kind": "discovered",
+    "phase": "LOBBY",
+    "stores": 40,
+    "zones": 14,
+    "teams": 19
+   },
+   "rounds": 31,
+   "sold": 25,
+   "unsold": 5,
+   "fallbacks": 0,
+   "price_median": 26611,
+   "price_max": 92500,
+   "price_min": 1,
+   "auction": [
+    {
+     "round": 761,
+     "store": "Outpost 30",
+     "bids_seen": 24,
+     "first_t": 1796532165.693,
+     "status": "CLOSED",
+     "high": 26611,
+     "leader": "Echipa 14",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532175.415
+    },
+    {
+     "round": 762,
+     "store": "Outpost 04",
+     "bids_seen": 5,
+     "first_t": 1796532175.415,
+     "status": "CLOSED",
+     "high": 75013,
+     "leader": "Durlea-1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532185.585
+    },
+    {
+     "round": 763,
+     "store": "Outpost 05",
+     "bids_seen": 6,
+     "first_t": 1796532185.585,
+     "status": "CLOSED",
+     "high": 12918,
+     "leader": "Echipa 14",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532195.593
+    },
+    {
+     "round": 764,
+     "store": "Outpost 24",
+     "bids_seen": 4,
+     "first_t": 1796532195.593,
+     "status": "CLOSED",
+     "high": 11115,
+     "leader": "Durlea-1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532205.838
+    },
+    {
+     "round": 765,
+     "store": "Outpost 23",
+     "bids_seen": 2,
+     "first_t": 1796532205.842,
+     "status": "CLOSED",
+     "high": 1,
+     "leader": "\u03bb",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532215.848
+    },
+    {
+     "round": 766,
+     "store": "Outpost 15",
+     "bids_seen": 6,
+     "first_t": 1796532215.848,
+     "status": "CLOSED",
+     "high": 92500,
+     "leader": "Echipa 13",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532226.09
+    },
+    {
+     "round": 767,
+     "store": "Outpost 11",
+     "bids_seen": 5,
+     "first_t": 1796532226.091,
+     "status": "CLOSED",
+     "high": 87215,
+     "leader": "Distilled Diana 1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532236.339
+    },
+    {
+     "round": 768,
+     "store": "Outpost 18",
+     "bids_seen": 2,
+     "first_t": 1796532236.34,
+     "status": "CLOSED",
+     "high": 1,
+     "leader": "\u03bb",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532246.605
+    },
+    {
+     "round": 769,
+     "store": "Outpost 07",
+     "bids_seen": 4,
+     "first_t": 1796532246.606,
+     "status": "CLOSED",
+     "high": 37848,
+     "leader": "Byte M3 Pro 2",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532256.95
+    },
+    {
+     "round": 770,
+     "store": "Outpost 37",
+     "bids_seen": 1,
+     "first_t": 1796532256.95,
+     "status": "CLOSED",
+     "high": 0,
+     "leader": null,
+     "outcome": "NO_BIDS",
+     "t": 1796532267.093
+    },
+    {
+     "round": 771,
+     "store": "Outpost 14",
+     "bids_seen": 4,
+     "first_t": 1796532267.093,
+     "status": "CLOSED",
+     "high": 6014,
+     "leader": "\u03b1\u03b6",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532277.438
+    },
+    {
+     "round": 772,
+     "store": "Outpost 09",
+     "bids_seen": 4,
+     "first_t": 1796532277.439,
+     "status": "CLOSED",
+     "high": 53655,
+     "leader": "Rival Leader",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532287.338
+    },
+    {
+     "round": 773,
+     "store": "Outpost 12",
+     "bids_seen": 7,
+     "first_t": 1796532287.338,
+     "status": "CLOSED",
+     "high": 92500,
+     "leader": "Q Jumper",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532297.341
+    },
+    {
+     "round": 774,
+     "store": "Outpost 26",
+     "bids_seen": 2,
+     "first_t": 1796532297.342,
+     "status": "CLOSED",
+     "high": 19989,
+     "leader": "Rival Leader",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532307.616
+    },
+    {
+     "round": 775,
+     "store": "Outpost 29",
+     "bids_seen": 10,
+     "first_t": 1796532307.616,
+     "status": "CLOSED",
+     "high": 62481,
+     "leader": "Distilled Stefan 1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532317.834
+    },
+    {
+     "round": 776,
+     "store": "Outpost 35",
+     "bids_seen": 6,
+     "first_t": 1796532317.834,
+     "status": "CLOSED",
+     "high": 37532,
+     "leader": "Byte M3 Pro 4",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532327.836
+    },
+    {
+     "round": 777,
+     "store": "Outpost 40",
+     "bids_seen": 2,
+     "first_t": 1796532327.836,
+     "status": "CLOSED",
+     "high": 4014,
+     "leader": "Byte M3 Pro 3",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532337.938
+    },
+    {
+     "round": 778,
+     "store": "Outpost 20",
+     "bids_seen": 1,
+     "first_t": 1796532337.938,
+     "status": "CLOSED",
+     "high": 0,
+     "leader": null,
+     "outcome": "NO_BIDS",
+     "t": 1796532348.106
+    },
+    {
+     "round": 779,
+     "store": "Outpost 36",
+     "bids_seen": 7,
+     "first_t": 1796532348.106,
+     "status": "CLOSED",
+     "high": 74673,
+     "leader": "Distilled Erikobot 2",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532358.352
+    },
+    {
+     "round": 780,
+     "store": "Outpost 08",
+     "bids_seen": 1,
+     "first_t": 1796532358.353,
+     "status": "CLOSED",
+     "high": 0,
+     "leader": null,
+     "outcome": "NO_BIDS",
+     "t": 1796532368.59
+    },
+    {
+     "round": 781,
+     "store": "Outpost 34",
+     "bids_seen": 10,
+     "first_t": 1796532368.59,
+     "status": "CLOSED",
+     "high": 92137,
+     "leader": "g5",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532378.842
+    },
+    {
+     "round": 782,
+     "store": "Outpost 02",
+     "bids_seen": 4,
+     "first_t": 1796532378.842,
+     "status": "CLOSED",
+     "high": 54934,
+     "leader": "Byte M3 Pro 3",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532389.085
+    },
+    {
+     "round": 783,
+     "store": "Outpost 39",
+     "bids_seen": 1,
+     "first_t": 1796532389.086,
+     "status": "CLOSED",
+     "high": 0,
+     "leader": null,
+     "outcome": "NO_BIDS",
+     "t": 1796532399.341
+    },
+    {
+     "round": 784,
+     "store": "Outpost 06",
+     "bids_seen": 2,
+     "first_t": 1796532399.342,
+     "status": "CLOSED",
+     "high": 4007,
+     "leader": "Byte M3 Pro",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532409.343
+    },
+    {
+     "round": 785,
+     "store": "Outpost 33",
+     "bids_seen": 1,
+     "first_t": 1796532409.343,
+     "status": "CLOSED",
+     "high": 0,
+     "leader": null,
+     "outcome": "NO_BIDS",
+     "t": 1796532419.586
+    },
+    {
+     "round": 786,
+     "store": "Outpost 03",
+     "bids_seen": 3,
+     "first_t": 1796532419.601,
+     "status": "CLOSED",
+     "high": 1550,
+     "leader": "Echipa 13",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532429.882
+    },
+    {
+     "round": 787,
+     "store": "Outpost 31",
+     "bids_seen": 3,
+     "first_t": 1796532429.882,
+     "status": "CLOSED",
+     "high": 4005,
+     "leader": "Byte M3 Pro 5",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532440.117
+    },
+    {
+     "round": 788,
+     "store": "Outpost 17",
+     "bids_seen": 4,
+     "first_t": 1796532440.118,
+     "status": "CLOSED",
+     "high": 3750,
+     "leader": "Q Jumper",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532450.347
+    },
+    {
+     "round": 789,
+     "store": "Outpost 32",
+     "bids_seen": 4,
+     "first_t": 1796532450.348,
+     "status": "CLOSED",
+     "high": 32490,
+     "leader": "Byte M3 Pro 4",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532460.616
+    },
+    {
+     "round": 790,
+     "store": "Outpost 28",
+     "bids_seen": 2,
+     "first_t": 1796532460.617,
+     "status": "CLOSED",
+     "high": 269,
+     "leader": "g5",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532470.936
+    }
+   ],
+   "buyers": [
+    [
+     "Echipa 14",
+     2
+    ],
+    [
+     "Durlea-1",
+     2
+    ],
+    [
+     "\u03bb",
+     2
+    ],
+    [
+     "Echipa 13",
+     2
+    ],
+    [
+     "Rival Leader",
+     2
+    ],
+    [
+     "Q Jumper",
+     2
+    ],
+    [
+     "Byte M3 Pro 4",
+     2
+    ],
+    [
+     "Byte M3 Pro 3",
+     2
+    ],
+    [
+     "g5",
+     2
+    ],
+    [
+     "Distilled Diana 1",
+     1
+    ],
+    [
+     "Byte M3 Pro 2",
+     1
+    ],
+    [
+     "\u03b1\u03b6",
+     1
+    ],
+    [
+     "Distilled Stefan 1",
+     1
+    ],
+    [
+     "Distilled Erikobot 2",
+     1
+    ],
+    [
+     "Byte M3 Pro",
+     1
+    ],
+    [
+     "Byte M3 Pro 5",
+     1
+    ]
+   ],
+   "spent": [
+    [
+     "Q Jumper",
+     96250
+    ],
+    [
+     "Echipa 13",
+     94050
+    ],
+    [
+     "g5",
+     92406
+    ],
+    [
+     "Distilled Diana 1",
+     87215
+    ],
+    [
+     "Durlea-1",
+     86128
+    ],
+    [
+     "Distilled Erikobot 2",
+     74673
+    ],
+    [
+     "Rival Leader",
+     73644
+    ],
+    [
+     "Byte M3 Pro 4",
+     70022
+    ],
+    [
+     "Distilled Stefan 1",
+     62481
+    ],
+    [
+     "Byte M3 Pro 3",
+     58948
+    ],
+    [
+     "Echipa 14",
+     39529
+    ],
+    [
+     "Byte M3 Pro 2",
+     37848
+    ],
+    [
+     "\u03b1\u03b6",
+     6014
+    ],
+    [
+     "Byte M3 Pro",
+     4007
+    ],
+    [
+     "Byte M3 Pro 5",
+     4005
+    ],
+    [
+     "\u03bb",
+     2
+    ]
+   ],
+   "ours": [
+    {
+     "round": 784,
+     "store": "Outpost 06",
+     "bids_seen": 2,
+     "first_t": 1796532399.342,
+     "status": "CLOSED",
+     "high": 4007,
+     "leader": "Byte M3 Pro",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532409.343
+    }
+   ],
+   "bids": [
+    {
+     "store": "Outpost 07",
+     "amount": 37172,
+     "high_bid": 3481,
+     "final": true,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 14",
+     "amount": 4024,
+     "high_bid": 3937,
+     "final": true,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 09",
+     "amount": 41492,
+     "high_bid": 29510,
+     "final": true,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 29",
+     "amount": 39164,
+     "high_bid": 20208,
+     "final": true,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 35",
+     "amount": 36702,
+     "high_bid": 6496,
+     "final": true,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 40",
+     "amount": 4007,
+     "high_bid": 0,
+     "final": true,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 36",
+     "amount": 39881,
+     "high_bid": 6731,
+     "final": true,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 02",
+     "amount": 36218,
+     "high_bid": 1500,
+     "final": true,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 06",
+     "amount": 4007,
+     "high_bid": 0,
+     "final": true,
+     "accepted": true,
+     "code": null
+    }
+   ],
+   "balance": [],
+   "standings_over_time": [],
+   "finished": {
+    "t": 1796532476.791,
+    "kind": "game_finished",
+    "game": "practice fixed",
+    "tick": 0,
+    "rank": 6,
+    "teams": 19,
+    "score": 95993,
+    "classification": null,
+    "top": [
+     [
+      "g3",
+      100000,
+      "DNQ"
+     ],
+     [
+      "g4",
+      100000,
+      "DNQ"
+     ],
+     [
+      "g4a",
+      100000,
+      "DNQ"
+     ],
+     [
+      "\u03bb",
+      99998,
+      null
+     ],
+     [
+      "Byte M3 Pro 5",
+      95995,
+      null
+     ]
+    ],
+    "counters": {
+     "decisions": 7,
+     "decision_ms_max": 0.53,
+     "actions_sent": 1,
+     "actions_rejected": 0,
+     "actions_skipped": 0,
+     "deadlines_missed": 0,
+     "uncertain_writes": 0,
+     "agent_errors": 0,
+     "strategy_fallbacks": 0,
+     "bids_accepted": 1,
+     "bids_refused": 8,
+     "resyncs": 2,
+     "games_finished": 2
+    }
+   },
+   "rejected_writes": [],
+   "actions": {
+    "price:ok": 1
+   },
+   "counters": null
+  },
+  {
+   "discovered": {
+    "t": 1796532482.511,
+    "kind": "discovered",
+    "phase": "LOBBY",
+    "stores": 40,
+    "zones": 14,
+    "teams": 19
+   },
+   "rounds": 4,
+   "sold": 3,
+   "unsold": 0,
+   "fallbacks": 0,
+   "price_median": 15781,
+   "price_max": 53655,
+   "price_min": 10436,
+   "auction": [
+    {
+     "round": 801,
+     "store": "Outpost 09",
+     "bids_seen": 25,
+     "first_t": 1796532483.875,
+     "status": "CLOSED",
+     "high": 53655,
+     "leader": "Rival Leader",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532493.819
+    },
+    {
+     "round": 802,
+     "store": "Outpost 13",
+     "bids_seen": 5,
+     "first_t": 1796532493.819,
+     "status": "CLOSED",
+     "high": 10436,
+     "leader": "\u03bb",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532503.644
+    },
+    {
+     "round": 803,
+     "store": "Outpost 21",
+     "bids_seen": 5,
+     "first_t": 1796532503.644,
+     "status": "CLOSED",
+     "high": 15781,
+     "leader": "Durlea-1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532513.645
+    }
+   ],
+   "buyers": [
+    [
+     "Rival Leader",
+     1
+    ],
+    [
+     "\u03bb",
+     1
+    ],
+    [
+     "Durlea-1",
+     1
+    ]
+   ],
+   "spent": [
+    [
+     "Rival Leader",
+     53655
+    ],
+    [
+     "Durlea-1",
+     15781
+    ],
+    [
+     "\u03bb",
+     10436
+    ]
+   ],
+   "ours": [],
+   "bids": [],
+   "balance": [],
+   "standings_over_time": [],
+   "finished": {
+    "t": 1796532513.863,
+    "kind": "game_finished",
+    "game": "practice fixed",
+    "tick": 0,
+    "rank": 4,
+    "teams": 19,
+    "score": 100000,
+    "classification": "DNQ",
+    "top": [
+     [
+      "Echipa 13",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Echipa 14",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Q Jumper",
+      100000,
+      "DNS"
+     ],
+     [
+      "Byte M3 Pro",
+      100000,
+      "DNQ"
+     ],
+     [
+      "Byte M3 Pro 2",
+      100000,
+      "DNQ"
+     ]
+    ],
+    "counters": {
+     "decisions": 7,
+     "decision_ms_max": 0.53,
+     "actions_sent": 1,
+     "actions_rejected": 0,
+     "actions_skipped": 0,
+     "deadlines_missed": 0,
+     "uncertain_writes": 0,
+     "agent_errors": 0,
+     "strategy_fallbacks": 0,
+     "bids_accepted": 1,
+     "bids_refused": 8,
+     "resyncs": 2,
+     "games_finished": 3
+    }
+   },
+   "rejected_writes": [],
+   "actions": {},
+   "counters": null
+  },
+  {
+   "discovered": {
+    "t": 1796532519.471,
+    "kind": "discovered",
+    "phase": "LOBBY",
+    "stores": 40,
+    "zones": 14,
+    "teams": 19
+   },
+   "rounds": 40,
+   "sold": 32,
+   "unsold": 8,
+   "fallbacks": 0,
+   "price_median": 43885.5,
+   "price_max": 92500,
+   "price_min": 50,
+   "auction": [
+    {
+     "round": 841,
+     "store": "Outpost 25",
+     "bids_seen": 16,
+     "first_t": 1796532606.487,
+     "status": "CLOSED",
+     "high": 69237,
+     "leader": "Distilled Stefan 1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532616.024
+    },
+    {
+     "round": 842,
+     "store": "Outpost 19",
+     "bids_seen": 3,
+     "first_t": 1796532616.025,
+     "status": "CLOSED",
+     "high": 5100,
+     "leader": "\u03bb",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532626.356
+    },
+    {
+     "round": 843,
+     "store": "Outpost 30",
+     "bids_seen": 5,
+     "first_t": 1796532626.356,
+     "status": "CLOSED",
+     "high": 9803,
+     "leader": "\u03bb",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532636.649
+    },
+    {
+     "round": 844,
+     "store": "Outpost 37",
+     "bids_seen": 4,
+     "first_t": 1796532636.649,
+     "status": "CLOSED",
+     "high": 3793,
+     "leader": "Durlea-1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532646.764
+    },
+    {
+     "round": 845,
+     "store": "Outpost 14",
+     "bids_seen": 3,
+     "first_t": 1796532646.765,
+     "status": "CLOSED",
+     "high": 6132,
+     "leader": "\u03b1\u03b6",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532656.768
+    },
+    {
+     "round": 846,
+     "store": "Outpost 18",
+     "bids_seen": 1,
+     "first_t": 1796532656.768,
+     "status": "CLOSED",
+     "high": 0,
+     "leader": null,
+     "outcome": "NO_BIDS",
+     "t": 1796532668.53
+    },
+    {
+     "round": 847,
+     "store": "Outpost 17",
+     "bids_seen": 1,
+     "first_t": 1796532668.65,
+     "status": "CLOSED",
+     "high": 0,
+     "leader": null,
+     "outcome": "NO_BIDS",
+     "t": 1796532677.036
+    },
+    {
+     "round": 848,
+     "store": "Outpost 21",
+     "bids_seen": 2,
+     "first_t": 1796532677.437,
+     "status": "CLOSED",
+     "high": 3599,
+     "leader": "Distilled Diana 1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532687.263
+    },
+    {
+     "round": 849,
+     "store": "Outpost 27",
+     "bids_seen": 1,
+     "first_t": 1796532687.263,
+     "status": "CLOSED",
+     "high": 0,
+     "leader": null,
+     "outcome": "NO_BIDS",
+     "t": 1796532697.597
+    },
+    {
+     "round": 850,
+     "store": "Outpost 06",
+     "bids_seen": 1,
+     "first_t": 1796532697.597,
+     "status": "CLOSED",
+     "high": 0,
+     "leader": null,
+     "outcome": "NO_BIDS",
+     "t": 1796532707.795
+    },
+    {
+     "round": 851,
+     "store": "Outpost 08",
+     "bids_seen": 1,
+     "first_t": 1796532707.799,
+     "status": "CLOSED",
+     "high": 0,
+     "leader": null,
+     "outcome": "NO_BIDS",
+     "t": 1796532718.011
+    },
+    {
+     "round": 852,
+     "store": "Outpost 07",
+     "bids_seen": 2,
+     "first_t": 1796532718.011,
+     "status": "CLOSED",
+     "high": 50,
+     "leader": "Distilled Erikobot 2",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532728.259
+    },
+    {
+     "round": 853,
+     "store": "Outpost 20",
+     "bids_seen": 1,
+     "first_t": 1796532728.379,
+     "status": "CLOSED",
+     "high": 0,
+     "leader": null,
+     "outcome": "NO_BIDS",
+     "t": 1796532738.262
+    },
+    {
+     "round": 854,
+     "store": "Outpost 15",
+     "bids_seen": 8,
+     "first_t": 1796532738.262,
+     "status": "CLOSED",
+     "high": 92500,
+     "leader": "Echipa 13",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532748.534
+    },
+    {
+     "round": 855,
+     "store": "Outpost 02",
+     "bids_seen": 5,
+     "first_t": 1796532748.534,
+     "status": "CLOSED",
+     "high": 84603,
+     "leader": "\u03b1\u03b6",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532758.767
+    },
+    {
+     "round": 856,
+     "store": "Outpost 22",
+     "bids_seen": 2,
+     "first_t": 1796532758.767,
+     "status": "CLOSED",
+     "high": 31899,
+     "leader": "Rival Leader",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532769.024
+    },
+    {
+     "round": 857,
+     "store": "Outpost 35",
+     "bids_seen": 7,
+     "first_t": 1796532769.024,
+     "status": "CLOSED",
+     "high": 91180,
+     "leader": "g5",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532779.261
+    },
+    {
+     "round": 858,
+     "store": "Outpost 24",
+     "bids_seen": 2,
+     "first_t": 1796532779.412,
+     "status": "CLOSED",
+     "high": 9165,
+     "leader": "Rival Leader",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532789.515
+    },
+    {
+     "round": 859,
+     "store": "Outpost 31",
+     "bids_seen": 3,
+     "first_t": 1796532789.516,
+     "status": "CLOSED",
+     "high": 4014,
+     "leader": "Byte M3 Pro 3",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532799.771
+    },
+    {
+     "round": 860,
+     "store": "Outpost 34",
+     "bids_seen": 29,
+     "first_t": 1796532799.772,
+     "status": "CLOSED",
+     "high": 90207,
+     "leader": "Durlea-1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532810.127
+    },
+    {
+     "round": 861,
+     "store": "Outpost 04",
+     "bids_seen": 4,
+     "first_t": 1796532810.127,
+     "status": "CLOSED",
+     "high": 42725,
+     "leader": "Byte M3 Pro 4",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532820.36
+    },
+    {
+     "round": 862,
+     "store": "Outpost 11",
+     "bids_seen": 28,
+     "first_t": 1796532820.36,
+     "status": "CLOSED",
+     "high": 74211,
+     "leader": "Echipa 14",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532830.571
+    },
+    {
+     "round": 863,
+     "store": "Outpost 05",
+     "bids_seen": 2,
+     "first_t": 1796532830.571,
+     "status": "CLOSED",
+     "high": 104,
+     "leader": "g5",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532840.52
+    },
+    {
+     "round": 864,
+     "store": "Outpost 28",
+     "bids_seen": 2,
+     "first_t": 1796532840.52,
+     "status": "CLOSED",
+     "high": 1500,
+     "leader": "Echipa 13",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532850.875
+    },
+    {
+     "round": 865,
+     "store": "Outpost 33",
+     "bids_seen": 2,
+     "first_t": 1796532850.875,
+     "status": "CLOSED",
+     "high": 1500,
+     "leader": "Echipa 14",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532861.008
+    },
+    {
+     "round": 866,
+     "store": "Outpost 29",
+     "bids_seen": 28,
+     "first_t": 1796532861.011,
+     "status": "CLOSED",
+     "high": 85179,
+     "leader": "Distilled Diana 1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532871.268
+    },
+    {
+     "round": 867,
+     "store": "Outpost 32",
+     "bids_seen": 2,
+     "first_t": 1796532871.268,
+     "status": "CLOSED",
+     "high": 4007,
+     "leader": "Byte M3 Pro",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532881.518
+    },
+    {
+     "round": 868,
+     "store": "Outpost 01",
+     "bids_seen": 1,
+     "first_t": 1796532881.518,
+     "status": "CLOSED",
+     "high": 0,
+     "leader": null,
+     "outcome": "NO_BIDS",
+     "t": 1796532891.773
+    },
+    {
+     "round": 869,
+     "store": "Outpost 13",
+     "bids_seen": 1,
+     "first_t": 1796532891.774,
+     "status": "CLOSED",
+     "high": 0,
+     "leader": null,
+     "outcome": "NO_BIDS",
+     "t": 1796532902.128
+    },
+    {
+     "round": 870,
+     "store": "Outpost 36",
+     "bids_seen": 28,
+     "first_t": 1796532902.128,
+     "status": "CLOSED",
+     "high": 90358,
+     "leader": "Distilled Erikobot 2",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532912.275
+    },
+    {
+     "round": 871,
+     "store": "Outpost 09",
+     "bids_seen": 26,
+     "first_t": 1796532912.417,
+     "status": "CLOSED",
+     "high": 72002,
+     "leader": "Byte M3 Pro 3",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532922.531
+    },
+    {
+     "round": 872,
+     "store": "Outpost 38",
+     "bids_seen": 2,
+     "first_t": 1796532922.531,
+     "status": "CLOSED",
+     "high": 650,
+     "leader": "Distilled Stefan 1",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532933.097
+    },
+    {
+     "round": 873,
+     "store": "Outpost 40",
+     "bids_seen": 9,
+     "first_t": 1796532933.097,
+     "status": "CLOSED",
+     "high": 50255,
+     "leader": "Byte M3 Pro 5",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532943.023
+    },
+    {
+     "round": 874,
+     "store": "Outpost 23",
+     "bids_seen": 8,
+     "first_t": 1796532943.024,
+     "status": "CLOSED",
+     "high": 46361,
+     "leader": "g4a",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532953.291
+    },
+    {
+     "round": 875,
+     "store": "Outpost 26",
+     "bids_seen": 10,
+     "first_t": 1796532953.291,
+     "status": "CLOSED",
+     "high": 85467,
+     "leader": "g4",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532963.669
+    },
+    {
+     "round": 876,
+     "store": "Outpost 39",
+     "bids_seen": 5,
+     "first_t": 1796532963.669,
+     "status": "CLOSED",
+     "high": 45046,
+     "leader": "g3",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532973.512
+    },
+    {
+     "round": 877,
+     "store": "Outpost 03",
+     "bids_seen": 18,
+     "first_t": 1796532973.512,
+     "status": "CLOSED",
+     "high": 45244,
+     "leader": "Byte M3 Pro 2",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532983.854
+    },
+    {
+     "round": 878,
+     "store": "Outpost 10",
+     "bids_seen": 2,
+     "first_t": 1796532983.854,
+     "status": "CLOSED",
+     "high": 50,
+     "leader": "g4",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532994.041
+    },
+    {
+     "round": 879,
+     "store": "Outpost 12",
+     "bids_seen": 25,
+     "first_t": 1796532994.041,
+     "status": "CLOSED",
+     "high": 90000,
+     "leader": "Byte M3 Pro",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796533004.271
+    },
+    {
+     "round": 880,
+     "store": "Outpost 16",
+     "bids_seen": 26,
+     "first_t": 1796533004.271,
+     "status": "CLOSED",
+     "high": 51282,
+     "leader": "Byte M3 Pro 4",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796533014.513
+    }
+   ],
+   "buyers": [
+    [
+     "Distilled Stefan 1",
+     2
+    ],
+    [
+     "\u03bb",
+     2
+    ],
+    [
+     "Durlea-1",
+     2
+    ],
+    [
+     "\u03b1\u03b6",
+     2
+    ],
+    [
+     "Distilled Diana 1",
+     2
+    ],
+    [
+     "Distilled Erikobot 2",
+     2
+    ],
+    [
+     "Echipa 13",
+     2
+    ],
+    [
+     "Rival Leader",
+     2
+    ],
+    [
+     "g5",
+     2
+    ],
+    [
+     "Byte M3 Pro 3",
+     2
+    ],
+    [
+     "Byte M3 Pro 4",
+     2
+    ],
+    [
+     "Echipa 14",
+     2
+    ],
+    [
+     "Byte M3 Pro",
+     2
+    ],
+    [
+     "g4",
+     2
+    ],
+    [
+     "Byte M3 Pro 5",
+     1
+    ],
+    [
+     "g4a",
+     1
+    ],
+    [
+     "g3",
+     1
+    ],
+    [
+     "Byte M3 Pro 2",
+     1
+    ]
+   ],
+   "spent": [
+    [
+     "Byte M3 Pro 4",
+     94007
+    ],
+    [
+     "Byte M3 Pro",
+     94007
+    ],
+    [
+     "Durlea-1",
+     94000
+    ],
+    [
+     "Echipa 13",
+     94000
+    ],
+    [
+     "g5",
+     91284
+    ],
+    [
+     "\u03b1\u03b6",
+     90735
+    ],
+    [
+     "Distilled Erikobot 2",
+     90408
+    ],
+    [
+     "Distilled Diana 1",
+     88778
+    ],
+    [
+     "g4",
+     85517
+    ],
+    [
+     "Byte M3 Pro 3",
+     76016
+    ],
+    [
+     "Echipa 14",
+     75711
+    ],
+    [
+     "Distilled Stefan 1",
+     69887
+    ],
+    [
+     "Byte M3 Pro 5",
+     50255
+    ],
+    [
+     "g4a",
+     46361
+    ],
+    [
+     "Byte M3 Pro 2",
+     45244
+    ],
+    [
+     "g3",
+     45046
+    ],
+    [
+     "Rival Leader",
+     41064
+    ],
+    [
+     "\u03bb",
+     14903
+    ]
+   ],
+   "ours": [
+    {
+     "round": 867,
+     "store": "Outpost 32",
+     "bids_seen": 2,
+     "first_t": 1796532871.268,
+     "status": "CLOSED",
+     "high": 4007,
+     "leader": "Byte M3 Pro",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796532881.518
+    },
+    {
+     "round": 879,
+     "store": "Outpost 12",
+     "bids_seen": 25,
+     "first_t": 1796532994.041,
+     "status": "CLOSED",
+     "high": 90000,
+     "leader": "Byte M3 Pro",
+     "outcome": "HIGH_BIDDER",
+     "t": 1796533004.271
+    }
+   ],
+   "bids": [
+    {
+     "store": "Outpost 14",
+     "amount": 4007,
+     "high_bid": 389,
+     "final": true,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 31",
+     "amount": 4007,
+     "high_bid": 59,
+     "final": true,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 04",
+     "amount": 31087,
+     "high_bid": 1500,
+     "final": true,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 32",
+     "amount": 4007,
+     "high_bid": 0,
+     "final": true,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 09",
+     "amount": 72001,
+     "high_bid": 68984,
+     "final": true,
+     "accepted": false,
+     "code": "BID_TOO_LOW"
+    },
+    {
+     "store": "Outpost 03",
+     "amount": 27260,
+     "high_bid": 7811,
+     "final": true,
+     "accepted": true,
+     "code": null
+    },
+    {
+     "store": "Outpost 12",
+     "amount": 90000,
+     "high_bid": 45350,
+     "final": true,
+     "accepted": true,
+     "code": null
+    }
+   ],
+   "balance": [
+    [
+     1,
+     673
+    ],
+    [
+     2,
+     2735
+    ],
+    [
+     3,
+     2657
+    ],
+    [
+     4,
+     4777
+    ],
+    [
+     5,
+     6609
+    ],
+    [
+     6,
+     2576
+    ],
+    [
+     7,
+     7487
+    ],
+    [
+     8,
+     7731
+    ],
+    [
+     9,
+     7200
+    ],
+    [
+     10,
+     7484
+    ],
+    [
+     11,
+     12552
+    ],
+    [
+     12,
+     8512
+    ],
+    [
+     13,
+     9742
+    ],
+    [
+     14,
+     9968
+    ],
+    [
+     15,
+     10319
+    ],
+    [
+     16,
+     10684
+    ],
+    [
+     17,
+     10852
+    ],
+    [
+     18,
+     11380
+    ],
+    [
+     19,
+     18228
+    ],
+    [
+     20,
+     12093
+    ],
+    [
+     21,
+     11865
+    ],
+    [
+     22,
+     10945
+    ],
+    [
+     23,
+     18766
+    ],
+    [
+     24,
+     16424
+    ],
+    [
+     25,
+     26645
+    ],
+    [
+     26,
+     13502
+    ],
+    [
+     27,
+     12439
+    ],
+    [
+     28,
+     12287
+    ],
+    [
+     29,
+     10487
+    ],
+    [
+     30,
+     12370
+    ],
+    [
+     31,
+     18549
+    ],
+    [
+     32,
+     16373
+    ],
+    [
+     33,
+     11194
+    ],
+    [
+     34,
+     10155
+    ],
+    [
+     35,
+     11484
+    ],
+    [
+     36,
+     19485
+    ],
+    [
+     37,
+     12369
+    ],
+    [
+     38,
+     16335
+    ],
+    [
+     39,
+     16033
+    ],
+    [
+     40,
+     27148
+    ],
+    [
+     41,
+     13563
+    ],
+    [
+     42,
+     11896
+    ],
+    [
+     43,
+     26173
+    ],
+    [
+     44,
+     36757
+    ],
+    [
+     45,
+     21456
+    ],
+    [
+     46,
+     32119
+    ],
+    [
+     47,
+     13459
+    ],
+    [
+     48,
+     12918
+    ],
+    [
+     49,
+     22950
+    ],
+    [
+     50,
+     33150
+    ],
+    [
+     51,
+     43350
+    ],
+    [
+     52,
+     53550
+    ],
+    [
+     53,
+     63794
+    ],
+    [
+     54,
+     18195
+    ],
+    [
+     55,
+     14586
+    ],
+    [
+     56,
+     12529
+    ],
+    [
+     57,
+     13124
+    ],
+    [
+     58,
+     12430
+    ],
+    [
+     59,
+     17226
+    ],
+    [
+     60,
+     13781
+    ],
+    [
+     61,
+     16997
+    ],
+    [
+     62,
+     31164
+    ],
+    [
+     63,
+     21275
+    ],
+    [
+     64,
+     33158
+    ],
+    [
+     65,
+     43524
+    ],
+    [
+     66,
+     53890
+    ],
+    [
+     67,
+     64197
+    ],
+    [
+     68,
+     75304
+    ],
+    [
+     69,
+     21947
+    ],
+    [
+     70,
+     14868
+    ],
+    [
+     71,
+     30579
+    ],
+    [
+     72,
+     41139
+    ],
+    [
+     73,
+     27293
+    ],
+    [
+     74,
+     12443
+    ],
+    [
+     75,
+     11758
+    ],
+    [
+     76,
+     40511
+    ],
+    [
+     77,
+     15171
+    ],
+    [
+     78,
+     25674
+    ],
+    [
+     79,
+     36119
+    ],
+    [
+     80,
+     14289
+    ],
+    [
+     81,
+     27878
+    ],
+    [
+     82,
+     38175
+    ],
+    [
+     83,
+     48472
+    ],
+    [
+     84,
+     58814
+    ],
+    [
+     85,
+     55180
+    ],
+    [
+     86,
+     65635
+    ],
+    [
+     87,
+     76090
+    ],
+    [
+     88,
+     86545
+    ],
+    [
+     89,
+     97000
+    ],
+    [
+     90,
+     107455
+    ],
+    [
+     91,
+     117910
+    ],
+    [
+     92,
+     128413
+    ],
+    [
+     93,
+     138916
+    ],
+    [
+     94,
+     83418
+    ],
+    [
+     95,
+     19362
+    ],
+    [
+     96,
+     35000
+    ],
+    [
+     99,
+     67349
+    ],
+    [
+     100,
+     78132
+    ],
+    [
+     101,
+     88915
+    ],
+    [
+     102,
+     99634
+    ],
+    [
+     103,
+     74629
+    ],
+    [
+     104,
+     64298
+    ],
+    [
+     105,
+     75555
+    ],
+    [
+     106,
+     75361
+    ],
+    [
+     107,
+     86496
+    ],
+    [
+     108,
+     98324
+    ],
+    [
+     109,
+     34193
+    ],
+    [
+     110,
+     31889
+    ],
+    [
+     111,
+     42610
+    ],
+    [
+     112,
+     53482
+    ],
+    [
+     113,
+     64346
+    ],
+    [
+     114,
+     75185
+    ],
+    [
+     115,
+     86024
+    ],
+    [
+     116,
+     96787
+    ],
+    [
+     117,
+     49560
+    ],
+    [
+     118,
+     62371
+    ],
+    [
+     119,
+     73134
+    ],
+    [
+     120,
+     83907
+    ],
+    [
+     121,
+     94670
+    ],
+    [
+     122,
+     105433
+    ],
+    [
+     123,
+     116205
+    ],
+    [
+     124,
+     126968
+    ],
+    [
+     125,
+     137794
+    ],
+    [
+     126,
+     148611
+    ],
+    [
+     127,
+     159437
+    ],
+    [
+     128,
+     170263
+    ],
+    [
+     129,
+     181080
+    ],
+    [
+     130,
+     191906
+    ],
+    [
+     131,
+     202732
+    ],
+    [
+     132,
+     213549
+    ],
+    [
+     133,
+     224375
+    ],
+    [
+     134,
+     235649
+    ],
+    [
+     135,
+     246466
+    ],
+    [
+     136,
+     257292
+    ],
+    [
+     137,
+     268136
+    ],
+    [
+     138,
+     278989
+    ],
+    [
+     139,
+     289883
+    ],
+    [
+     140,
+     226918
+    ],
+    [
+     141,
+     240353
+    ],
+    [
+     142,
+     170897
+    ],
+    [
+     143,
+     184726
+    ],
+    [
+     144,
+     195620
+    ],
+    [
+     145,
+     206514
+    ],
+    [
+     146,
+     217399
+    ],
+    [
+     147,
+     228293
+    ],
+    [
+     148,
+     239178
+    ],
+    [
+     149,
+     250072
+    ],
+    [
+     150,
+     260966
+    ],
+    [
+     151,
+     232851
+    ],
+    [
+     152,
+     231049
+    ],
+    [
+     153,
+     242671
+    ],
+    [
+     154,
+     245585
+    ],
+    [
+     155,
+     256878
+    ],
+    [
+     156,
+     267828
+    ],
+    [
+     157,
+     205828
+    ],
+    [
+     158,
+     204186
+    ],
+    [
+     159,
+     224254
+    ],
+    [
+     160,
+     235218
+    ],
+    [
+     161,
+     246173
+    ],
+    [
+     162,
+     257137
+    ],
+    [
+     163,
+     268101
+    ],
+    [
+     164,
+     279065
+    ],
+    [
+     165,
+     232029
+    ],
+    [
+     166,
+     246561
+    ],
+    [
+     167,
+     257525
+    ],
+    [
+     168,
+     268480
+    ],
+    [
+     169,
+     279444
+    ],
+    [
+     170,
+     290408
+    ],
+    [
+     171,
+     301328
+    ],
+    [
+     172,
+     312248
+    ],
+    [
+     173,
+     323168
+    ],
+    [
+     174,
+     334088
+    ],
+    [
+     175,
+     345008
+    ],
+    [
+     176,
+     355928
+    ],
+    [
+     177,
+     366848
+    ],
+    [
+     178,
+     377768
+    ],
+    [
+     179,
+     388634
+    ],
+    [
+     180,
+     399500
+    ],
+    [
+     181,
+     410366
+    ],
+    [
+     182,
+     421232
+    ],
+    [
+     183,
+     432098
+    ],
+    [
+     184,
+     442964
+    ],
+    [
+     185,
+     453799
+    ],
+    [
+     186,
+     464688
+    ],
+    [
+     187,
+     475577
+    ],
+    [
+     188,
+     420116
+    ],
+    [
+     189,
+     433582
+    ],
+    [
+     190,
+     371471
+    ],
+    [
+     191,
+     384811
+    ],
+    [
+     192,
+     395731
+    ],
+    [
+     193,
+     412700
+    ],
+    [
+     194,
+     423589
+    ],
+    [
+     195,
+     434478
+    ],
+    [
+     196,
+     445313
+    ],
+    [
+     197,
+     438648
+    ],
+    [
+     198,
+     449483
+    ],
+    [
+     199,
+     421318
+    ],
+    [
+     200,
+     433401
+    ],
+    [
+     201,
+     444684
+    ],
+    [
+     202,
+     435488
+    ],
+    [
+     203,
+     446789
+    ],
+    [
+     204,
+     457562
+    ],
+    [
+     205,
+     422335
+    ],
+    [
+     206,
+     420091
+    ],
+    [
+     207,
+     431344
+    ],
+    [
+     208,
+     442117
+    ],
+    [
+     209,
+     452890
+    ],
+    [
+     210,
+     463663
+    ],
+    [
+     211,
+     474436
+    ],
+    [
+     212,
+     485209
+    ],
+    [
+     213,
+     436782
+    ],
+    [
+     214,
+     450339
+    ],
+    [
+     215,
+     461112
+    ],
+    [
+     216,
+     468765
+    ],
+    [
+     217,
+     479538
+    ],
+    [
+     218,
+     490311
+    ],
+    [
+     219,
+     501048
+    ],
+    [
+     220,
+     511785
+    ],
+    [
+     221,
+     522522
+    ],
+    [
+     222,
+     533259
+    ],
+    [
+     223,
+     543979
+    ],
+    [
+     224,
+     554699
+    ],
+    [
+     225,
+     565421
+    ],
+    [
+     226,
+     576143
+    ],
+    [
+     227,
+     586865
+    ],
+    [
+     228,
+     597587
+    ],
+    [
+     229,
+     608309
+    ],
+    [
+     230,
+     619031
+    ],
+    [
+     231,
+     629753
+    ],
+    [
+     232,
+     640475
+    ],
+    [
+     233,
+     651197
+    ],
+    [
+     234,
+     661919
+    ],
+    [
+     235,
+     672641
+    ],
+    [
+     236,
+     624361
+    ],
+    [
+     237,
+     637814
+    ],
+    [
+     238,
+     584534
+    ],
+    [
+     239,
+     597621
+    ],
+    [
+     240,
+     608341
+    ],
+    [
+     241,
+     619061
+    ],
+    [
+     242,
+     629781
+    ],
+    [
+     243,
+     640436
+    ],
+    [
+     244,
+     651059
+    ],
+    [
+     245,
+     643932
+    ],
+    [
+     246,
+     655115
+    ],
+    [
+     247,
+     625538
+    ],
+    [
+     248,
+     637365
+    ],
+    [
+     249,
+     647944
+    ],
+    [
+     250,
+     653923
+    ],
+    [
+     251,
+     665142
+    ],
+    [
+     252,
+     675721
+    ],
+    [
+     253,
+     639850
+    ],
+    [
+     254,
+     638401
+    ],
+    [
+     255,
+     649460
+    ],
+    [
+     256,
+     660034
+    ],
+    [
+     257,
+     670608
+    ],
+    [
+     258,
+     681148
+    ],
+    [
+     259,
+     691688
+    ],
+    [
+     260,
+     702228
+    ],
+    [
+     261,
+     663768
+    ],
+    [
+     262,
+     675936
+    ],
+    [
+     263,
+     686476
+    ],
+    [
+     264,
+     674016
+    ],
+    [
+     265,
+     684938
+    ],
+    [
+     266,
+     695444
+    ],
+    [
+     267,
+     705950
+    ],
+    [
+     268,
+     716456
+    ],
+    [
+     269,
+     726962
+    ],
+    [
+     270,
+     737468
+    ],
+    [
+     271,
+     747974
+    ],
+    [
+     272,
+     758495
+    ],
+    [
+     273,
+     769016
+    ],
+    [
+     274,
+     779460
+    ],
+    [
+     275,
+     794753
+    ],
+    [
+     276,
+     805197
+    ],
+    [
+     277,
+     815641
+    ],
+    [
+     278,
+     826019
+    ],
+    [
+     279,
+     836397
+    ],
+    [
+     280,
+     846775
+    ],
+    [
+     281,
+     857153
+    ],
+    [
+     282,
+     867531
+    ],
+    [
+     283,
+     877909
+    ],
+    [
+     284,
+     843737
+    ],
+    [
+     285,
+     855715
+    ],
+    [
+     286,
+     802093
+    ],
+    [
+     287,
+     809489
+    ],
+    [
+     288,
+     819797
+    ],
+    [
+     289,
+     830105
+    ],
+    [
+     290,
+     840376
+    ],
+    [
+     291,
+     850647
+    ],
+    [
+     292,
+     860918
+    ],
+    [
+     293,
+     871189
+    ],
+    [
+     294,
+     882084
+    ],
+    [
+     295,
+     840105
+    ],
+    [
+     296,
+     851663
+    ],
+    [
+     297,
+     861934
+    ],
+    [
+     298,
+     858205
+    ],
+    [
+     299,
+     868908
+    ],
+    [
+     300,
+     879209
+    ],
+    [
+     301,
+     847510
+    ],
+    [
+     302,
+     843963
+    ],
+    [
+     303,
+     839912
+    ],
+    [
+     304,
+     850136
+    ],
+    [
+     305,
+     860360
+    ],
+    [
+     306,
+     870584
+    ],
+    [
+     307,
+     880808
+    ],
+    [
+     308,
+     891032
+    ],
+    [
+     309,
+     901148
+    ],
+    [
+     310,
+     911304
+    ],
+    [
+     311,
+     925648
+    ],
+    [
+     312,
+     878768
+    ],
+    [
+     313,
+     890879
+    ],
+    [
+     314,
+     900999
+    ],
+    [
+     315,
+     911119
+    ],
+    [
+     316,
+     921203
+    ],
+    [
+     317,
+     931287
+    ],
+    [
+     318,
+     943723
+    ],
+    [
+     319,
+     955343
+    ],
+    [
+     320,
+     965427
+    ],
+    [
+     321,
+     975511
+    ],
+    [
+     322,
+     988283
+    ],
+    [
+     323,
+     998367
+    ],
+    [
+     324,
+     1008451
+    ],
+    [
+     325,
+     1018535
+    ],
+    [
+     326,
+     1028586
+    ],
+    [
+     327,
+     1038637
+    ],
+    [
+     328,
+     1050368
+    ],
+    [
+     329,
+     1060338
+    ],
+    [
+     330,
+     1070308
+    ],
+    [
+     331,
+     1080278
+    ],
+    [
+     332,
+     1090248
+    ],
+    [
+     333,
+     1100218
+    ],
+    [
+     334,
+     1046188
+    ],
+    [
+     335,
+     1031206
+    ],
+    [
+     336,
+     1042040
+    ],
+    [
+     337,
+     1052015
+    ],
+    [
+     338,
+     1061990
+    ],
+    [
+     339,
+     1071965
+    ],
+    [
+     340,
+     1081940
+    ],
+    [
+     341,
+     1091786
+    ],
+    [
+     342,
+     1101632
+    ],
+    [
+     343,
+     1075342
+    ],
+    [
+     344,
+     1086432
+    ],
+    [
+     345,
+     1102002
+    ],
+    [
+     346,
+     1091882
+    ],
+    [
+     347,
+     1102190
+    ],
+    [
+     348,
+     1112050
+    ],
+    [
+     349,
+     1073910
+    ],
+    [
+     350,
+     1066114
+    ],
+    [
+     351,
+     1061454
+    ],
+    [
+     352,
+     1071794
+    ],
+    [
+     353,
+     1081654
+    ],
+    [
+     354,
+     1091514
+    ],
+    [
+     355,
+     1101374
+    ],
+    [
+     356,
+     1111234
+    ],
+    [
+     357,
+     1121094
+    ],
+    [
+     358,
+     1130729
+    ],
+    [
+     359,
+     1140327
+    ],
+    [
+     360,
+     1100925
+    ],
+    [
+     361,
+     1112251
+    ],
+    [
+     362,
+     1121849
+    ],
+    [
+     363,
+     1131447
+    ],
+    [
+     364,
+     1141045
+    ],
+    [
+     365,
+     1150643
+    ],
+    [
+     366,
+     1160241
+    ],
+    [
+     367,
+     1169929
+    ],
+    [
+     368,
+     1179617
+    ],
+    [
+     369,
+     1189305
+    ],
+    [
+     370,
+     1198993
+    ],
+    [
+     371,
+     1208644
+    ],
+    [
+     372,
+     1218295
+    ],
+    [
+     373,
+     1227946
+    ],
+    [
+     374,
+     1237597
+    ],
+    [
+     375,
+     1247248
+    ],
+    [
+     376,
+     1256962
+    ],
+    [
+     377,
+     1266638
+    ],
+    [
+     378,
+     1276314
+    ],
+    [
+     379,
+     1285990
+    ],
+    [
+     380,
+     1296822
+    ],
+    [
+     381,
+     1306498
+    ],
+    [
+     382,
+     1272998
+    ],
+    [
+     383,
+     1257258
+    ],
+    [
+     384,
+     1267622
+    ],
+    [
+     385,
+     1277122
+    ],
+    [
+     386,
+     1286622
+    ],
+    [
+     387,
+     1296122
+    ],
+    [
+     388,
+     1305622
+    ],
+    [
+     389,
+     1315122
+    ],
+    [
+     390,
+     1324622
+    ],
+    [
+     391,
+     1334122
+    ],
+    [
+     392,
+     1343926
+    ],
+    [
+     393,
+     1353426
+    ],
+    [
+     394,
+     1324174
+    ],
+    [
+     395,
+     1334862
+    ],
+    [
+     396,
+     1344210
+    ],
+    [
+     397,
+     1303558
+    ],
+    [
+     398,
+     1295442
+    ],
+    [
+     399,
+     1291898
+    ],
+    [
+     400,
+     1301726
+    ],
+    [
+     401,
+     1303088
+    ],
+    [
+     402,
+     1312550
+    ],
+    [
+     403,
+     1322012
+    ],
+    [
+     404,
+     1328954
+    ],
+    [
+     405,
+     1338416
+    ],
+    [
+     406,
+     1347878
+    ],
+    [
+     407,
+     1357340
+    ],
+    [
+     408,
+     1326688
+    ],
+    [
+     409,
+     1337604
+    ],
+    [
+     410,
+     1347066
+    ],
+    [
+     411,
+     1356528
+    ],
+    [
+     412,
+     1365990
+    ],
+    [
+     413,
+     1375452
+    ],
+    [
+     414,
+     1384760
+    ],
+    [
+     415,
+     1394068
+    ],
+    [
+     416,
+     1403376
+    ],
+    [
+     417,
+     1412684
+    ],
+    [
+     418,
+     1421992
+    ],
+    [
+     419,
+     1431300
+    ],
+    [
+     420,
+     1440608
+    ],
+    [
+     421,
+     1449916
+    ],
+    [
+     422,
+     1459224
+    ],
+    [
+     423,
+     1468532
+    ],
+    [
+     424,
+     1477840
+    ],
+    [
+     425,
+     1487022
+    ],
+    [
+     426,
+     1496304
+    ],
+    [
+     427,
+     1505586
+    ],
+    [
+     428,
+     1514868
+    ],
+    [
+     429,
+     1524150
+    ],
+    [
+     430,
+     1496432
+    ],
+    [
+     431,
+     1480090
+    ],
+    [
+     432,
+     1490236
+    ],
+    [
+     433,
+     1499518
+    ],
+    [
+     434,
+     1508800
+    ],
+    [
+     435,
+     1518082
+    ],
+    [
+     436,
+     1527264
+    ],
+    [
+     437,
+     1536446
+    ],
+    [
+     438,
+     1546268
+    ],
+    [
+     439,
+     1555450
+    ],
+    [
+     440,
+     1564479
+    ],
+    [
+     441,
+     1573849
+    ],
+    [
+     442,
+     1547031
+    ],
+    [
+     443,
+     1557289
+    ],
+    [
+     444,
+     1566471
+    ],
+    [
+     445,
+     1512253
+    ],
+    [
+     446,
+     1503085
+    ],
+    [
+     447,
+     1499222
+    ],
+    [
+     448,
+     1508683
+    ],
+    [
+     449,
+     1517825
+    ],
+    [
+     450,
+     1537635
+    ],
+    [
+     451,
+     1546645
+    ],
+    [
+     452,
+     1540655
+    ],
+    [
+     453,
+     1549953
+    ],
+    [
+     454,
+     1558963
+    ],
+    [
+     455,
+     1567932
+    ],
+    [
+     456,
+     1536419
+    ],
+    [
+     457,
+     1546668
+    ],
+    [
+     458,
+     1555637
+    ],
+    [
+     459,
+     1564606
+    ],
+    [
+     460,
+     1573575
+    ],
+    [
+     461,
+     1582544
+    ],
+    [
+     462,
+     1591553
+    ],
+    [
+     463,
+     1600562
+    ],
+    [
+     464,
+     1609571
+    ],
+    [
+     465,
+     1618580
+    ],
+    [
+     466,
+     1627589
+    ],
+    [
+     467,
+     1636598
+    ],
+    [
+     468,
+     1645607
+    ],
+    [
+     469,
+     1654616
+    ],
+    [
+     470,
+     1663625
+    ],
+    [
+     471,
+     1672745
+    ],
+    [
+     472,
+     1681754
+    ],
+    [
+     473,
+     1690651
+    ],
+    [
+     474,
+     1699548
+    ],
+    [
+     475,
+     1708445
+    ],
+    [
+     476,
+     1717263
+    ],
+    [
+     477,
+     1726081
+    ],
+    [
+     478,
+     1720019
+    ],
+    [
+     479,
+     1723361
+    ],
+    [
+     480,
+     1733043
+    ],
+    [
+     481,
+     1741861
+    ],
+    [
+     482,
+     1750679
+    ],
+    [
+     483,
+     1759497
+    ],
+    [
+     484,
+     1768315
+    ],
+    [
+     485,
+     1777133
+    ],
+    [
+     486,
+     1782817
+    ],
+    [
+     487,
+     1791701
+    ],
+    [
+     488,
+     1800585
+    ],
+    [
+     489,
+     1809403
+    ],
+    [
+     490,
+     1818221
+    ],
+    [
+     491,
+     1828959
+    ],
+    [
+     492,
+     1837777
+    ],
+    [
+     493,
+     1829381
+    ],
+    [
+     494,
+     1838954
+    ],
+    [
+     495,
+     1848477
+    ],
+    [
+     496,
+     1857361
+    ],
+    [
+     497,
+     1866245
+    ],
+    [
+     498,
+     1875129
+    ],
+    [
+     499,
+     1884013
+    ]
+   ],
+   "standings_over_time": [
+    {
+     "tick": 1,
+     "top": [
+      [
+       "\u03bb",
+       68390
+      ],
+      [
+       "Rival Leader",
+       58936
+      ],
+      [
+       "g3",
+       47034
+      ],
+      [
+       "g4a",
+       45719
+      ],
+      [
+       "Byte M3 Pro 2",
+       45070
+      ]
+     ]
+    },
+    {
+     "tick": 20,
+     "top": [
+      [
+       "Rival Leader",
+       101567
+      ],
+      [
+       "\u03bb",
+       97457
+      ],
+      [
+       "Byte M3 Pro 3",
+       81272
+      ],
+      [
+       "g3",
+       73886
+      ],
+      [
+       "g4a",
+       72575
+      ]
+     ]
+    },
+    {
+     "tick": 39,
+     "top": [
+      [
+       "g5",
+       143317
+      ],
+      [
+       "Rival Leader",
+       130161
+      ],
+      [
+       "Byte M3 Pro 3",
+       122090
+      ],
+      [
+       "\u03bb",
+       117386
+      ],
+      [
+       "Distilled Erikobot 2",
+       111891
+      ]
+     ]
+    },
+    {
+     "tick": 58,
+     "top": [
+      [
+       "g5",
+       209496
+      ],
+      [
+       "Byte M3 Pro 3",
+       180559
+      ],
+      [
+       "Rival Leader",
+       170866
+      ],
+      [
+       "Distilled Erikobot 2",
+       153255
+      ],
+      [
+       "\u03bb",
+       153178
+      ]
+     ]
+    },
+    {
+     "tick": 77,
+     "top": [
+      [
+       "g5",
+       263550
+      ],
+      [
+       "Rival Leader",
+       255921
+      ],
+      [
+       "Distilled Erikobot 2",
+       216533
+      ],
+      [
+       "Byte M3 Pro 3",
+       215505
+      ],
+      [
+       "Byte M3 Pro 4",
+       210688
+      ]
+     ]
+    },
+    {
+     "tick": 96,
+     "top": [
+      [
+       "g5",
+       372000
+      ],
+      [
+       "Rival Leader",
+       281243
+      ],
+      [
+       "Byte M3 Pro 4",
+       277678
+      ],
+      [
+       "Distilled Erikobot 2",
+       265747
+      ],
+      [
+       "Byte M3 Pro 3",
+       262958
+      ]
+     ]
+    },
+    {
+     "tick": 117,
+     "top": [
+      [
+       "g5",
+       424496
+      ],
+      [
+       "Rival Leader",
+       364274
+      ],
+      [
+       "Distilled Erikobot 2",
+       319856
+      ],
+      [
+       "g4",
+       318808
+      ],
+      [
+       "Byte M3 Pro 3",
+       316290
+      ]
+     ]
+    },
+    {
+     "tick": 136,
+     "top": [
+      [
+       "g5",
+       527805
+      ],
+      [
+       "Distilled Erikobot 2",
+       406650
+      ],
+      [
+       "g4",
+       404971
+      ],
+      [
+       "Rival Leader",
+       391052
+      ],
+      [
+       "Byte M3 Pro 3",
+       390620
+      ]
+     ]
+    },
+    {
+     "tick": 155,
+     "top": [
+      [
+       "g5",
+       589699
+      ],
+      [
+       "Byte M3 Pro 3",
+       488124
+      ],
+      [
+       "Rival Leader",
+       460728
+      ],
+      [
+       "Distilled Erikobot 2",
+       458022
+      ],
+      [
+       "Byte M3 Pro 4",
+       446286
+      ]
+     ]
+    },
+    {
+     "tick": 174,
+     "top": [
+      [
+       "g5",
+       671222
+      ],
+      [
+       "Rival Leader",
+       540408
+      ],
+      [
+       "Byte M3 Pro 3",
+       539976
+      ],
+      [
+       "g4",
+       521763
+      ],
+      [
+       "Distilled Erikobot 2",
+       508086
+      ]
+     ]
+    },
+    {
+     "tick": 193,
+     "top": [
+      [
+       "g5",
+       775198
+      ],
+      [
+       "Byte M3 Pro 3",
+       628822
+      ],
+      [
+       "Distilled Erikobot 2",
+       603206
+      ],
+      [
+       "Byte M3 Pro 4",
+       573682
+      ],
+      [
+       "Rival Leader",
+       572975
+      ]
+     ]
+    },
+    {
+     "tick": 212,
+     "top": [
+      [
+       "g5",
+       819757
+      ],
+      [
+       "Byte M3 Pro 3",
+       682605
+      ],
+      [
+       "Distilled Erikobot 2",
+       668931
+      ],
+      [
+       "Rival Leader",
+       647279
+      ],
+      [
+       "Byte M3 Pro",
+       644484
+      ]
+     ]
+    },
+    {
+     "tick": 231,
+     "top": [
+      [
+       "g5",
+       927672
+      ],
+      [
+       "Byte M3 Pro 3",
+       780954
+      ],
+      [
+       "Byte M3 Pro",
+       736138
+      ],
+      [
+       "Distilled Erikobot 2",
+       732282
+      ],
+      [
+       "g4",
+       709929
+      ]
+     ]
+    },
+    {
+     "tick": 250,
+     "top": [
+      [
+       "g5",
+       1017459
+      ],
+      [
+       "Byte M3 Pro 3",
+       886303
+      ],
+      [
+       "Distilled Erikobot 2",
+       845470
+      ],
+      [
+       "Byte M3 Pro",
+       804389
+      ],
+      [
+       "Rival Leader",
+       750103
+      ]
+     ]
+    },
+    {
+     "tick": 269,
+     "top": [
+      [
+       "g5",
+       1080422
+      ],
+      [
+       "Byte M3 Pro 3",
+       949376
+      ],
+      [
+       "Distilled Erikobot 2",
+       915349
+      ],
+      [
+       "Byte M3 Pro",
+       878303
+      ],
+      [
+       "Rival Leader",
+       843177
+      ]
+     ]
+    },
+    {
+     "tick": 288,
+     "top": [
+      [
+       "g5",
+       1185902
+      ],
+      [
+       "Byte M3 Pro 3",
+       1048002
+      ],
+      [
+       "Distilled Erikobot 2",
+       988144
+      ],
+      [
+       "Byte M3 Pro",
+       959934
+      ],
+      [
+       "Byte M3 Pro 4",
+       891699
+      ]
+     ]
+    },
+    {
+     "tick": 307,
+     "top": [
+      [
+       "g5",
+       1230614
+      ],
+      [
+       "Byte M3 Pro 3",
+       1111976
+      ],
+      [
+       "Distilled Erikobot 2",
+       1107595
+      ],
+      [
+       "Byte M3 Pro",
+       1040125
+      ],
+      [
+       "Rival Leader",
+       971369
+      ]
+     ]
+    },
+    {
+     "tick": 326,
+     "top": [
+      [
+       "g5",
+       1337548
+      ],
+      [
+       "Byte M3 Pro 3",
+       1222237
+      ],
+      [
+       "Distilled Erikobot 2",
+       1179814
+      ],
+      [
+       "Byte M3 Pro",
+       1136572
+      ],
+      [
+       "Distilled Diana 1",
+       1037851
+      ]
+     ]
+    },
+    {
+     "tick": 345,
+     "top": [
+      [
+       "g5",
+       1430117
+      ],
+      [
+       "Byte M3 Pro 3",
+       1322384
+      ],
+      [
+       "Distilled Erikobot 2",
+       1260602
+      ],
+      [
+       "Byte M3 Pro",
+       1217536
+      ],
+      [
+       "Distilled Diana 1",
+       1135120
+      ]
+     ]
+    },
+    {
+     "tick": 364,
+     "top": [
+      [
+       "g5",
+       1489441
+      ],
+      [
+       "Byte M3 Pro 3",
+       1390155
+      ],
+      [
+       "Distilled Erikobot 2",
+       1382168
+      ],
+      [
+       "Byte M3 Pro",
+       1288595
+      ],
+      [
+       "Distilled Diana 1",
+       1218632
+      ]
+     ]
+    },
+    {
+     "tick": 383,
+     "top": [
+      [
+       "g5",
+       1595511
+      ],
+      [
+       "Byte M3 Pro 3",
+       1490457
+      ],
+      [
+       "Distilled Erikobot 2",
+       1465728
+      ],
+      [
+       "Byte M3 Pro",
+       1379186
+      ],
+      [
+       "Distilled Diana 1",
+       1332722
+      ]
+     ]
+    },
+    {
+     "tick": 402,
+     "top": [
+      [
+       "g5",
+       1649780
+      ],
+      [
+       "Byte M3 Pro 3",
+       1557448
+      ],
+      [
+       "Distilled Erikobot 2",
+       1553893
+      ],
+      [
+       "Byte M3 Pro",
+       1457406
+      ],
+      [
+       "Distilled Diana 1",
+       1394829
+      ]
+     ]
+    },
+    {
+     "tick": 421,
+     "top": [
+      [
+       "g5",
+       1763749
+      ],
+      [
+       "Distilled Erikobot 2",
+       1677278
+      ],
+      [
+       "Byte M3 Pro 3",
+       1662841
+      ],
+      [
+       "Byte M3 Pro",
+       1551853
+      ],
+      [
+       "Distilled Diana 1",
+       1514231
+      ]
+     ]
+    },
+    {
+     "tick": 440,
+     "top": [
+      [
+       "g5",
+       1871117
+      ],
+      [
+       "Distilled Erikobot 2",
+       1774295
+      ],
+      [
+       "Byte M3 Pro 3",
+       1757480
+      ],
+      [
+       "Byte M3 Pro",
+       1643288
+      ],
+      [
+       "Distilled Diana 1",
+       1621057
+      ]
+     ]
+    },
+    {
+     "tick": 459,
+     "top": [
+      [
+       "g5",
+       1941169
+      ],
+      [
+       "Distilled Erikobot 2",
+       1870526
+      ],
+      [
+       "Byte M3 Pro 3",
+       1819193
+      ],
+      [
+       "Byte M3 Pro",
+       1702659
+      ],
+      [
+       "Distilled Diana 1",
+       1695379
+      ]
+     ]
+    },
+    {
+     "tick": 478,
+     "top": [
+      [
+       "g5",
+       2057346
+      ],
+      [
+       "Distilled Erikobot 2",
+       2000460
+      ],
+      [
+       "Byte M3 Pro 3",
+       1917108
+      ],
+      [
+       "Distilled Diana 1",
+       1809647
+      ],
+      [
+       "Byte M3 Pro",
+       1802720
+      ]
+     ]
+    },
+    {
+     "tick": 497,
+     "top": [
+      [
+       "g5",
+       2164823
+      ],
+      [
+       "Distilled Erikobot 2",
+       2111148
+      ],
+      [
+       "Byte M3 Pro 3",
+       2013202
+      ],
+      [
+       "Distilled Diana 1",
+       1921693
+      ],
+      [
+       "Byte M3 Pro",
+       1897969
+      ]
+     ]
+    },
+    {
+     "tick": 499,
+     "top": [
+      [
+       "g5",
+       2177053
+      ],
+      [
+       "Distilled Erikobot 2",
+       2125134
+      ],
+      [
+       "Byte M3 Pro 3",
+       2023201
+      ],
+      [
+       "Distilled Diana 1",
+       1932943
+      ],
+      [
+       "Byte M3 Pro",
+       1908829
+      ]
+     ]
+    }
+   ],
+   "finished": {
+    "t": 1796534014.226,
+    "kind": "game_finished",
+    "game": "practice fixed",
+    "tick": 500,
+    "rank": 5,
+    "teams": 18,
+    "score": 1911716,
+    "classification": null,
+    "top": [
+     [
+      "g5",
+      2183241,
+      null
+     ],
+     [
+      "Distilled Erikobot 2",
+      2132123,
+      null
+     ],
+     [
+      "Byte M3 Pro 3",
+      2026025,
+      null
+     ],
+     [
+      "Distilled Diana 1",
+      1939141,
+      null
+     ],
+     [
+      "Byte M3 Pro",
+      1911716,
+      null
+     ]
+    ],
+    "counters": {
+     "decisions": 517,
+     "decision_ms_max": 14.71,
+     "actions_sent": 669,
+     "actions_rejected": 2,
+     "actions_skipped": 1,
+     "deadlines_missed": 0,
+     "uncertain_writes": 0,
+     "agent_errors": 0,
+     "strategy_fallbacks": 0,
+     "bids_accepted": 4,
+     "bids_refused": 12,
+     "resyncs": 5,
+     "games_finished": 4
+    }
+   },
+   "rejected_writes": [
+    {
+     "route": "POST /contracts",
+     "status": 400,
+     "code": null
+    },
+    {
+     "route": "POST /contracts",
+     "status": 400,
+     "code": null
+    }
+   ],
+   "actions": {
+    "price:ok": 215,
+    "order:ok": 257,
+    "cancel:ok": 196,
+    "order:rejected": 1,
+    "order:failed": 1
+   },
+   "counters": null
+  }
+ ]
+}
