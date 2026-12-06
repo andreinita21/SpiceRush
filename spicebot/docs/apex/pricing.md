@@ -19,7 +19,7 @@ the full simulator wins; see "Headline" for what would be switched on, and why o
 | PXT7 | 8 cells | `pricing-confirm2` | 32 | CONFIRM_PENDING |
 | plan alone / PXT7 | red team's dumpers and predator, 300 ticks | `pricing-dev3` | 18 / 18 | 0.0% +/- 2.1% / +0.1% +/- 2.3% |
 | PXT7 inside the integrated bot (defaults + PXT7 against defaults) | 8 cells | `pricing-dev2` | 32 | INTEG_PENDING |
-| `enhanced_v4` against `enhanced_v3` (the arm asked for; a whole strategy, mostly its auction) | 8 cells | `pricing-dev2` | 32 | +8.3% +/- 10.4% (23/9); `investors19`, same stores: +13.3% +/- 2.0% (4/0) |
+| `enhanced_v4` against `enhanced_v3` (the arm asked for; a whole strategy, mostly its auction) | 8 cells | `pricing-dev2` | 32 | +8.3% +/- 10.4% (22/10); `investors19`, same stores: +13.3% +/- 2.0% (4/0) |
 
 Outside the simulator (rivals scripted or frozen, so the field does not answer): zone laboratory,
 the plan +1 to +8% of a store's profit in every field, never below v3 (sec. 4.1, 4.5), and +2.6 to
