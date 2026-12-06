@@ -513,7 +513,7 @@ V3A and V4A: no counter higher in games 2-3 than in game 1. The `enhanced_v4` ru
 
 ### 4.3 Reading
 
-* Runtime: across the 16 live games played so far this session (R1, R2, V3A/B/C2/D, V4A/C/D, O1, O2),
+* Runtime: across the 17 live games of this session before B1 (R1, R2, V3A/B/C2/D, V4A/B/C/D, O1, O2),
   every rejected action and every write of unknown outcome traces to a runtime defect now fixed (3.3 in
   R1, 3.3b in V4D), to a slow local server (R1 game 1's order at tick 4 timed out with 0.3 s of deadline
   during a 1.1 s server tick; V3C2's first lot), or to the outage injected on purpose
@@ -552,8 +552,8 @@ half as long and not rolled, first sale 2-3 ticks later. Details: `postmortem_wi
 * The first lot of an auction on a cold local server answered one final bid after its deadline (V3C2,
   ReadTimeout). The decisive bid leaves `assumed_rtt_ms` (150) + 60 ms before the deadline until three
   bid latencies are measured; on a cold or loaded server that can be short. Not changed.
-* The integrated `apex_predator` won one store in R2 (5 of 8 final bids below a rival's); a question for
-  the auction module, from one game.
+* The integrated `apex_predator` won one store in R2 (5 of 8 final bids below a rival's), and so did
+  `enhanced_v4` in V4B (rank 17); questions for the auction, from one game each.
 * A final bid that fails in transport is not retried (one attempt by design); with time left before the
   deadline a second attempt would be possible. Not changed.
 
