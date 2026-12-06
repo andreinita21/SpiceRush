@@ -1,0 +1,18 @@
+default, par, 300 tick-uri, sămânța redteam-dev8, 10 jocuri, focus {"kind": "spicebot", "strategy": "apex_predator"}, doar licitația
+
+arena20                  n= 10 DNQ   0 ( 0.0% [0.0, 27.8])  one store   8 (80.0% [49.0, 94.3])  customers   162 ±  34  paid  89334
+    one-store games: 0.0 stores closed unbid while the focus held one (potential 0 customers each); focus bids lost with one store 2.4
+    bids refused by the auction (same-slice races included): Focus 7.20/auction
+hostile_flood19          n= 10 DNQ   0 ( 0.0% [0.0, 27.8])  one store   8 (80.0% [49.0, 94.3])  customers   148 ±  19  paid  80015  paired customers -13 ± 41, stores fewer/more 2/2
+    one-store games: 0.0 stores closed unbid while the focus held one (potential 0 customers each); focus bids lost with one store 1.9
+    hostile_flooder        stores 1.00 customers   105 paid  77732 cash  22268 wall_bids 11.8 wall_stores 12.1 walls 3.9
+    bids refused by the auction (same-slice races included): Focus 7.30/auction
+hostile_flood4_19        n= 10 DNQ   0 ( 0.0% [0.0, 27.8])  one store   2 (20.0% [5.7, 51.0])  customers   197 ±  42  paid  94224  paired customers +35 ± 35, stores fewer/more 0/6
+    one-store games: 0.0 stores closed unbid while the focus held one (potential 0 customers each); focus bids lost with one store 1.0
+    hostile_flooder #1     stores 1.00 customers   107 paid  75428 cash  24572 wall_bids 9.2 wall_stores 9.2 walls 2.5
+    hostile_flooder #2     stores 1.00 customers   115 paid  66640 cash  33360 wall_bids 4.5 wall_stores 4.5 walls 1.4
+    hostile_flooder #3     stores 1.00 customers   159 paid  74648 cash  25352 wall_bids 3.0 wall_stores 3.0 walls 1.0
+    hostile_flooder #4     stores 1.00 customers   166 paid  85976 cash  14024 last_resort_bids 0.8 wall_bids 2.4 wall_stores 2.4 walls 0.8
+    bids refused by the auction (same-slice races included): Focus 7.30/auction, hostile_flooder #2 0.10/auction, hostile_flooder #4 0.20/auction
+(101 s)
+detalii: var/arena/redteam/dev8_apex_flood_default_par.json

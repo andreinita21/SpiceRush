@@ -274,6 +274,10 @@ With 13 batches our bot loses one or two to walls and buys in the next; we did n
 (85,657 base, 77,621 with a flooder), so the unpaid wall bids that the simulator publishes as closing bids
 did not push our later bids up measurably. The wall costs the flooder most of its budget for one store.
 Default map (8 batches, scarce): no effect either (+2 ± 39 with one flooder, -24 ± 37 with four, 12 auctions; the flooder pays 72,915 for one store of 110 customers). Walls are a negative result.
+Against `apex_predator`'s parallel planner (`parallel_plan` on; Default ZONE_PARALLEL, 10 auctions,
+`redteam-dev8`, `REDTEAM_SHADOW=apex_predator`, `dev8_apex_flood_default_par.txt`): base 162 ± 34 customers,
+one store 8/10; one flooder -13 ± 41; four flooders **+35 ± 35** (more stores in 6 auctions, fewer in none:
+each flooder ends with one store and leaves room on a scarce map). No DNQ.
 
 ### C1. The zone attack: a rival next door that sells at cost (`hostile_dumper`, `hostile_predator`) — rank (c), confirmed
 
