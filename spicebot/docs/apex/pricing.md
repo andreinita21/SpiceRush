@@ -758,3 +758,26 @@ cannot see a rule that follows the market as a whole, which moves both stores al
 frozen-field branch of the model fits them better than it fits the simulator's opponents (the
 `openai_plans` rule follows the zone average by construction), and the replay's gain is the more
 relevant number for them. The simulator cannot confirm it: its fields answer.
+
+**Game 20, the investors' own seats, rivals frozen** (`PYTHONPATH=src $PY -m arena.apex_pricing_real
+replay <game 20> --team "Diana 3" --team "Erikobot-1" --team "αZ" --arm plan=... --arm pxt7=...`;
+every other store charges and holds what it did, ratings by the rules, goods without limit at the
+seat's list cost from tick 1; "as played" is not comparable (the real teams started cash-poor and
+sold 47 to 113 units a tick in ticks 0-50), so the arms are compared with `enhanced_v3`):
+
+| seat (store) | `enhanced_v3` | plan | plan + exact + top, x0.7 |
+|---|---|---|---|
+| Diana 3 (298, one zone) | 697,870 | +3.0% | +6.4% |
+| Diana 3 (307, two zones) | 1,405,116 | +1.8% | +0.9% |
+| Erikobot-1 (303, one zone) | 584,666 | +6.2% | +4.6% |
+| Erikobot-1 (311, two zones) | 1,434,378 | +0.7% | +1.5% |
+| αZ (289, two zones) | 1,277,408 | +3.6% | +4.9% |
+| αZ (290, one zone) | 520,640 | +3.4% | +1.6% |
+| six stores | 5,920,078 | +2.6% | +3.0% |
+
+Against a real field that does not answer, the plan gains 0.7 to 6.2% of a store's profit over
+`enhanced_v3`, as in the laboratory; its last-phase profit is close to what the investors earned
+at their high ratings (store 311: 630k against 659k as played and 558k for v3). The exact reading
+is the most accurate belief here (mean error -0.1 to +0.04 credit, absolute 0.10 to 0.19, against
++0.2 to +0.6 and 0.5 to 0.9 for v3's fit). No decision error in 3,000 decisions; decision time of
+the whole agent 8.5 to 9.5 ms mean, p99 17 to 22 ms (two stores; v3 6.4 to 7.0 and 14 to 16).
