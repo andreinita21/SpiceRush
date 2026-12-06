@@ -89,8 +89,10 @@ def cancels(actions: Any) -> set[int]:
 
 def test_the_switches_are_the_on_off_keys_of_the_module_and_all_are_on_by_default() -> None:
     keys = STRATEGY["apex_predator"]
-    assert set(SWITCHES) == {k for k, v in keys.items() if k.startswith("supply_") and isinstance(v, bool)}
+    assert set(SWITCHES) | set(supply._VARIANTS) == {
+        k for k, v in keys.items() if k.startswith("supply_") and isinstance(v, bool)}
     assert all(keys[k] is True for k in SWITCHES)
+    assert all(keys[k] is False for k in supply._VARIANTS)  # not measured yet
 
 
 def test_with_its_switches_off_every_decision_is_the_one_of_enhanced_v3() -> None:
@@ -577,3 +579,14 @@ def test_the_allowance_is_the_store_share_of_a_budget_that_binds() -> None:
     assert agent._supply_store_allowance(obs, 25, 10, 7, 0) == 7  # never more than is left
     agent._supply_round = (obs.tick, 100, 100 * cheapest * 10)  # enough for everything
     assert agent._supply_store_allowance(obs, 25, 10, 10**9, 0) == 10**9
+
+
+def test_the_ported_v4_length_rule_is_never_the_shortest_when_cash_allows_more() -> None:
+    agent = only("supply_growth_duration", supply_growth_irr=True)
+    obs = playing_obs(balance=6_000)
+    budget = int(obs.balance * agent.cfg.max_cash_share)
+    length = agent._duration(obs, 300, budget)
+    assert length is not None and agent.cfg.min_duration <= length <= (obs.max_contract_duration or 50)
+    rich = playing_obs(balance=10_000_000)
+    assert agent._duration(rich, 300, int(rich.balance * agent.cfg.max_cash_share)) == only()._duration(
+        rich, 300, int(rich.balance * agent.cfg.max_cash_share))

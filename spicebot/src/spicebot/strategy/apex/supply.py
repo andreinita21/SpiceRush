@@ -70,6 +70,10 @@ SHORTEST_ROLLED_DURATION = FIRST_DELIVERY_AFTER_TICKS + _END_BEFORE_TICKS
 _RETAIL_SHARE_OF_RESERVATION = 0.5
 #: A request that has missed its first queue step can be served at the earliest at the next one.
 _STEPS_AFTER_A_MISS = 1
+#: Bisection halves the interval.
+_HALF = 0.5
+#: Bisection steps for the rate of return of one contract (2^-30 of the discount factor: exact enough).
+_IRR_STEPS = 30
 #: An order is split only if it makes at least this many pieces (one piece is the order itself).
 _FEWEST_PIECES = 2
 #: The switches of this module; with all of them off it does not touch a decision.
@@ -85,6 +89,8 @@ _SWITCHES = (
     "supply_growth_duration",
     "supply_standing_orders",
 )
+#: Switches that choose between two forms of a behaviour above (they do nothing alone); off by default.
+_VARIANTS = ("supply_growth_irr",)
 
 
 @dataclass(slots=True)
@@ -851,6 +857,9 @@ class SupplyMixin:
         capital = obs.balance + sum(c.price * c.qty * max(0, c.end_tick - obs.tick) for c in obs.contracts)
         if capital >= price * self._supply_tied(obs, longest) * wanted:
             return None  # the capital carries everything at the longest length
+        if cfg.supply_growth_irr:
+            return self._supply_irr_length(obs, units_per_tick, budget, price, reservation, pool,
+                                           wanted - units_per_tick, longest)
         best: tuple[float, int] | None = None
         for length in range(cfg.min_duration, longest + 1):
             units = min(float(wanted), capital / (price * self._supply_tied(obs, length)))
@@ -865,3 +874,49 @@ class SupplyMixin:
         while length > cfg.min_duration and budget // (price * length) < cfg.min_order_qty:
             length -= 1
         return length
+
+    def _supply_irr_length(
+        self, obs: Observation, units_per_tick: int, budget: int, price: int, reservation: float, pool: int,
+        coming: int, longest: int,
+    ) -> int | None:
+        """``enhanced_v4``'s ``growth_start`` length (the team's rule, ported): the length whose one
+        contract returns most per tick on the cash it ties up, each unit earning its marginal revenue
+        on our stores' demand line ``p(q) = R (1 - q / pool)`` given the ``coming`` units already
+        bought; then at least the longest length the budget pays for whole."""
+        cfg = self.cfg  # type: ignore[attr-defined]
+        kept = 1.0 - self._supply_penalty(obs)
+
+        def sells_at(units: float) -> float:
+            return reservation * max(0.0, 1.0 - units / pool)
+
+        def rate(length: int) -> float:
+            units = min(units_per_tick, budget // (price * length))
+            if units < cfg.min_order_qty:
+                return -1.0
+            revenue = (sells_at(coming + units) * (coming + units) - sells_at(coming) * coming) / units
+            rolled = bool(cfg.roll_contracts) and length >= cfg.min_roll_duration
+            last = length - (_END_BEFORE_TICKS if rolled else 0)
+            refund = (_END_BEFORE_TICKS + 1) * kept * price if rolled else 0.0
+            if last < FIRST_DELIVERY_AFTER_TICKS:
+                return -1.0
+            paid = float(price * length)
+
+            def back(v: float) -> float:
+                return revenue * sum(v**k for k in range(FIRST_DELIVERY_AFTER_TICKS, last + 1)) + refund * v**last
+
+            if back(1.0) <= paid:
+                return -1.0
+            low, high = 0.0, 1.0
+            for _ in range(_IRR_STEPS):
+                mid = (low + high) * _HALF
+                if back(mid) < paid:
+                    low = mid
+                else:
+                    high = mid
+            return 1.0 / high - 1.0
+
+        best = max(range(cfg.min_duration, longest + 1), key=lambda length: (rate(length), length))
+        if rate(best) <= 0:
+            return None
+        whole = budget // max(1, units_per_tick * price)  # the longest contract that pays for every unit
+        return max(best, min(whole, longest))
