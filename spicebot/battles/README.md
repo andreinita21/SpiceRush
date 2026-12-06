@@ -26,6 +26,8 @@ Serverul (`sap-hackathon-2026.durlea.com`) NU este al organizatorilor: este un s
 | [20261206-072722-4_44_comeback-Byte_M3_Pro](20261206-072722-4_44_comeback-Byte_M3_Pro/report.md) | 4:44_comeback | Byte M3 Pro | - | oprit la tick 339 | - | - | Outpost 511 (58,157), Outpost 499 (14,119) | 19 |
 | [20261206-072740-4_44_comeback-Byte_M3_Pro_3](20261206-072740-4_44_comeback-Byte_M3_Pro_3/report.md) | 4:44_comeback | Byte M3 Pro 3 | practice fixed | **15 / 19** | 1,132,143 | αζ 2,708,267 | Outpost 02 (52,965) | 19 |
 | [20261206-072740-4_44_comeback-Byte_M3_Pro_3](20261206-072740-4_44_comeback-Byte_M3_Pro_3/report.md) | 4:44_comeback | Byte M3 Pro 3 | - | oprit la tick 339 | - | - | Outpost 489 (4,014), Outpost 477 (79,215) | 19 |
+| [20261206-094112-apex_444-Byte_M3_Pro_3](20261206-094112-apex_444-Byte_M3_Pro_3/report.md) | apex_444 | Byte M3 Pro 3 | practice starterlike | **1 / 19** | 3,495,847 | Byte M3 Pro 3 3,495,847 | Outpost 514 (31,717), Outpost 537 (34,841) | 19 |
+| [20261206-094242-apex_predator-Byte_M3_Pro](20261206-094242-apex_predator-Byte_M3_Pro/report.md) | apex_predator | Byte M3 Pro | practice starterlike | **5 / 19** | 2,544,969 | Byte M3 Pro 3 3,495,847 | Outpost 534 (43,588), Outpost 538 (30,247) | 19 |
 
 ## Exporturile complete ale serverului (toate echipele)
 
