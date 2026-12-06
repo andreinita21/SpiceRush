@@ -69,6 +69,32 @@ class ApexPredatorConfig(EnhancedV3Config):
     pricing_trace: bool = setting()
 
     # --- auction, one round at a time (keys start with ``auction_``) ---
+    auction_lookahead: bool = setting()
+    auction_playing_teams: bool = setting()
+    auction_first_store_raise: bool = setting()
+    auction_worth_cap: bool = setting()
+    auction_selection: bool = setting()
+    auction_min_evidence: float = setting(ge=0)
+    auction_alike_span: float = setting(gt=0)
+    auction_memory: float = setting(gt=0)
+    auction_price_margin: float = setting(ge=0)
+    auction_prior_weight: float = setting(gt=0)
+    auction_price_spread: float = setting(ge=0)
+    auction_late_share: float = setting(ge=0, le=1)
+    auction_late_weight: float = setting(gt=0)
+    auction_raise_spread: float = setting(gt=0)
+    auction_exposure: float = setting(ge=0, le=1)
+    auction_phases: int = setting(ge=1)
+    auction_ticks: int = setting(ge=1)
+    auction_customer_worth: float = setting(gt=0)
+    auction_capital_ticks: float = setting(ge=0)
+    auction_capital_worth: float = setting(ge=0)
+    auction_no_store_cost: float = setting(ge=0)
+    auction_takeover_share: float = setting(ge=0, le=1)
+    auction_impatience: float = setting(ge=0, le=1)
+    auction_orders: int = setting(ge=1)
+    auction_cash_steps: int = setting(ge=2)
+    auction_bid_levels: int = setting(ge=2)
 
     # --- auction, rounds open together (keys start with ``parallel_``) ---
 

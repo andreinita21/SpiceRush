@@ -35,7 +35,7 @@ MODULES = (AuctionMixin, ParallelMixin, PricingMixin, SupplyMixin)
 #: changes what their code calls without anybody having decided it (5 December: a helper named
 #: ``_chances`` made every bid for a first store at risk raise).
 MEANT: dict[type, set[str]] = {
-    AuctionMixin: set(),
+    AuctionMixin: {"__init__", "auction_bid", "_choose_bid", "_single_bid"},
     ParallelMixin: set(),
     PricingMixin: {"__init__", "actions", "_learn_rival_prices", "_best_for_rating"},
     SupplyMixin: {"__init__", "actions", "_order", "_retiring", "_retire", "_pipeline", "_duration"},
