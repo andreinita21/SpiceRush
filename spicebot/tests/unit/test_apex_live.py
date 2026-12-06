@@ -179,3 +179,55 @@ def test_a_game_first_seen_after_its_lobby_is_a_finding() -> None:
     m = apex_live.game_measures(journal, [], 1000.0, 2000.0, tick_s=1.0, playing_ticks=10)
     assert m["first_seen"] == {"phase": "AUCTION", "after_s": 0.2}
     assert apex_live.findings(m) == ["the game was first seen in AUCTION (its lobby was missed)"]
+
+
+def _free_port() -> int:
+    import socket
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return int(s.getsockname()[1])
+
+
+def test_the_cuttable_link_refuses_drops_and_then_resets() -> None:
+    """The outage of game 13 as the relay plays it: connects refused, open connections silent,
+    then reset when the link comes back."""
+    import socket
+    import socketserver
+    import threading
+
+    from arena.apex_live import CuttableLink
+
+    class Echo(socketserver.BaseRequestHandler):
+        def handle(self) -> None:
+            while data := self.request.recv(1024):
+                self.request.sendall(data)
+
+    socketserver.ThreadingTCPServer.allow_reuse_address = True
+    echo = socketserver.ThreadingTCPServer(("127.0.0.1", 0), Echo)
+    threading.Thread(target=echo.serve_forever, daemon=True).start()
+    link = CuttableLink(echo.server_address[1], _free_port())
+    try:
+        old = socket.create_connection(("127.0.0.1", link.port), timeout=2)
+        old.sendall(b"ping")
+        assert old.recv(16) == b"ping"
+        link.cut()
+        with pytest.raises(OSError):
+            socket.create_connection(("127.0.0.1", link.port), timeout=2)
+        old.settimeout(0.5)
+        old.sendall(b"lost")
+        with pytest.raises(TimeoutError):
+            old.recv(16)  # nothing comes back while the link is down
+        link.restore()
+        old.settimeout(2)
+        with pytest.raises(OSError):  # reset: the bot must reconnect
+            old.sendall(b"x" * 100_000)
+            old.recv(16) or (_ for _ in ()).throw(ConnectionResetError())
+        new = socket.create_connection(("127.0.0.1", link.port), timeout=2)
+        new.sendall(b"back")
+        assert new.recv(16) == b"back"
+        new.close()
+    finally:
+        link.close()
+        echo.shutdown()
+        echo.server_close()

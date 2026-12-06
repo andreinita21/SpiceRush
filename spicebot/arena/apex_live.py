@@ -26,6 +26,10 @@ What it can do beyond one clean game:
   requests hang and the events of the following ticks arrive in a burst, as on a loaded server.
 * ``--stream-lifetime-s S``: the server closes every event stream S seconds after it opened (it is
   30 minutes on a real server), so every bot reconnects in the middle of the game.
+* ``--outage WHEN:S``: the focus bot alone loses the server for S seconds, as both our bots did in
+  game 13 (73 s from the start of the auction): its connections go through a relay that then
+  refuses new connections and forwards nothing on the open ones, and afterwards resets them.
+  ``WHEN`` is ``aN`` (N seconds after the auction of game 1 began) or ``tN`` (tick N of game 1).
 * ``--watch NAME``: the same line, and the tick-by-tick path, for a rival in the field.
 
 Formats: ``sunday-seq`` (the practice map, SEQUENTIAL), ``generated-par`` (a generated map,
@@ -38,6 +42,7 @@ server already answering on the port is never used and never stopped.
 from __future__ import annotations
 
 import argparse
+import asyncio
 import calendar
 import contextlib
 import json
@@ -82,11 +87,87 @@ def parse_format(name: str) -> dict[str, Any]:
     return {"map": game_map, "auctionStrategy": AUCTIONS[auction]}
 
 
+def parse_outage(text: str) -> dict[str, Any]:
+    when, _, seconds = text.partition(":")
+    if not re.fullmatch(r"[at]\d+(\.\d+)?", when) or not seconds:
+        raise SystemExit(f"--outage {text!r}: expected aN:S (N s into the auction) or tN:S (tick N), S seconds")
+    return {"when": when, "seconds": float(seconds)}
+
+
 def _safe(name: str) -> str:
     return re.sub(r"[^A-Za-z0-9_-]", "_", name)
 
 
 # --------------------------------------------------------------------------- the match
+
+
+class CuttableLink:
+    """A TCP relay on ``port`` to the game server on ``target``, for one bot. ``cut()``: new
+    connections are refused (the bot sees ``ConnectError``) and nothing more is forwarded on the
+    open ones (its stream falls silent, its requests time out), as when a network drops packets.
+    ``restore()``: the open connections are reset and new ones accepted again."""
+
+    #: Bytes read at a time on each side of a relayed connection.
+    CHUNK = 65_536
+
+    def __init__(self, target: int, port: int) -> None:
+        self.target, self.port = target, port
+        self.url = f"http://127.0.0.1:{port}"
+        self._cut = False
+        self._server: asyncio.base_events.Server | None = None
+        self._conns: set[asyncio.StreamWriter] = set()
+        self._loop = asyncio.new_event_loop()
+        threading.Thread(target=self._loop.run_forever, name="cuttable-link", daemon=True).start()
+        self._call(self._listen())
+
+    def _call(self, coro: Any) -> Any:
+        return asyncio.run_coroutine_threadsafe(coro, self._loop).result(timeout=10)
+
+    async def _listen(self) -> None:
+        self._server = await asyncio.start_server(self._relay, "127.0.0.1", self.port)
+
+    async def _relay(self, down_r: asyncio.StreamReader, down_w: asyncio.StreamWriter) -> None:
+        try:
+            up_r, up_w = await asyncio.open_connection("127.0.0.1", self.target)
+        except OSError:
+            down_w.transport.abort()
+            return
+        self._conns.update((down_w, up_w))
+        await asyncio.gather(self._pipe(down_r, up_w), self._pipe(up_r, down_w), return_exceptions=True)
+        self._conns.difference_update((down_w, up_w))
+
+    async def _pipe(self, r: asyncio.StreamReader, w: asyncio.StreamWriter) -> None:
+        try:
+            while data := await r.read(self.CHUNK):
+                if not self._cut:  # cut: dropped, as by a dead link
+                    w.write(data)
+                    await w.drain()
+        finally:
+            w.transport.abort()
+
+    async def _do_cut(self) -> None:
+        self._cut = True
+        if self._server is not None:
+            self._server.close()  # stops listening: a connect is refused
+            self._server = None
+
+    async def _do_restore(self) -> None:
+        for w in list(self._conns):
+            w.transport.abort()
+        self._conns.clear()
+        self._cut = False
+        await self._listen()
+
+    def cut(self) -> None:
+        self._call(self._do_cut())
+
+    def restore(self) -> None:
+        self._call(self._do_restore())
+
+    def close(self) -> None:
+        with contextlib.suppress(Exception):
+            self._call(self._do_cut())
+        self._loop.call_soon_threadsafe(self._loop.stop)
 
 
 class SeriesMatch(lab.LabLiveMatch):
@@ -100,8 +181,11 @@ class SeriesMatch(lab.LabLiveMatch):
 
     def __init__(self, match_id: str, roster: list[dict[str, Any]], params: dict[str, Any], rounds: int,
                  server: lab.LabServer, out_dir: Path, *, keep: bool, lobby_s: float, same_name: bool,
-                 restart: dict[str, Any] | None, stalls: list[int], stall_s: float) -> None:
+                 restart: dict[str, Any] | None, stalls: list[int], stall_s: float,
+                 outage: dict[str, Any] | None = None) -> None:
         super().__init__(match_id, roster, params, rounds, server)
+        self.outage = outage
+        self.link = CuttableLink(server.port, server.port + 1) if outage else None
         self.dir = out_dir / "bots" / match_id
         self.keep = keep
         self.lobby_s = lobby_s
@@ -115,6 +199,16 @@ class SeriesMatch(lab.LabLiveMatch):
         self._live: dict[str, subprocess.Popen[Any]] = {}
 
     # ------------------------------------------------------------------ processes
+
+    def _spawn(self, seat: dict[str, Any], round_no: int) -> subprocess.Popen[Any]:
+        if self.link is None or seat.get("entry") != FOCUS:
+            return super()._spawn(seat, round_no)
+        direct = self.server.url
+        self.server.url = self.link.url  # only this bot's base URL goes through the relay
+        try:
+            return super()._spawn(seat, round_no)
+        finally:
+            self.server.url = direct
 
     def _start(self, seat: dict[str, Any], round_no: int, suffix: str = "") -> subprocess.Popen[Any]:
         name = seat["name"] + suffix
@@ -137,8 +231,34 @@ class SeriesMatch(lab.LabLiveMatch):
     def _focus_seat(self) -> dict[str, Any]:
         return next(s for s in self.seats if s["entry"] == FOCUS)
 
+    def _inject_outage(self, round_no: int) -> None:
+        o = self.outage
+        if o is None or self.link is None or round_no != 1:
+            return
+        now = time.time()
+        if "cut" not in o:
+            if o["when"].startswith("a"):
+                if self.phase == "AUCTION":
+                    o.setdefault("auction_seen", now)
+                    due = now - o["auction_seen"] >= float(o["when"][1:])
+                else:
+                    due = False
+            else:
+                due = self.phase == "PLAYING" and self.tick >= int(o["when"][1:])
+            if due:
+                self.link.cut()
+                o["cut"], o["cut_phase"], o["cut_tick"] = now, self.phase, self.tick
+                self.say(f"outage test: focus bot cut off ({self.phase}, tick {self.tick})")
+        elif "restored" not in o and now - o["cut"] >= o["seconds"]:
+            self.link.restore()
+            o["restored"], o["restored_phase"], o["restored_tick"] = now, self.phase, self.tick
+            self.incidents.append({"round": round_no, "what": "focus bot cut off", "from": o["cut"], "to": now,
+                                   "phase": o["cut_phase"], "tick": o["cut_tick"]})
+            self.say(f"outage test: focus bot reconnected ({self.phase}, tick {self.tick})")
+
     def _inject(self, round_no: int) -> None:
         """Faults asked for on the command line, at their tick of the first game."""
+        self._inject_outage(round_no)
         if round_no != 1 or self.phase != "PLAYING":
             return
         r = self.restart
@@ -487,7 +607,8 @@ def restart_measures(path: dict[str, Any], kill: int, back: int, ticks: int) -> 
 def play(job: dict[str, Any], server: lab.LabServer, out_dir: Path) -> dict[str, Any]:
     match = SeriesMatch(job["match_id"], job["roster"], job["params"], job["rounds"], server, out_dir,
                         keep=job["keep"], lobby_s=job["lobby_s"], same_name=job["same_name"],
-                        restart=job.get("restart"), stalls=list(job.get("stalls") or []), stall_s=job.get("stall_s", 0.0))
+                        restart=job.get("restart"), stalls=list(job.get("stalls") or []), stall_s=job.get("stall_s", 0.0),
+                        outage=job.get("outage"))
     snapshots: dict[int, dict[str, Any]] = {}
     stop = threading.Event()
 
@@ -508,6 +629,8 @@ def play(job: dict[str, Any], server: lab.LabServer, out_dir: Path) -> dict[str,
     finally:
         stop.set()
         watcher.join(timeout=10)
+        if match.link is not None:
+            match.link.close()
 
     p = match.params
     tick_s = int(p["tickIntervalMs"]) / 1000
@@ -519,7 +642,7 @@ def play(job: dict[str, Any], server: lab.LabServer, out_dir: Path) -> dict[str,
     record: dict[str, Any] = {
         "match_id": job["match_id"], "format": job["format"], "field": job["field"], "status": match.status,
         "error": match.error, "elapsed_s": round(time.time() - started, 1), "params": p, "map": match.map,
-        "keep": job["keep"], "incidents": match.incidents, "restart": match.restart, "games": [],
+        "keep": job["keep"], "incidents": match.incidents, "restart": match.restart, "outage": match.outage, "games": [],
         "seats": seat_rows, "log": match.log[-60:],
     }
     for idx, rr in enumerate(match.round_results):
@@ -702,6 +825,7 @@ def main() -> int:
     ap.add_argument("--stall-at", default="", help="ticks of game 1 at which the server is frozen, comma-separated")
     ap.add_argument("--stall-s", type=float, default=2.5)
     ap.add_argument("--stream-lifetime-s", type=float, default=None, help="server closes every stream after this long")
+    ap.add_argument("--outage", default="", help="aN:S or tN:S: the focus bot loses the server for S s, N s into the auction or at tick N of game 1")
     ap.add_argument("--watch", default="", help="rivals to report as well (names or labels, comma-separated)")
     ap.add_argument("--path", default="", help="ticks of the watched bots' path to print, e.g. 0,20,40,60,80,90,100,120,150")
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
@@ -750,6 +874,7 @@ def main() -> int:
                     "same_name": not args.new_names, "watch": watch,
                     "restart": {"tick": args.restart_at, "down_s": args.down_s} if args.restart_at is not None and first else None,
                     "stalls": [int(x) for x in args.stall_at.split(",") if x] if first else [], "stall_s": args.stall_s,
+                    "outage": parse_outage(args.outage) if args.outage and first else None,
                 }
                 try:
                     record = play(job, server, out_dir)

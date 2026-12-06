@@ -533,6 +533,8 @@ class LiveBot:
             high=ev.current_high_bid,
             leader=ev.current_leader,
             outcome=ev.win_outcome,
+            rounds_closed=st.rounds_closed(),
+            rounds_open=len(st.open_rounds),
         )
         if rnd is None:
             self._early_rounds.discard(ev.round_id)
