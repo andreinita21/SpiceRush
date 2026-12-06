@@ -1,26 +1,32 @@
 # Red team of `apex_predator`: opponents that play against us on purpose
 
-## STATUS (2026-12-06 04:40, resumed session; branch `apex-redteam`, merged `apex-predator` d076ea8)
+## STATUS (2026-12-06 05:05, resumed session; branch `apex-redteam`, merged `apex-predator` e5d892e)
 
-Target: `enhanced_v3`, and `apex_predator` with its merged defaults (supply module on, `parallel_plan` on,
-`auction_lookahead` off: its sequential auction is `enhanced_v3`'s).
+Target: `enhanced_v3`; `enhanced_v4` (coordinator, 04:45); `apex_predator` with its merged defaults (supply
+module on, `parallel_plan` on, `auction_lookahead` off: its sequential auction is `enhanced_v3`'s).
 
-Done since the resume:
-- Merged `apex-predator` (fast-forward). Hostile tests and `tests/unit/test_apex_predator.py` pass.
-- **The one-store catastrophe is explained** (finding A1 below): it is our own last-slot rule, not the
-  dumper. Auction-only, Sunday40 sequential, 30 fresh auctions per arm (seed `redteam-dev3`): one store
-  in 2/30 with no attacker (6.7%, 95% interval 1.8-21.3%), 4/30 with the plain control, 1/30 with the
-  dumper; 7/90 pooled (7.8%, 3.8-15.2%). A one-store game costs 54-73% of the score (dev2a games 1-2).
-- New opponents: `hostile_closer` (coalition: leaves us our first store, tops every bid for the second),
-  `hostile_flooder` (ZONE_PARALLEL wall), `hostile_mirror` (plain SpiceBot copy, the control of
-  `raid3`); line-ups `closer`, `closer2`, `closer3`, `flood`, `flood2`, `flood4`, `copy`, `copy3`.
-- `arena/hostile_probe.py --auction-only`: the auction alone (DNQ and one-store rates over many
-  auctions, the stores the focus passed); `experiments/redteam/trace_auction.py`: every bid of one game.
+Done and measured (dev seeds unless said; every run's output in `docs/apex/redteam_runs/`):
+- **A1, the one-store catastrophe, explained**: our own last-slot rule (`EnhancedV2Agent._single_bid`), not
+  the dumper. Base rate on Sunday40 sequential 6/50 auctions (12%, 5.6-23.8%; seeds `redteam-dev3`, `-dev4`);
+  a one-store game costs 54-73% of the score. A late guard (last 8 rounds) would remove most of it at no
+  measurable cost (first-order estimate).
+- **A2, the same on purpose** (`hostile_closer`): one store 4/20 -> 7/20 (1 closer) -> 9/20 (3 closers),
+  customers -62 ± 53, every discordant pair against us (`redteam-dev4`).
+- **A3, a DNQ path** on the Default map, sequential: 2 or 4 deniers, 1/16 each (same game); deniers take
+  our mid-auction rounds by one credit, copies of our bot tie our at-risk bid at the end.
+- ZONE_PARALLEL on Sunday40: walls (`hostile_flooder`) and closers move little (no DNQ in 80 auctions).
+- New: `hostile_closer`, `hostile_flooder`, `hostile_mirror`; line-ups `closer*`, `flood*`, `copy*`, and every
+  attack on `investors19` (`hostile_<attack>_investors`); `hostile_probe --auction-only`; `trace_auction.py`.
+- Fixed: the variables that point the attackers at another strategy are `REDTEAM_SHADOW` / `REDTEAM_MIRROR`
+  (the `SPICEBOT_` names of the paused session crash the settings loader); the shadow reproduces the
+  final-call bids of `enhanced_v4` and `apex_predator` (tests).
+- Lost: one run (Default, ZONE_PARALLEL, dev4) died when I merged `apex-predator` under it (its workers read
+  the new `defaults.toml` with the old registry); re-run queued.
 
-In progress: `experiments/redteam/resume1.sh` (auction-only, dev seed `redteam-dev4`: closer on Sunday40
-seq; flood / coalition / closer on Default par and seq; Sunday40 par). Next: `resume2.sh` (confirm the zone
-attack at 300 and 500 ticks on `redteam-confirm1` with the plain control; `raid3` against `copy3`), then
-the same with `apex_predator` in the focus seat.
+In progress: `experiments/redteam/resume4.sh` (confirm the closer on `redteam-confirm2`; confirm the zone
+attack at 300 and 500 ticks on `redteam-confirm1` with the plain control; `raid3` against `copy3`; Default
+ZONE_PARALLEL; `enhanced_v4` attacked; `apex_predator` attacked; `investors19`), then `resume5.sh` (confirm
+the DNQ path with 32 auctions on `redteam-confirm3`; whole games on Default with the sniper).
 
 ## Findings, ranked (resumed session)
 
