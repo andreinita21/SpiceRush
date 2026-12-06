@@ -530,3 +530,42 @@ def test_hostile_line_ups_seat_the_opponents_in_place_of_ordinary_rivals() -> No
     # An opponent built on SpiceBot takes the seat of the plain copy of our bot.
     auction = {s["team"] for s in expand_roster(FIELDS["hostile_auction19"])}
     assert base - auction == {"SpiceBot enhanced v3"} and auction - base == {"hostile_sniper"}
+
+
+# ---------------------------------------------------------------- the acceptance suite
+
+
+def test_the_acceptance_suite_names_line_ups_that_exist_and_summarizes_paired_games() -> None:
+    from arena import hostile_acceptance as A
+
+    for cell in A.CELLS:
+        for arm in (cell.base, *(a for _, a in cell.attacks)):
+            assert arm in FIELDS, arm
+        assert cell.auction in ("seq", "par") and cell.games >= 2
+    cell = A.Cell("t", "arena20", (("x", "hostile_zone2_19"),), "sunday40", "seq", 500, 2, False)
+
+    def game(arm: str, index: int, score: int, stores: int, hostile: int = 2) -> dict[str, Any]:
+        rows = [{"team": FOCUS, "score": score, "stores": stores, "dnq": stores == 0},
+                {"team": "hostile_dumper #1", "score": 1, "stores": hostile, "dnq": hostile == 0}]
+        return {"arm": arm, "index": index, "rows": rows, "error": None}
+
+    records = [game("arena20", 0, 1000, 2), game("arena20", 1, 2000, 2),
+               game("hostile_zone2_19", 0, 800, 1, hostile=0), game("hostile_zone2_19", 1, 2000, 2)]
+    base, attack = A.summarize_cell(cell, records)
+    assert (base["games"], base["one_store"], base["dnq"]) == (2, 0, 0)
+    assert (attack["one_store"], attack["worse"], attack["better"], attack["attacker_storeless"]) == (1, 1, 0, 1)
+    assert attack["ratio"] == pytest.approx(-0.1) and attack["measure"] == "score"
+    line = A.render_line(attack)
+    assert "one store  1/2" in line and "DNQ  0/2" in line and "-10.0%" in line and "1 without one" in line
+    # The auction alone: customers instead of score; a failed game is counted, not used.
+    cell = A.Cell("t", "arena20", (("x", "hostile_closer19"),), "sunday40", "seq", 500, 2, True)
+
+    def auction(arm: str, index: int, customers: float, stores: int) -> dict[str, Any]:
+        teams = {FOCUS: {"stores": stores, "customers": customers}, "hostile_closer": {"stores": 2}}
+        return {"arm": arm, "index": index, "teams": teams, "error": None}
+
+    records = [auction("arena20", 0, 400.0, 2), auction("arena20", 1, 300.0, 2), auction("hostile_closer19", 0, 100.0, 1),
+               {"arm": "hostile_closer19", "index": 1, "error": "boom"}]
+    _, attack = A.summarize_cell(cell, records)
+    assert (attack["games"], attack["failed"], attack["one_store"], attack["change"]) == (1, 1, 1, -300.0)
+    assert "customers" in A.render_line(attack) and "FAILED GAMES 1" in A.render_line(attack)
