@@ -5,23 +5,53 @@
 ### Cash after the auction: what a credit is worth to the shop (priority 1)
 
 Same stores (the auction is played normally, then the focus team's cash is set to the level),
-500 ticks, seed `supply-confirm-cash1`, games 0-3 of each of `arena20:sunday40:seq`,
-`strong19:generated:seq`, `openai2:sunday40:seq` (12 paired games per arm, pooled; per-cell tables in
-part P below). "natural" = the cash the auction left (13,316 to 40,190, mean 22,500). `supply` =
-`{"kind":"spicebot","strategy":"apex_predator","modules":["supply"]}` at commit `09de4e5` with the
-first-round behaviours only (the redesign switches did not exist in that run: it is the module as
-it was at the pause). Intervals are 95%.
+500 ticks, **confirm seed `supply-confirm-cash1`**, games 0-3 of each of `arena20:sunday40:seq`,
+`strong19:generated:seq`, `openai2:sunday40:seq` (12 paired games per arm, pooled over the three
+cells; per-cell tables in part P). "natural" = the cash the auction left (6,000 to 40,190, mean
+22,542). **module** = `{"kind":"spicebot","strategy":"apex_predator","modules":["supply"]}` with
+this round's defaults (commit `532526b`); "module at the pause" = the same spec at `09de4e5`,
+before the redesign switches existed. Intervals are 95%.
 
-**Final score against the natural cash** (paired, same game):
+**Final score against the natural cash** (paired, same game, same stores):
 
 | cash after the auction | 5,000 | 8,000 | 15,000 | 25,000 | 40,000 | 60,000 |
 |---|---|---|---|---|---|---|
+| **module** | **-1.9% ± 1.6** | **-0.6% ± 2.3** | +0.6% ± 2.4 | +1.7% ± 2.6 | +1.2% ± 1.6 | +1.6% ± 2.6 |
+| module at the pause | -2.4% ± 1.9 | -0.7% ± 2.6 | -0.7% ± 2.4 | +2.6% ± 2.8 | +0.9% ± 2.0 | +2.1% ± 2.0 |
 | `enhanced_v3` | -6.3% ± 2.5 | -6.4% ± 1.9 | -2.4% ± 1.9 | +1.0% ± 2.3 | +1.8% ± 1.8 | +3.1% ± 1.7 |
-| supply module | **-2.4% ± 1.9** | -0.7% ± 2.6 | -0.7% ± 2.4 | +2.6% ± 2.8 | +0.9% ± 2.0 | +2.1% ± 2.0 |
-| module against `enhanced_v3` at the same cash | +9.2% ± 3.0 | +11.1% ± 1.7 | +6.6% ± 1.4 | +6.5% ± 2.6 | +3.9% ± 2.6 | +3.8% ± 2.1 |
+| module against `enhanced_v3`, same cash | +13.0% ± 3.2 | +14.5% ± 1.9 | +11.2% ± 2.0 | +8.6% ± 1.5 | +7.2% ± 2.2 | +6.2% ± 2.3 |
 
-(at the natural cash the module is +4.8% ± 1.9 over `enhanced_v3`; the module at 5,000 scores more
-than `enhanced_v3` at its natural cash in all three cells.)
+At the natural cash the module is +7.9% ± 2.6 over `enhanced_v3` (the module at the pause +4.8% ± 1.9;
+the new defaults over the old +2.0% to +4.4% at every level). The module at 5,000 scores more than
+`enhanced_v3` at its natural cash in all three cells.
+
+**Worth of one credit of cash after the auction** (score per credit; 1.00 = face value only).
+The final score of one game moves by a few percent whenever anything changes, so segment slopes
+at the end are wide; the score at tick 200 carries the same start-up effect with less noise.
+Wide segments are the most precise.
+
+| segment | 5k-8k | 8k-15k | 15k-25k | 25k-40k | 40k-60k | 5-15k | 15-40k | 25-60k |
+|---|---|---|---|---|---|---|---|---|
+| **module, final score** | 8.8 ± 10.6 | 4.4 ± 4.8 | 2.4 ± 4.6 | -0.4 ± 3.7 | -0.3 ± 2.2 | **5.7 ± 3.2** | **0.7 ± 1.5** | **-0.3 ± 1.6** |
+| module, score at tick 200 | 6.6 ± 6.9 | 3.5 ± 2.7 | 2.0 ± 1.6 | 0.6 ± 1.2 | 0.2 ± 1.0 | 4.4 ± 1.6 | 1.1 ± 0.7 | 0.4 ± 0.6 |
+| `enhanced_v3`, final score | 0.2 ± 14.4 | 11.6 ± 3.1 | 7.3 ± 5.1 | 1.2 ± 3.3 | 1.3 ± 2.5 | 8.2 ± 4.7 | 3.6 ± 2.0 | 1.2 ± 1.3 |
+| `enhanced_v3`, score at tick 200 | 5.3 ± 6.0 | 9.0 ± 1.8 | 3.7 ± 1.7 | 1.7 ± 1.4 | 1.0 ± 0.8 | 7.9 ± 2.3 | 2.5 ± 0.4 | 1.3 ± 0.5 |
+
+**For the auction agents** (marginal worth of a credit kept, module defaults): at 5,000 about 6-9,
+at 8,000 about 4, at 15,000 about 2, at 25,000 and at 40,000 about 1 (face value; the measured
+slopes there are 0.6 ± 1.2 and 0.2 ± 1.0 at tick 200). Above about 15,000 a credit kept is worth
+no more than itself; between 5,000 and 15,000 about 4-6. Going from the natural cash (about 22,500)
+down to 5,000 costs the module 1.9% of score (about 45,000 credits in these cells, of which
+17,500 is the cash itself), `enhanced_v3` 6.3%. Lower than 5,000 was not measured.
+
+**Start-up speed** (score gained per tick; the real leaders made 1,350-2,040 in ticks 1-30 and
+2,500-3,000 in ticks 31-60 from 5,000-11,000 with 430-520 customers): module 2,644 / 3,388 at
+5,000, 2,876 / 3,380 at 8,000, 3,048 / 3,494 at 15,000 (407 customers); module at the pause
+1,881 / 3,062 at 5,000; `enhanced_v3` 1,358 / 2,740, 1,519 / 2,701, 1,919 / 3,104. No tick ended
+with under 500 in cash in any of the 72 module games. In an ideal one-store model
+(`experiments/apex_supply/startup.py`: no rivals, no queues, 420 customers) the best policy loses
+about 1.5% of a 2M score going from 60,000 to 5,000: the module's 1.9% from about 22,500 is near
+what the rules allow.
 
 `enhanced_v4` (coordinator's request; same seed, games and levels, `{"kind":"spicebot","strategy":"enhanced_v4"}`).
 Its auction differs, so its stores are not ours: 439 customers and a natural cash of 32,436 on
@@ -267,6 +297,50 @@ openai2:sunday40:seq  supply  games 4  natural cash after the auction 16,480 (mi
   worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  2.76 ± 8.38; 8k-15k  3.32 ± 3.50; 15k-25k  1.19 ± 0.61; 25k-40k  1.88 ± 0.89; 40k-60k  0.15 ± 0.69
   worth of a credit (score at tick 200 per credit of starting cash): 5k-8k  6.65 ± 10.92; 8k-15k  1.67 ± 2.34; 15k-25k  1.53 ± 1.69; 25k-40k  1.56 ± 1.77; 40k-60k  0.73 ± 0.99
   supply against v3, same cash: natural +3.7% ± 4.6; 5k +8.6% ± 2.8; 8k +12.7% ± 3.1; 15k +3.9% ± 0.9; 25k +3.1% ± 1.7; 40k +2.1% ± 4.4; 60k +1.0% ± 3.0
+```
+
+The module with this round's defaults (`CASH_TAG=n2`, same seed and games):
+
+```
+
+arena20:sunday40:seq  supply  games 4  natural cash after the auction 27,082 (min 13,316, max 40,190)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  1,876,398                      2,366   2,813   3,049    3,572       0.0    0/4       19.75
+     5,000  1,835,244    -1.8% ±  2.7      2,326   2,850   3,084    1,600       0.0    0/4       19.64
+     8,000  1,877,008    +0.1% ±  2.5      2,434   2,870   3,148    2,495       0.0    0/4       19.79
+    15,000  1,865,692    -0.2% ±  2.3      2,479   2,807   3,344    4,186       0.0    0/4       19.67
+    25,000  1,911,198    +2.2% ±  6.1      2,483   2,914   3,267    3,921       0.0    0/4       19.57
+    40,000  1,905,672    +1.4% ±  3.1      2,257   2,991   3,255    3,591       0.0    0/4       19.68
+    60,000  1,940,962    +4.1% ±  4.4      2,140   2,929   3,268    5,119       0.0    0/4       19.70
+  worth of a credit (final score per credit of starting cash): 5k-8k 13.92 ± 21.59; 8k-15k -1.62 ± 9.30; 15k-25k  4.55 ± 13.85; 25k-40k -0.37 ± 10.43; 40k-60k  1.76 ± 3.57
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  3.13 ± 3.97; 8k-15k  2.04 ± 0.61; 15k-25k  1.03 ± 1.12; 25k-40k  0.67 ± 1.33; 40k-60k  0.76 ± 1.38
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k  9.57 ± 3.01; 8k-15k  0.30 ± 1.62; 15k-25k  2.53 ± 4.88; 25k-40k  0.40 ± 3.29; 40k-60k  1.16 ± 1.45
+
+strong19:generated:seq  supply  games 4  natural cash after the auction 24,064 (min 15,000, max 33,001)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  2,768,542                      3,806   4,595   5,151    5,541       0.0    0/4       19.75
+     5,000  2,677,165    -3.4% ±  1.2      3,289   4,463   4,850    1,541       0.0    0/4       19.78
+     8,000  2,684,795    -3.1% ±  1.6      3,521   4,437   5,000    2,495       0.0    0/4       19.87
+    15,000  2,741,847    -0.9% ±  0.9      3,779   4,473   5,023    4,694       0.0    0/4       19.80
+    25,000  2,767,055    -0.1% ±  0.8      3,833   4,872   4,874    6,491       0.0    0/4       19.80
+    40,000  2,762,535    -0.3% ±  1.3      3,781   4,965   4,931    6,384       0.0    0/4       19.76
+    60,000  2,698,921    -2.4% ±  3.3      3,517   4,706   4,878    4,964       0.0    0/4       20.17
+  worth of a credit (final score per credit of starting cash): 5k-8k  2.54 ± 6.81; 8k-15k  8.15 ± 6.92; 15k-25k  2.52 ± 2.43; 25k-40k -0.30 ± 0.98; 40k-60k -3.18 ± 4.19
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  5.05 ± 4.49; 8k-15k  2.40 ± 1.86; 15k-25k  1.76 ± 1.59; 25k-40k  1.24 ± 1.35; 40k-60k  0.11 ± 1.56
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k  0.87 ± 11.65; 8k-15k  4.42 ± 3.76; 15k-25k  2.13 ± 1.68; 25k-40k  1.05 ± 1.16; 40k-60k -0.89 ± 2.02
+
+openai2:sunday40:seq  supply  games 4  natural cash after the auction 16,480 (min 6,000, max 27,248)
+      cash      score      vs natural t1-30/tick  t31-60 t61-100 low cash dry ticks dry games net/unit
+   natural  2,314,959                      2,670   3,013   3,385    3,910       0.0    0/4       20.31
+     5,000  2,303,575    -0.4% ±  3.5      2,318   2,850   3,064    1,541       0.0    0/4       20.31
+     8,000  2,333,374    +1.1% ±  6.2      2,673   2,833   3,332    2,500       0.0    0/4       20.28
+    15,000  2,379,746    +3.1% ±  6.7      2,884   3,200   3,414    4,590       0.0    0/4       20.31
+    25,000  2,380,357    +3.2% ±  5.6      2,775   2,878   3,540    4,859       0.0    0/4       20.10
+    40,000  2,374,449    +2.6% ±  3.6      2,675   3,031   3,621    4,636       0.0    0/4       20.16
+    60,000  2,384,404    +3.0% ±  3.9      2,486   3,087   3,324    5,364       0.0    0/4       20.01
+  worth of a credit (final score per credit of starting cash): 5k-8k  9.93 ± 25.35; 8k-15k  6.62 ± 6.66; 15k-25k  0.06 ± 4.63; 25k-40k -0.39 ± 6.55; 40k-60k  0.50 ± 1.92
+  worth of a credit (score at tick 100 per credit of starting cash): 5k-8k  7.94 ± 11.47; 8k-15k  3.96 ± 4.45; 15k-25k  0.21 ± 2.05; 25k-40k  1.32 ± 0.68; 40k-60k  0.21 ± 1.36
+  worth of a credit (score at tick 200 per credit of starting cash): 5k-8k  9.46 ± 17.82; 8k-15k  5.79 ± 6.71; 15k-25k  1.26 ± 1.10; 25k-40k  0.26 ± 1.78; 40k-60k  0.32 ± 1.10
 ```
 
 Trace (`experiments/apex_supply/trace.py`, arena20:sunday40:seq, seed supply-dev9, game 0, two
