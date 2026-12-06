@@ -245,16 +245,31 @@ games without the attacker; the plain control takes the same seat with no hostil
 | 2 dumpers | +1.50 ± 1.48 | **-7.6% ± 6.7%** | 6 / 2 | 3.26 / 3.11 | 38.3 / 36.0 | 2,732 | (one store in 1 of 8) |
 | predator | +2.25 ± 1.21 | **-10.6% ± 8.2%** | 7 / 1 | 3.22 / 3.53 | 38.2 / 36.5 | 2,792 | 15.5, 603,399 |
 
-The dev measurement (dev2a: two dumpers -8.3% ± 6.4%, predator -10.1% ± 4.7%) holds on the confirm seed.
+500 ticks, same seed and command with `--ticks 500` (`confirm1_zone_sunday_seq_500_v3.txt`; the single
+dumper was left out to save time):
+
+| 500 ticks | our rank | our score, paired | worse / better | our rating t300 / t500 | our price / zone's | profit per customer | attacker's own place, score |
+|---|---|---|---|---|---|---|---|
+| arena20 | 3.62 ± 1.81 | 1,968,599 | | 4.37 / 4.88 | 36.9 / 37.1 | 5,198 | (`supply_baron`: 19.1, 266,968, DNQ in 5 of 8) |
+| plain control | +0.50 ± 4.16 | -0.1% ± 17.9% | 2 / 6 | 4.43 / 4.93 | 37.4 / 37.8 | 5,358 | 13.3, 1,165,631 (we had one store in 1 of 8: A1) |
+| 2 dumpers | +3.62 ± 1.65 | **-15.7% ± 6.7%** | 7 / 1 | 3.70 / **2.89** | 35.4 / **33.5** | 4,382 | |
+| predator | +1.38 ± 2.25 | -4.0% ± 10.2% | 5 / 3 | 4.06 / 4.71 | 36.6 / 36.4 | 5,014 | 15.4, 908,676 |
+
+The dev measurement (dev2a: two dumpers -8.3% ± 6.4%, predator -10.1% ± 4.7%) holds on the confirm seed
+at 300 ticks. Over 500 ticks the damage of two dumpers doubles (our rating keeps falling: 3.70 at tick 300,
+2.89 at 500), while the predator's fades (it harvests from rating 4.7 and lets the zone price recover).
 Mechanism: we keep our price (37.7-38.3) while the zone's sales-weighted price falls to 34.5-36.5, so the
 rating term `0.05 x (zoneAvg - price) / zoneAvg` is negative every tick and our rating, which rises to
 4.0 without the attacker, falls to 2.5 by tick 300 next to one dumper. The attackers lose nothing
 against the weak rival whose seat they take (the dumper places as `supply_baron` does; the predator better).
 
-**The decision that fails.** The shop's price rule (`AdaptiveAgent` pricing, inherited by `enhanced_v3`
-and `apex_predator`: `pricing_plan` and `pricing_exact_reading` are off by default) holds a price above a
-zone average that one seller at cost drags down, and pays for it in rating every tick; it neither follows
-(margin) nor recognises that the low price is a single seller's that cannot serve the whole zone.
+**The decision that fails.** `AdaptiveAgent._best_for_rating` (`strategy/adaptive.py`, inherited by
+`enhanced_v3` and `apex_predator`, whose `pricing_plan` and `pricing_exact_reading` are off by default)
+chooses the price between the cost floor and the profit price that maximises profit now plus `value x`
+the rating change, against ONE learned rival price per store (`_learn_rival_prices`). Next to a seller at
+cost every price above the dumper's loses rating, so the rule settles near the profit price and pays the
+rating every tick; it neither follows (margin) nor recognises that the low price is one seller's, who
+serves only part of the zone.
 
 **Suggested fix (pricing module; the pricing agent is on it).** Read the zone average without the sellers
 at or below a plausible unit cost (the pricing report's exact reading gives a fully served one-zone rival's
