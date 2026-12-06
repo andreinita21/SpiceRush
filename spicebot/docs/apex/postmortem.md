@@ -504,6 +504,17 @@ V3A and V4A: no counter higher in games 2-3 than in game 1. The `enhanced_v4` ru
 `540a366` (before the fix of 3.3b, which is why V4D met it). The `enhanced_v3` runs used the runtime of `09409b9`
 (fixes 3.1 and 3.3); the later fixes (3.2 defects 3-4) act only after an outage.
 
+### 4.3 Reading
+
+* Runtime: across 15 live games this session, every rejected action and every unknown write traces to a
+  runtime defect now fixed (3.3 in R1, 3.3b in V4D) or to the first lot of a cold local server (V3C2); no
+  exception, no fallback, no missed deadline, no HTTP 429, no tick unseen, in any bot. Both
+  `enhanced_v3` and `enhanced_v4` are clean on the counters; so was the integrated `apex_predator` in R1
+  game 2, R2, O1.
+* Strength: these are one to three games per cell, unpaired, against one field: ranks say nothing
+  reliable about which bot is stronger (`enhanced_v3` 5, 10, 7, 1, 1, 2; `enhanced_v4` 14, 1, 3, 2, 6 and
+  V4B below). The live set is a safety check; strength is measured in the simulator's paired duels.
+
 ## 5. What `gpt62_apex_v2` does better than `enhanced_v3` (simulator)
 
 Confirmation seed `postmortem-confirm`, 12 paired games per cell (`arena.apex_trace`; output
