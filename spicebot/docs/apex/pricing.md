@@ -942,6 +942,11 @@ probe (`arena.apex_pricing_probe --a enhanced_v3 --b enhanced_v4 --cell investor
   team's merge (`arena/campaign.py`, `live.py`, `server.py`, `sim/opponents/challengers.py`), none in
   this module's files.
 
+* **The same agent object over a series** (`PYTHONPATH=src $PY -m arena.apex_series --a <PXT7> --b <PXT7>
+  --keep b --series 2 --rounds 3 --workers 3 --seed pricing-series`, `arena20:sunday40:seq`): a kept
+  object against fresh ones, every one of the 6 games identical between the arms. Unit test with
+  every switch on (`test_a_second_game_with_the_same_agent_is_played_like_the_first[everything]`).
+
 VALID_SECTION
 
 ## 5. What did not work
