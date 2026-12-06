@@ -161,6 +161,12 @@ def _enhanced_switches(section: str = "enhanced") -> list[dict[str, Any]]:
     return own + [d for d in _spicebot_switches() if d["key"] not in seen]
 
 
+def _v3_switches() -> list[dict[str, Any]]:
+    own = _switch_docs("enhanced_v3")
+    seen = {d["key"] for d in own}
+    return own + [d for d in _enhanced_switches("enhanced_v2") if d["key"] not in seen]
+
+
 def catalog() -> dict[str, Any]:
     groups = []
     for group in ARENA_GROUPS + HELD_OUT_GROUPS + GROUPS:
@@ -173,8 +179,9 @@ def catalog() -> dict[str, Any]:
         "spicebot_switches": _spicebot_switches(),
         "enhanced_switches": _enhanced_switches(),
         "enhanced_v2_switches": _enhanced_switches("enhanced_v2"),
-        "enhanced_v3_switches": _switch_docs("enhanced_v3") + [
-            d for d in _enhanced_switches("enhanced_v2") if d["key"] not in {x["key"] for x in _switch_docs("enhanced_v3")}
+        "enhanced_v3_switches": _v3_switches(),
+        "apex_predator_switches": _switch_docs("apex_predator") + [
+            d for d in _v3_switches() if d["key"] not in {x["key"] for x in _switch_docs("apex_predator")}
         ],
         "baseline_switches": _switch_docs("baseline"),
         "params": DEFAULT_PARAMS,

@@ -45,7 +45,7 @@ from spicebot.sim.opponents import all_opponents
 
 STATIC = ARENA_DIR / "static"
 RUNS = PROJECT / "var" / "remote"
-STRATEGIES = ("enhanced_v2", "enhanced_v3", "adaptive")
+STRATEGIES = ("enhanced_v2", "enhanced_v3", "apex_predator", "adaptive")
 #: Arena opponents that can be run on the real server too (through arena/live_runner.py): the bots
 #: written from the plans of OpenAI models (E40) and the arena's challengers.
 OPPONENTS = tuple(all_opponents(("openai_plans", "challengers")))
