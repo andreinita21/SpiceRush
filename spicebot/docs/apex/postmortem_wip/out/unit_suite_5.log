@@ -1,0 +1,143 @@
+.................................................X..........x........... [  3%]
+..x.x................................................................... [  7%]
+........................................................................ [ 10%]
+........................................................................ [ 14%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+.....................................F......Timeout (0:00:30)!
+Thread 0x000079342d997740 (most recent call first):
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/src/spicebot/sim/opponents/opus/alpha.py", line 77 in fraction
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/src/spicebot/sim/opponents/opus/alpha.py", line 126 in _one
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/src/spicebot/sim/opponents/opus/alpha.py", line 137 in both
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/src/spicebot/sim/opponents/opus/alpha.py", line 194 in _loglik
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/src/spicebot/sim/opponents/opus/alpha.py", line 241 in add
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/src/spicebot/sim/opponents/opus/alpha.py", line 447 in _learn
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/src/spicebot/sim/opponents/opus/alpha.py", line 474 in auction_phase_actions
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/src/spicebot/sim/opponents/base.py", line 50 in actions
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/src/spicebot/sim/auction.py", line 292 in run_auction
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/src/spicebot/sim/game.py", line 98 in run_game
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/tests/unit/test_opponents_opus.py", line 295 in complete_game
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/tests/unit/test_opponents_opus.py", line 326 in test_complete_games_without_a_rejected_action_or_an_exception
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/python.py", line 187 in pytest_pyfunc_call
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/python.py", line 1798 in runtest
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/main.py", line 411 in pytest_runtestloop
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/main.py", line 387 in _main
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/main.py", line 333 in wrap_session
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/main.py", line 380 in pytest_cmdline_main
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py", line 262 in _main
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py", line 286 in _console_main
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+...........Timeout (0:00:30)!
+Thread 0x000079342d997740 (most recent call first):
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/src/spicebot/sim/opponents/opus/gamma.py", line 662 in _likelihood
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/src/spicebot/sim/opponents/opus/gamma.py", line 646 in _learn
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/src/spicebot/sim/opponents/opus/gamma.py", line 779 in auction_phase_actions
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/src/spicebot/sim/opponents/base.py", line 50 in actions
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/src/spicebot/sim/auction.py", line 292 in run_auction
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/src/spicebot/sim/game.py", line 98 in run_game
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/tests/unit/test_opponents_opus.py", line 295 in complete_game
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/tests/unit/test_opponents_opus.py", line 326 in test_complete_games_without_a_rejected_action_or_an_exception
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/python.py", line 187 in pytest_pyfunc_call
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/python.py", line 1798 in runtest
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/main.py", line 411 in pytest_runtestloop
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/main.py", line 387 in _main
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/main.py", line 333 in wrap_session
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/main.py", line 380 in pytest_cmdline_main
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py", line 262 in _main
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py", line 286 in _console_main
+  File "/home/razvan/SpiceRush/spicebot/.venv/lib/python3.12/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+................. [ 54%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 87%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 98%]
+................................                                         [100%]
+=================================== FAILURES ===================================
+_ test_complete_games_without_a_rejected_action_or_an_exception[11-blind-parallel] _
+
+condition = 'blind-parallel', seed = 11
+
+    @pytest.mark.parametrize("condition", CONDITIONS)
+    @pytest.mark.parametrize("seed", SEEDS[:2])
+    def test_complete_games_without_a_rejected_action_or_an_exception(condition: str, seed: int) -> None:
+        teams, ticks, strategy, known, reveal, per_player = CONDITIONS[condition]
+        agents = field(teams, seed)
+        result = complete_game(
+            seed, agents, ticks=ticks, strategy=strategy, known=known, reveal=reveal, stores_per_player=per_player
+        )
+        assert result.ticks == ticks
+        for row in opus_rows(result):
+            assert row.rejected_actions == 0, (row.agent, row.rejected_actions)
+            assert row.agent_errors == 0, row.agent
+            if per_player is None:
+>               assert row.stores >= 1, row.agent  # stores for everybody: nobody may end without one
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AssertionError: opus-alpha
+E               assert 0 >= 1
+E                +  where 0 = TeamResult(team='T04', agent='opus-alpha', score=100000, rank=10, classification='DNQ', stores=0, paid_at_auction=0, r...errors=0, decisions=45, decision_ms_total=1.4295039945864119, decision_ms_max=0.05886999861104414, decision_samples=[]).stores
+
+tests/unit/test_opponents_opus.py:334: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_opponents_opus.py::test_complete_games_without_a_rejected_action_or_an_exception[11-blind-parallel]

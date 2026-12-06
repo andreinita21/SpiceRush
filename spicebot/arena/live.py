@@ -316,7 +316,8 @@ class LiveMatch:
             if self.params["map"] == "default":
                 self.map = {"name": "Default", "zones": 8, "stores": 24, "suppliers": 7}
             else:
-                game_map = make_map(self.params, len(seats), f"{self.id}/map")
+                # A subclass may give the map its own seed, so that two matches can play the same map.
+                game_map = make_map(self.params, len(seats), getattr(self, "map_seed", None) or f"{self.id}/map")
                 map_id = org.upload_map(**map_for_upload(game_map))
                 self.map = {"name": f"generată ({len(seats)} echipe)", **map_summary(game_map)}
                 self.say(f"hartă generată încărcată: {self.map['stores']} magazine, {self.map['zones']} zone")
