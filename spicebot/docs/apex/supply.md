@@ -1,6 +1,6 @@
 # apex_predator, module `supply`
 
-## STATUS (6 December 2026, 06:15, second round; updated at every commit)
+## STATUS (6 December 2026, 06:30, second round; updated at every commit)
 
 ### Cash after the auction: what a credit is worth to the shop (priority 1)
 
@@ -327,9 +327,19 @@ under 150 ms.
 * Every behaviour falls back to the `enhanced_v3` decision on any exception (`_supply_errors`; 0 in
   the 336 games of the cash curves, with no rejected action and no agent error).
 
-### In progress / next (06:15)
+### In progress / next (06:30)
 
-Running: the whole unit suite and `ruff check src arena` on the merged tree (`d8372c0`).
+Nothing of mine is running. Unit suite on the merged tree (`d8372c0`): about 1,880 passed, 3
+xfail, 4 failed, none of them in this module's files: `test_opponents_opus.py::...[11-blind-parallel]`
+(known); `test_apex_parallel.py::test_a_new_first_lot_is_a_new_auction_even_if_nothing_closed_before`
+and `::test_it_bids_once_per_lot_at_the_final_call_and_within_its_means` (auction phase, where this
+module does nothing; they fail before this round's second merge too); and
+`test_apex_pricing.py::test_with_the_plan_off_every_decision_is_the_one_of_enhanced_v3`, which
+compares `apex_predator` with every other module's defaults on against `enhanced_v3` (the supply
+defaults change the decisions; brief 2b asks such tests to switch the other modules off, e.g.
+`switched_off()`). `tests/unit/test_apex_supply.py`, `test_apex_predator.py` and
+`test_hardcoding_audit.py` pass. `ruff check src arena`: the 6 old findings in `arena/campaign.py`,
+`arena/live.py`, `arena/server.py`, `sim/opponents/challengers.py` (not mine); none in my files.
 
 Next, in order of worth:
 1. More games on the cash curve (8 a cell) and a level under 5,000 (2,500), so the auction can see
