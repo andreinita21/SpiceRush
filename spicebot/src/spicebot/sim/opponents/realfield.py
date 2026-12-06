@@ -1,14 +1,17 @@
 """Real field: clones of the teams met on the teams' practice server (games 7 and 12 on the
-Sunday40 map, 5-6 December 2026; exports in ``battles/``, forensics in ``docs/apex/realfield.md``).
+Sunday40 map, 13, 17 and 20 on maps of their own, 5-6 December 2026; exports in
+``battles/exports/``, forensics and validation in ``docs/apex/realfield.md``).
 
 Every other opponent in this package was written by us. These were written from what real teams
-did: the auction rules come from the accepted-bid log of game 12 (who bid, when in the round and
-how much), the shop rules from the per-team tables of the match export (price paths, supplier
-shares, contract lengths, when a team stopped playing). Where the data does not settle a rule the
-plainest one consistent with it is used and listed as an assumption in the report. They are tuned
-to the data, not to win or lose against SpiceBot.
+did: the auction rules come from the accepted-bid logs (who bid, when in the round and how much),
+the shop rules from the full match exports (price paths, supplier shares, contract lengths, when a
+team stopped playing). Where the data does not settle a rule the plainest one consistent with it
+is used and listed as an assumption in the report. They are tuned to the data, not to win or lose
+against SpiceBot, and import no strategy of ours. ``REAL_TEAMS`` says which clone plays which real
+team in each match; the line-ups ``real20`` (game 12), ``real13``, ``real17``, ``real20b`` (game 7)
+and ``realg20`` are built from it in ``arena/duel.py``.
 
-Kinds (the team names are those of game 12):
+Kinds of game 12 (the later kinds are described in their classes below):
 
 * ``real_andrei70`` / ``real_andrei30`` / ``real_andrei20``: the open ladder. Opens a round with a
   small bid (cap / 18, or / 15), answers every visible bid by x1.5, later by x1.23-1.41, never

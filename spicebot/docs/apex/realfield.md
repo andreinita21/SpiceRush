@@ -55,7 +55,7 @@ seed `realfield-confirm`). A whole line-up game combines both errors. Per-team t
    levels, a contract-length cost guard, `most_room` supplier choice for Octabot / Ioan 1. Game 12 replay, dev
    seed: top four 0.92 / 0.77 / 1.22 / 0.77 before, 0.98 / 0.95 / 1.05 / 0.91 after; mean absolute
    log-residual of all clones 0.304 -> 0.177.
-2. The kinds of games 7, 13, 17 and 20 (35 new clone classes, 53 in all) and `REAL_TEAMS` for all five matches.
+2. The kinds of games 7, 13, 17 and 20 (31 new clone classes, 49 in all) and `REAL_TEAMS` for all five matches.
    Auction rules re-read from the data in the session: Andrei's caps from its opening bids, Andrei of games
    13/17/20 on two-zone stores only, the ladder's late answer, Stefan's 85% cap, Bot 4 on one-zone stores only
    late, Wildcards and Echipa 14's timing, Bot 6's second store, Sumac / Moto1 / the five of game 7.
