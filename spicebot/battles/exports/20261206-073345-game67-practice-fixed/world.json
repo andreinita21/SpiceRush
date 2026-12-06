@@ -1,0 +1,1475 @@
+{
+ "state": {
+  "phase": "AUCTION",
+  "gameName": "practice fixed",
+  "mapId": 1,
+  "auctionSettings": {
+   "startingBalance": 100000,
+   "roundDurationSeconds": 10,
+   "pollIntervalMs": 250,
+   "bidCooldownMs": 500,
+   "maxStoresPerTeam": 2,
+   "minBid": 1,
+   "maxBid": 1000000
+  },
+  "teamDisplayNames": {
+   "Echipa 13": "Echipa 13",
+   "Echipa 14": "Echipa 14",
+   "Rival Leader": "Rival Leader",
+   "Byte M3 Pro": "Byte M3 Pro",
+   "Byte M3 Pro 2": "Byte M3 Pro 2",
+   "Distilled Diana 1": "Distilled Diana 1",
+   "Distilled Stefan 1": "Distilled Stefan 1",
+   "Distilled Erikobot 2": "Distilled Erikobot 2",
+   "\u03b1\u03b6": "\u03b1\u03b6",
+   "Durlea-1": "Durlea-1",
+   "Byte M3 Pro 3": "Byte M3 Pro 3",
+   "Byte M3 Pro 4": "Byte M3 Pro 4",
+   "Byte M3 Pro 5": "Byte M3 Pro 5",
+   "g4": "g4",
+   "g5": "g5",
+   "Durlea-2": "Durlea-2",
+   "ph0en1x": "ph0en1x",
+   "ph0en1x 2": "ph0en1x 2",
+   "ph0en1x 3": "ph0en1x 3"
+  },
+  "tick": 0,
+  "storeRevenueVisible": true,
+  "storeRevenueSummaryVisible": true,
+  "supplierAssociationsVisible": true,
+  "stores": [
+   {
+    "id": 1,
+    "name": "Outpost 01",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 2,
+    "name": "Outpost 02",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 3,
+    "name": "Outpost 03",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 4,
+    "name": "Outpost 04",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 5,
+    "name": "Outpost 05",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 6,
+    "name": "Outpost 06",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 7,
+    "name": "Outpost 07",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 8,
+    "name": "Outpost 08",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 9,
+    "name": "Outpost 09",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 10,
+    "name": "Outpost 10",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 11,
+    "name": "Outpost 11",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 12,
+    "name": "Outpost 12",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 13,
+    "name": "Outpost 13",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 14,
+    "name": "Outpost 14",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 15,
+    "name": "Outpost 15",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 16,
+    "name": "Outpost 16",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 17,
+    "name": "Outpost 17",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 18,
+    "name": "Outpost 18",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 19,
+    "name": "Outpost 19",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 20,
+    "name": "Outpost 20",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 21,
+    "name": "Outpost 21",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 22,
+    "name": "Outpost 22",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 23,
+    "name": "Outpost 23",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 24,
+    "name": "Outpost 24",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 25,
+    "name": "Outpost 25",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 26,
+    "name": "Outpost 26",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 27,
+    "name": "Outpost 27",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 28,
+    "name": "Outpost 28",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 29,
+    "name": "Outpost 29",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 30,
+    "name": "Outpost 30",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 31,
+    "name": "Outpost 31",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 32,
+    "name": "Outpost 32",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 33,
+    "name": "Outpost 33",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 34,
+    "name": "Outpost 34",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 35,
+    "name": "Outpost 35",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 36,
+    "name": "Outpost 36",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 37,
+    "name": "Outpost 37",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 38,
+    "name": "Outpost 38",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 39,
+    "name": "Outpost 39",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   },
+   {
+    "id": 40,
+    "name": "Outpost 40",
+    "rating": 3.0,
+    "owner": null,
+    "pricing": [],
+    "financials": {
+     "tick": 0,
+     "totalRevenue": 0,
+     "windowTicks": 5,
+     "recentRevenue": 0,
+     "previousRevenue": 0
+    }
+   }
+  ],
+  "zones": [
+   {
+    "name": "Tribe 01",
+    "id": 1,
+    "storeIds": [
+     2,
+     23,
+     26,
+     39
+    ],
+    "population": 453
+   },
+   {
+    "name": "Tribe 02",
+    "id": 2,
+    "storeIds": [
+     2,
+     11,
+     25,
+     29
+    ],
+    "population": 549
+   },
+   {
+    "name": "Tribe 03",
+    "id": 3,
+    "storeIds": [
+     1,
+     22,
+     26,
+     29
+    ],
+    "population": 505
+   },
+   {
+    "name": "Tribe 04",
+    "id": 4,
+    "storeIds": [
+     8,
+     32,
+     35
+    ],
+    "population": 402
+   },
+   {
+    "name": "Tribe 05",
+    "id": 5,
+    "storeIds": [
+     5,
+     7,
+     12,
+     38
+    ],
+    "population": 428
+   },
+   {
+    "name": "Tribe 06",
+    "id": 6,
+    "storeIds": [
+     6,
+     15,
+     31,
+     40
+    ],
+    "population": 597
+   },
+   {
+    "name": "Tribe 07",
+    "id": 7,
+    "storeIds": [
+     19,
+     22,
+     34,
+     37
+    ],
+    "population": 469
+   },
+   {
+    "name": "Tribe 08",
+    "id": 8,
+    "storeIds": [
+     12,
+     14,
+     34,
+     36
+    ],
+    "population": 664
+   },
+   {
+    "name": "Tribe 09",
+    "id": 9,
+    "storeIds": [
+     11,
+     16,
+     17,
+     28
+    ],
+    "population": 506
+   },
+   {
+    "name": "Tribe 10",
+    "id": 10,
+    "storeIds": [
+     4,
+     20,
+     21
+    ],
+    "population": 382
+   },
+   {
+    "name": "Tribe 11",
+    "id": 11,
+    "storeIds": [
+     3,
+     9,
+     24,
+     27
+    ],
+    "population": 470
+   },
+   {
+    "name": "Tribe 12",
+    "id": 12,
+    "storeIds": [
+     4,
+     9,
+     30,
+     33
+    ],
+    "population": 424
+   },
+   {
+    "name": "Tribe 13",
+    "id": 13,
+    "storeIds": [
+     7,
+     10,
+     13,
+     36
+    ],
+    "population": 371
+   },
+   {
+    "name": "Tribe 14",
+    "id": 14,
+    "storeIds": [
+     15,
+     18,
+     25,
+     35
+    ],
+    "population": 481
+   }
+  ]
+ },
+ "stores": [
+  {
+   "id": 1,
+   "name": "Outpost 01",
+   "rating": 3.0,
+   "shelfCapacity": 520,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 2,
+   "name": "Outpost 02",
+   "rating": 3.0,
+   "shelfCapacity": 570,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 3,
+   "name": "Outpost 03",
+   "rating": 3.0,
+   "shelfCapacity": 500,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 4,
+   "name": "Outpost 04",
+   "rating": 3.0,
+   "shelfCapacity": 440,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 5,
+   "name": "Outpost 05",
+   "rating": 3.0,
+   "shelfCapacity": 430,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 6,
+   "name": "Outpost 06",
+   "rating": 3.0,
+   "shelfCapacity": 590,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 7,
+   "name": "Outpost 07",
+   "rating": 3.0,
+   "shelfCapacity": 420,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 8,
+   "name": "Outpost 08",
+   "rating": 3.0,
+   "shelfCapacity": 400,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 9,
+   "name": "Outpost 09",
+   "rating": 3.0,
+   "shelfCapacity": 490,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 10,
+   "name": "Outpost 10",
+   "rating": 3.0,
+   "shelfCapacity": 360,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 11,
+   "name": "Outpost 11",
+   "rating": 3.0,
+   "shelfCapacity": 580,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 12,
+   "name": "Outpost 12",
+   "rating": 3.0,
+   "shelfCapacity": 660,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 13,
+   "name": "Outpost 13",
+   "rating": 3.0,
+   "shelfCapacity": 370,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 14,
+   "name": "Outpost 14",
+   "rating": 3.0,
+   "shelfCapacity": 650,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 15,
+   "name": "Outpost 15",
+   "rating": 3.0,
+   "shelfCapacity": 610,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 16,
+   "name": "Outpost 16",
+   "rating": 3.0,
+   "shelfCapacity": 520,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 17,
+   "name": "Outpost 17",
+   "rating": 3.0,
+   "shelfCapacity": 510,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 18,
+   "name": "Outpost 18",
+   "rating": 3.0,
+   "shelfCapacity": 470,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 19,
+   "name": "Outpost 19",
+   "rating": 3.0,
+   "shelfCapacity": 500,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 20,
+   "name": "Outpost 20",
+   "rating": 3.0,
+   "shelfCapacity": 410,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 21,
+   "name": "Outpost 21",
+   "rating": 3.0,
+   "shelfCapacity": 400,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 22,
+   "name": "Outpost 22",
+   "rating": 3.0,
+   "shelfCapacity": 530,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 23,
+   "name": "Outpost 23",
+   "rating": 3.0,
+   "shelfCapacity": 460,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 24,
+   "name": "Outpost 24",
+   "rating": 3.0,
+   "shelfCapacity": 500,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 25,
+   "name": "Outpost 25",
+   "rating": 3.0,
+   "shelfCapacity": 580,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 26,
+   "name": "Outpost 26",
+   "rating": 3.0,
+   "shelfCapacity": 520,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 27,
+   "name": "Outpost 27",
+   "rating": 3.0,
+   "shelfCapacity": 480,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 28,
+   "name": "Outpost 28",
+   "rating": 3.0,
+   "shelfCapacity": 510,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 29,
+   "name": "Outpost 29",
+   "rating": 3.0,
+   "shelfCapacity": 550,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 30,
+   "name": "Outpost 30",
+   "rating": 3.0,
+   "shelfCapacity": 430,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 31,
+   "name": "Outpost 31",
+   "rating": 3.0,
+   "shelfCapacity": 600,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 32,
+   "name": "Outpost 32",
+   "rating": 3.0,
+   "shelfCapacity": 400,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 33,
+   "name": "Outpost 33",
+   "rating": 3.0,
+   "shelfCapacity": 450,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 34,
+   "name": "Outpost 34",
+   "rating": 3.0,
+   "shelfCapacity": 670,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 35,
+   "name": "Outpost 35",
+   "rating": 3.0,
+   "shelfCapacity": 470,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 36,
+   "name": "Outpost 36",
+   "rating": 3.0,
+   "shelfCapacity": 680,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 37,
+   "name": "Outpost 37",
+   "rating": 3.0,
+   "shelfCapacity": 460,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 38,
+   "name": "Outpost 38",
+   "rating": 3.0,
+   "shelfCapacity": 440,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 39,
+   "name": "Outpost 39",
+   "rating": 3.0,
+   "shelfCapacity": 460,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  },
+  {
+   "id": 40,
+   "name": "Outpost 40",
+   "rating": 3.0,
+   "shelfCapacity": 640,
+   "owner": null,
+   "inventory": [],
+   "pricing": [],
+   "financials": {
+    "tick": 0,
+    "totalRevenue": 0,
+    "windowTicks": 5,
+    "recentRevenue": 0,
+    "previousRevenue": 0
+   }
+  }
+ ],
+ "suppliers": [
+  {
+   "id": 1,
+   "name": "Drill 01",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "pricePerUnit": 21,
+   "capacityPerTick": 1881,
+   "usedCapacity": 0,
+   "activeTeams": []
+  },
+  {
+   "id": 2,
+   "name": "Drill 02",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "pricePerUnit": 18,
+   "capacityPerTick": 1490,
+   "usedCapacity": 0,
+   "activeTeams": []
+  },
+  {
+   "id": 3,
+   "name": "Drill 03",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "pricePerUnit": 18,
+   "capacityPerTick": 1589,
+   "usedCapacity": 0,
+   "activeTeams": []
+  },
+  {
+   "id": 4,
+   "name": "Drill 04",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "pricePerUnit": 24,
+   "capacityPerTick": 1710,
+   "usedCapacity": 0,
+   "activeTeams": []
+  },
+  {
+   "id": 5,
+   "name": "Drill 05",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "pricePerUnit": 21,
+   "capacityPerTick": 1896,
+   "usedCapacity": 0,
+   "activeTeams": []
+  },
+  {
+   "id": 6,
+   "name": "Drill 06",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "pricePerUnit": 21,
+   "capacityPerTick": 2127,
+   "usedCapacity": 0,
+   "activeTeams": []
+  },
+  {
+   "id": 7,
+   "name": "Drill 07",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "pricePerUnit": 21,
+   "capacityPerTick": 1873,
+   "usedCapacity": 0,
+   "activeTeams": []
+  }
+ ],
+ "map": {
+  "mapId": 1,
+  "data": null
+ }
+}

@@ -1,0 +1,1172 @@
+{
+ "game": {
+  "gameId": 67,
+  "gameName": "practice fixed",
+  "status": "FINISHED",
+  "startingBalance": 100000,
+  "tickIntervalMs": 2000,
+  "playingTicks": 500,
+  "auctionRoundDurationSeconds": 10,
+  "currentTick": 500,
+  "createdAt": "2026-12-06T05:33:07.050557Z",
+  "startedAt": "2026-12-06T05:40:34.034013Z",
+  "finishedAt": "2026-12-06T05:57:13.454484Z",
+  "mapId": 1,
+  "mapName": "Sunday40",
+  "participatingTeams": [
+   {
+    "teamId": 43,
+    "name": "Echipa 13",
+    "active": true
+   },
+   {
+    "teamId": 44,
+    "name": "Echipa 14",
+    "active": true
+   },
+   {
+    "teamId": 49,
+    "name": "Rival Leader",
+    "active": true
+   },
+   {
+    "teamId": 50,
+    "name": "Byte M3 Pro",
+    "active": true
+   },
+   {
+    "teamId": 62,
+    "name": "Byte M3 Pro 2",
+    "active": true
+   },
+   {
+    "teamId": 129,
+    "name": "Distilled Diana 1",
+    "active": true
+   },
+   {
+    "teamId": 132,
+    "name": "Distilled Stefan 1",
+    "active": true
+   },
+   {
+    "teamId": 141,
+    "name": "Distilled Erikobot 2",
+    "active": true
+   },
+   {
+    "teamId": 142,
+    "name": "\u03b1\u03b6",
+    "active": true
+   },
+   {
+    "teamId": 144,
+    "name": "Durlea-1",
+    "active": true
+   },
+   {
+    "teamId": 145,
+    "name": "Byte M3 Pro 3",
+    "active": true
+   },
+   {
+    "teamId": 146,
+    "name": "Byte M3 Pro 4",
+    "active": true
+   },
+   {
+    "teamId": 147,
+    "name": "Byte M3 Pro 5",
+    "active": true
+   },
+   {
+    "teamId": 155,
+    "name": "g4",
+    "active": true
+   },
+   {
+    "teamId": 157,
+    "name": "g5",
+    "active": true
+   },
+   {
+    "teamId": 159,
+    "name": "Durlea-2",
+    "active": true
+   },
+   {
+    "teamId": 160,
+    "name": "ph0en1x",
+    "active": true
+   },
+   {
+    "teamId": 161,
+    "name": "ph0en1x 2",
+    "active": true
+   },
+   {
+    "teamId": 162,
+    "name": "ph0en1x 3",
+    "active": true
+   }
+  ],
+  "auctionPollIntervalMs": 250,
+  "auctionBidCooldownMs": 500,
+  "auctionMaxStoresPerTeam": 2,
+  "auctionMinBid": 1,
+  "auctionMaxBid": 1000000,
+  "contractCancelPenaltyPercent": 20,
+  "maxContractDurationFraction": 0.1,
+  "initialRating": 3.0,
+  "minRating": 0.5,
+  "maxRating": 5.0,
+  "demandPerCustomer": 1.5,
+  "fulfillmentTarget": 0.8,
+  "fulfillmentRewardScale": 0.02,
+  "stockoutPenaltyScale": 0.05,
+  "ratingDeltaScale": 0.05,
+  "demandElasticityK": 3.0,
+  "publicStoreVisibility": false,
+  "exposeQueuedDemand": false,
+  "spectatorPriceVisibility": true,
+  "playerStoreRevenueVisibility": false,
+  "playerStoreRevenueSummaryVisibility": false,
+  "playerSupplierAssociationsVisibility": false,
+  "competitionLabel": null
+ },
+ "resultsAvailable": true,
+ "standings": [
+  {
+   "rank": 1,
+   "teamId": 142,
+   "teamName": "\u03b1\u03b6",
+   "active": true,
+   "finalScore": 2708267,
+   "balance": 2689550,
+   "totalRevenue": 7644334,
+   "inventoryValue": 7416,
+   "contractRefundValue": 11301,
+   "ownedStores": 2
+  },
+  {
+   "rank": 2,
+   "teamId": 157,
+   "teamName": "g5",
+   "active": true,
+   "finalScore": 2385803,
+   "balance": 2367091,
+   "totalRevenue": 6254556,
+   "inventoryValue": 9306,
+   "contractRefundValue": 9406,
+   "ownedStores": 2
+  },
+  {
+   "rank": 3,
+   "teamId": 147,
+   "teamName": "Byte M3 Pro 5",
+   "active": true,
+   "finalScore": 2128462,
+   "balance": 2096032,
+   "totalRevenue": 4729281,
+   "inventoryValue": 11736,
+   "contractRefundValue": 20694,
+   "ownedStores": 2
+  },
+  {
+   "rank": 4,
+   "teamId": 144,
+   "teamName": "Durlea-1",
+   "active": true,
+   "finalScore": 2090225,
+   "balance": 2073888,
+   "totalRevenue": 5282968,
+   "inventoryValue": 8424,
+   "contractRefundValue": 7913,
+   "ownedStores": 2
+  },
+  {
+   "rank": 5,
+   "teamId": 50,
+   "teamName": "Byte M3 Pro",
+   "active": true,
+   "finalScore": 1889062,
+   "balance": 1862058,
+   "totalRevenue": 4856808,
+   "inventoryValue": 9612,
+   "contractRefundValue": 17392,
+   "ownedStores": 2
+  },
+  {
+   "rank": 6,
+   "teamId": 43,
+   "teamName": "Echipa 13",
+   "active": true,
+   "finalScore": 1882561,
+   "balance": 1882399,
+   "totalRevenue": 5814176,
+   "inventoryValue": 162,
+   "contractRefundValue": 0,
+   "ownedStores": 2
+  },
+  {
+   "rank": 7,
+   "teamId": 129,
+   "teamName": "Distilled Diana 1",
+   "active": true,
+   "finalScore": 1862922,
+   "balance": 1853020,
+   "totalRevenue": 5215366,
+   "inventoryValue": 4302,
+   "contractRefundValue": 5600,
+   "ownedStores": 2
+  },
+  {
+   "rank": 8,
+   "teamId": 44,
+   "teamName": "Echipa 14",
+   "active": true,
+   "finalScore": 1614630,
+   "balance": 1614576,
+   "totalRevenue": 4542817,
+   "inventoryValue": 54,
+   "contractRefundValue": 0,
+   "ownedStores": 2
+  },
+  {
+   "rank": 9,
+   "teamId": 155,
+   "teamName": "g4",
+   "active": true,
+   "finalScore": 1603804,
+   "balance": 1592533,
+   "totalRevenue": 3635824,
+   "inventoryValue": 3996,
+   "contractRefundValue": 7275,
+   "ownedStores": 2
+  },
+  {
+   "rank": 10,
+   "teamId": 49,
+   "teamName": "Rival Leader",
+   "active": true,
+   "finalScore": 1600678,
+   "balance": 1600678,
+   "totalRevenue": 4546436,
+   "inventoryValue": 0,
+   "contractRefundValue": 0,
+   "ownedStores": 2
+  },
+  {
+   "rank": 11,
+   "teamId": 159,
+   "teamName": "Durlea-2",
+   "active": true,
+   "finalScore": 1486685,
+   "balance": 1478545,
+   "totalRevenue": 3526723,
+   "inventoryValue": 3510,
+   "contractRefundValue": 4630,
+   "ownedStores": 1
+  },
+  {
+   "rank": 12,
+   "teamId": 132,
+   "teamName": "Distilled Stefan 1",
+   "active": true,
+   "finalScore": 1422598,
+   "balance": 1410897,
+   "totalRevenue": 4667427,
+   "inventoryValue": 4554,
+   "contractRefundValue": 7147,
+   "ownedStores": 2
+  },
+  {
+   "rank": 13,
+   "teamId": 141,
+   "teamName": "Distilled Erikobot 2",
+   "active": true,
+   "finalScore": 1171738,
+   "balance": 1157332,
+   "totalRevenue": 3258543,
+   "inventoryValue": 7362,
+   "contractRefundValue": 7044,
+   "ownedStores": 1
+  },
+  {
+   "rank": 14,
+   "teamId": 160,
+   "teamName": "ph0en1x",
+   "active": true,
+   "finalScore": 1169795,
+   "balance": 1168319,
+   "totalRevenue": 2963097,
+   "inventoryValue": 1476,
+   "contractRefundValue": 0,
+   "ownedStores": 2
+  },
+  {
+   "rank": 15,
+   "teamId": 145,
+   "teamName": "Byte M3 Pro 3",
+   "active": true,
+   "finalScore": 1132143,
+   "balance": 1117882,
+   "totalRevenue": 3020010,
+   "inventoryValue": 4896,
+   "contractRefundValue": 9365,
+   "ownedStores": 1
+  },
+  {
+   "rank": 16,
+   "teamId": 146,
+   "teamName": "Byte M3 Pro 4",
+   "active": true,
+   "finalScore": 1005473,
+   "balance": 989374,
+   "totalRevenue": 2161910,
+   "inventoryValue": 9072,
+   "contractRefundValue": 7027,
+   "ownedStores": 1
+  },
+  {
+   "rank": 17,
+   "teamId": 62,
+   "teamName": "Byte M3 Pro 2",
+   "active": true,
+   "finalScore": 493147,
+   "balance": 481821,
+   "totalRevenue": 1338215,
+   "inventoryValue": 6984,
+   "contractRefundValue": 4342,
+   "ownedStores": 1
+  },
+  {
+   "rank": 18,
+   "teamId": 161,
+   "teamName": "ph0en1x 2",
+   "active": true,
+   "finalScore": 117977,
+   "balance": 115211,
+   "totalRevenue": 166000,
+   "inventoryValue": 0,
+   "contractRefundValue": 2766,
+   "ownedStores": 1
+  },
+  {
+   "rank": 19,
+   "teamId": 162,
+   "teamName": "ph0en1x 3",
+   "active": true,
+   "finalScore": 98810,
+   "balance": 92703,
+   "totalRevenue": 332600,
+   "inventoryValue": 0,
+   "contractRefundValue": 6107,
+   "ownedStores": 2
+  }
+ ],
+ "stores": [
+  {
+   "storeId": 1,
+   "storeName": "Outpost 01",
+   "ownerTeamId": 144,
+   "ownerTeamName": "Durlea-1",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 73
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 2,
+   "storeName": "Outpost 02",
+   "ownerTeamId": 145,
+   "ownerTeamName": "Byte M3 Pro 3",
+   "rating": 4.154272810283021,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 272
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 3,
+   "storeName": "Outpost 03",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 4,
+   "storeName": "Outpost 04",
+   "ownerTeamId": 147,
+   "ownerTeamName": "Byte M3 Pro 5",
+   "rating": 4.266298338536969,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 304
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 5,
+   "storeName": "Outpost 05",
+   "ownerTeamId": 147,
+   "ownerTeamName": "Byte M3 Pro 5",
+   "rating": 3.341813016687782,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 348
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 41
+    }
+   ]
+  },
+  {
+   "storeId": 6,
+   "storeName": "Outpost 06",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 7,
+   "storeName": "Outpost 07",
+   "ownerTeamId": 162,
+   "ownerTeamName": "ph0en1x 3",
+   "rating": 0.5,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 0
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 25
+    }
+   ]
+  },
+  {
+   "storeId": 8,
+   "storeName": "Outpost 08",
+   "ownerTeamId": 43,
+   "ownerTeamName": "Echipa 13",
+   "rating": 4.778041724702117,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 9
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 9,
+   "storeName": "Outpost 09",
+   "ownerTeamId": 157,
+   "ownerTeamName": "g5",
+   "rating": 4.8976742204763175,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 285
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 10,
+   "storeName": "Outpost 10",
+   "ownerTeamId": 162,
+   "ownerTeamName": "ph0en1x 3",
+   "rating": 0.8250032340349612,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 0
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 25
+    }
+   ]
+  },
+  {
+   "storeId": 11,
+   "storeName": "Outpost 11",
+   "ownerTeamId": 159,
+   "ownerTeamName": "Durlea-2",
+   "rating": 4.829459606151219,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 195
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 41
+    }
+   ]
+  },
+  {
+   "storeId": 12,
+   "storeName": "Outpost 12",
+   "ownerTeamId": 43,
+   "ownerTeamName": "Echipa 13",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 0
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 39
+    }
+   ]
+  },
+  {
+   "storeId": 13,
+   "storeName": "Outpost 13",
+   "ownerTeamId": 129,
+   "ownerTeamName": "Distilled Diana 1",
+   "rating": 4.09230747431285,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 161
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 14,
+   "storeName": "Outpost 14",
+   "ownerTeamId": 44,
+   "ownerTeamName": "Echipa 14",
+   "rating": 4.959027924880916,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 3
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 52
+    }
+   ]
+  },
+  {
+   "storeId": 15,
+   "storeName": "Outpost 15",
+   "ownerTeamId": 144,
+   "ownerTeamName": "Durlea-1",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 395
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 16,
+   "storeName": "Outpost 16",
+   "ownerTeamId": 160,
+   "ownerTeamName": "ph0en1x",
+   "rating": 3.983987933791271,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 65
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 41
+    }
+   ]
+  },
+  {
+   "storeId": 17,
+   "storeName": "Outpost 17",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 18,
+   "storeName": "Outpost 18",
+   "ownerTeamId": 62,
+   "ownerTeamName": "Byte M3 Pro 2",
+   "rating": 4.405480097687576,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 388
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 42
+    }
+   ]
+  },
+  {
+   "storeId": 19,
+   "storeName": "Outpost 19",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 20,
+   "storeName": "Outpost 20",
+   "ownerTeamId": 50,
+   "ownerTeamName": "Byte M3 Pro",
+   "rating": 4.521014784830972,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 155
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 21,
+   "storeName": "Outpost 21",
+   "ownerTeamId": 155,
+   "ownerTeamName": "g4",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 93
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 35
+    }
+   ]
+  },
+  {
+   "storeId": 22,
+   "storeName": "Outpost 22",
+   "ownerTeamId": 50,
+   "ownerTeamName": "Byte M3 Pro",
+   "rating": 3.5893347240428226,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 379
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 41
+    }
+   ]
+  },
+  {
+   "storeId": 23,
+   "storeName": "Outpost 23",
+   "ownerTeamId": 161,
+   "ownerTeamName": "ph0en1x 2",
+   "rating": 1.008909635994929,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 0
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 25
+    }
+   ]
+  },
+  {
+   "storeId": 24,
+   "storeName": "Outpost 24",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 25,
+   "storeName": "Outpost 25",
+   "ownerTeamId": 44,
+   "ownerTeamName": "Echipa 14",
+   "rating": 4.993605029178161,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 0
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 51
+    }
+   ]
+  },
+  {
+   "storeId": 26,
+   "storeName": "Outpost 26",
+   "ownerTeamId": 49,
+   "ownerTeamName": "Rival Leader",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 0
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 62
+    }
+   ]
+  },
+  {
+   "storeId": 27,
+   "storeName": "Outpost 27",
+   "ownerTeamId": 142,
+   "ownerTeamName": "\u03b1\u03b6",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 130
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 28,
+   "storeName": "Outpost 28",
+   "ownerTeamId": 157,
+   "ownerTeamName": "g5",
+   "rating": 4.969923041736676,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 232
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 29,
+   "storeName": "Outpost 29",
+   "ownerTeamId": 141,
+   "ownerTeamName": "Distilled Erikobot 2",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 409
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 41
+    }
+   ]
+  },
+  {
+   "storeId": 30,
+   "storeName": "Outpost 30",
+   "ownerTeamId": 160,
+   "ownerTeamName": "ph0en1x",
+   "rating": 4.101885813933696,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 17
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 39
+    }
+   ]
+  },
+  {
+   "storeId": 31,
+   "storeName": "Outpost 31",
+   "ownerTeamId": 155,
+   "ownerTeamName": "g4",
+   "rating": 4.818450262238612,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 129
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 35
+    }
+   ]
+  },
+  {
+   "storeId": 32,
+   "storeName": "Outpost 32",
+   "ownerTeamId": 49,
+   "ownerTeamName": "Rival Leader",
+   "rating": 4.958805796598403,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 0
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 61
+    }
+   ]
+  },
+  {
+   "storeId": 33,
+   "storeName": "Outpost 33",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 34,
+   "storeName": "Outpost 34",
+   "ownerTeamId": 142,
+   "ownerTeamName": "\u03b1\u03b6",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 282
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 35,
+   "storeName": "Outpost 35",
+   "ownerTeamId": 132,
+   "ownerTeamName": "Distilled Stefan 1",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 130
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 36,
+   "storeName": "Outpost 36",
+   "ownerTeamId": 129,
+   "ownerTeamName": "Distilled Diana 1",
+   "rating": 4.414283858180329,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 78
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 37,
+   "storeName": "Outpost 37",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 38,
+   "storeName": "Outpost 38",
+   "ownerTeamId": null,
+   "ownerTeamName": null,
+   "rating": 3.0,
+   "inventory": [],
+   "prices": []
+  },
+  {
+   "storeId": 39,
+   "storeName": "Outpost 39",
+   "ownerTeamId": 132,
+   "ownerTeamName": "Distilled Stefan 1",
+   "rating": 5.0,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 123
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 40
+    }
+   ]
+  },
+  {
+   "storeId": 40,
+   "storeName": "Outpost 40",
+   "ownerTeamId": 146,
+   "ownerTeamName": "Byte M3 Pro 4",
+   "rating": 3.915288735449223,
+   "inventory": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "quantity": 504
+    }
+   ],
+   "prices": [
+    {
+     "productCategory": "PRODUCE",
+     "qualityTier": "STANDARD",
+     "price": 41
+    }
+   ]
+  }
+ ],
+ "suppliers": [
+  {
+   "supplierId": 1,
+   "supplierName": "Drill 01",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1881,
+   "usedCapacity": 420
+  },
+  {
+   "supplierId": 2,
+   "supplierName": "Drill 02",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1490,
+   "usedCapacity": 1376
+  },
+  {
+   "supplierId": 3,
+   "supplierName": "Drill 03",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1589,
+   "usedCapacity": 963
+  },
+  {
+   "supplierId": 4,
+   "supplierName": "Drill 04",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1710,
+   "usedCapacity": 0
+  },
+  {
+   "supplierId": 5,
+   "supplierName": "Drill 05",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1896,
+   "usedCapacity": 285
+  },
+  {
+   "supplierId": 6,
+   "supplierName": "Drill 06",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 2127,
+   "usedCapacity": 126
+  },
+  {
+   "supplierId": 7,
+   "supplierName": "Drill 07",
+   "productCategory": "PRODUCE",
+   "qualityTier": "STANDARD",
+   "capacityPerTick": 1873,
+   "usedCapacity": 33
+  }
+ ]
+}

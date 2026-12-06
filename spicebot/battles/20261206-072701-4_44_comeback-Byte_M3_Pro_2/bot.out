@@ -31,3 +31,122 @@
 07:41:13.872 INFO    spicebot.api: http route="POST /contracts" status=400 ms=223.9 attempt=1 code=null
 07:41:13.873 WARNING spicebot.bot: order_rejected error="Insufficient balance: need 8060" order="SubmitContract(supplier_id=2, store_id=18, qty=31, price=20, duration=13)"
 07:57:13.620 INFO    spicebot.bot: game_finished game="practice fixed" tick=500 rank=17 teams=19 score=493147 classification=null top=[["αζ", 2708267, null], ["g5", 2385803, null], ["Byte M3 Pro 5", 2128462, null], ["Durlea-1", 2090225, null], ["Byte M3 Pro", 1889062, null]]
+07:58:18.082 WARNING spicebot.sse: stream_disconnected connection=3 reason="closed by server" retry_in_s=0.0
+07:58:18.106 INFO    spicebot.api: http route="GET /game/state" status=502 ms=152.1 attempt=1 code=null
+07:58:18.301 INFO    spicebot.api: http route="GET /game/state" status=502 ms=115.7 attempt=2 code=null
+07:58:18.472 WARNING spicebot.sse: stream_disconnected connection=4 reason="open refused: HTTP 502" retry_in_s=0.37
+07:58:18.517 INFO    spicebot.api: http route="GET /game/state" status=502 ms=107.2 attempt=3 code=null
+07:58:19.051 INFO    spicebot.api: http route="GET /game/state" status=502 ms=163.3 attempt=4 code=null
+07:58:19.230 WARNING spicebot.sse: stream_disconnected connection=5 reason="open refused: HTTP 502" retry_in_s=0.55
+07:58:20.039 INFO    spicebot.sse: stream_connected connection=6
+07:58:22.728 INFO    spicebot.state: new_game_detected old_phase="FINISHED" new_phase="LOBBY"
+07:58:25.593 INFO    spicebot.bot: world_discovered phase="LOBBY" stores=40 zones=14 suppliers=7 teams=19 store_slots=38 membership_known=40 capacities_known=40 game="practice starterlike" map_id=13
+07:58:31.046 INFO    spicebot.bot: clock_calibrated offset_ms=-15.8 uncertainty_ms=63.7 samples=512
+08:02:43.027 INFO    spicebot.bot: bid_accepted round_id=970 store="Outpost 503" amount=39071 final=true high_bid=29127 ms=105.1
+08:03:03.519 INFO    spicebot.bot: bid_accepted round_id=972 store="Outpost 506" amount=36806 final=true high_bid=21921 ms=96.3
+08:04:25.510 INFO    spicebot.bot: bid_accepted round_id=980 store="Outpost 488" amount=26787 final=true high_bid=2292 ms=89.6
+08:04:35.769 INFO    spicebot.bot: bid_accepted round_id=981 store="Outpost 489" amount=4005 final=true high_bid=0 ms=100.5
+08:05:06.534 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=120.3 attempt=1 code="BID_TOO_LOW"
+08:05:06.534 INFO    spicebot.bot: bid_refused round_id=984 store="Outpost 480" amount=33625 final=true high_bid=9642 code="BID_TOO_LOW" error="Bid must exceed current high bid of 76886"
+08:05:26.876 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=208.0 attempt=1 code="BID_TOO_LOW"
+08:05:26.876 INFO    spicebot.bot: bid_refused round_id=986 store="Outpost 502" amount=41294 final=true high_bid=13017 code="BID_TOO_LOW" error="Bid must exceed current high bid of 80000"
+08:05:47.264 INFO    spicebot.bot: bid_accepted round_id=988 store="Outpost 477" amount=54668 final=true high_bid=17174 ms=120.3
+08:05:57.486 INFO    spicebot.bot: bid_accepted round_id=989 store="Outpost 509" amount=37580 final=true high_bid=5561 ms=93.2
+08:06:07.756 INFO    spicebot.bot: bid_accepted round_id=990 store="Outpost 486" amount=43912 final=true high_bid=5471 ms=108.8
+08:06:17.987 INFO    spicebot.bot: bid_accepted round_id=991 store="Outpost 511" amount=58155 final=true high_bid=18468 ms=90.5
+08:06:28.241 INFO    spicebot.bot: bid_accepted round_id=992 store="Outpost 507" amount=16816 final=true high_bid=8564 ms=94.8
+08:06:29.036 INFO    spicebot.bot: store_won store="Outpost 507" price=16816 outcome="HIGH_BIDDER" balance=83184
+08:06:38.509 INFO    spicebot.bot: bid_accepted round_id=993 store="Outpost 497" amount=17278 final=true high_bid=9334 ms=112.6
+08:06:39.377 INFO    spicebot.bot: store_won store="Outpost 497" price=17278 outcome="HIGH_BIDDER" balance=65906
+08:07:50.616 INFO    spicebot.bot: playing_started tick=0 stores=["Outpost 497", "Outpost 507"] balance=65906
+08:07:50.720 INFO    spicebot.api: http route="POST /contracts" status=400 ms=103.9 attempt=1 code=null
+08:07:50.720 INFO    spicebot.state: game_length_inferred duration_limit=50 playing_ticks_low=500 playing_ticks_high=509
+08:19:08.025 WARNING spicebot.sse: stream_disconnected connection=6 reason="closed by server" retry_in_s=0.0
+08:19:08.177 INFO    spicebot.api: http route="PUT /stores/{id}/pricing" status=502 ms=199.2 attempt=1 code=null
+08:19:08.179 INFO    spicebot.api: http route="DELETE /contracts/{id}" status=502 ms=202.6 attempt=1 code=null
+08:19:08.217 WARNING spicebot.sse: stream_disconnected connection=7 reason="open refused: HTTP 502" retry_in_s=0.32
+08:19:08.351 INFO    spicebot.api: http route="DELETE /contracts/{id}" status=502 ms=105.8 attempt=2 code=null
+08:19:08.373 INFO    spicebot.api: http route="PUT /stores/{id}/pricing" status=502 ms=113.6 attempt=2 code=null
+08:19:08.648 INFO    spicebot.api: http route="PUT /stores/{id}/pricing" status=502 ms=111.5 attempt=3 code=null
+08:19:08.649 WARNING spicebot.bot: price_failed store_id=515 price=37 error="PUT /stores/{id}/pricing HTTP 502: HTTP 502"
+08:19:08.657 INFO    spicebot.api: http route="DELETE /contracts/{id}" status=502 ms=107.4 attempt=3 code=null
+08:19:08.657 WARNING spicebot.bot: cancel_failed contract_id=77293 error="DELETE /contracts/{id} HTTP 502: HTTP 502"
+08:19:08.743 WARNING spicebot.sse: stream_disconnected connection=8 reason="open refused: HTTP 502" retry_in_s=0.9
+08:19:09.909 WARNING spicebot.sse: stream_disconnected connection=9 reason="open refused: HTTP 530" retry_in_s=1.82
+08:19:11.730 INFO    spicebot.sse: stream_open_throttled wait_s=11.29
+08:19:16.194 WARNING spicebot.bot: tick_watchdog silent_s=8.34
+08:19:16.252 INFO    spicebot.api: http route="GET /game/state" status=530 ms=56.1 attempt=1 code=null
+08:19:18.344 WARNING spicebot.bot: tick_watchdog silent_s=10.49
+08:19:20.604 WARNING spicebot.bot: tick_watchdog silent_s=12.75
+08:19:20.656 INFO    spicebot.api: http route="GET /game/state" status=530 ms=50.9 attempt=1 code=null
+08:19:22.739 WARNING spicebot.bot: tick_watchdog silent_s=14.89
+08:19:23.275 WARNING spicebot.sse: stream_disconnected connection=10 reason="open refused: HTTP 530" retry_in_s=2.2
+08:19:25.001 WARNING spicebot.bot: tick_watchdog silent_s=17.15
+08:19:25.062 INFO    spicebot.api: http route="GET /game/state" status=530 ms=60.1 attempt=1 code=null
+08:19:25.477 INFO    spicebot.sse: stream_open_throttled wait_s=12.55
+08:19:27.141 WARNING spicebot.bot: tick_watchdog silent_s=19.29
+08:19:29.401 WARNING spicebot.bot: tick_watchdog silent_s=21.55
+08:19:29.482 INFO    spicebot.api: http route="GET /game/state" status=530 ms=80.1 attempt=1 code=null
+08:19:31.585 WARNING spicebot.bot: tick_watchdog silent_s=23.74
+08:19:33.846 WARNING spicebot.bot: tick_watchdog silent_s=26.0
+08:19:33.900 INFO    spicebot.api: http route="GET /game/state" status=530 ms=53.1 attempt=1 code=null
+08:19:36.001 WARNING spicebot.bot: tick_watchdog silent_s=28.15
+08:19:38.261 WARNING spicebot.bot: tick_watchdog silent_s=30.41
+08:19:38.292 WARNING spicebot.sse: stream_disconnected connection=11 reason="open refused: HTTP 530" retry_in_s=6.85
+08:19:38.308 INFO    spicebot.api: http route="GET /game/state" status=530 ms=46.1 attempt=1 code=null
+08:19:40.391 WARNING spicebot.bot: tick_watchdog silent_s=32.54
+08:19:42.651 WARNING spicebot.bot: tick_watchdog silent_s=34.8
+08:19:42.719 INFO    spicebot.api: http route="GET /game/state" status=530 ms=67.4 attempt=1 code=null
+08:19:44.807 WARNING spicebot.bot: tick_watchdog silent_s=36.96
+08:19:45.144 INFO    spicebot.sse: stream_open_throttled wait_s=7.88
+08:19:47.068 WARNING spicebot.bot: tick_watchdog silent_s=39.22
+08:19:47.115 INFO    spicebot.api: http route="GET /game/state" status=530 ms=46.0 attempt=1 code=null
+08:19:49.225 WARNING spicebot.bot: tick_watchdog silent_s=41.38
+08:19:51.487 WARNING spicebot.bot: tick_watchdog silent_s=43.64
+08:19:51.531 INFO    spicebot.api: http route="GET /game/state" status=530 ms=43.9 attempt=1 code=null
+08:19:53.194 WARNING spicebot.sse: stream_disconnected connection=12 reason="open refused: HTTP 530" retry_in_s=11.94
+08:19:53.618 WARNING spicebot.bot: tick_watchdog silent_s=45.77
+08:19:55.878 WARNING spicebot.bot: tick_watchdog silent_s=48.03
+08:19:55.926 INFO    spicebot.api: http route="GET /game/state" status=530 ms=47.3 attempt=1 code=null
+08:19:58.031 WARNING spicebot.bot: tick_watchdog silent_s=50.18
+08:20:00.292 WARNING spicebot.bot: tick_watchdog silent_s=52.44
+08:20:00.343 INFO    spicebot.api: http route="GET /game/state" status=530 ms=50.7 attempt=1 code=null
+08:20:02.439 WARNING spicebot.bot: tick_watchdog silent_s=54.59
+08:20:04.701 WARNING spicebot.bot: tick_watchdog silent_s=56.85
+08:20:04.750 INFO    spicebot.api: http route="GET /game/state" status=530 ms=48.2 attempt=1 code=null
+08:20:05.134 INFO    spicebot.sse: stream_open_throttled wait_s=2.89
+08:20:06.841 WARNING spicebot.bot: tick_watchdog silent_s=58.99
+08:20:08.185 WARNING spicebot.sse: stream_disconnected connection=13 reason="open refused: HTTP 530" retry_in_s=7.58
+08:20:09.102 WARNING spicebot.bot: tick_watchdog silent_s=61.25
+08:20:09.148 INFO    spicebot.api: http route="GET /game/state" status=530 ms=45.6 attempt=1 code=null
+08:20:11.245 WARNING spicebot.bot: tick_watchdog silent_s=63.4
+08:20:13.505 WARNING spicebot.bot: tick_watchdog silent_s=65.66
+08:20:13.549 INFO    spicebot.api: http route="GET /game/state" status=530 ms=42.3 attempt=1 code=null
+08:20:15.659 WARNING spicebot.bot: tick_watchdog silent_s=67.81
+08:20:15.769 INFO    spicebot.sse: stream_open_throttled wait_s=7.26
+08:20:17.919 WARNING spicebot.bot: tick_watchdog silent_s=70.07
+08:20:18.064 INFO    spicebot.api: http route="GET /game/state" status=530 ms=143.8 attempt=1 code=null
+08:20:20.135 WARNING spicebot.bot: tick_watchdog silent_s=72.28
+08:20:22.396 WARNING spicebot.bot: tick_watchdog silent_s=74.55
+08:20:22.449 INFO    spicebot.api: http route="GET /game/state" status=530 ms=52.9 attempt=1 code=null
+08:20:23.211 WARNING spicebot.sse: stream_disconnected connection=14 reason="open refused: HTTP 530" retry_in_s=12.81
+08:20:24.551 WARNING spicebot.bot: tick_watchdog silent_s=76.7
+08:20:26.813 WARNING spicebot.bot: tick_watchdog silent_s=78.96
+08:20:26.849 INFO    spicebot.api: http route="GET /game/state" status=530 ms=36.3 attempt=1 code=null
+08:20:28.944 WARNING spicebot.bot: tick_watchdog silent_s=81.09
+08:20:31.204 WARNING spicebot.bot: tick_watchdog silent_s=83.35
+08:20:31.252 INFO    spicebot.api: http route="GET /game/state" status=530 ms=46.8 attempt=1 code=null
+08:20:33.337 WARNING spicebot.bot: tick_watchdog silent_s=85.49
+08:20:35.598 WARNING spicebot.bot: tick_watchdog silent_s=87.75
+08:20:35.693 INFO    spicebot.api: http route="GET /game/state" status=502 ms=93.9 attempt=1 code=null
+08:20:36.020 INFO    spicebot.sse: stream_open_throttled wait_s=2.01
+08:20:37.760 WARNING spicebot.bot: tick_watchdog silent_s=89.91
+08:20:38.236 WARNING spicebot.sse: stream_disconnected connection=15 reason="open refused: HTTP 502" retry_in_s=9.47
+08:20:40.020 WARNING spicebot.bot: tick_watchdog silent_s=92.17
+08:20:40.201 INFO    spicebot.state: new_game_detected old_phase="PLAYING" new_phase="LOBBY"
+08:20:40.530 INFO    spicebot.bot: world_discovered phase="LOBBY" stores=0 zones=0 suppliers=0 teams=127 store_slots=254 membership_known=0 capacities_known=0 game="practice starterlike" map_id=null
+08:20:45.524 INFO    spicebot.bot: clock_calibrated offset_ms=-19.5 uncertainty_ms=56.8 samples=512
+08:20:47.707 INFO    spicebot.sse: stream_open_throttled wait_s=5.32
+08:20:53.270 INFO    spicebot.sse: stream_connected connection=16
+08:22:29.977 INFO    spicebot.bot: bot_stopped counters={"decisions": 850, "decision_ms_max": 17.78, "actions_sent": 790, "actions_rejected": 5, "actions_skipped": 0, "deadlines_missed": 0, "uncertain_writes": 1, "agent_errors": 0, "strategy_fallbacks": 0, "bids_accepted": 12, "bids_refused": 7, "resyncs": 43, "games_finished": 2} api={"latency": {"DELETE /contracts/{id}": {"count": 206, "p50_ms": 114.8, "p95_ms": 275.6, "p99_ms": 308.5, "max_ms": 377.0}, "GET /game/map": {"count": 4, "p50_ms": 113.5, "p95_ms": 156.0, "p99_ms": 156.0, "max_ms": 156.0}, "GET /game/state": {"count": 901, "p50_ms": 112.4, "p95_ms": 345.7, "p99_ms": 897.8, "max_ms": 2268.1}, "GET /leaderboard": {"count": 198, "p50_ms": 117.9, "p95_ms": 208.4, "p99_ms": 310.0, "max_ms": 411.2}, "GET /stores/{id}": {"count": 120, "p50_ms": 1223.5, "p95_ms": 2230.9, "p99_ms": 2256.6, "max_ms": 2256.7}, "GET /suppliers": {"count": 848, "p50_ms": 106.4, "p95_ms": 174.6, "p99_ms": 253.9, "max_ms": 576.2}, "GET /teams/me": {"count": 230, "p50_ms": 115.1, "p95_ms": 312.7, "p99_ms": 619.3, "max_ms": 2317.4}, "POST /auction/bid": {"count": 17, "p50_ms": 104.4, "p95_ms": 208.0, "p99_ms": 208.0, "max_ms": 208.0}, "POST /contracts": {"count": 264, "p50_ms": 116.3, "p95_ms": 292.7, "p99_ms": 837.2, "max_ms": 841.9}, "PUT /stores/{id}/pricing": {"count": 330, "p50_ms": 108.5, "p95_ms": 236.6, "p99_ms": 366.5, "max_ms": 841.6}}, "counts": {"circuit_open": 38, "deduplicated": 15, "http_200": 3079, "http_400": 8, "http_409": 1, "http_502": 12, "http_530": 18, "retries": 30, "transport_error": 24, "uncertain_outcome": 1}, "requests_budget": {"rate": 40.0, "nominal_rate": 40.0, "tokens": 80.0, "blocked_for_s": 0.0, "throttled_count": 0}, "mutations_budget": {"rate": 30.0, "nominal_rate": 30.0, "tokens": 40.0, "blocked_for_s": 0.0, "throttled_count": 0}, "breaker": {"state": "closed", "opened_count": 20}, "clock_offset_ms": {"offset": -21.3, "low": -79.9, "high": 37.3, "samples": 512}} process={"cpu_s": 21.38, "max_rss_mb": 48.4}
+{"games": [{"game": "practice fixed", "tick": 0, "rank": 6, "teams": 19, "score": 100000, "classification": "DNQ", "top": [["Echipa 13", 100000, "DNQ"], ["Echipa 14", 100000, "DNQ"], ["Q Jumper", 100000, "DNQ"], ["Rival Leader", 100000, "DNQ"], ["Byte M3 Pro", 100000, "DNQ"]]}, {"game": "practice fixed", "tick": 500, "rank": 17, "teams": 19, "score": 493147, "classification": null, "top": [["αζ", 2708267, null], ["g5", 2385803, null], ["Byte M3 Pro 5", 2128462, null], ["Durlea-1", 2090225, null], ["Byte M3 Pro", 1889062, null]]}], "counters": {"decisions": 850, "decision_ms_max": 17.78, "actions_sent": 790, "actions_rejected": 5, "actions_skipped": 0, "deadlines_missed": 0, "uncertain_writes": 1, "agent_errors": 0, "strategy_fallbacks": 0, "bids_accepted": 12, "bids_refused": 7, "resyncs": 43, "games_finished": 2}, "api": {"latency": {"DELETE /contracts/{id}": {"count": 206, "p50_ms": 114.8, "p95_ms": 275.6, "p99_ms": 308.5, "max_ms": 377.0}, "GET /game/map": {"count": 4, "p50_ms": 113.5, "p95_ms": 156.0, "p99_ms": 156.0, "max_ms": 156.0}, "GET /game/state": {"count": 901, "p50_ms": 112.4, "p95_ms": 345.7, "p99_ms": 897.8, "max_ms": 2268.1}, "GET /leaderboard": {"count": 198, "p50_ms": 117.9, "p95_ms": 208.4, "p99_ms": 310.0, "max_ms": 411.2}, "GET /stores/{id}": {"count": 120, "p50_ms": 1223.5, "p95_ms": 2230.9, "p99_ms": 2256.6, "max_ms": 2256.7}, "GET /suppliers": {"count": 848, "p50_ms": 106.4, "p95_ms": 174.6, "p99_ms": 253.9, "max_ms": 576.2}, "GET /teams/me": {"count": 230, "p50_ms": 115.1, "p95_ms": 312.7, "p99_ms": 619.3, "max_ms": 2317.4}, "POST /auction/bid": {"count": 17, "p50_ms": 104.4, "p95_ms": 208.0, "p99_ms": 208.0, "max_ms": 208.0}, "POST /contracts": {"count": 264, "p50_ms": 116.3, "p95_ms": 292.7, "p99_ms": 837.2, "max_ms": 841.9}, "PUT /stores/{id}/pricing": {"count": 330, "p50_ms": 108.5, "p95_ms": 236.6, "p99_ms": 366.5, "max_ms": 841.6}}, "counts": {"circuit_open": 38, "deduplicated": 15, "http_200": 3079, "http_400": 8, "http_409": 1, "http_502": 12, "http_530": 18, "retries": 30, "transport_error": 24, "uncertain_outcome": 1}, "requests_budget": {"rate": 40.0, "nominal_rate": 40.0, "tokens": 80.0, "blocked_for_s": 0.0, "throttled_count": 0}, "mutations_budget": {"rate": 30.0, "nominal_rate": 30.0, "tokens": 40.0, "blocked_for_s": 0.0, "throttled_count": 0}, "breaker": {"state": "closed", "opened_count": 20}, "clock_offset_ms": {"offset": -21.3, "low": -79.9, "high": 37.3, "samples": 512}}, "process": {"cpu_s": 21.39, "max_rss_mb": 48.4}}
