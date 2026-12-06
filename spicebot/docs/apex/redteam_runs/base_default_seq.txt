@@ -1,0 +1,32 @@
+## default, seq, 150 tick-uri, sămânța redteam-dev0, 8 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}
+line-up                        n           loc       scor  loc1  top3  top7  DNQ  1mag cel mai slab | pereche față de arena20: loc, scor, mai slab/mai bun
+arena20                        8   3.12 ± 1.67     316274   25%   62%   88%   0%   50%   8/  216352
+
+### arena20: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           1.50     73620       189       404      20.9      19.4       0.0     22.74        25       5.9      3895      15.1      12.8      42.4      41.6     0.996       0.5       0.9      1533
+  rating Focus: t25 3.06, t50 3.13, t100 3.29, t150 3.43
+  scor   Focus: t25 62388, t50 112115, t100 213195, t150 316274
+### arena20: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Focus                        x1 loc  3.12 scor    316274 DNQ   0% peste focus   0% plătit  74% magazine 1.50
+  opus-panther                 x1 loc  3.25 scor    302442 DNQ   0% peste focus  50% plătit  75% magazine 1.25
+  SpiceBot enhanced v2         x1 loc  4.50 scor    284641 DNQ   0% peste focus  38% plătit  68% magazine 1.50
+  SpiceBot enhanced v3         x1 loc  4.62 scor    286409 DNQ   0% peste focus  50% plătit  70% magazine 1.50
+  opus-gamma                   x1 loc  4.88 scor    266545 DNQ   0% peste focus  25% plătit  89% magazine 1.88
+  sol_capacity_fortress_v2     x1 loc  8.38 scor    231262 DNQ   0% peste focus  25% plătit  81% magazine 1.62
+  opus-alpha                   x1 loc  9.25 scor    207650 DNQ   0% peste focus  12% plătit  88% magazine 1.62
+  gpt6_fortress_v2             x1 loc  9.62 scor    209933 DNQ   0% peste focus  12% plătit  81% magazine 1.25
+  price_warrior                x1 loc 11.00 scor    187265 DNQ   0% peste focus   0% plătit  47% magazine 1.00
+  kelly_bidder                 x1 loc 11.88 scor    190814 DNQ   0% peste focus   0% plătit  75% magazine 1.12
+  gpt6_vampire_v2              x1 loc 12.12 scor    182963 DNQ   0% peste focus   0% plătit  77% magazine 1.00
+  gpt62_sovereign_v2           x1 loc 12.38 scor    185436 DNQ   0% peste focus   0% plătit  84% magazine 1.00
+  sol_compounder_v2            x1 loc 12.75 scor    175092 DNQ   0% peste focus   0% plătit  74% magazine 1.12
+  supply_baron                 x1 loc 12.75 scor    168685 DNQ  12% peste focus   0% plătit  46% magazine 0.88
+  gpt62_apex_v2                x1 loc 13.25 scor    174399 DNQ   0% peste focus   0% plătit  79% magazine 1.00
+  opus-apex                    x1 loc 13.62 scor    175569 DNQ   0% peste focus   0% plătit  78% magazine 1.38
+  opus-geno                    x1 loc 14.38 scor    140434 DNQ   0% peste focus   0% plătit  87% magazine 1.00
+  opus-beta                    x1 loc 15.12 scor    136339 DNQ   0% peste focus   0% plătit  95% magazine 1.38
+  gpt6_atlas_v2                x1 loc 16.50 scor    138330 DNQ  62% peste focus   0% plătit  29% magazine 0.38
+  gpt6_hydra                   x1 loc 16.62 scor    142269 DNQ  38% peste focus   0% plătit  49% magazine 0.62
+(71 s)
+detalii: /home/razvan/SpiceRush-wt/apex-redteam/spicebot/var/arena/redteam/probe-20261206-031024.json

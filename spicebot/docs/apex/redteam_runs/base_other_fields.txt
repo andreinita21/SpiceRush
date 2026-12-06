@@ -1,0 +1,60 @@
+## sunday40, seq, 150 tick-uri, sămânța redteam-dev0, 4 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}
+line-up                        n           loc       scor  loc1  top3  top7  DNQ  1mag cel mai slab | pereche față de openai2: loc, scor, mai slab/mai bun
+openai2                        4   1.00 ± 0.00     648404  100%  100%  100%   0%    0%   1/  565554
+strong19                       4   2.50 ± 0.57     727348    0%  100%  100%   0%    0%   3/  667539 | +1.50 ± 0.57,  +12.4% ±  5.7%, 0/4
+
+### openai2: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     79836       406       198       5.5       3.5       0.0     21.94        63       3.5      3795       7.2      11.8      40.6      42.9     0.997       0.6       1.0      1532
+  rating Focus: t25 3.09, t50 3.21, t100 3.49, t150 3.77
+  scor   Focus: t25 93947, t50 196867, t100 413816, t150 648404
+### openai2: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  Focus                        x1 loc  1.00 scor    648404 DNQ   0% peste focus   0% plătit  80% magazine 2.00
+  gpt6_vampire_v2              x1 loc  3.00 scor    543981 DNQ   0% peste focus   0% plătit  82% magazine 2.00
+  gpt6_fortress_v2             x1 loc  3.50 scor    498391 DNQ   0% peste focus   0% plătit  87% magazine 2.00
+  gpt6_hydra                   x1 loc  6.00 scor    412618 DNQ   0% peste focus   0% plătit  74% magazine 2.00
+  gpt6_atlas_v2                x1 loc  6.75 scor    434610 DNQ   0% peste focus   0% plătit  83% magazine 1.75
+  sol_zone_pincer_v2           x1 loc  7.25 scor    402273 DNQ   0% peste focus   0% plătit  88% magazine 2.00
+  SpiceBot adaptive            x1 loc  7.25 scor    403429 DNQ   0% peste focus   0% plătit  40% magazine 2.00
+  kelly_bidder                 x1 loc  7.75 scor    384402 DNQ   0% peste focus   0% plătit  78% magazine 2.00
+  sol_compounder_v2            x1 loc 10.00 scor    318228 DNQ   0% peste focus   0% plătit  90% magazine 2.00
+  gpt62_sovereign_v2           x1 loc 10.50 scor    289236 DNQ   0% peste focus   0% plătit  90% magazine 2.00
+  sol_capacity_fortress_v2     x1 loc 10.75 scor    317718 DNQ   0% peste focus   0% plătit  87% magazine 2.00
+  gpt62_apex_v2                x1 loc 11.00 scor    284355 DNQ   0% peste focus   0% plătit  86% magazine 2.00
+  sol_zone_pincer              x1 loc 13.25 scor    229744 DNQ   0% peste focus   0% plătit  47% magazine 2.00
+  gpt62_blackout_v2            x1 loc 13.75 scor    253660 DNQ  25% peste focus   0% plătit   0% magazine 0.75
+  astra_merchant               x1 loc 14.25 scor    142107 DNQ   0% peste focus   0% plătit  60% magazine 1.50
+  gpt6_atlas                   x1 loc 15.00 scor    111159 DNQ   0% peste focus   0% plătit  77% magazine 1.75
+  astra_capacity_raider_v2     x1 loc 16.25 scor     96629 DNQ   0% peste focus   0% plătit  81% magazine 2.00
+  astra_merchant_v2            x1 loc 16.25 scor     77799 DNQ   0% peste focus   0% plătit  83% magazine 2.00
+  gpt6_vampire                 x1 loc 18.25 scor     19606 DNQ   0% peste focus   0% plătit  83% magazine 1.50
+  astra_portfolio_breaker      x1 loc 18.25 scor      6742 DNQ   0% peste focus   0% plătit  92% magazine 2.00
+
+### strong19: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     81213       563       146       4.0       2.0       0.0     22.11        60       1.2      2274       2.8      10.5      39.8      36.3     0.994       1.1       0.8      1241
+  rating Focus: t25 2.92, t50 2.91, t100 2.91, t150 2.94
+  scor   Focus: t25 101516, t50 224202, t100 477099, t150 727348
+### strong19: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  monopolist                   x1 loc  1.25 scor    798189 DNQ   0% peste focus 100% plătit  50% magazine 2.00
+  Focus                        x1 loc  2.50 scor    727348 DNQ   0% peste focus   0% plătit  81% magazine 2.00
+  price_warrior                x1 loc  6.00 scor    593666 DNQ   0% peste focus  25% plătit  41% magazine 1.50
+  supply_baron                 x1 loc  7.75 scor    537549 DNQ   0% peste focus  25% plătit  42% magazine 1.50
+  tit_for_tat                  x1 loc  8.25 scor    526257 DNQ   0% peste focus   0% plătit  59% magazine 2.00
+  lookahead_optimizer          x1 loc  8.50 scor    493608 DNQ   0% peste focus   0% plătit  63% magazine 2.00
+  zone_average_follower        x1 loc  9.00 scor    518651 DNQ   0% peste focus   0% plătit  46% magazine 2.00
+  scoreboard_gambler           x1 loc  9.75 scor    471825 DNQ   0% peste focus   0% plătit  77% magazine 2.00
+  claude_plan                  x1 loc  9.75 scor    505123 DNQ   0% peste focus   0% plătit  20% magazine 1.75
+  pid_controller               x1 loc 10.25 scor    485773 DNQ   0% peste focus   0% plătit  46% magazine 2.00
+  gemini_plan                  x1 loc 10.50 scor    456865 DNQ   0% peste focus   0% plătit  19% magazine 1.25
+  leader_hunter                x1 loc 11.00 scor    463274 DNQ   0% peste focus   0% plătit  43% magazine 2.00
+  zone_diversifier             x1 loc 12.25 scor    452903 DNQ   0% peste focus   0% plătit  58% magazine 2.00
+  bandit_pricer                x1 loc 12.25 scor    429944 DNQ   0% peste focus   0% plătit  65% magazine 2.00
+  minimax_regret               x1 loc 13.50 scor    419422 DNQ   0% peste focus   0% plătit  73% magazine 2.00
+  supply_ladder                x1 loc 13.75 scor    415340 DNQ   0% peste focus   0% plătit  41% magazine 2.00
+  market_controller            x1 loc 15.25 scor    390508 DNQ   0% peste focus   0% plătit  58% magazine 2.00
+  shark                        x1 loc 15.50 scor    383216 DNQ   0% peste focus   0% plătit  57% magazine 1.00
+  rating_builder               x1 loc 15.50 scor    387283 DNQ   0% peste focus   0% plătit  41% magazine 2.00
+  kelly_bidder                 x1 loc 17.50 scor    347727 DNQ   0% peste focus   0% plătit  82% magazine 2.00
+(16 s)
+detalii: /home/razvan/SpiceRush-wt/apex-redteam/spicebot/var/arena/redteam/probe-20261206-033859.json

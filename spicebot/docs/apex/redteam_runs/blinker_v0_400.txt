@@ -1,0 +1,66 @@
+## sunday40, seq, 400 tick-uri, sămânța redteam-dev0, 4 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}
+line-up                        n           loc       scor  loc1  top3  top7  DNQ  1mag cel mai slab | pereche față de hostile_plain19: loc, scor, mai slab/mai bun
+hostile_plain19                4   5.75 ± 4.48    1369844   25%   25%   75%   0%    0%  12/ 1033386
+hostile_blinker19              4   4.00 ± 1.39    1496595    0%   25%  100%   0%    0%   5/ 1163320 | -1.75 ± 3.52,   +9.5% ±  5.3%, 0/4
+
+### hostile_plain19: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+hostile_plain                   2.00     73067       328       233       7.5       5.5       0.0     22.40        95       0.8      1882     161.5      36.0      41.3      38.6     1.000       0.0       1.8      3155
+Focus                           2.00     90250       356       257      11.5       9.5       1.8     21.50        65       5.0      9259      12.8      21.8      37.2      36.7     0.999       0.2       1.1      3791
+  rating hostile_plain: t25 3.02, t50 3.01, t100 2.97, t150 2.97, t200 2.98, t300 3.00, t400 3.19
+  scor   hostile_plain: t25 69312, t50 125711, t100 263619, t150 409486, t200 549986, t300 820699, t400 1074512
+  rating Focus: t25 2.99, t50 3.12, t100 3.37, t150 3.57, t200 3.73, t300 4.01, t400 4.30
+  scor   Focus: t25 40344, t50 97760, t100 246934, t150 416072, t200 593744, t300 970004, t400 1369844
+### hostile_plain19: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  SpiceBot enhanced v3         x1 loc  2.50 scor   1602430 DNQ   0% peste focus  75% plătit  81% magazine 2.00
+  opus-panther                 x1 loc  3.25 scor   1729613 DNQ   0% peste focus  75% plătit  85% magazine 2.00
+  gpt6_atlas_v2                x1 loc  5.00 scor   1480193 DNQ   0% peste focus  50% plătit  76% magazine 2.00
+  Focus                        x1 loc  5.75 scor   1369844 DNQ   0% peste focus   0% plătit  90% magazine 2.00
+  SpiceBot enhanced v2         x1 loc  6.50 scor   1404022 DNQ   0% peste focus  50% plătit  80% magazine 2.00
+  opus-gamma                   x1 loc  7.75 scor   1231680 DNQ   0% peste focus  50% plătit  67% magazine 1.50
+  sol_compounder_v2            x1 loc  7.75 scor   1267624 DNQ   0% peste focus  25% plătit  90% magazine 2.00
+  gpt6_vampire_v2              x1 loc  8.25 scor   1304883 DNQ   0% peste focus  25% plătit  79% magazine 2.00
+  sol_capacity_fortress_v2     x1 loc  8.50 scor   1273538 DNQ   0% peste focus  25% plătit  90% magazine 2.00
+  gpt62_apex_v2                x1 loc  8.50 scor   1263955 DNQ   0% peste focus  25% plătit  87% magazine 2.00
+  kelly_bidder                 x1 loc  9.75 scor   1196608 DNQ   0% peste focus   0% plătit  73% magazine 2.00
+  gpt6_hydra                   x1 loc 11.25 scor   1144496 DNQ   0% peste focus  25% plătit  81% magazine 2.00
+  hostile_plain                x1 loc 11.25 scor   1074512 DNQ   0% peste focus  25% plătit  73% magazine 2.00
+  gpt6_fortress_v2             x1 loc 12.50 scor   1047642 DNQ   0% peste focus   0% plătit  67% magazine 2.00
+  opus-geno                    x1 loc 14.00 scor    906356 DNQ   0% peste focus  25% plătit  76% magazine 1.50
+  opus-apex                    x1 loc 15.25 scor    849964 DNQ   0% peste focus   0% plătit  70% magazine 1.50
+  gpt62_sovereign_v2           x1 loc 16.25 scor    435905 DNQ   0% peste focus   0% plătit  90% magazine 2.00
+  opus-beta                    x1 loc 18.25 scor    197978 DNQ   0% peste focus   0% plătit  86% magazine 1.75
+  price_warrior                x1 loc 18.75 scor    279868 DNQ  50% peste focus   0% plătit  28% magazine 0.50
+  opus-alpha                   x1 loc 19.00 scor      4111 DNQ   0% peste focus   0% plătit  92% magazine 2.00
+
+### hostile_blinker19: mecanisme (medii pe joc)
+echipă                        stores      paid      cust paid/cust      bids      lost     lostH unit cost    cheap%   qcancel     qloss      late       len     price      zone    fulfil    short%   closed% profit/cust
+Focus                           2.00     90250       356       257      11.5       9.5       1.8     21.80        66      11.8     38017      29.8      22.7      37.8      37.2     0.999       0.3       1.1      4170
+hostile_blinker                 2.00     73067       328       233       7.5       5.5       0.0     40.82        98       1.5      1784       1.5       3.1      43.0      39.9     1.000       0.0       0.4       266
+  rating Focus: t25 3.01, t50 3.14, t100 3.40, t150 3.61, t200 3.79, t300 4.12, t400 4.42
+  scor   Focus: t25 42425, t50 94920, t100 240837, t150 429821, t200 629164, t300 1050722, t400 1496595
+  rating hostile_blinker: t25 3.04, t50 3.07, t100 3.08, t150 3.06, t200 3.05, t300 3.14, t400 3.37
+  scor   hostile_blinker: t25 49528, t50 76312, t100 106892, t150 130589, t200 143626, t300 147784, t400 126016
+### hostile_blinker19: clasament pe intrări (loc mediu, scor, DNQ, cât de des peste focus)
+  opus-panther                 x1 loc  2.00 scor   2024092 DNQ   0% peste focus  75% plătit  85% magazine 2.00
+  SpiceBot enhanced v3         x1 loc  2.50 scor   1728335 DNQ   0% peste focus 100% plătit  81% magazine 2.00
+  Focus                        x1 loc  4.00 scor   1496595 DNQ   0% peste focus   0% plătit  90% magazine 2.00
+  opus-geno                    x1 loc  5.00 scor   1328410 DNQ   0% peste focus  50% plătit  76% magazine 1.50
+  gpt6_atlas_v2                x1 loc  5.50 scor   1343346 DNQ   0% peste focus  25% plătit  76% magazine 2.00
+  opus-gamma                   x1 loc  5.75 scor   1543934 DNQ   0% peste focus  50% plătit  67% magazine 1.50
+  kelly_bidder                 x1 loc  5.75 scor   1321308 DNQ   0% peste focus   0% plătit  73% magazine 2.00
+  gpt6_vampire_v2              x1 loc  7.50 scor   1143502 DNQ   0% peste focus   0% plătit  79% magazine 2.00
+  gpt6_fortress_v2             x1 loc  9.00 scor    973950 DNQ   0% peste focus   0% plătit  67% magazine 2.00
+  gpt6_hydra                   x1 loc  9.00 scor   1025502 DNQ   0% peste focus   0% plătit  81% magazine 2.00
+  SpiceBot enhanced v2         x1 loc 11.50 scor    675242 DNQ   0% peste focus   0% plătit  80% magazine 2.00
+  gpt62_apex_v2                x1 loc 11.75 scor    644350 DNQ   0% peste focus   0% plătit  87% magazine 2.00
+  sol_capacity_fortress_v2     x1 loc 12.75 scor    495153 DNQ   0% peste focus   0% plătit  90% magazine 2.00
+  sol_compounder_v2            x1 loc 13.75 scor    301358 DNQ   0% peste focus   0% plătit  90% magazine 2.00
+  hostile_blinker              x1 loc 15.25 scor    126016 DNQ   0% peste focus   0% plătit  73% magazine 2.00
+  gpt62_sovereign_v2           x1 loc 15.75 scor    127390 DNQ   0% peste focus   0% plătit  90% magazine 2.00
+  opus-apex                    x1 loc 16.75 scor     22500 DNQ   0% peste focus   0% plătit  70% magazine 1.50
+  price_warrior                x1 loc 18.50 scor     78616 DNQ  50% peste focus   0% plătit  28% magazine 0.50
+  opus-alpha                   x1 loc 19.00 scor       604 DNQ   0% peste focus   0% plătit  92% magazine 2.00
+  opus-beta                    x1 loc 19.00 scor       406 DNQ   0% peste focus   0% plătit  86% magazine 1.75
+(180 s)
+detalii: /home/razvan/SpiceRush-wt/apex-redteam/spicebot/var/arena/redteam/probe-20261206-032713.json
