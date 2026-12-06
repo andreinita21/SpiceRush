@@ -46,9 +46,10 @@ import random
 from collections.abc import Sequence
 from typing import Any
 
-from spicebot.core.model import Action, CancelContract, ContractInfo, Observation, RoundInfo, SubmitContract
+from spicebot.core.model import (Action, CancelContract, ContractInfo, Observation, RoundInfo, SubmitContract,
+                                  SupplierInfo)
 from spicebot.sim.opponents.base import BaseOpponent
-from spicebot.sim.opponents.challengers import _Challenger
+from spicebot.sim.opponents.challengers import LIVE_CONTRACT_LIMIT, _Challenger
 
 #: Reservation price on the practice map: three times the mean list price of its seven suppliers
 #: (21, 18, 18, 24, 21, 21, 21). Shop prices below are in that map's credits and are scaled by the
@@ -62,6 +63,10 @@ GOOD_STORE = 0.75
 FAIR_STORE = 0.47
 #: The best stores only (254 customers and more on Sunday40).
 TOP_STORE = 0.88
+#: Smallest contract an order is cut into (the Andrei bots' pieces were 12-26 units in game 12).
+PIECE_MIN = 12
+#: Live contracts kept free under the server's limit (cancels and renewals of one tick).
+CONTRACT_MARGIN = 8
 #: Slices from the end of a round. FINAL is the last 250 ms (nobody can answer), LATE the slice
 #: before (250-500 ms before the end), EARLY_LATE the one before that (500-750 ms).
 FINAL, LATE, EARLY_LATE = 0, 1, 2
@@ -81,7 +86,9 @@ class _RealTeam(_Challenger):
     buffer = 1.05                # deliveries ordered per unit of expected sales
     blind_orders = False         # order without looking at the shelf (the overflow is thrown away)
     max_cash_share = 0.9         # share of cash one tick's new contracts may commit
-    patience = 2
+    patience = 2                 # ticks an order may wait in a supplier queue before it is given up
+    max_over_cheapest: int | None = None  # buys only where the list price is at most the cheapest + this
+    pieces = 1                   # contracts an order is cut into (small ones fit leftover capacity)
     stop_at: float | None = None  # share of the game after which the team does nothing at all
 
     def __init__(self, rng: random.Random) -> None:
@@ -90,6 +97,7 @@ class _RealTeam(_Challenger):
         self._plans: dict[int, dict[str, Any]] = {}
         self._best: float | None = None
         self._maxed_since: dict[int, int] = {}
+        self._slots = 0  # contracts this tick may still add under the live-contract limit
 
     # ================================================================== clock and round plan
 
@@ -228,9 +236,19 @@ class _RealTeam(_Challenger):
         used = sup.used / sup.capacity if sup.capacity else 1.0
         return sup.price + (self.premium if self.premium > 0 and used >= self.premium_from else 0)
 
+    def _usable(self, obs: Observation) -> list[SupplierInfo]:
+        """The suppliers this kind buys from, cheapest first (some kinds never go past the cheapest
+        price levels, whatever is free there)."""
+        ranked = self.by_price(obs)
+        if self.max_over_cheapest is None or not ranked:
+            return ranked
+        floor = ranked[0].price
+        return [s for s in ranked if s.price <= floor + self.max_over_cheapest]
+
     def _duration(self, obs: Observation, qty: int, budget: int) -> int | None:
-        """The longest contract the need can be paid for, never shorter than ``start_duration``:
-        short of cash a team buys fewer units for a few ticks rather than nothing."""
+        """The longest contract the whole need can be paid for, never shorter than
+        ``start_duration``: short of cash a team signs short contracts for all it needs (and buys
+        fewer units only when even the shortest one is too dear)."""
         longest = self.legal_duration(obs, self.max_duration)
         if longest is None:
             return None
@@ -239,50 +257,84 @@ class _RealTeam(_Challenger):
                 return None
             longest = min(longest, max(2, obs.playing_ticks + 1 - obs.tick))
         shortest = min(longest, self.start_duration)
-        dear = max(1, self.cheapest_price(obs) + self.premium)
+        usable = self._usable(obs)
+        dear = max(1, self._offer_at(obs, usable[0].id) if usable else self.cheapest_price(obs) + self.premium)
         for d in range(longest, shortest - 1, -1):
             if qty * dear * d <= budget:
                 return d
         return shortest
 
+    def _pieces(self, qty: int) -> list[int]:
+        """An order cut into at most ``pieces`` near-equal contracts of at least ``PIECE_MIN`` units
+        (small ones fit leftover capacity), never more than the live-contract limit leaves."""
+        n = max(1, min(self.pieces, qty // PIECE_MIN, self._slots))
+        self._slots -= n
+        return [qty // n + (1 if i < qty % n else 0) for i in range(n)]
+
     def _supply(self, obs: Observation, store_id: int, need: int, duration: int, budget: int,
-                claimed: dict[int, int], rolled: Sequence[ContractInfo]) -> list[SubmitContract]:
+                claimed: dict[int, int], rolled: Sequence[ContractInfo], waiting: set[int]) -> list[SubmitContract]:
         """Contracts for ``need`` units per tick: first back where a contract was just cancelled
-        for renewal (the capacity it frees is ours to take before anyone sees it), then wherever
-        there is room, cheapest first."""
+        for renewal (the capacity it frees is taken again at once, at the same length as the rest of
+        the order), then wherever there is room, cheapest first. ``claimed`` holds the room already
+        taken this tick and the team's own orders still queued; a supplier in ``waiting`` (an order
+        of an earlier tick still queued there, or one just given up) gets no new order: the team
+        bridges at the next supplier instead of stacking orders in a queue."""
         out: list[SubmitContract] = []
         left, spent = need, 0
+
+        def place(sup_id: int, qty: int) -> int:
+            nonlocal spent
+            offer = self._offer_at(obs, sup_id)
+            chunk = min(qty, (budget - spent) // max(1, offer * duration))
+            if chunk < 1 or self._slots < 1:
+                return 0
+            for piece in self._pieces(chunk):
+                out.append(SubmitContract(sup_id, store_id, piece, offer, duration))
+            spent += chunk * offer * duration
+            return chunk
+
         for c in rolled:
             if left <= 0 or c.supplier_id not in obs.suppliers:
                 break
-            offer = self._offer_at(obs, c.supplier_id)
-            chunk = min(left, c.qty, (budget - spent) // (offer * duration))
-            if chunk >= 1:
-                out.append(SubmitContract(c.supplier_id, store_id, chunk, offer, duration))
-                spent += chunk * offer * duration
-                left -= chunk
-        for sup in self.by_price(obs):
+            left -= place(c.supplier_id, min(left, c.qty))
+        for sup in self._usable(obs):
             if left <= 0:
                 break
-            offer = self._offer_at(obs, sup.id)
-            room = sup.free - claimed.get(sup.id, 0)
-            chunk = min(left, room, sup.capacity, (budget - spent) // (offer * duration))
-            if chunk < 1:
+            if sup.id in waiting:
                 continue
-            out.append(SubmitContract(sup.id, store_id, chunk, offer, duration))
-            spent += chunk * offer * duration
-            claimed[sup.id] = claimed.get(sup.id, 0) + chunk
-            left -= chunk
+            room = min(sup.free - claimed.get(sup.id, 0), sup.capacity)
+            if room < 1:
+                continue
+            took = place(sup.id, min(left, room))
+            claimed[sup.id] = claimed.get(sup.id, 0) + took
+            left -= took
         return out
+
+    def _queue_state(self, obs: Observation, gone: set[int]) -> tuple[dict[int, int], set[int]]:
+        """The team's own units still queued per supplier, and the suppliers where an order of an
+        earlier tick waits or one was just given up (see ``_supply``)."""
+        claimed: dict[int, int] = {}
+        waiting: set[int] = set()
+        for c in obs.contracts:
+            if c.active:
+                continue
+            if c.id in gone:
+                waiting.add(c.supplier_id)
+                continue
+            claimed[c.supplier_id] = claimed.get(c.supplier_id, 0) + c.qty
+            if c.end_tick - c.duration < obs.tick:
+                waiting.add(c.supplier_id)
+        return claimed, waiting
 
     def playing_actions(self, obs: Observation) -> Sequence[Action]:
         if self.stop_at is not None and self._elapsed(obs) >= self.stop_at:
             return []
         acts: list[Action] = list(self.stale_queued(obs, self.patience, self._queued_since))
         gone = {a.contract_id for a in acts if isinstance(a, CancelContract)}
-        budget = int(self.spare_cash(obs) * self.max_cash_share)
-        claimed: dict[int, int] = {}
+        claimed, waiting = self._queue_state(obs, gone)
         may_order = self._allow_new_orders(obs)
+        self._slots = LIVE_CONTRACT_LIMIT - CONTRACT_MARGIN - len(obs.contracts)
+        wants: list[tuple[int, int, list[ContractInfo]]] = []
         for sid in obs.my_store_ids:
             own = obs.own.get(sid)
             if own is None:
@@ -310,11 +362,17 @@ class _RealTeam(_Challenger):
                 need = min(need, own.capacity - left_after - have)
             if need < max(1, math.ceil(0.05 * target)):
                 continue
+            wants.append((sid, need, rolled))
+        # One tick's cash is shared between the stores in proportion to what each lacks (a team
+        # with two stores supplies both from the first tick).
+        cash = int(self.spare_cash(obs) * self.max_cash_share)
+        total = sum(need for _, need, _ in wants)
+        for sid, need, rolled in wants:
+            budget = cash * need // max(1, total)
             duration = self._duration(obs, need, budget)
             if duration is None:
                 continue
-            orders = self._supply(obs, sid, need, duration, budget, claimed, rolled)
-            budget -= sum(o.cost for o in orders)
+            orders = self._supply(obs, sid, need, duration, budget, claimed, rolled, waiting)
             self._submitted += len(orders)
             acts += orders
         return acts
@@ -336,6 +394,7 @@ class _Ladder(_RealTeam):
     second_max = 0.81            # ... and at most
     second_quality = 0.0         # second store only from this quality on
     late_level: tuple[tuple[float, float], ...] = ()  # (share of the game, price) steps at the end
+    pieces = 6                   # each order in about six equal contracts (game 12 contracts table)
 
     def _wake(self, index: int, late: int) -> bool:
         return index <= 2  # it opens as soon as its cooldown from the previous round allows
@@ -465,6 +524,7 @@ class _Diana(_RatingShop):
     """Sealed late bids. Without a store past the middle of the auction it bids to win."""
 
     premium = 1
+    max_over_cheapest = 1        # 99-100% of its units from list prices at most the cheapest + 1
     top = 41.0
     early = 0.0                  # chance to bid for a first store before the must-win phase
     must_win_from = 0.525        # share of the rounds closed after which a first store must be won

@@ -83,6 +83,8 @@ def play(match, seed, specs_override=None, trace=None, until=40):
                 actions = []
             refused = apply(world, team, actions)
             rejected[team] += len(refused)
+            if refused and rejected[team] - len(refused) < 3:
+                print(f"!! {team} t{world.tick}: refused {refused[0][1]} ({refused[0][0]})", file=sys.stderr)
             if trace and trace == team and world.tick < until:
                 mine = [c for c in world.contracts.values() if c.team == team and c.live]
                 real_t = data["by_tick"][team].get(world.tick)
