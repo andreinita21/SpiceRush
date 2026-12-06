@@ -57,7 +57,7 @@ SAFETY = [
 ]
 #: Wall time of each cell, minutes, as measured on this machine on 6 December (setup, lobby, auction and
 #: 500 ticks; the series pays the setup once).
-MINUTES = {"seq1": 6.4, "seq2": 6.4, "par": 6, "default": 6, "A-series": 13, "C-restart": 5.5, "O-outage": 4.5,
+MINUTES = {"seq1": 6.4, "seq2": 6.4, "par": 5.5, "default": 6, "A-series": 13, "C-restart": 5.5, "O-outage": 4.5,
            "B-realtime": 24.5}
 COUNTERS = ("rejected", "deadlines_missed", "late_bids", "late_actions", "ticks_unseen", "fallbacks", "exceptions",
             "uncertain_writes", "http_429", "withheld_stale")
