@@ -51,7 +51,8 @@ def obs_with(rounds: int) -> Any:
 def built(parallel: str = PARALLEL_COMEBACK, **kw: Any) -> tuple[Apex444Agent, Scripted, Scripted]:
     auction = Scripted("4:44_comeback", bid=kw.get("auction_bid", 111), fail=kw.get("auction_fails", False))
     shop = Scripted("apex_predator", bid=kw.get("shop_bid", 222), actions=("order",), fail=kw.get("shop_fails", False))
-    return Apex444Agent(Apex444Config(parallel=parallel), auction, shop), auction, shop
+    cfg = Apex444Config(parallel=parallel, playing_teams=kw.get("playing_teams", False))
+    return Apex444Agent(cfg, auction, shop), auction, shop
 
 
 def test_it_is_built_by_name_from_the_two_strategies_as_they_are_configured() -> None:
@@ -91,6 +92,35 @@ def test_rounds_open_together_are_bid_by_the_strategy_named_in_the_settings() ->
     agent, auction, shop = built(PARALLEL_APEX)
     assert agent.auction_bid(obs_with(3), "round", final=False) == 222
     assert len(auction.asked) == 1 and len(shop.asked) == 1, "both saw the round"
+
+
+@dataclasses.dataclass(frozen=True)
+class LobbyObs:
+    """What the count of playing teams is read from: 20 teams in the standings, a lobby of 24."""
+
+    open_rounds: Any
+    standings: Any
+    team_count: int
+    me: str
+    stores: Any
+
+
+class TeamCounter(Scripted):
+    def auction_bid(self, obs: Any, rnd: Any, *, final: bool) -> int | None:
+        self.asked.append(("teams", obs.team_count))
+        return self.bid
+
+
+def test_the_auction_agent_counts_the_teams_that_play_and_the_shop_agent_gets_what_came() -> None:
+    assert make_agent_from({**STRATEGY, "name": "apex_444"}).cfg.playing_teams is True, "on as shipped"
+    standings = tuple(SimpleNamespace(team=f"T{i}") for i in range(20))
+    obs = LobbyObs(open_rounds={1: object()}, standings=standings, team_count=24, me="T0", stores={})
+    for playing_teams, expected in ((True, 20), (False, 24)):
+        auction, shop = TeamCounter("4:44_comeback", bid=111), TeamCounter("apex_predator", bid=222)
+        agent = Apex444Agent(Apex444Config(parallel=PARALLEL_COMEBACK, playing_teams=playing_teams), auction, shop)
+        assert agent.auction_bid(obs, "round", final=True) == 111
+        assert auction.asked == [("teams", expected)]
+        assert shop.asked == [("teams", 24)], "apex_predator corrects the count itself, inside"
 
 
 def test_a_bid_the_auction_agent_fails_on_is_taken_from_the_shop_agent() -> None:
