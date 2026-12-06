@@ -117,6 +117,7 @@ GROUP_LABELS = {
     "challengers": "Provocatori noi (arenă)",
     "opus": "Opus (Claude): adversari independenți",
     "openai_plans": "Planuri OpenAI (ChatGPT, Codex)",
+    "hostile": "Echipa roșie: adversari care joacă împotriva lui SpiceBot",
     "holdout": "Adversari de evaluare (scriși separat)",
     "strategists": "Dezvoltare: modele și adaptare",
     "traders": "Dezvoltare: preț și aprovizionare",

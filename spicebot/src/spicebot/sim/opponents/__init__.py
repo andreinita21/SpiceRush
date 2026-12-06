@@ -28,7 +28,8 @@ HELD_OUT_GROUPS = ("holdout",)
 #: Written for the team's arena after the strategy was frozen; never part of the benchmarks.
 #: ``opus`` holds the rivals Claude (Opus) wrote independently of SpiceBot's strategies.
 #: ``openai_plans`` plays the plans OpenAI models (ChatGPT, Codex) proposed for this contest.
-ARENA_GROUPS = ("challengers", "opus", "openai_plans")
+#: ``hostile`` holds the red team: rivals that play against SpiceBot on purpose (docs/apex/redteam.md).
+ARENA_GROUPS = ("challengers", "opus", "openai_plans", "hostile")
 ALL_GROUPS = GROUPS + HELD_OUT_GROUPS + ARENA_GROUPS
 
 

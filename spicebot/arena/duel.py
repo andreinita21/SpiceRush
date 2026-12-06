@@ -79,6 +79,83 @@ FIELDS: dict[str, list[dict[str, Any]]] = {
 }
 
 
+def _hostile(base: str, swaps: dict[str, str]) -> list[dict[str, Any]]:
+    """Line-up ``base`` with the rivals labelled by the keys of ``swaps`` replaced, seat for seat, by
+    the hostile opponents named by the values (group ``hostile``, sim/opponents/hostile.py). A name
+    used several times gets numbered labels, so every seat keeps its own team name."""
+    wanted = dict(swaps)
+    copies = {name: sum(1 for v in swaps.values() if v == name) for name in swaps.values()}
+    seen: dict[str, int] = {}
+    out = []
+    for entry in FIELDS[base]:
+        label = entry.get("label") or entry.get("name")
+        name = wanted.pop(label, None) if int(entry.get("count", 1)) == 1 else None
+        if name is None:
+            out.append(entry)
+            continue
+        seen[name] = seen.get(name, 0) + 1
+        out.append({"kind": "opponent", "name": name,
+                    "label": name if copies[name] == 1 else f"{name} #{seen[name]}", "count": 1})
+    if wanted:
+        raise ValueError(f"{base}: no single seat labelled {sorted(wanted)}")
+    return out
+
+
+#: The weakest ordinary rivals of each base line-up (measured on sunday40, docs/apex/redteam.md), in
+#: the order in which hostile opponents take their seats, and the seat of the plain copy of our
+#: own bot, which the opponents built on SpiceBot itself take (their move is then the only difference).
+WEAK = {
+    "arena20": ["supply_baron", "opus-beta", "opus-alpha", "opus-apex"],
+    "openai2": ["astra_portfolio_breaker", "gpt6_vampire", "astra_merchant_v2", "astra_capacity_raider_v2"],
+    "strong19": ["kelly_bidder", "rating_builder", "shark", "market_controller"],
+}
+COPY = {"arena20": "SpiceBot enhanced v3", "openai2": "SpiceBot adaptive"}
+#: Hostile opponents built on SpiceBot itself.
+MIRRORS = ("hostile_sniper", "hostile_shill")
+#: Suffix of the line-up names per base line-up.
+SUFFIX = {"arena20": "19", "openai2": "_openai", "strong19": "_strong"}
+#: Attacks: line-up name -> the hostile opponents that enter.
+ATTACKS = {
+    "plain": ("hostile_plain",),
+    "plain4": ("hostile_plain",) * 4,
+    "auction": ("hostile_sniper",),
+    "shill": ("hostile_shill",),
+    "zone": ("hostile_dumper",),
+    "zone2": ("hostile_dumper",) * 2,
+    "predator": ("hostile_predator",),
+    "supply": ("hostile_blinker",),
+    "supply4": ("hostile_blinker",) * 4,
+    "coalition2": ("hostile_denier",) * 2,
+    "coalition3": ("hostile_denier",) * 3,
+    "coalition": ("hostile_denier",) * 4,
+    "mix": ("hostile_sniper", "hostile_dumper", "hostile_blinker", "hostile_denier"),
+}
+
+
+def hostile_field(base: str, names: tuple[str, ...]) -> list[dict[str, Any]]:
+    """``base`` with the opponents ``names`` seated: one built on SpiceBot takes the seat of the
+    plain copy of our bot, the others the weakest ordinary rivals."""
+    swaps: dict[str, str] = {}
+    weak = iter(WEAK[base])
+    copy_free = True
+    for name in names:
+        if name in MIRRORS and copy_free and base in COPY:
+            swaps[COPY[base]], copy_free = name, False
+        else:
+            swaps[next(weak)] = name
+    return _hostile(base, swaps)
+
+
+# Red-team line-ups (docs/apex/redteam.md): a base line-up with some seats taken by hostile opponents,
+# e.g. hostile_zone19 (arena20), hostile_zone_openai (openai2), hostile_zone_strong (strong19).
+def hostile_name(attack: str, base: str) -> str:
+    suffix = SUFFIX[base]
+    return f"hostile_{attack}{'_' if attack[-1].isdigit() and suffix[0].isdigit() else ''}{suffix}"
+
+
+FIELDS.update({hostile_name(attack, base): hostile_field(base, names) for base in WEAK for attack, names in ATTACKS.items()})
+
+
 def _game(job: dict[str, Any]) -> dict[str, Any]:
     out = {}
     for arm in ("a", "b"):
