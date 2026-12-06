@@ -16,7 +16,7 @@ the full simulator wins; see "Headline" for what would be switched on, and why o
 |---|---|---|---|---|
 | plan alone | 14 cells (sec. 4.2) | `pricing-dev2` | 56 | -0.7% +/- 1.3% (23/33) |
 | plan + exact + top, value x0.7 ("PXT7") | 15 cells (sec. 4.2) | `pricing-dev2` | 60 | +0.3% +/- 1.0% (31/29) |
-| PXT7 | 8 cells | `pricing-confirm2` | 32 | CONFIRM_PENDING |
+| PXT7 | the five real-field cells (`real`) and four others | `pricing-confirm2` | 36 | CONFIRM_PENDING |
 | plan alone / PXT7 | red team's dumpers and predator, 300 ticks | `pricing-dev3` | 18 / 18 | 0.0% +/- 2.1% / +0.1% +/- 2.3% |
 | PXT7 inside the integrated bot (defaults + PXT7 against defaults) | 8 cells | `pricing-dev2` | 32 | INTEG_PENDING |
 | `enhanced_v4` against `enhanced_v3` (the arm asked for; a whole strategy, mostly its auction) | 8 cells | `pricing-dev2` | 32 | +8.3% +/- 10.4% (22/10); `investors19`, same stores: +13.3% +/- 2.0% (4/0) |
