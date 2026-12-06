@@ -440,7 +440,7 @@ uncertain writes, HTTP 429. "Valid": the replay agrees with the server and at mo
 | V3A | | | 3 | 7 | 1,728,444 | all 0 | 224 | 36.3 | yes (2) |
 | V3D | `enhanced_v3` | Default map SEQ, 500 ms | 1 | 1 | 1,034,709 | all 0 | 194 | 34.5 | yes (1) |
 | V3C | `enhanced_v3` | generated map PAR, restart at 120 | | | | | | | not played: my snapshot lacked the server's generator settings; rerun queued |
-| V3B | `enhanced_v3` | practice map SEQ, 2,000 ms, 10 s rounds | | | | | | | PENDING |
+| V3B | `enhanced_v3` | practice map SEQ, 2,000 ms, 10 s rounds | 1 | 2 | 2,196,699 | all 0 | 220 | 26.5 | yes (0 late) |
 | R1 | `apex_predator` (d076ea8 runtime) | practice map SEQ, 500 ms, one process | 1 | 6 | 1,652,989 | 2 rejected, 1 uncertain (3.3) | 190 | 33.6 | yes (1) |
 | R1 | | | 2 | 3 | 2,065,263 | all 0 | 107 | 33.6 | yes (0) |
 | R2 | `apex_predator` | practice map SEQ, 500 ms, restart at 100 | 1 | 16 | 716,777 | all 0 | 117 | 21.8 | yes (1); one store only (3.4) |
