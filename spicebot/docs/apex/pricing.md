@@ -1,6 +1,30 @@
 # apex_predator, module `pricing`
 
-## STATUS AT PAUSE (6 December 2026, about 04:05; paused on the user's request)
+## STATUS (resumed 6 December 2026, 04:17; updated at every commit)
+
+Resumed from the STATUS AT PAUSE below (kept as the hand-over of the first session). Branch
+`apex-pricing`, merged with `apex-predator` (d076ea8) at 04:20, fast-forward.
+
+**Done since the resume**
+* Tests: the identity test and every other test of `tests/unit/test_apex_pricing.py` now switch the
+  other modules off (`OTHERS_OFF`, the same as `"modules": ["pricing"]`): supply is on by default
+  on the integrated branch and changed the contract offers. New tests: the solver
+  (`_pricing_solve`: rising branch, peak, nothing to solve), the exact reading against the one
+  rival of a store, the top reading. 19 tests pass.
+* `pricing_top_reading` was run with the switch on for the first time and **did nothing**: the
+  bound it reads at the top (the rivals charge at least the price at which our change would have
+  been what we saw) equals the belief itself whenever we charge the dearest price that holds the
+  top under that belief, i.e. always. Fixed: the belief also creeps up by `pricing_top_step`
+  (0.25 credit) per tick at the top, only while our price tests it (bound within a step of the
+  belief); once too high, the price follows, the rating dips under 5.0 for a tick and the reading
+  is exact again. Test: a rival that moves from 30 to 34 while we hold the top; belief 30.14 for
+  ever without, 34.0 with (price 36 against 38-40, rating 4.998-5.0).
+* Lab of the discount guard (`experiments/apex_pricing/lab_table.py`, now with `"modules":["pricing"]`):
+  see section 4.1.
+
+**In progress**: full simulator, 14 cells (see section 4.2).
+
+## STATUS AT PAUSE (6 December 2026, about 04:05; paused on the user's request; hand-over of the first session)
 
 Everything below this section is the earlier DRAFT of the report (sections 1 and 2 are valid; sections
 3 onwards are not written). This section is the hand-over: a later session can continue from this
@@ -466,3 +490,82 @@ credit the rating our price would have taken from rivals (their ratings are repl
 cannot charge us for their reaction; (3) goods are unlimited at 20.17 here.
 
 TODO: sections 3 onwards (algorithm, full-game measurements, robustness, risks).
+
+## 3. The algorithm as implemented (`strategy/apex/pricing.py`)
+
+Every decision of `enhanced_v3` goes through `AdaptiveAgent._price_plan`; this module changes three
+of its inputs and nothing else, so that with every switch off the decision is `enhanced_v3`'s
+(unit test: 80 ticks, identical actions).
+
+1. **What the rivals charge** (`pricing_exact_reading`, `_pricing_read_rivals`). `enhanced_v3`
+   fits a whole rival price to our own rating change; the price term is a hump in the rivals'
+   price (dear rivals sell nothing and leave the average to us), so a positive reading has two
+   solutions and the fit jumps between them. Here the equation is solved on the rising branch
+   (`_pricing_solve`: a scan of at most 96 prices, then 8 halvings), which for a store with one
+   zone and rivals that served their demand is the zone's sales-weighted average exactly (section
+   STATUS AT PAUSE, `recon`: 29,012 real readings, error 0.0). A rival short of stock reads dearer
+   than it is (the model gives it its whole demand): +4 credits in a unit-test world where the
+   rival sold out at 30.
+2. **At the top rating** (`pricing_top_reading`, `pricing_top_step`). The change is cut off at
+   5.0, so a reading there only bounds the rivals' price from below; the belief creeps up by a
+   step a tick while our price tests it, and an exact reading comes back as soon as the rating
+   dips (STATUS above).
+3. **What a rating point is worth** (`pricing_plan`, `_pricing_view`, `_pricing_sweep`). Per store
+   and tick: the zones are projected to the end of the game on `pricing_plan_steps` (16) steps,
+   our rating under a planned price path, every rival's rating from the drift it shows
+   (`pricing_drift_memory`); the co-states (value of one more point of ours, of one less for each
+   rival) are summed backwards; the path moves one grid price per sweep towards the price that
+   maximises the Hamiltonian (`pricing_plan_sweeps` 2 a tick, warm start from the last tick's
+   path; values averaged over ticks with `pricing_value_memory` 0.8). The shelf price is then
+   `enhanced_v3`'s search over the same candidates with `value = own co-state` and the rivals'
+   co-states added (`_pricing_decide`), scaled by `pricing_value_weight`.
+   Guards: the price never goes below cost x (1 + `min_margin`) nor below the believed rival price
+   x (1 - `pricing_max_discount`); the measured slope of the rivals' price on ours
+   (`_pricing_response`, prior `pricing_field_response`) enters the model, and from
+   `pricing_follow_limit` (0.8) up `enhanced_v3` decides for that store; while cash cannot pay the
+   longest contract for the plan's units the supply plan is `enhanced_v3`'s (`pricing_cash_guard`);
+   any arithmetic or lookup error, a missing zone or no rival: `enhanced_v3` (`super()`).
+4. **State.** Everything is reset when the tick goes back (a new game with the same object); what
+   could be carried to the next round is kept apart in `PricingKnowledge` (nothing is carried).
+
+## 4. Measurements since the resume
+
+### 4.1 Zone laboratory: the discount guard under the exact reading
+
+`PYTHONPATH=src:. $PY experiments/apex_pricing/lab_table.py '<arms>'` (profit of our store against
+`enhanced_v3` in the same seat; fields as in the STATUS AT PAUSE table; deterministic, no seed).
+`plan` alone (v3's fit, discount 0.2) is the paused session's column, re-checked unchanged.
+
+| field | plan | +exact 0.2 | +exact 0.15 | +exact 0.10 | +exact, response prior 0.3 | +exact, value x0.7 | +exact +top | plan 0.15 |
+|---|---|---|---|---|---|---|---|---|
+| fixed33 | +7.0% | +6.9% | +5.4% | +4.1% | +7.1% | +7.2% | +7.0% | +5.4% |
+| leader31 | +8.0% | +7.8% | +6.4% | +5.2% | +8.1% | +7.3% | +7.9% | +6.4% |
+| collapse | +8.0% | +7.8% | +6.4% | +5.0% | +7.9% | +7.9% | +7.8% | +6.2% |
+| followers | +2.2% | +1.7% | +0.9% | -2.1% | +1.9% | +2.3% | +1.7% | +0.7% |
+| mixed | +1.6% | +0.8% | +0.3% | +0.2% | +1.3% | +1.5% | +1.3% | +0.5% |
+| attack28 | +5.5% | +3.1% | +3.8% | +3.4% | +2.3% | +5.0% | +3.1% | +5.2% |
+| fixed38 | +1.3% | +1.7% | -0.2% | -2.7% | +1.7% | +1.2% | +1.7% | -0.7% |
+| myopic | +2.0% | +2.2% | -0.8% | -4.4% | +2.2% | +2.1% | +2.2% | -1.4% |
+| three `enhanced_v3` | +2.3% | -0.4% | +0.5% | -1.8% | -0.6% | -2.2% | -0.4% | +1.1% |
+| real zone 10 | +0.1% | +1.3% | +1.3% | +1.1% | +1.4% | -0.3% | +1.3% | -0.7% |
+| real zones 3, 7 | +1.3% | +0.3% | +0.5% | +1.3% | +2.0% | +1.2% | +0.7% | +0.6% |
+| fixed33, 150 ticks | +2.3% | +2.4% | +2.4% | +2.4% | +2.5% | +2.0% | +2.4% | +2.3% |
+| followers, 150 ticks | +3.1% | +2.3% | +3.3% | +2.0% | +3.0% | +2.9% | +2.3% | +2.7% |
+| fixed33, two zones | +7.0% | +6.9% | +5.4% | +4.1% | +7.1% | +7.2% | +7.0% | +5.4% |
+| followers, two zones | +2.2% | +1.7% | +0.9% | -2.1% | +1.9% | +2.3% | +1.7% | +0.7% |
+| mixed, two zones | +1.1% | **-4.8%** | -0.1% | +0.9% | -3.6% | +1.7% | -1.4% | +0.8% |
+| sum | +54.0% | +41.7% | +36.5% | +16.8% | +46.1% | +49.5% | +46.2% | +35.3% |
+| four copies of the arm (profit of one; v3 copies 492,645) | 499,456 | 504,403 | 506,142 | 513,100 | 554,821 | 547,873 | 504,403 | 505,525 |
+
+Reading. A tighter guard is not the fix: 0.15 and 0.10 trade the loss in "mixed, two zones" for
+losses where rivals do not react (fixed38, myopic, followers). The loss is not the guard binding:
+in "mixed, two zones" the plan with the exact reading charges 24.7 / 27.6 / 35.8 by phase against
+a zone at 28.5 / 29.7 / 35.6 (13% under, inside any guard tested); it reaches 5.0 by tick 200 and
+holds 303 customers against 262, but the followers and the 10% attacker have dragged the zone
+2.8 credits lower for the rest of the game (the plan alone: 28.3 / 31.9 / 39.0 against 30.4 / 32.1 /
+38.4). The model treats the response as immediate and partial (measured slope); here it is lagged
+and cumulative. Hedging the values (`pricing_value_weight` 0.7) removes the loss (+1.7%) and keeps
+most of the gains (sum +49.5%), but it costs 2.2% against three `enhanced_v3` rivals. The plan
+alone, with v3's biased fit (1 to 3 credits too dear), stays the most robust arm of the lab: no
+field loses. The exact reading adds nothing in the lab on average; its gain is in the real replay
+with frozen rivals (STATUS AT PAUSE, `replay`), which is the case most favourable to it.
