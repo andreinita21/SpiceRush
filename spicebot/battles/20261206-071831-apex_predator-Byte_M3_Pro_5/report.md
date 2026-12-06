@@ -147,3 +147,99 @@ Sold: 11,192 la tick 1, 2,100,756 la tick 499.
 Acțiuni: {'price:ok': 198, 'order:ok': 410, 'cancel:failed': 1, 'order:uncertain': 1, 'price:failed': 3, 'cancel:ok': 363, 'order:failed': 2, 'order:rejected': 1}
 
 Scrieri respinse (în afară de oferte): 2
+
+## Partida 3 (în desfășurare)
+
+Hartă: 40 magazine, 14 zone, 19 echipe.
+
+### Licitația
+
+Runde: 40; vândute 34 (din care 0 FALLBACK), nevândute 6. Preț de închidere: median 26514.5, între 2502 și 90000.
+
+Câștigate de noi: Outpost 506 (42,344), Outpost 486 (46,490).
+
+| Echipă | magazine | plătit |
+|---|---|---|
+| ph0en1x | 2 | 86,000 |
+| φ | 2 | 78,880 |
+| Rival Leader | 2 | 63,359 |
+| Q Jumper | 2 | 31,789 |
+| Distilled Diana 1 | 2 | 89,886 |
+| Echipa 13 | 2 | 60,959 |
+| Byte M3 Pro 5 **(noi)** | 2 | 88,834 |
+| Byte M3 Pro 4 | 2 | 80,376 |
+| ph0en1x 3 | 2 | 48,818 |
+| g4a | 2 | 89,318 |
+| Byte M3 Pro 3 | 2 | 83,229 |
+| Echipa 14 | 2 | 83,224 |
+| Byte M3 Pro | 2 | 72,276 |
+| Byte M3 Pro 2 | 2 | 34,094 |
+| g3 | 2 | 35,749 |
+| αζ | 2 | 19,779 |
+| Distilled Stefan 1 | 1 | 90,000 |
+| Distilled Erikobot 2 | 1 | 65,000 |
+
+| Magazin | Preț | Câștigător | Adjudecare | Actualizări văzute |
+|---|---|---|---|---|
+| Outpost 504 | 72,000 | ph0en1x | HIGH_BIDDER | 15 |
+| Outpost 508 | 14,000 | ph0en1x | HIGH_BIDDER | 4 |
+| Outpost 490 | 90,000 | Distilled Stefan 1 | HIGH_BIDDER | 6 |
+| Outpost 495 | 76,000 | φ | HIGH_BIDDER | 5 |
+| Outpost 485 | 57,857 | Rival Leader | HIGH_BIDDER | 4 |
+| Outpost 505 | 2,502 | Q Jumper | HIGH_BIDDER | 3 |
+| Outpost 475 | 13,000 | Distilled Diana 1 | HIGH_BIDDER | 2 |
+| Outpost 498 | 0 | - | NO_BIDS | 1 |
+| Outpost 484 | 2,880 | φ | HIGH_BIDDER | 2 |
+| Outpost 503 | 52,959 | Echipa 13 | HIGH_BIDDER | 4 |
+| Outpost 474 | 5,502 | Rival Leader | HIGH_BIDDER | 4 |
+| Outpost 506 | 42,344 | Byte M3 Pro 5 | HIGH_BIDDER | 5 |
+| Outpost 492 | 0 | - | NO_BIDS | 1 |
+| Outpost 493 | 8,000 | Echipa 13 | HIGH_BIDDER | 6 |
+| Outpost 478 | 0 | - | NO_BIDS | 1 |
+| Outpost 482 | 25,880 | Byte M3 Pro 4 | HIGH_BIDDER | 3 |
+| Outpost 487 | 21,669 | ph0en1x 3 | HIGH_BIDDER | 2 |
+| Outpost 479 | 85,578 | g4a | HIGH_BIDDER | 13 |
+| Outpost 476 | 0 | - | NO_BIDS | 1 |
+| Outpost 488 | 29,287 | Q Jumper | HIGH_BIDDER | 5 |
+| Outpost 489 | 4,014 | Byte M3 Pro 3 | HIGH_BIDDER | 3 |
+| Outpost 512 | 27,149 | ph0en1x 3 | HIGH_BIDDER | 2 |
+| Outpost 494 | 0 | - | NO_BIDS | 1 |
+| Outpost 480 | 76,886 | Distilled Diana 1 | HIGH_BIDDER | 20 |
+| Outpost 496 | 0 | - | NO_BIDS | 1 |
+| Outpost 502 | 80,000 | Echipa 14 | HIGH_BIDDER | 21 |
+| Outpost 491 | 3,224 | Echipa 14 | HIGH_BIDDER | 4 |
+| Outpost 477 | 79,215 | Byte M3 Pro 3 | HIGH_BIDDER | 20 |
+| Outpost 509 | 54,496 | Byte M3 Pro 4 | HIGH_BIDDER | 13 |
+| Outpost 486 | 46,490 | Byte M3 Pro 5 | HIGH_BIDDER | 13 |
+| Outpost 511 | 58,157 | Byte M3 Pro | HIGH_BIDDER | 21 |
+| Outpost 507 | 16,816 | Byte M3 Pro 2 | HIGH_BIDDER | 14 |
+| Outpost 497 | 17,278 | Byte M3 Pro 2 | HIGH_BIDDER | 14 |
+| Outpost 481 | 32,044 | g3 | HIGH_BIDDER | 8 |
+| Outpost 499 | 14,119 | Byte M3 Pro | HIGH_BIDDER | 14 |
+| Outpost 500 | 65,000 | Distilled Erikobot 2 | HIGH_BIDDER | 14 |
+| Outpost 501 | 8,086 | αζ | HIGH_BIDDER | 16 |
+| Outpost 510 | 11,693 | αζ | HIGH_BIDDER | 13 |
+| Outpost 473 | 3,740 | g4a | HIGH_BIDDER | 12 |
+| Outpost 483 | 3,705 | g3 | HIGH_BIDDER | 11 |
+
+### Ofertele noastre
+
+| Magazin | Ofertă | Vizibil | Final | Rezultat |
+|---|---|---|---|---|
+| Outpost 503 | 43,790 | 29,127 | True | BID_TOO_LOW |
+| Outpost 506 | 42,344 | 21,921 | True | acceptată |
+| Outpost 480 | 41,324 | 9,642 | True | BID_TOO_LOW |
+| Outpost 502 | 46,490 | 13,017 | True | BID_TOO_LOW |
+| Outpost 477 | 51,656 | 17,174 | True | BID_TOO_LOW |
+| Outpost 509 | 41,324 | 5,561 | True | acceptată |
+| Outpost 486 | 46,490 | 5,471 | True | acceptată |
+
+### Joc
+
+Sold: 3,396 la tick 1, 1,535,353 la tick 339.
+
+Acțiuni: {'price:ok': 133, 'order:ok': 294, 'cancel:ok': 229}
+
+Scrieri respinse (în afară de oferte): 1
+
+Contoarele botului la oprire: {'decisions': 892, 'decision_ms_max': 12.62, 'actions_sent': 1627, 'actions_rejected': 7, 'actions_skipped': 11, 'deadlines_missed': 0, 'uncertain_writes': 1, 'agent_errors': 0, 'strategy_fallbacks': 0, 'bids_accepted': 5, 'bids_refused': 6, 'resyncs': 44, 'games_finished': 2}
