@@ -316,6 +316,26 @@ evidence_premium = 5
 # --- pricing (src/spicebot/strategy/apex/pricing.py; keys start with pricing_) ---
 
 # --- auction, one round at a time (src/spicebot/strategy/apex/auction.py; keys start with auction_) ---
+auction_lookahead = true          # off = the bid of enhanced_v3 (_single_bid), unchanged
+auction_playing_teams = true      # count as rivals the teams the standings list when the lobby held more (off = the count given)
+auction_first_store_raise = false # a first store at risk stays with the adaptive logic; on = this module may raise that bid (never lower it)
+auction_min_evidence = 2.0        # comparable sales (in weight) before the price model is trusted; under it, the bid of enhanced_v3
+auction_alike_span = 0.5          # a sale stops being comparable when the stores' values differ by this much (in logarithm: 0.5 = x1.65)
+auction_memory = 12.0             # rounds after which a sale weighs half
+auction_price_margin = 0.05       # a past price counts as beaten only by a bid this far above it
+auction_prior_weight = 1.0        # weight, in sales, of "the price may be anything up to the richest rival's cash"
+auction_exposure = 1.0            # 1 = the chance of winning rises as fewer rivals can pay the bid than at the comparable sales; 0 = off
+auction_phases = 4                # the rounds to come are forecast in this many steps, rivals spending as they buy; 1 = they stay as rich as now
+auction_ticks = 500               # game length assumed when valuing customers, while the length is not announced
+auction_customer_worth = 0.9      # share of the modelled peak profit per customer that a customer brings (measured)
+auction_capital_ticks = 2.5       # working capital a team needs after the auction, in ticks of full stock for its customers
+auction_capital_worth = 10.0      # score a credit of working capital brings beyond itself when cash is near zero; 0 = cash counts 1:1
+auction_no_store_cost = 3.0       # ending with no store costs this many times the best store's worth
+auction_takeover_share = 0.2      # share of our cash the adaptive first-store protection pays once it takes over (it buys a middling store); 0 = the plan ignores that it will
+auction_impatience = 0.02         # share of what waiting promises that is written off per round waited (the plan flatters waiting); 0 = the plan is believed
+auction_orders = 2                # sampled orders of the stores still to come over which the plan is averaged
+auction_cash_steps = 10           # steps of the cash grid of the plan
+auction_bid_levels = 5            # bids considered for each store still to come
 
 # --- auction, rounds open together (src/spicebot/strategy/apex/parallel.py; keys start with parallel_) ---
 

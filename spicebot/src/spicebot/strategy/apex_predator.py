@@ -13,7 +13,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from spicebot.config import parse_section
+from spicebot.config import parse_section, setting
 from spicebot.strategy.apex.auction import AuctionMixin
 from spicebot.strategy.apex.parallel import ParallelMixin
 from spicebot.strategy.apex.pricing import PricingMixin
@@ -28,6 +28,26 @@ class ApexPredatorConfig(EnhancedV3Config):
     # --- pricing (keys start with ``pricing_``) ---
 
     # --- auction, one round at a time (keys start with ``auction_``) ---
+    auction_lookahead: bool = setting()
+    auction_playing_teams: bool = setting()
+    auction_first_store_raise: bool = setting()
+    auction_min_evidence: float = setting(ge=0)
+    auction_alike_span: float = setting(gt=0)
+    auction_memory: float = setting(gt=0)
+    auction_price_margin: float = setting(ge=0)
+    auction_prior_weight: float = setting(gt=0)
+    auction_exposure: float = setting(ge=0, le=1)
+    auction_phases: int = setting(ge=1)
+    auction_ticks: int = setting(ge=1)
+    auction_customer_worth: float = setting(gt=0)
+    auction_capital_ticks: float = setting(ge=0)
+    auction_capital_worth: float = setting(ge=0)
+    auction_no_store_cost: float = setting(ge=0)
+    auction_takeover_share: float = setting(ge=0, le=1)
+    auction_impatience: float = setting(ge=0, le=1)
+    auction_orders: int = setting(ge=1)
+    auction_cash_steps: int = setting(ge=2)
+    auction_bid_levels: int = setting(ge=2)
 
     # --- auction, rounds open together (keys start with ``parallel_``) ---
 
