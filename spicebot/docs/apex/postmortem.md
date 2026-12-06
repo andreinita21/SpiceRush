@@ -435,9 +435,11 @@ Live (`apex_live`, the bot's own counters and journal): longest decision 33.6 ms
 (R2); time from a tick's event to the server's answer to the last action, 99th percentile: 190 ms (R1
 game 1, the slow start of 3.3), 107 ms (R1 game 2), 117 ms (R2).
 
-Left of the budget at the 99th percentile of the answer time: at 500 ms ticks 300 - 107 to 190 = 110 to
-193 ms; at 2,000 ms ticks 1,200 - 190 = about 1,000 ms, of which the strategy uses at most 34 ms. The
-answer time is dominated by HTTP, not by the decision.
+Left of the budget at the 99th percentile of the answer time, over every live run of this session
+(table 4.2): at 500 ms ticks the answer p99 was 107 to 265 ms, so 35 to 193 ms are left (the 35 ms in V3A
+game 1, a loaded machine); at 2,000 ms ticks (V3B) 220 ms, so about 980 ms are left. The strategy's own
+share is at most 34 ms; the rest is HTTP and the server. At the real tick there is room to spare; at the
+local 500 ms tick on a busy machine the margin can be thin, which is a property of the test bench.
 
 For comparison, the same runs (same seed and cells) for the two other candidates, tick decisions, ms:
 
