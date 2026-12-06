@@ -22,7 +22,8 @@ def ci(values: list[float]) -> str:
 
 def main() -> int:
     for path in sys.argv[1:]:
-        report = json.load(open(path, encoding="utf-8"))
+        with open(path, encoding="utf-8") as fh:
+            report = json.load(fh)
         print(f"# {path}\nA = {json.dumps(report['a'])}\nB = {json.dumps(report['b'])}  seed {report['seed']}")
         groups: dict[str, list[dict]] = defaultdict(list)
         for cell, entry in report["cells"].items():
