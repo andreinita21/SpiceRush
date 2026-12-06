@@ -318,10 +318,12 @@ it left; an unanswered bid holds back the next one.
 | count of closed rounds against the truth after the outage | exact on every frame, 40 of 40 at the end | |
 | result | rank 2, 2 stores, every counter zero | rank 9, 1 store, 1 final bid lost in the cut (round 3, ReadTimeout) |
 
-  In O2 the bot sat out ten rounds in a row right after the reconnect with the dead round 3 still "open"
-  beside the real one, which is defect 1 at work (the strategies' parallel-lot rules aim the one final bid
-  at their preferred round, which can be the dead one). In O1 the dead round was dropped at the first frame
-  and the bot bid on the next two rounds.
+  What is certain: the old runtime kept the dead round 3 "open" beside the real one for the rest of the
+  auction (no CLOSED frame for it in its journal; `open_rounds` was pruned by nothing else), the new one
+  dropped it at the first frame after the reconnect and counted every closed round exactly. What is not
+  shown: that the ghost changed a bid in O2. The bot placed no bid on rounds 19-28 there, but it also
+  skips long stretches without any outage (R2: no bid on rounds 13-33), so that silence proves nothing by
+  itself. The rejoin time (8.0 s against 0.18 s, two rounds of 4 s) is the measured gain.
 
 ### 3.3 Overlapping decisions ordered twice (found live in R1, fixed, `09409b9`)
 
