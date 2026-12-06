@@ -8,7 +8,8 @@ same simulated games (arena/duel.py), one cell at a time. A cell is ``field:map:
 * fields (arena/duel.py ``FIELDS``): ``arena20`` (the Opus and round-2 OpenAI bots with one
   enhanced_v2 and one enhanced_v3), ``openai2`` (the OpenAI field of E40/E41), ``pricewar19``
   (rivals that price low and fill the cheap suppliers, like the leaders of the practice games),
-  ``strong19`` (strong rivals that do not fight over suppliers), ``v3copies5`` (five enhanced_v3);
+  ``strong19`` (strong rivals that do not fight over suppliers), ``v3copies5`` (five enhanced_v3),
+  ``real20`` (clones of the 18 real teams of practice game 12; set name ``real``; 10 s rounds);
 * maps: ``sunday40`` (the practice server's map), ``generated`` (the organizers' generator),
   ``default`` (24 stores for 20 teams: stores are scarce);
 * auctions: ``seq`` (SEQUENTIAL) and ``par`` (ZONE_PARALLEL).
@@ -28,7 +29,7 @@ from pathlib import Path
 from typing import Any
 
 from arena.core import VAR, dumps, merged_params
-from arena.duel import FIELDS, run, summarize
+from arena.duel import FIELD_PARAMS, FIELDS, run, summarize
 
 AUCTIONS = {"seq": "SEQUENTIAL", "par": "ZONE_PARALLEL"}
 QUICK = ("arena20:sunday40:seq", "openai2:sunday40:seq", "pricewar19:sunday40:seq", "arena20:generated:par")
@@ -40,7 +41,9 @@ FULL = (
     "strong19:sunday40:seq", "strong19:generated:seq", "strong19:generated:par", "strong19:default:seq",
     "v3copies5:sunday40:seq", "v3copies5:generated:par",
 )
-SETS = {"quick": QUICK, "full": FULL}
+#: The field of the practice games, cloned from their logs (sim/opponents/realfield.py, docs/apex/realfield.md).
+REAL = ("real20:sunday40:seq",)
+SETS = {"quick": QUICK, "full": FULL, "real": REAL}
 
 
 def _cells(arg: str) -> list[str]:
@@ -92,7 +95,8 @@ def main() -> int:
     for cell in _cells(args.cells):
         field, game_map, auction = cell.split(":")
         params = merged_params({"map": game_map, "playingTicks": args.ticks, "auctionStrategy": AUCTIONS[auction],
-                                "announceLength": False, "auctionRoundDurationSeconds": 2})
+                                "announceLength": False, "auctionRoundDurationSeconds": 2,
+                                **FIELD_PARAMS.get(field, {})})
         games = run(a, b, FIELDS[field], params, args.games, f"{args.seed}/{cell}/{args.ticks}", args.workers)
         summary = summarize(games)
         report["cells"][cell] = {"summary": summary, "games": games}

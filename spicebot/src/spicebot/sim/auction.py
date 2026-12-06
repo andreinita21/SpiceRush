@@ -10,6 +10,8 @@ section 4) and how it is represented here:
   * A bot is asked for a bid when the round opens, whenever the published high bid or leader has
     changed, and once more in the last slice with ``final=True``. Bids placed in the last slice
     are never published before the round closes, which is why a last-moment bid cannot be answered.
+    A bot that times its bids against the deadline (as the teams on the practice server do) may
+    define ``auction_slice(index, slices)``: it is then told the slice and asked whenever it says so.
   * Every admitted attempt, accepted or not, starts the team's cooldown.
   * Bid validity and the award at closing follow the server: strictly above the high bid, within
     bounds, affordable, under the store cap, leader cannot raise; first price; with several rounds
@@ -167,6 +169,16 @@ def run_auction(
             for team in teams:
                 if ready_at[team] > clock + s:
                     continue  # still cooling down: the server would answer 429
+                # A real bot has a clock (every round publishes when it ends). An agent that defines
+                # ``auction_slice(index, slices)`` is told which slice this is and may ask to be
+                # consulted now although nothing changed: a bid timed against the deadline.
+                clock_hook = getattr(agents[team], "auction_slice", None)
+                awake = False
+                if clock_hook is not None:
+                    try:
+                        awake = bool(clock_hook(s, slices))
+                    except Exception:
+                        result.agent_errors[team] += 1
                 rounds = list(open_rounds)
                 if len(rounds) > 1:
                     rng.shuffle(rounds)
@@ -175,7 +187,7 @@ def run_auction(
                     sid = rnd.store_id
                     assert sid is not None
                     state = visible[sid]
-                    if not (final or s == 0 or seen.get((team, sid)) != state):
+                    if not (final or s == 0 or awake or seen.get((team, sid)) != state):
                         continue
                     seen[(team, sid)] = state
                     if obs is None:

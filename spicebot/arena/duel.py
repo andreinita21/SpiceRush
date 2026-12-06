@@ -37,6 +37,12 @@ HOLDOUT = ["kelly_bidder", "minimax_regret", "pid_controller", "bandit_pricer", 
 CHALLENGERS = ["claude_plan", "gemini_plan", "shark", "monopolist", "price_warrior", "supply_baron"]
 DEV = ["lookahead_optimizer", "zone_average_follower", "market_controller", "leader_hunter", "rating_builder"]
 
+#: The practice game of 6 December on the teams' unofficial server (game 12, E43), cloned from its bid
+#: log and tables (sim/opponents/realfield.py), in the order of its final ranking.
+REAL12 = ["real_diana2", "real_andrei70", "real_ioan1", "real_andrei30", "real_andrei5", "real_stefan1",
+          "real_andrei20", "real_octabot4", "real_octabot3", "real_stefan2", "real_diana3", "real_diana1",
+          "real_ioan2", "real_q_jumper", "real_echipa13", "real_rival_leader", "real_sniper", "real_echipa14"]
+
 #: Line-ups around the focus seat. ``copies5`` adds five teams that play the adaptive strategy (what
 #: "SpiceBot" was when the field was first used), ``v2copies5`` five that play ``enhanced_v2``.
 FIELDS: dict[str, list[dict[str, Any]]] = {
@@ -76,7 +82,15 @@ FIELDS: dict[str, list[dict[str, Any]]] = {
                   {"kind": "spicebot", "strategy": "enhanced_v3", "label": "SpiceBot enhanced v3"}],
     "v3copies5": [{"kind": "spicebot", "strategy": "enhanced_v3", "label": "Copie enhanced_v3", "count": 5}]
                  + [_o(n) for n in HOLDOUT[:6] + CHALLENGERS + DEV[:2]],
+    # Game 12 as it was: the 18 real teams as clones and our adaptive bot (Byte M3 Pro 2); the focus seat
+    # is where enhanced_v2 sat (Byte M3 Pro, 7th). Validation against the match: docs/apex/realfield.md.
+    "real20": [_o(n) for n in REAL12] + [{"kind": "spicebot", "strategy": "adaptive", "label": "SpiceBot adaptive"}],
 }
+
+#: Game parameters a line-up brings with it (``--param`` still overrides them). The real-field clones
+#: time their bids against the deadline of a round, so their line-ups are played with the practice
+#: server's 10 s rounds (40 polling slices) instead of the arena's 2 s (8 slices).
+FIELD_PARAMS: dict[str, dict[str, Any]] = {"real20": {"auctionRoundDurationSeconds": 10}}
 
 
 def _game(job: dict[str, Any]) -> dict[str, Any]:
@@ -187,7 +201,8 @@ def main() -> int:
     report: dict[str, Any] = {"a": a, "b": b, "field": args.field, "results": {}}
     for ticks in args.ticks or [300]:
         params = merged_params({"map": args.map, "playingTicks": ticks, "auctionStrategy": args.auction,
-                                "announceLength": args.announce, "auctionRoundDurationSeconds": 2, **extra})
+                                "announceLength": args.announce, "auctionRoundDurationSeconds": 2,
+                                **FIELD_PARAMS.get(args.field, {}), **extra})
         started = time.time()
         games = run(a, b, FIELDS[args.field], params, args.games, f"{args.seed}/{ticks}", args.workers)
         summary = summarize(games)
