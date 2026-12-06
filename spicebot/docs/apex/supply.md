@@ -1,6 +1,75 @@
 # apex_predator, module `supply`
 
-## STATUS AT PAUSE (6 December 2026, 04:40)
+## STATUS (6 December 2026, second round; updated at every commit)
+
+### Cash after the auction: what a credit is worth to the shop (priority 1)
+
+Same stores (the auction is played normally, then the focus team's cash is set to the level),
+500 ticks, seed `supply-confirm-cash1`, games 0-3 of each of `arena20:sunday40:seq`,
+`strong19:generated:seq`, `openai2:sunday40:seq` (12 paired games per arm, pooled; per-cell tables in
+part P below). "natural" = the cash the auction left (13,316 to 40,190, mean 22,500). `supply` =
+`{"kind":"spicebot","strategy":"apex_predator","modules":["supply"]}` at commit `09de4e5` with the
+first-round behaviours only (the redesign switches did not exist in that run: it is the module as
+it was at the pause). Intervals are 95%.
+
+**Final score against the natural cash** (paired, same game):
+
+| cash after the auction | 5,000 | 8,000 | 15,000 | 25,000 | 40,000 | 60,000 |
+|---|---|---|---|---|---|---|
+| `enhanced_v3` | -6.3% ± 2.5 | -6.4% ± 1.9 | -2.4% ± 1.9 | +1.0% ± 2.3 | +1.8% ± 1.8 | +3.1% ± 1.7 |
+| supply module | **-2.4% ± 1.9** | -0.7% ± 2.6 | -0.7% ± 2.4 | +2.6% ± 2.8 | +0.9% ± 2.0 | +2.1% ± 2.0 |
+| module against `enhanced_v3` at the same cash | +9.2% ± 3.0 | +11.1% ± 1.7 | +6.6% ± 1.4 | +6.5% ± 2.6 | +3.9% ± 2.6 | +3.8% ± 2.1 |
+
+(at the natural cash the module is +4.8% ± 1.9 over `enhanced_v3`; the module at 5,000 scores more
+than `enhanced_v3` at its natural cash in all three cells.)
+
+**Worth of one credit of cash after the auction**, in score per credit (1.00 = face value only).
+Final score is what counts but a game's final score moves by ±5% whenever anything changes, so the
+segment slopes at the end are wide; the score at tick 200 carries the same start-up effect with far
+less noise and is the number to plan with. Wide segments in brackets.
+
+| at | 5k (5k-8k) | 8k (8k-15k) | 15k (15k-25k) | 25k (25k-40k) | 40k (40k-60k) | wide: 5-15k / 15-40k / 25-60k |
+|---|---|---|---|---|---|---|
+| module, score at tick 200 | 7.8 ± 5.3 | 4.6 ± 2.3 | 1.8 ± 1.6 | 0.6 ± 1.8 | 0.8 ± 0.8 | 5.5 ± 1.9 / 1.1 ± 0.9 / 0.7 ± 0.9 |
+| module, final score | 11.5 ± 9.3 | 0.3 ± 5.6 | 7.1 ± 4.1 | -1.8 ± 3.5 | 0.9 ± 1.8 | 3.6 ± 4.8 / 1.8 ± 2.0 / -0.2 ± 1.4 |
+| `enhanced_v3`, score at tick 200 | 5.3 ± 6.0 | 9.0 ± 1.8 | 3.7 ± 1.7 | 1.7 ± 1.4 | 1.0 ± 0.8 | 7.9 ± 2.3 / 2.5 ± 0.4 / 1.3 ± 0.5 |
+| `enhanced_v3`, final score | 0.2 ± 14.4 | 11.6 ± 3.1 | 7.3 ± 5.1 | 1.2 ± 3.3 | 1.3 ± 2.5 | 8.2 ± 4.7 / 3.6 ± 2.0 / 1.2 ± 1.3 |
+
+Reading for the auction: with the supply module a credit is worth about 4 to 8 below 15,000, about
+1 to 2 between 15,000 and 25,000 and its face value above 25,000; with `enhanced_v3` a credit is
+worth 8 to 12 below 15,000 and 2 to 4 up to 40,000. Going from the natural cash (about 22,500) down
+to 5,000 costs the module 2.4% of score (about 50,000 credits in these cells, of which 17,500 is
+the cash itself), `enhanced_v3` 6.3%. Lower than 5,000 was not measured.
+
+**Start-up speed** (score gained per tick; the real leaders made 1,350-2,040 in ticks 1-30 and
+2,500-3,000 in ticks 31-60 from 5,000-11,000): module 1,881 / 3,062 at 5,000, 2,178 / 3,120 at
+8,000, 2,588 / 3,296 at 15,000; `enhanced_v3` 1,358 / 2,740, 1,519 / 2,701, 1,919 / 3,104. Ticks
+ending with under 500 in cash: one tick in one of 12 games at 5,000 (module), none otherwise.
+In an ideal one-store model (`experiments/apex_supply/startup.py`: no rivals, no queues, 420
+customers) the best policy loses about 1.5% of a 2M score going from 60,000 to 5,000: that is
+roughly what the rules allow, and the module's 2.4% from about 22,500 is near it.
+
+How to reproduce:
+`cd spicebot; PYTHONPATH=src python experiments/apex_supply/cashcurve.py --arm v3='{"kind":"spicebot","strategy":"enhanced_v3"}' --arm supply='{"kind":"spicebot","strategy":"apex_predator","modules":["supply"]}' --cells arena20:sunday40:seq,strong19:generated:seq,openai2:sunday40:seq --levels natural,5000,8000,15000,25000,40000,60000 --games 4 --seed supply-confirm-cash1 --workers 3 --cache DIR`
+(per cell), then `experiments/apex_supply/cashpool.py` for the pooled lines. The fixture is
+`--cash-after X` of `arena/supply_probe.py` (also usable alone: `python -m arena.supply_probe --spec ... --cash-after 5000`).
+
+### Done in this round
+
+* `arena/supply_probe.py --cash-after X` (fixture: same stores, another purse), lowest cash and
+  dry ticks per team; `experiments/apex_supply/cashcurve.py` (the curve, cached per game),
+  `cashpool.py` (pooled), `trace.py` (tick-by-tick start of one game).
+* Redesign from the real queues (part E of the record below), each behind its own switch, in
+  `supply.py` with unit tests (32 in `tests/unit/test_apex_supply.py`): `supply_saving_offer`
+  (offer of largest expected saving from learned queue odds, a `QueueBook` per supplier; no order
+  where no offer saves), `supply_hazard_wait` (wait by the learned hazard), `supply_tier_prior`,
+  `supply_split_orders` (pieces), `supply_share_factor`.
+
+### In progress / next
+
+(see the end of this section, updated at each commit)
+
+## Record at the pause of the first round (6 December 2026, 04:40)
 
 Paused on the coordinator's instruction. No process of mine is running. Everything needed to go on
 is in this file and on branch `apex-supply` (worktree `/home/razvan/SpiceRush-wt/apex-supply`):

@@ -545,3 +545,37 @@ def test_an_order_at_a_contested_supplier_is_split_into_pieces_that_fit() -> Non
     agent._supply_contested = frozenset({cheap.id})
     agent._contracts_signed = agent.cfg.contract_budget  # the game's allowance is nearly spent
     assert agent._supply_pieces(obs, cheap, 5 * piece) == [5 * piece]
+
+
+def test_short_of_cash_every_store_gets_its_share_of_the_budget() -> None:
+    agent = only("supply_fair_split")
+    base = only()
+    obs = playing_obs(balance=4_000)
+    assert len(obs.my_store_ids) >= 1
+    mine, theirs = orders(agent.actions(obs)), orders(base.actions(obs))
+    assert mine and theirs
+    round_ = agent._supply_round
+    assert round_ is not None and round_[0] == obs.tick
+    _, units, budget = round_
+    cost: dict[int, int] = {}
+    for o in mine:
+        cost[o.store_id] = cost.get(o.store_id, 0) + o.cost
+    # No store spends more than its share of the round's budget (plus one order's rounding).
+    for store_id, spent in cost.items():
+        assert spent <= budget  # never more than the round has
+    assert sum(cost.values()) <= sum(o.cost for o in theirs) + budget  # it only redistributes
+    # With plenty of cash nothing is held back: the same orders as the base.
+    rich = playing_obs(balance=10_000_000)
+    assert orders(only("supply_fair_split").actions(rich)) == orders(only().actions(rich))
+
+
+def test_the_allowance_is_the_store_share_of_a_budget_that_binds() -> None:
+    agent = only("supply_fair_split")
+    obs = playing_obs()
+    cheapest = min(s.price for s in obs.suppliers.values())
+    agent._supply_round = (obs.tick, 100, 50 * cheapest * 10)  # half of what 100 units for 10 ticks cost
+    assert agent._supply_store_allowance(obs, 25, 10, 10**9, 0) == 25 * 50 * cheapest * 10 // 100
+    assert agent._supply_store_allowance(obs, 25, 10, 10**9, 1_000) == 25 * 50 * cheapest * 10 // 100 - 1_000
+    assert agent._supply_store_allowance(obs, 25, 10, 7, 0) == 7  # never more than is left
+    agent._supply_round = (obs.tick, 100, 100 * cheapest * 10)  # enough for everything
+    assert agent._supply_store_allowance(obs, 25, 10, 10**9, 0) == 10**9

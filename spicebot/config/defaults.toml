@@ -348,6 +348,7 @@ supply_piece_units = 12         # ... pieces of about this many units per tick (
 supply_max_pieces = 4           # ... at most this many pieces per order
 supply_split_live_limit = 120   # ... none once this many of our contracts are live (the server allows 256)
 supply_split_budget_share = 0.33 # ... nor once this share of contract_budget (5,000 a game) has been signed; the base stops rolling at 0.6
+supply_fair_split = true        # when cash cannot buy every store's shortfall, each store's new orders get the share of the budget that its shortfall is of the total (off = the base: the whole budget to the stores in turn, the last ones stay empty)
 supply_growth_duration = true   # short of capital: the contract length whose steady regime earns most per tick (off = enhanced_v3: the length that buys most units valued at the reservation price)
 
 # --- pricing (src/spicebot/strategy/apex/pricing.py; keys start with pricing_) ---

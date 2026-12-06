@@ -62,6 +62,7 @@ class ApexPredatorConfig(EnhancedV3Config):
     supply_max_pieces: int = setting(ge=1)
     supply_split_live_limit: int = setting(ge=0)
     supply_split_budget_share: float = setting(ge=0, le=1)
+    supply_fair_split: bool = setting()
 
     # --- pricing (keys start with ``pricing_``) ---
     pricing_exact_reading: bool = setting()

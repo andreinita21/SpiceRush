@@ -79,6 +79,7 @@ _SWITCHES = (
     "supply_hazard_wait",
     "supply_tier_prior",
     "supply_split_orders",
+    "supply_fair_split",
     "supply_swap_roll",
     "supply_queue_wait",
     "supply_growth_duration",
@@ -183,6 +184,8 @@ class SupplyMixin:
         #: requests of ours that missed their first queue step: contract id -> (supplier, signed, last tick seen queued)
         self._supply_queue_track: dict[int, tuple[int, int, int]] = {}
         self._supply_contested: frozenset[int] = frozenset()  # suppliers of a contested price tier (this decision)
+        #: (tick, units per tick, budget) of the last length asked for: all stores' shortfalls this decision
+        self._supply_round: tuple[int, int, int] | None = None
 
     # ------------------------------------------------------------------ the decision
 
@@ -519,6 +522,8 @@ class SupplyMixin:
             self._supply_renewals.add((old.supplier_id, store_id, units, obs.tick + duration))
             spent += order.cost
             left -= units
+        if cfg.supply_fair_split:
+            budget = spent + self._supply_store_allowance(obs, qty, duration, budget - spent, spent)
         if not cfg.supply_learned_premium:
             more, cost = super()._order(  # type: ignore[misc]
                 obs, store_id, left, duration, budget - spent, claimed, held, share, market
@@ -764,7 +769,27 @@ class SupplyMixin:
 
     # ------------------------------------------------------------------ how long
 
+    def _supply_store_allowance(self, obs: Observation, qty: int, duration: int, left: int, spent: int) -> int:
+        """What one store's new orders may spend of what is ``left`` this decision. When the round's
+        budget cannot buy every store's shortfall at the chosen length, each store gets the share of
+        it that its shortfall is of the total: every store then holds about the same share of its
+        demand, so all clear at about the same price, where the next unit earns as much in each
+        (on a linear demand curve the marginal revenue is ``R (1 - 2 q / pool)``). The base hands
+        the whole budget to the stores in turn, which leaves the last ones empty while the first
+        sells cheap."""
+        round_ = self._supply_round
+        if round_ is None or round_[0] != obs.tick or round_[1] <= 0 or not obs.suppliers:
+            return left
+        _, units, budget = round_
+        cheapest = min(s.price for s in obs.suppliers.values())
+        if units * cheapest * duration <= budget:
+            return left  # capital does not bind: nothing to share out
+        return max(0, min(left, math.floor(budget * qty / units) - spent))
+
     def _duration(self, obs: Observation, units_per_tick: int = 0, budget: int = 0) -> int | None:
+        if units_per_tick > 0:
+            # The last call in a decision before its orders is the base's, for all stores' shortfalls.
+            self._supply_round = (obs.tick, units_per_tick, budget)
         duration = super()._duration(obs, units_per_tick, budget)  # type: ignore[misc]
         if duration is None or self._supply_bypass or units_per_tick <= 0 or not obs.suppliers:
             return duration
