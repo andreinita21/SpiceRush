@@ -466,25 +466,37 @@ a bid: 2, 1, 4, 10; stores sold under 1,000: 1, 3, 7, 8, in games 7, 12, 13, 17)
 (capacity at the cheapest suppliers: 3,079 / 3,508 / 5,687 units per tick on Sunday40 / practice13 /
 practice17). Games 7 and 12 are the same map, so differences between them are the field, not the map.
 
-## Design of the shop redesign (not written yet)
+## The shop as implemented (`_RealTeam.playing_actions`, resumed session)
 
-One shared shop in `_RealTeam`, per-kind parameters only where the tables above differ:
+One shared shop in `_RealTeam`, per-kind class attributes only where the exports differ:
 
-- budget of a tick split between the team's stores in proportion to what each lacks;
-- supplier choice: cheapest first among the list prices the kind uses (Diana: list <= cheapest + 1 only;
-  Octabot, Erikobot in game 13, Ioan 1 in game 12: the next price level, they end at the 21-22-credit
-  suppliers); free room of a supplier = visible free room minus the team's own queued units there; a supplier
-  where an order of an earlier tick is still queued is skipped for new orders;
-- `patience` per kind (1-4 ticks, list under "Mechanics") before a never-activated order is cancelled;
-- offer rule per kind and game: 0, +1 always, +1 at the second-cheapest supplier only (Diana, game 13), +3;
-- lengths: the longest the tick's budget pays for the whole need, floor per kind (3: Diana of games 13/17,
-  Sumac, Wildcards, Erikobot; 5: Andrei, Stefan, Diana of game 12; 8: Bots 2-6; 10: Octabot of game 7, Moto1;
-  20-28: Cardamom), cap per kind (20 ω and Bot 4, 24 Mace kind, 30 Octabot/Erikobot, 40 Sumac kind, 49
-  Cardamom kind, 15 Moto1, 8 Bot 5 and Bot 6, otherwise the server's limit);
-- rolling: cancel at the last tick but one and renew in place, never smaller than cash allows (shorter
-  instead); kinds that never cancel: Fennel, Mace, Cardamom kinds, Octabot/Erikobot, Bots 4-6, Moto1;
-- price path per kind as listed under "Shop", in Sunday40 credits scaled by the reservation price;
-- order split in several contracts (Andrei: six per store) only if the contract limits allow it.
+- **Budget split.** One tick's spendable cash (`max_cash_share` = 0.9 of the balance) is shared between the
+  team's stores in proportion to what each lacks (the old code gave the first store all of it; the real
+  Andrei 30% split 70/30 between its stores from tick 0).
+- **No stacking in queues.** The team's own queued units at a supplier count against its free room, and a
+  supplier where an order of an earlier tick still waits (or one was just given up) gets no new order that
+  tick: the team bridges at the next supplier (the old code re-ordered at the full cheapest supplier every
+  tick and paid 20% on each cancel). A never-activated order is given up after `patience` ticks (Andrei
+  kind 4: measured 2-4 for Andrei 70% / 30%; default 2).
+- **Renewal never shrinks.** A contract cancelled one tick before its end is renewed first at the same
+  supplier, at the length chosen for the whole order (the old code renewed 122 units as 68 when short).
+- **Length.** The longest the store's share of the budget pays for the whole need, floor `start_duration`,
+  cap `max_duration`; plus a cost guard (`COST_GUARD` = 0.8): never so short that a delivered unit
+  (D paid ticks, D - 1 deliveries) costs more than 80% of the price the store sells at. Short contracts are
+  what cash-poor teams sign while they sell at the shelf-emptying price (41-64); at 27-33 a 3-tick contract
+  leaves no margin and the clone never gets out (Erikobot-1 in game 20 was stuck at 3 ticks, score ratio
+  0.16 before the guard, 1.00 after).
+- **Supplier choice.** Cheapest first; Diana only at list <= cheapest + 1 (`max_over_cheapest`); Octabot,
+  Erikobot and Ioan 1 of game 12 where the most room is free (`most_room`: 92-96% of their units came from
+  the 21-credit suppliers of Sunday40, the largest; with that rule the share of the Andrei clones at the
+  18-credit suppliers went from 39-55% to 58-89%, real 67-89%).
+- **Offer.** `premium` over list, from a utilisation `premium_from`; Diana of game 13 only at suppliers dearer
+  than the cheapest (`premium_above_cheapest`).
+- **Pieces.** The Andrei kind cuts an order into up to six contracts of at least 12 units (`PIECE_MIN`), never
+  past the live-contract limit (`CONTRACT_MARGIN`).
+- **Price.** The kind's path (`_level`, in Sunday40 credits, scaled by the map's reservation price), or the
+  shelf-emptying price when stock is short. Diana's path is a ramp in time (27 until 32% of the game, then
+  +1 per 4.6% of the game, at most 41; 40 as soon as the rating is at the maximum), for all Diana clones.
 
 ## Assumptions, open questions, things not explained
 

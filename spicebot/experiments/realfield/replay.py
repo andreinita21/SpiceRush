@@ -38,7 +38,7 @@ OUR_SEATS = {
                "Byte M3 Pro 2": {"kind": "spicebot", "strategy": "adaptive"}},
     "game13": {"Byte M3 Pro": {"kind": "opponent", "name": "gpt62_apex_v2"},
                "Byte M3 Pro 2": {"kind": "opponent", "name": "gpt62_blackout_v2"}},
-    "game17": {"Byte M3 Pro": {"kind": "spicebot", "strategy": "enhanced_v2"}},
+    "game17": {"Byte M3 Pro": {"kind": "opponent", "name": "gemini_plan"}},  # battles/README.md
     "game20": {},
 }
 MARKS = extract.MARKS

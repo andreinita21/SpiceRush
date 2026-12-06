@@ -1,0 +1,25 @@
+game12: auction check, 10 auction(s) 'realfield-confirm', real order of the stores
+rk team           seat                 stores r/s   paid real -> sim (sd)        customers real -> sim (sd)
+ 1 Diana 2        real_diana2          2/2.0   90,161 ->  81,485 ( 5,799)    432 ->  361 ( 69)
+ 2 Andrei 70%     real_andrei70        2/1.0   48,255 ->  38,633 (22,190)    449 ->  253 ( 55)
+ 3 Ioan 1         real_ioan1           2/1.8   78,748 ->  63,250 ( 3,509)    497 ->  487 ( 90)
+ 4 Andrei 30%     real_andrei30        2/2.0   87,768 ->  60,516 (12,968)    387 ->  390 ( 23)
+ 5 Andrei 5%      real_andrei5         2/1.5   91,745 ->  77,125 (14,625)    413 ->  372 ( 83)
+ 6 Stefan 1       real_stefan1         2/2.0   93,243 ->  91,549 ( 3,101)    381 ->  345 ( 50)
+ 7 Byte M3 Pro    enhanced_v2          2/2.0   57,006 ->  85,515 ( 4,040)    371 ->  498 ( 43)
+ 8 Andrei 20%     real_andrei20        2/2.0   91,231 ->  69,795 (11,005)    367 ->  398 ( 29)
+ 9 Octabot 4      real_octabot4        2/2.0   48,656 ->  37,059 (10,617)    377 ->  387 ( 58)
+10 Octabot 3      real_octabot3        2/2.0   46,605 ->  34,744 (11,171)    381 ->  389 ( 21)
+11 Stefan 2       real_stefan2         2/2.0   87,501 ->  90,280 ( 3,229)    283 ->  332 ( 61)
+12 Diana 3        real_diana3          2/2.0   93,750 ->  74,388 (12,553)    244 ->  269 ( 47)
+13 Diana 1        real_diana1          2/2.0   80,401 ->  75,863 (10,752)    223 ->  251 ( 45)
+14 Ioan 2         real_ioan2           2/2.0   68,282 ->  70,877 ( 1,178)    262 ->  286 ( 50)
+15 Byte M3 Pro 2  adaptive             2/2.0   20,060 ->   1,108 (     2)    223 ->  246 ( 18)
+16 Q Jumper       real_q_jumper        2/2.0   14,519 ->  34,211 (21,834)    269 ->  297 ( 60)
+17 Echipa 13      real_echipa13        2/2.0   11,731 ->  20,788 (27,066)    240 ->  278 ( 69)
+18 Rival Leader   real_rival_leader    2/2.0   62,105 ->  55,486 ( 3,297)    366 ->  381 ( 17)
+19 Sniper         real_sniper          2/1.8   72,897 ->   8,990 (17,672)    407 ->  244 ( 59)
+20 Echipa 14      real_echipa14        1/1.9       50 ->      95 (    15)    127 ->  236 ( 54)
+closing prices, sum by third of the auction (real -> sim mean): rounds 1-13: 451,167 -> 424,810 | rounds 14-26: 588,205 -> 494,778 | rounds 27-40: 205,342 -> 152,168
+total paid: 1,244,714 -> 1,071,756; stores without a winner: 1 -> 2.0; sold under 1,000: 3 -> 8.6
+top four, customers real -> sim: Diana 2 432 -> 361, Andrei 70% 449 -> 253, Ioan 1 497 -> 487, Andrei 30% 387 -> 390

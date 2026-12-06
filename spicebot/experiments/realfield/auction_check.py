@@ -81,7 +81,10 @@ def play(match, seed, random_order=False):
                        errors=result.agent_errors.get(t, 0)) for t in teams}
     closing = [r.price if r.winner else 0 for r in result.rounds]
     if os.environ.get("RF_ROUNDS"):
-        print(" ".join(f"{world.stores[r.store_id].name[-4:]}:{(r.winner or '-')[:8]}:{r.price}" for r in result.rounds))
+        real = {int(r["STORE_ID"]): (data["names"].get(r["WINNER_TEAM_ID"], "-"), int(r["WINNING_BID"] or 0)) for r in data["rounds"]}
+        for i, r in enumerate(result.rounds, 1):
+            w, b = real.get(r.store_id, ("?", 0))
+            print(f"R{i:02d} s{r.store_id:<4d} sim {(r.winner or '-')[:14]:14s} {r.price:7,d} | real {w[:14]:14s} {b:7,d}")
     return data, by_team, closing
 
 

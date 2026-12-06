@@ -922,28 +922,26 @@ class Echipa14(_Reactor):
 
 
 class Andrei(_Ladder):
-    """The Andrei bot of games 13 and 17 (one team): the game-12 ladder with a much higher cap on
-    its first store (0.82-0.90 of cash on the best stores at any time; 0.39 on a 0.84 store in round
-    2 rising to 0.91 on a 0.78 store in round 28; 0.31 on a 0.67 store), 0.74 of cash for a second."""
+    """The Andrei ladder of games 13, 17 and 20 (alpha, kappa): the game-12 ladder with higher caps on
+    the first store. The opening bid is cap / 18, so every opening gives the cap of its round
+    (experiments/realfield/ladder_caps.py): over the 13 first-store openings of games 13, 17 and 20,
+    cap / cash = 0.851 x q^2.45 x (share of rounds left)^-0.40, sd 0.26 in logs, at most 0.91; for a
+    second store 0.74-0.81 of cash late in the auction, 0.2-0.5 in its middle."""
 
     name = "real_andrei"
-    description = "Real field, Andrei (games 13, 17): open ladder to 82-90% of cash on a top store, 74% for a second; price 31 rising to 40"
+    description = "Real field, Andrei (games 13, 17, 20): open ladder to 0.85 q^2.45 of cash on a first store, up to 81% for a second; price 31 rising to 40"
     join = 1.0
     open_first = 1.0
     second_join = 0.75
-    second_max = 0.74
+    second_max = 0.81
     late_level = ((0.75, 36.0), (0.85, 39.0), (0.95, 40.0))
 
     def _first_cap(self, obs: Observation, quality: float, progress: float) -> float | None:
-        if quality >= 0.95:  # 82.7k and 82.4k in rounds 9-10, 90.4k and 90.9k in rounds 20 and 28
-            share = min(0.91, 0.79 + 0.25 * progress)
-        elif quality >= GOOD_STORE:
-            share = min(0.91, 0.39 + 0.8 * progress)
-        elif quality >= 0.62:
-            share = 0.31
-        else:
+        if quality < 0.4:
             return None
-        return obs.balance * share
+        left = max(1, self._rounds_left(obs)) / max(1, len(obs.stores))
+        share = 0.851 * quality ** 2.45 / left ** 0.40 * math.exp(self.rng.gauss(0.0, 0.26))
+        return obs.balance * min(0.91, share)
 
 
 class _DianaTop(_Diana):
@@ -1085,8 +1083,12 @@ class _Ladder200(_RealTeam):
     def _wake(self, index: int, late: int) -> bool:
         return index == 0
 
+    one_zone_from = 0.0          # share of the rounds closed from which it also ladders on one-zone stores
+
     def _draw(self, obs: Observation, rnd: RoundInfo) -> dict[str, Any]:
-        join = self._quality(obs, rnd) >= FAIR_STORE and self.rng.random() < 0.85
+        fair = self._quality(obs, rnd) >= FAIR_STORE
+        wanted = len(rnd.zone_names) >= 2 or (fair and self._progress(obs) >= self.one_zone_from)
+        join = fair and wanted and self.rng.random() < 0.85
         cap = (self.first_cap * self._cash_scale(obs) if self.owned(obs) == 0 else self.second_share * obs.balance)
         return {"cap": cap if join else None}
 
@@ -1109,6 +1111,7 @@ class Bot4(_Ladder200):
     name = "real_bot4"
     description = "Real field, Bot 4 / omega: ladder from 200 by x1.3-1.4 to 65,000, half of the rest for a second store; price 32, 49 at the end"
     max_duration = 20
+    one_zone_from = 0.75         # game 13: one-zone stores of 170-180 customers in rounds 33-34 only; game 17: none
 
 
 class Bot6(_Ladder200):
@@ -1322,11 +1325,21 @@ class Echipa13g(_Answerer):
 
 
 class Echipa14g(_Answerer):
+    """Echipa 14 of games 13, 17 and 20: up to 60% of cash only in the first rounds (59,450 and 68,447 in
+    round 1 of games 13 and 20), afterwards 50 openers and small raises (stores for 50-645)."""
+
     name = "real_echipa14_late"
-    description = "Real field, Echipa 14 (games 13, 17): 50 openers, answers by x1.08-1.1 up to 60% of cash on any fair store; plays to the end"
+    description = "Real field, Echipa 14 (games 13, 17, 20): answers by x1.08-1.1 up to 60% of cash in the first rounds, then only small bids; plays to the end"
     raise_by = (1.08, 1.1)
     power = 0.0
     top_cap = 0.6
+    big_until = 0.05             # share of the rounds closed until which it bids big
+
+    def _draw(self, obs: Observation, rnd: RoundInfo) -> dict[str, Any]:
+        plan = super()._draw(obs, rnd)
+        if self._progress(obs) >= self.big_until:
+            plan["cap"] = max(400 * self._cash_scale(obs), self.second_cap * obs.balance)
+        return plan
 
 
 class Sniper17(_Answerer):
@@ -1364,6 +1377,7 @@ class _Wildcard(_RealTeam):
 
     first_share = 0.34
     second_share = 0.43
+    start_from = 0.125           # share of the rounds closed before its first bid (W2: round 6 of game 17)
     start_duration = 3
     max_duration = 40
 
@@ -1377,6 +1391,8 @@ class _Wildcard(_RealTeam):
              news: bool) -> float | None:
         if not plan["keen"] or not self._at(late, LATE) or self._quality(obs, rnd) < 0.35:
             return None
+        if self._progress(obs) < self.start_from:
+            return None
         return obs.balance * (self.first_share if self.owned(obs) == 0 else self.second_share)
 
     def _level(self, obs: Observation, store_id: int) -> float:
@@ -1388,6 +1404,7 @@ class Wildcard1(_Wildcard):
     description = "Real field, Wildcard1: 89% of cash at 9.7 s on an ordinary store, then 10%; price 30 to 40"
     first_share = 0.89
     second_share = 0.10
+    start_from = 0.425           # its first bid in round 18 of game 17
 
 
 class Wildcard2(_Wildcard):
