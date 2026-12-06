@@ -569,3 +569,47 @@ most of the gains (sum +49.5%), but it costs 2.2% against three `enhanced_v3` ri
 alone, with v3's biased fit (1 to 3 credits too dear), stays the most robust arm of the lab: no
 field loses. The exact reading adds nothing in the lab on average; its gain is in the real replay
 with frozen rivals (STATUS AT PAUSE, `replay`), which is the case most favourable to it.
+
+### 4.3 A zone-mate that sells at its cost (priority 3)
+
+**What the rules allow.** Let a dumper sell at `d` (its unit cost) with full shelves, our store at
+`p` with unit cost `c`. Our rating holds while `p <= 1.08 A` (identity 3), and `A` is the sales-weighted
+average that the dumper's volume pulls down. Two cases bracket the answer:
+
+* *The dumper alone with us, equal volumes:* `p = 1.08 (p + d) / 2` gives a holding price of
+  `1.174 d`, 24.7 for `d = 21`: a margin of about 4 where the one-tick price (41) has 20. Holding
+  keeps half the zone at a margin of 4; letting go keeps the margin of 20 on a share that falls
+  from 1/2 toward 0.5 / 5.5 = 9% as our rating sinks (about 0.014 a tick at 41 against `A` = 30,
+  so 4.0 to 0.5 in about 250 ticks). Over 300 ticks letting go earns more (about 2.5 against 1.7
+  per head of population and tick).
+* *The dumper as one of four sellers (the others at 33):* `A` falls to about 30, the holding price
+  is about 32 to 35 and its margin 11 to 14. Holding earns more.
+
+So the best response is neither "follow" nor "hold": it is the trade the plan's co-states
+compute (margin at the holding price times the customers a point keeps, against the margin given
+up), and it turns on how much of the zone's volume the dumper carries. Two rules follow from the
+arithmetic alone and need no model: never below our own cost (the floor `c (1 + min_margin)` is
+already there); and in a store with two zones the dumper's pull is diluted by our share of sales
+in its zone (the price term is weighted by `sold_z / sold`), so a two-zone store should hold
+where a one-zone store next to the same dumper should let go.
+
+### 4.4 The "rating investor" of practice game 20 against the plan's value of a point
+
+The team's reading of game 20 (E47, `rating_investor` in `sim/opponents/observed.py`): Diana 1 and 3
+and Erikobot-1 sold at 26 (0.64 of the one-tick price 41) to about tick 225 while their zones sold
+at 28 to 31, gained 0.006 to 0.007 rating a tick (2.6 to 4.7 by the end), then rose in a line to
+39. The raw table confirms it (Diana 3, zone of 634: 26 in ticks 100-200 against 26 to 31 around it,
+units 250 to 268 a tick against 154 at tick 50).
+
+What that price says a rating point is worth: at the best price the profit given up for one more
+unit of rating change equals the value of a point (section 1.3, first-order condition),
+`lambda = C m'(p) A / kappa`. With `C` = 300 customers, `p` = 26, `R` = 61.7, `c` = 20, `A` = 30:
+`m'(26)` = 1.5 (1 - 2p/R + c/R) = 0.75 per customer and credit, so `lambda` = 300 x 0.75 x 30 / 0.05
+= about 134,000 credits a point. What a point brings if the rivals stood still: `dC/dr` = P (S - r)/S^2
+= 634 x 9 / 144 = 40 customers, at about 9 credits a customer-tick for the 400 ticks left: about
+144,000. So the investor prices as if a point were worth the frozen-field co-state of section 1.3
+at the start of the game: the same valuation as the plan when the rivals do not react, and twice
+`enhanced_v3`'s (rating_weight 0.5 x ticks left). The plan reaches the same kind of path
+(rush, then hold) wherever its measured drifts say the rivals do not keep up; where they do (the
+simulator's fields, section 4.2) it does not, and it should not: a point is worth only the share
+that the others do not also gain. The idea is the plan's own; the question is only the field.
