@@ -17,6 +17,8 @@ build/
 # Runtime output
 var/
 *.jsonl
+# ... but the history of practice matches keeps its journals and snapshots
+!battles/**/*.jsonl
 
 # macOS Finder metadata
 .DS_Store

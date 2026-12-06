@@ -57,3 +57,11 @@
 02:14:01.557 INFO    spicebot.api: http route="GET /game/state" status=502 ms=91.3 attempt=2 code=null
 02:14:01.803 INFO    spicebot.api: http route="GET /game/state" status=502 ms=143.2 attempt=3 code=null
 02:14:02.646 INFO    spicebot.sse: stream_connected connection=24
+02:14:31.671 WARNING spicebot.sse: stream_disconnected connection=24 reason="closed by server" retry_in_s=0.0
+02:14:31.895 WARNING spicebot.sse: stream_disconnected connection=25 reason="open refused: HTTP 502" retry_in_s=0.35
+02:14:32.455 WARNING spicebot.sse: stream_disconnected connection=26 reason="open refused: HTTP 502" retry_in_s=0.55
+02:14:33.002 INFO    spicebot.sse: stream_open_throttled wait_s=12.74
+02:14:45.993 INFO    spicebot.sse: stream_connected connection=27
+02:18:04.596 WARNING spicebot.sse: stream_disconnected connection=27 reason="closed by server" retry_in_s=0.0
+02:18:04.799 WARNING spicebot.sse: stream_disconnected connection=28 reason="open refused: HTTP 502" retry_in_s=0.44
+02:18:05.447 INFO    spicebot.sse: stream_connected connection=29
