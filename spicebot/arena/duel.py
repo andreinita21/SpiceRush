@@ -106,12 +106,18 @@ FIELDS: dict[str, list[dict[str, Any]]] = {
     # Game 13 on its own map (practice13): 18 clones and gpt62_blackout_v2, which played Byte M3 Pro 2 there;
     # the focus seat is Byte M3 Pro (gpt62_apex_v2, 11th).
     "real13": _real("game13", [{"kind": "opponent", "name": "gpt62_blackout_v2", "label": "Byte M3 Pro 2", "count": 1}]),
+    # Game 17 on practice17: 15 clones, the three Stefan teams idle as they were (no bid, DNQ), the focus seat
+    # where Byte M3 Pro sat (14th): 19 teams.
+    "real17": _real("game17", []),
+    # Game 7 on Sunday40: 19 clones (the Andrei ladder of the day before, the "House" teams, the five of one
+    # author selling at 41); the focus seat is Byte M3 Pro (enhanced_v2, 5th).
+    "real20b": _real("game7", []),
 }
 
 #: Game parameters a line-up brings with it (``--param`` still overrides them). The real-field clones
 #: time their bids against the deadline of a round, so their line-ups are played with the practice
 #: server's 10 s rounds (40 polling slices) instead of the arena's 2 s (8 slices).
-FIELD_PARAMS: dict[str, dict[str, Any]] = {name: {"auctionRoundDurationSeconds": 10} for name in ("real20", "real13")}
+FIELD_PARAMS: dict[str, dict[str, Any]] = {name: {"auctionRoundDurationSeconds": 10} for name in ("real20", "real13", "real17", "real20b")}
 
 
 def _hostile(base: str, swaps: dict[str, str]) -> list[dict[str, Any]]:

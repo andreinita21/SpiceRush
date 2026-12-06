@@ -10,7 +10,8 @@ same simulated games (arena/duel.py), one cell at a time. A cell is ``field:map:
   (rivals that price low and fill the cheap suppliers, like the leaders of the practice games),
   ``strong19`` (strong rivals that do not fight over suppliers), ``v3copies5`` (five enhanced_v3),
   ``real20`` (clones of the 18 real teams of practice game 12; set name ``real``; 10 s rounds),
-  ``real13`` (game 13 on its map ``practice13``: 18 clones and gpt62_blackout_v2);
+  ``real13`` (game 13 on its map ``practice13``: 18 clones and gpt62_blackout_v2), ``real17`` (game 17 on
+  ``practice17``: 15 clones and 3 idle seats), ``real20b`` (game 7 on Sunday40: 19 clones);
 * maps: ``sunday40`` (the practice server's map), ``generated`` (the organizers' generator),
   ``default`` (24 stores for 20 teams: stores are scarce);
 * auctions: ``seq`` (SEQUENTIAL) and ``par`` (ZONE_PARALLEL).
@@ -123,7 +124,7 @@ SIZES = ("arena8:sunday40:seq", "arena8:generated:seq", "arena8:generated:par", 
 COPIES = ("apexcopies5:sunday40:seq", "apexcopies5:generated:seq", "apexcopies5:generated:par",
           "apexcopies5:default:seq", "apexcopies10:sunday40:seq", "apexcopies10:generated:par")
 #: The field of the practice games, cloned from their logs (sim/opponents/realfield.py, docs/apex/realfield.md).
-REAL = ("real20:sunday40:seq", "real13:practice13:seq")
+REAL = ("real20:sunday40:seq", "real13:practice13:seq", "real17:practice17:seq", "real20b:sunday40:seq")
 SETS = {"quick": QUICK, "full": FULL, "robust": ROBUST, "sizes": SIZES, "copies": COPIES, "real": REAL}
 
 

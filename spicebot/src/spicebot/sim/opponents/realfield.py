@@ -74,6 +74,8 @@ TOP_STORE = 0.88
 PIECE_MIN = 12
 #: Live contracts kept free under the server's limit (cancels and renewals of one tick).
 CONTRACT_MARGIN = 8
+#: Slices before the end of a round from which the Andrei ladder only adds its opening bid.
+LADDER_LATE = 5
 #: Slices from the end of a round. FINAL is the last 250 ms (nobody can answer), LATE the slice
 #: before (250-500 ms before the end), EARLY_LATE the one before that (500-750 ms).
 FINAL, LATE, EARLY_LATE = 0, 1, 2
@@ -444,8 +446,9 @@ class _Ladder(_RealTeam):
         opening = math.ceil(cap / self.steps)
         if rnd.high_bid == 0:
             return opening if plan["open"] and plan["bids"] == 0 and index <= 2 else None
-        if late <= EARLY_LATE:
-            # In the last 750 ms it answers a bid by one opening bid, and only where it had bid.
+        if late <= self._window(obs, LADDER_LATE):
+            # In the last 1.5 s it answers a bid by one opening bid, and only where it had bid
+            # (game 13, round 20: 76,000 at 8.53 s answered by 81,024 = +5,024 at 8.77 s).
             return min(cap, rnd.high_bid + opening) if plan["bids"] > 0 else None
         plan["answers"] += 1
         factor = 1.5 if plan["answers"] <= 2 else self.rng.uniform(1.23, 1.41)
@@ -619,8 +622,9 @@ class _Stefan(_RatingShop):
     def __init__(self, rng: random.Random) -> None:
         super().__init__(rng)
         #: Share of cash bid per unit of (population of the store's zones / population of the map):
-        #: 67-89 credits per inhabitant in the four first-store bids seen (4.5-6.0 on Sunday40).
-        self._rate = rng.uniform(4.49, 5.96)
+        #: 64-88 credits per inhabitant in the six first-store bids seen in games 7, 12 and 13
+        #: (all three maps have 6,701 inhabitants).
+        self._rate = rng.uniform(4.26, 5.92)
 
     def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
              news: bool) -> float | None:
@@ -635,7 +639,9 @@ class _Stefan(_RatingShop):
         here = self.round_population(obs, rnd)
         if total <= 0 or here < 1.2 * total / max(1, len(obs.zones)):
             return None
-        return min(0.955 * cash, self._rate * here / total * cash)
+        # At most 85% of cash: in game 13 neither Stefan took the 0.99-1.0 stores sold for 88,039
+        # and 91,358 although its rate per inhabitant would have bid more there.
+        return min(0.85 * cash, self._rate * here / total * cash)
 
 
 class Stefan1(_Stefan):
@@ -902,8 +908,8 @@ class Andrei(_Ladder):
     late_level = ((0.75, 36.0), (0.85, 39.0), (0.95, 40.0))
 
     def _first_cap(self, obs: Observation, quality: float, progress: float) -> float | None:
-        if quality >= 0.95:
-            share = self.rng.uniform(0.82, 0.90)
+        if quality >= 0.95:  # 82.7k and 82.4k in rounds 9-10, 90.4k and 90.9k in rounds 20 and 28
+            share = min(0.91, 0.79 + 0.25 * progress)
         elif quality >= GOOD_STORE:
             share = min(0.91, 0.39 + 0.8 * progress)
         elif quality >= 0.62:
@@ -921,6 +927,9 @@ class _DianaTop(_Diana):
 
     premium_above_cheapest = True  # game 13: list at the cheapest supplier, +1 at the next level
     start_duration = 3
+    small = (0.005, 0.07)        # share of cash of a small bid on an ordinary store, before a top store
+    probe_chance = 0.3           # ... and the chance to make one in a round
+    with_one = (0.88, 0.93)      # share of cash on a top store with a cheap store in hand
 
     def _wake(self, index: int, late: int) -> bool:
         return late <= 4
@@ -928,7 +937,7 @@ class _DianaTop(_Diana):
     def _draw(self, obs: Observation, rnd: RoundInfo) -> dict[str, Any]:
         r = self.rng
         return {"slot": r.choice((FINAL, FINAL, LATE, LATE, EARLY_LATE)), "top": r.uniform(0.88, 0.93),
-                "with_one": r.uniform(0.73, 0.92), "probe": r.random() < 0.3, "small": r.uniform(0.005, 0.14),
+                "with_one": r.uniform(*self.with_one), "probe": r.random() < self.probe_chance, "small": r.uniform(*self.small),
                 "keen": r.random() < 0.8, "second": r.uniform(0.275, 0.317), "probe_slot": r.choice((LATE, 3, 4))}
 
     def _has_top(self, obs: Observation) -> bool:
@@ -943,7 +952,10 @@ class _DianaTop(_Diana):
         quality = self._quality(obs, rnd)
         owned = self.owned(obs)
         if not self._has_top(obs):
-            if quality >= TOP_STORE and self._at(late, plan["slot"]):
+            # Near the end of the auction without a top store it takes the best two-zone store left
+            # (Diana 1, game 17: 67,642 on a 0.75 store in round 35).
+            wanted = TOP_STORE if self._progress(obs) < 0.8 else 0.7
+            if quality >= wanted and self._at(late, plan["slot"]):
                 return cash * (plan["top"] if owned == 0 else plan["with_one"])
             if owned == 0 and self._rounds_left(obs) <= 3:
                 return 0.7 * cash if self._at(late, LATE) else None
@@ -962,8 +974,11 @@ class Diana13(_DianaTop):
 
 class Diana17(_DianaTop):
     name = "real_diana17"
-    description = "Real field, Diana (game 17): the same bids; list price at the cheapest suppliers only"
+    description = "Real field, Diana (game 17): 6-17% of cash on ordinary stores, 73-93% on a top store; list price at the cheapest suppliers only"
     premium = 0
+    small = (0.06, 0.17)
+    probe_chance = 0.5
+    with_one = (0.73, 0.75)
 
 
 class Stefan13(_Stefan):
@@ -1287,6 +1302,236 @@ class Echipa14g(_Answerer):
     top_cap = 0.6
 
 
+class Sniper17(_Answerer):
+    """Sniper as it played game 17: opens two-zone stores with 26-32% of cash as the round begins,
+    answers rival bids by x1.1-1.2 up to 57% (x1.46 once, late); with a store, 2,400 openers and
+    answers by x1.5 up to 16% of cash. A Diana-like price path, 50-tick rolled contracts."""
+
+    name = "real_sniper_late"
+    description = "Real field, Sniper (game 17): opens two-zone stores at 26-32% of cash, answers by x1.1-1.2 up to 57%; plays to the end"
+    raise_by = (1.1, 1.2)
+    top_cap = 0.57
+    power = 0.0
+    second_cap = 0.16
+
+    def _draw(self, obs: Observation, rnd: RoundInfo) -> dict[str, Any]:
+        plan = super()._draw(obs, rnd)
+        two_zones = len(rnd.zone_names) >= 2
+        if self.owned(obs) == 0 and not two_zones:
+            plan["cap"] = 0
+        plan["open_amount"] = (self.rng.uniform(0.26, 0.32) if two_zones else 0.05) * obs.balance
+        return plan
+
+    def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
+             news: bool) -> float | None:
+        if rnd.high_bid == 0:
+            first_look = index <= 1 or self._slice is None
+            return plan["open_amount"] if plan["cap"] and plan["bids"] == 0 and first_look else None
+        return super()._bid(obs, rnd, plan, index, late, news)
+
+
+class _Wildcard(_RealTeam):
+    """Wildcard1/2 (game 17), one author: one sealed bid at 9.6-9.75 s on an ordinary store in
+    about a third of the rounds (W1: 89% of cash, then 10%; W2: 34-36%, then 43%). Price 30 rising
+    from tick 100 to 40; 3-tick contracts first, then 12-16, then 40-tick rolled."""
+
+    first_share = 0.34
+    second_share = 0.43
+    start_duration = 3
+    max_duration = 40
+
+    def _wake(self, index: int, late: int) -> bool:
+        return late == LATE
+
+    def _draw(self, obs: Observation, rnd: RoundInfo) -> dict[str, Any]:
+        return {"keen": self.rng.random() < 0.35}
+
+    def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
+             news: bool) -> float | None:
+        if not plan["keen"] or not self._at(late, LATE) or self._quality(obs, rnd) < 0.35:
+            return None
+        return obs.balance * (self.first_share if self.owned(obs) == 0 else self.second_share)
+
+    def _level(self, obs: Observation, store_id: int) -> float:
+        return min(40.0, 30.0 + max(0.0, (self._elapsed(obs) - 0.2) / 0.07))
+
+
+class Wildcard1(_Wildcard):
+    name = "real_wildcard1"
+    description = "Real field, Wildcard1: 89% of cash at 9.7 s on an ordinary store, then 10%; price 30 to 40"
+    first_share = 0.89
+    second_share = 0.10
+
+
+class Wildcard2(_Wildcard):
+    name = "real_wildcard2"
+    description = "Real field, Wildcard2: 34-36% of cash at 9.6 s on ordinary stores, then 43%; price 30 to 40"
+
+
+class Andrei7(_Ladder):
+    """Nutmeg House / Clove House (game 7), the Andrei ladder of the day before: opens with 50,
+    +50 three times, then x1.35-1.41 of the visible bid at each turn, on two-zone stores only;
+    in the last 1.5 s one jump to x1.26 of a late rival bid (or straight to its cap) where it had
+    bid. Caps 50-54% of cash for the first store, 57-84% (rising with the round) for the second.
+    Price 31 to 35 by time, no late lift."""
+
+    name = "real_andrei7"
+    description = "Real field, Nutmeg/Clove House (game 7): +50 ladder on two-zone stores, a late jump to 50-54% of cash; 57-84% for a second"
+    join = 1.0
+    open_first = 1.0
+    second_join = 0.8
+    second_base = 0.57
+    second_max = 0.84
+    every_store = False          # Andreea ladders on every store
+
+    def _first_cap(self, obs: Observation, quality: float, progress: float) -> float | None:
+        if quality >= 0.8:
+            return obs.balance * self.rng.uniform(0.50, 0.54)
+        return None
+
+    def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
+             news: bool) -> float | None:
+        cap, k = plan["cap"], self._cash_scale(obs)
+        if cap is None or rnd.high_bid >= cap:
+            return None
+        step = 50 * k
+        if rnd.high_bid == 0:
+            return step if plan["open"] and plan["bids"] == 0 and index <= 2 else None
+        if late <= self._window(obs, LADDER_LATE):
+            if plan["bids"] == 0 or plan.get("jumped"):
+                return None
+            plan["jumped"] = True
+            return min(cap, max(math.ceil(rnd.high_bid * 1.26), rnd.high_bid + step))
+        if not news:
+            return None
+        plan["answers"] += 1
+        factor = 1.0 if plan["answers"] <= 3 else self.rng.uniform(1.35, 1.41)
+        factor = max(factor, self._catch_up(obs) if self._slices(obs) < 20 else 1.0)
+        return min(cap, max(math.ceil(rnd.high_bid * factor), rnd.high_bid + step))
+
+
+class Andreea(Andrei7):
+    name = "real_andreea"
+    description = "Real field, Andreea (game 7): the +50 ladder on every store (1-6% of cash on one-zone stores, 35-45% on two-zone ones, 60-68% late)"
+
+    def _first_cap(self, obs: Observation, quality: float, progress: float) -> float | None:
+        if quality >= 0.8:
+            share = self.rng.uniform(0.35, 0.45) if progress < 0.7 else self.rng.uniform(0.60, 0.68)
+        elif quality >= 0.35:
+            share = self.rng.uniform(0.012, 0.065)
+        else:
+            return None
+        return obs.balance * share
+
+
+class Octabot7(_Octabot):
+    name = "real_octabot7"
+    description = "Real field, Octabot (game 7): the two late steps up to 90% of cash; 10-tick contracts while short of cash; price 28, then 34 to 40"
+    cash_cap = 0.9
+    start_duration = 10
+
+    def _level(self, obs: Observation, store_id: int) -> float:
+        elapsed = self._elapsed(obs)
+        return 28.0 if elapsed < 0.2 else 34.5 if elapsed < 0.7 else 36.0 if elapsed < 0.8 else 38.0 if elapsed < 0.9 else 40.0
+
+
+class Moto1(_RealTeam):
+    """Moto1 (game 7): one bid at 7.4 s (about 20% of cash times the store's quality, or 800 over
+    the visible bid), +800 over a late bid at 9.77 s, up to about 51% of cash; 10- then 15-tick
+    contracts at +1, never cancelled; price 37 rising to 40."""
+
+    name = "real_moto1"
+    description = "Real field, Moto1 (game 7): 800 over the visible bid at 7.4 s and at 9.8 s, up to 51% of cash; 10-15-tick contracts at +1; price 37-40"
+    premium = 1
+    roll = False
+    start_duration = 10
+    max_duration = 15
+
+    def _wake(self, index: int, late: int) -> bool:
+        return late in (10, LATE, FINAL)
+
+    def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
+             news: bool) -> float | None:
+        cash, k = obs.balance, self._cash_scale(obs)
+        cap = 0.51 * cash
+        if self._at(late, self._window(obs, 10)) and plan["bids"] == 0:
+            amount = max(rnd.high_bid + 800 * k, 0.2 * cash * self._quality(obs, rnd))
+            return amount if amount <= cap and self._quality(obs, rnd) >= 0.4 else None
+        if late == LATE and plan["bids"] > 0 and news:
+            amount = rnd.high_bid + 800 * k
+            return amount if amount <= cap else None
+        return None
+
+    def _level(self, obs: Observation, store_id: int) -> float:
+        return 37.0 + min(3, math.floor(self._elapsed(obs) * 4))
+
+
+class _Answerer7(_Answerer):
+    """The five of one author as they played game 7: they answer every bid of a round (Andreea's
+    ladder) by x1.1-1.4 up to caps of a few thousand on one-zone stores; they sell at 40-42 from the
+    first tick and their ratings sink."""
+
+    raise_by = (1.1, 1.4)
+    opens = 0.4
+    top_cap = 0.3
+    power = 4.0
+    second_cap = 0.1
+    roll = True
+    price = 41.0
+
+    def _level(self, obs: Observation, store_id: int) -> float:
+        return self.price
+
+
+class RivalLeader7(_Answerer7):
+    name = "real_rival_leader7"
+    description = "Real field, Rival Leader (game 7): answers bids up to 60% of cash on a two-zone store; price 35, then 41"
+    top_cap = 0.6
+    premium = 1
+
+    def _level(self, obs: Observation, store_id: int) -> float:
+        return 35.0 if self._elapsed(obs) < 0.4 else 41.0
+
+
+class Echipa13_7(_Answerer7):
+    name = "real_echipa13_7"
+    description = "Real field, Echipa 13 (game 7): answers bids up to 30-40% of cash even on one-zone stores; price 41"
+    top_cap = 0.6
+    power = 1.0
+    second_cap = 0.45
+
+
+class QJumper7(_Answerer7):
+    name = "real_q_jumper7"
+    description = "Real field, Q Jumper (game 7): answers bids up to a few thousand on small stores; +3 offers; price 41"
+    premium = 3
+
+
+class Sniper7(_Answerer7):
+    name = "real_sniper7"
+    description = "Real field, Sniper (game 7): answers bids up to a few thousand on small stores; price 41"
+
+
+class Echipa14_7(_Answerer7):
+    name = "real_echipa14_7"
+    description = "Real field, Echipa 14 (game 7): answers bids up to a few thousand on small stores; price 41"
+
+
+class Idle(_RealTeam):
+    """The three Stefan teams of game 17: no accepted bid, no store, no action (a bot that did not
+    run). Kept so that a line-up has the real number of seats; it ends DNQ."""
+
+    name = "real_idle"
+    description = "Real field, idle seat: never bids, never acts (the Stefans of game 17)"
+
+    def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
+             news: bool) -> float | None:
+        return None
+
+    def playing_actions(self, obs: Observation) -> Sequence[Action]:
+        return []
+
+
 OPPONENTS: tuple[type[BaseOpponent], ...] = (
     Andrei70, Andrei30, Andrei20, Andrei5,
     Diana1, Diana2, Diana3,
@@ -1295,7 +1540,9 @@ OPPONENTS: tuple[type[BaseOpponent], ...] = (
     Octabot3, Octabot4,
     RivalLeader, QJumper, Echipa13, Sniper, Echipa14,
     Andrei, Diana13, Diana17, Stefan13, FixedBidder, Bot3, Bot4, Bot5, Bot6, Bot7, Bot8,
-    Erikobot, Scavenger, Echipa13g, Echipa14g,
+    Erikobot, Scavenger, Echipa13g, Echipa14g, Idle,
+    Sniper17, Wildcard1, Wildcard2,
+    Andrei7, Andreea, Octabot7, Moto1, RivalLeader7, Echipa13_7, QJumper7, Sniper7, Echipa14_7,
 )
 
 #: Who is who: for each practice match the real teams in the order of the final ranking, each with
@@ -1318,5 +1565,23 @@ REAL_TEAMS: dict[str, tuple[tuple[str, str | None], ...]] = {
         ("Byte M3 Pro 2", None), ("Bot 4", "real_bot4"), ("Bot 8", "real_bot8"),
         ("Erikobot-1", "real_erikobot"), ("Echipa 13", "real_echipa13_late"), ("Bot 3", "real_bot3"),
         ("Bot 6", "real_bot6"), ("Bot 7", "real_bot7"),
+    ),
+    # The Greek letters are the team names of game 17 (alpha, omega, lambda, pi, gamma), written as escapes.
+    "game17": (
+        ("Diana 2", "real_diana17"), ("\u03b1", "real_andrei"), ("Diana 1", "real_diana17"),
+        ("Echipa 13", "real_echipa13_late"), ("\u03c9", "real_bot4"), ("Diana 3", "real_diana17"),
+        ("Erikobot-2", "real_erikobot"), ("Sniper", "real_sniper_late"), ("\u03bb", "real_scavenger"),
+        ("Wildcard2", "real_wildcard2"), ("Wildcard1", "real_wildcard1"), ("Echipa 14", "real_echipa14_late"),
+        ("\u03c0", "real_bot3"), ("Byte M3 Pro", None), ("\u03b3", "real_fixed35"), ("Erikobot-1", "real_erikobot"),
+        ("Stefan 1", "real_idle"), ("Stefan 2", "real_idle"), ("Stefan 3", "real_idle"),
+    ),
+    "game7": (
+        ("Nutmeg House", "real_andrei7"), ("Clove House", "real_andrei7"), ("Ioan 1", "real_ioan1"),
+        ("Stefan 1", "real_stefan1"), ("Byte M3 Pro", None), ("Sumac House", "real_bot8"),
+        ("Andreea (Andrei era ocupat)", "real_andreea"), ("Fennel House", "real_fixed35"), ("Ioan 2", "real_ioan2"),
+        ("Anise House", "real_andrei5"), ("Octabot", "real_octabot7"), ("Rival Leader", "real_rival_leader7"),
+        ("Moto1", "real_moto1"), ("Cardamom House", "real_scavenger"), ("Mace House", "real_bot3"),
+        ("Sniper", "real_sniper7"), ("Echipa 13", "real_echipa13_7"), ("Q Jumper", "real_q_jumper7"),
+        ("Echipa 14", "real_echipa14_7"), ("Stefan 2", "real_stefan2"),
     ),
 }
