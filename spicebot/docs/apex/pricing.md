@@ -1,14 +1,15 @@
 # apex_predator, module `pricing`
 
-## STATUS (resumed 6 December 2026, 04:17; this update 06:28)
+## STATUS (resumed 6 December 2026, 04:17; this update 07:35)
 
 Resumed from the STATUS AT PAUSE below (kept as the hand-over of the first session). Branch
 `apex-pricing`, merged with `apex-predator` at 04:20 (d076ea8), 04:50 (e5d892e: game 20,
 `rating_investor`, `investors19`, `enhanced_v4`) and 05:58 (5352791: the five real-field cells).
 
-**Defaults: every pricing switch stays OFF** (`pricing_plan`, `pricing_exact_reading`,
-`pricing_top_reading`); with them off the module is `enhanced_v3` (unit test). Nothing measured in
-the full simulator wins; see "Headline" for what would be switched on, and why one might.
+**Defaults: `pricing_defend` is ON (since 07:35); the plan and the readings stay OFF**
+(`pricing_plan`, `pricing_exact_reading`, `pricing_top_reading`). With all four off the module is
+`enhanced_v3` (unit test; `+0.00` in 4 duel games). The defence values a rating point more only while
+the store's own rating falls, on the shelf price only (sec. 3 item 4, sec. 4.8).
 
 **Headline** (paired duels against `enhanced_v3`, score B/A - 1, 95% interval, B better / A better):
 
@@ -19,6 +20,9 @@ the full simulator wins; see "Headline" for what would be switched on, and why o
 | PXT7 | the five real-field cells (`real`) and four others | `pricing-confirm2` | 36 | -0.3% +/- 1.1% (16/20); real cells alone 0.0% +/- 1.6% (9/11) |
 | plan alone / PXT7 | red team's dumpers and predator, 300 ticks | `pricing-dev3` | 18 / 18 | 0.0% +/- 2.1% / +0.1% +/- 2.3% |
 | PXT7 inside the integrated bot (defaults + PXT7 against defaults) | 8 cells | `pricing-dev2` | 32 | -0.1% +/- 1.0% (17/15) |
+| **`pricing_defend`** next to two dumpers, `real20` / `investors19` / `arena20`, 500 ticks | 3 cells | `pricing-confirm3` | 18 | +3.7% +/- 1.5% (6/0) / +5.0% +/- 5.3% (5/1) / -3.7% +/- 8.4% (2/4); dev seed +1.9% / +4.2% / +1.3% |
+| **`pricing_defend`**, no attacker (real20, arena20, investors19, pricewar19), 500 ticks | 4 cells | `pricing-confirm3` | 24 | +0.3% +/- 1.1% (14/10) |
+| **`pricing_defend` inside the integrated bot** (defaults + defend against defaults) | real20 / arena20 with 2 dumpers, both without | `pricing-confirm3` | 24 | +4.6% +/- 0.6% (6/0) / +3.8% +/- 5.6% (3/3) / +0.1% / +0.1%; all +2.1% +/- 1.6% |
 | `enhanced_v4` against `enhanced_v3` (the arm asked for; a whole strategy, mostly its auction) | 8 cells | `pricing-dev2` | 32 | +8.3% +/- 10.4% (22/10); `investors19`, same stores: +13.3% +/- 2.0% (4/0) |
 
 Outside the simulator (rivals scripted or frozen, so the field does not answer): zone laboratory,
@@ -54,6 +58,15 @@ rating (sec. 4.2). The simulator says "no effect", not "harm".
   trade the -4.8% for losses where rivals do not react); hedging the values (x0.7) removes it
   (+1.7%) at -2.2% against three v3 rivals (sec. 4.1). The loss is the plan's model treating the
   field's lagged following as an immediate partial response.
+* **Zone defence (coordinator, 06:25):** `pricing_defend` built, measured and switched on (sec. 4.8):
+  the plan (PXT7) next to dumpers at 500 ticks is -3.9% +/- 3.0%; letting the rating go -26%;
+  valuing it at twice the product -7.6%; the defence on the shelf price only +2.5% (dev, 14/4) and
+  +1.7% (confirm, 13/5; +3.7% 6/0 in `real20`), +4.6% (6/0) inside the integrated bot, 0 without an
+  attacker. Mechanism in the arena: the zone follows our price down (probe), so only a modest share
+  of the damage can be recovered by price.
+* **`enhanced_v4`'s +13% in `investors19`** (coordinator, 06:50): supply, not price (sec. 4.9):
+  unit cost -0.6 to -1.05 a unit from gemini-carbon's ordering and from `growth_start`; prices within
+  0.4 credit of v3's. Passed to the supply agent.
 * Full simulator, both arms, 15 cells; hostile cells; probe of the worst cell; lab of the leaders'
   rule and the investor in our seat; lab of five zone attacks with the best path; `following` on
   five exports; replay of game 20; timing; series; scenarios (sec. 4.2 to 4.7).
@@ -1081,7 +1094,25 @@ a game on both seeds: no effect measured there); without an attacker -0.65% +/- 
 and +0.3% +/- 1.1% (confirm, 24 games). Hidden settings (`--games 4 --seed pricing-confirm3`):
 `@ratefast` +1.0% +/- 1.3% (2/1), `@dpc1` -2.2% +/- 3.5% (1/2) (the PXT7 arm had -4.6% and -8.6% there).
 
-DEFENCE_INTEG
+**Inside the integrated bot** (A = `{"kind":"spicebot","strategy":"apex_predator"}` with the defaults
+before this change, B = the same with `pricing_defend` on; 500 ticks, 6 games, seed `pricing-confirm3`):
+
+| cell (500 ticks) | score B/A - 1 | rank B - A | B better / A better |
+|---|---|---|---|
+| real20 + 2 dumpers | **+4.6% +/- 0.6%** | -1.00 +/- 0.72 | 6/0 |
+| arena20 + 2 dumpers | +3.8% +/- 5.6% | -0.67 +/- 1.09 | 3/3 |
+| real20, no attacker | +0.1% +/- 0.5% | 0.00 | 2/3 |
+| arena20, no attacker | +0.1% +/- 0.1% | -0.17 +/- 0.33 | 1/0 (5 games identical: no rating fell) |
+| all 24 games | +2.1% +/- 1.6% | -0.46 +/- 0.35 | |
+
+**Decision: `pricing_defend` is ON by default** (commit after 8dc19c3). It is the only behaviour of this
+module that wins on the dev seed and holds on the confirm seed where it is meant to act (next to
+dumpers in the real-like and low-priced fields: +3.7% and +5.0% alone, +4.6% inside the integrated
+bot), and costs nothing measurable where it is not (+0.3% +/- 1.1% over 24 games with no attacker
+alone, +0.1% inside the bot; it changes no decision while no rating falls). It recovers a fifth to a
+seventh of the attack's damage (-21.8% to -31.5% in `real20`), not more: the rest is the zone's lower
+price level. The plan and the readings stay off.
+
 
 
 
@@ -1133,6 +1164,12 @@ the price rule, is what keeps us above the zone.
   answer (sec. 4.5). Not built into the bot.
 * **A back-of-the-envelope answer to the dumper** ("let go of the zone pays") was wrong; the best
   path is "build early, harvest late" (sec. 4.3).
+
+* **Next to dumpers, the plan** (PXT7): -3.9% +/- 3.0% at 500 ticks (3/15 games better); in the
+  laboratory it was the defence, in the arena the zone follows it down.
+* **Letting a bleeding rating go** (`pricing_defend_weight` 0): -34% in `real20` and `investors19`.
+* **Holding it at twice the product** (weight 2.0): -7.6% +/- 5.6%.
+* **The first defence, which also enlarged the supply plan**: one cash-poor game lost 44%.
 
 ## 6. Risks, and when to keep the module off
 

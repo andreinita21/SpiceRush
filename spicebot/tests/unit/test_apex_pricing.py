@@ -83,8 +83,8 @@ def test_the_plan_is_off_as_shipped_only_if_it_did_not_earn_its_place() -> None:
     assert isinstance(cfg.pricing_plan, bool) and cfg.pricing_plan_steps >= 1 and 0 <= cfg.pricing_max_discount <= 1
 
 
-def test_with_the_plan_off_every_decision_is_the_one_of_enhanced_v3() -> None:
-    ours = play(world(), {"A": apex(pricing_plan=False), "B": v3(), "C": v3()}, 80)
+def test_with_the_plan_and_the_defence_off_every_decision_is_the_one_of_enhanced_v3() -> None:
+    ours = play(world(), {"A": apex(pricing_plan=False, pricing_defend=False), "B": v3(), "C": v3()}, 80)
     theirs = play(world(), {"A": v3(), "B": v3(), "C": v3()}, 80)
     assert ours == theirs and any(isinstance(a, SetPrice) for tick in ours for a in tick)
 
