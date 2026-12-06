@@ -391,15 +391,18 @@ class FinalBidder(Scripted):
         return rnd.high_bid + 10 if final else None
 
 
-def _decisive_bid_requests(bid_connection: bool) -> tuple[list[tuple[float, str, str]], float, LiveBot]:
+def _decisive_bid_requests(
+    bid_connection: bool, bid_warm_ms: float | None = None
+) -> tuple[list[tuple[float, str, str]], float, LiveBot]:
     """(seconds before the round's end, method, path) of every request of one round, from its
     opening to its decisive bid; the seconds before the end at which the bid left; the bot."""
     server, clock = FakeServer("AUCTION"), FakeClock()
     for sid in OWN:
         server.stores[sid]["owner"] = None
-    settings = make_settings(
-        {"lifecycle": {"forever": False}, "runtime": {"journal": False}, "auction": {"bid_connection": bid_connection}}
-    )
+    auction: dict[str, Any] = {"bid_connection": bid_connection}
+    if bid_warm_ms is not None:
+        auction["bid_warm_ms"] = bid_warm_ms
+    settings = make_settings({"lifecycle": {"forever": False}, "runtime": {"journal": False}, "auction": auction})
     api = ApiClient(settings, transport=httpx.MockTransport(server), clock=clock)
     bot = LiveBot(settings, FinalBidder(), api=api, stream=NoStream(), clock=clock)  # type: ignore[arg-type]
     bot.state.me = ME
@@ -468,6 +471,13 @@ def test_with_a_connection_of_its_own_the_decisive_bid_has_it_warmed_before_the_
     assert rows[-1] == (bid_at, "POST", "/auction/bid"), "the bid leaves when it did before"
     plain, plain_bid_at, _ = _decisive_bid_requests(bid_connection=False)
     assert bid_at == plain_bid_at and sorted(rows[1:]) == sorted(plain), "everything else is as without it"
+
+
+def test_a_warming_lead_shorter_than_the_refresh_still_warms_the_connection_no_later_than_it() -> None:
+    rows, bid_at, bot = _decisive_bid_requests(bid_connection=True, bid_warm_ms=100.0)
+    refresh_at = round(bid_at + bot.settings.auction.prewarm_ms / 1000.0, 3)
+    assert rows[0] == (refresh_at, "GET", "/teams/me") and len(rows) == 5, "warmed with the refresh, not after it"
+    assert rows[-1] == (bid_at, "POST", "/auction/bid")
 
 
 def test_only_one_bot_per_server_and_key_on_this_machine(tmp_path: Path) -> None:

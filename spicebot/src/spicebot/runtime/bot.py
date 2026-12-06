@@ -692,8 +692,11 @@ class LiveBot:
                 return
             send_at, _ = timing
             cfg = self.settings.auction
-            if cfg.bid_connection and cfg.bid_warm_ms > cfg.prewarm_ms:
-                await self.clock.sleep(send_at - cfg.bid_warm_ms / 1000.0 - self.clock.monotonic())
+            if cfg.bid_connection:
+                # Never later than the refresh below: a connection of its own that is cold when
+                # the bid leaves would be worse than sharing the pool.
+                lead_ms = max(cfg.bid_warm_ms, cfg.prewarm_ms)
+                await self.clock.sleep(send_at - lead_ms / 1000.0 - self.clock.monotonic())
                 if round_id not in self.state.open_rounds:
                     return
                 self._warm_bid_connection(send_at)

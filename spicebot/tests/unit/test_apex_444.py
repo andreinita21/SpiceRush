@@ -44,14 +44,18 @@ class Scripted:
         return self.out
 
 
-def obs_with(rounds: int) -> Any:
-    return SimpleNamespace(open_rounds={i: object() for i in range(rounds)})
+def obs_with(rounds: int, cap: int = 2) -> Any:
+    return SimpleNamespace(
+        open_rounds={i: object() for i in range(rounds)}, auction=SimpleNamespace(max_stores_per_team=cap)
+    )
 
 
 def built(parallel: str = PARALLEL_COMEBACK, **kw: Any) -> tuple[Apex444Agent, Scripted, Scripted]:
     auction = Scripted("4:44_comeback", bid=kw.get("auction_bid", 111), fail=kw.get("auction_fails", False))
     shop = Scripted("apex_predator", bid=kw.get("shop_bid", 222), actions=("order",), fail=kw.get("shop_fails", False))
-    cfg = Apex444Config(parallel=parallel, playing_teams=kw.get("playing_teams", False))
+    cfg = Apex444Config(
+        parallel=parallel, playing_teams=kw.get("playing_teams", False), store_cap_from=2, store_cap_to=2
+    )
     return Apex444Agent(cfg, auction, shop), auction, shop
 
 
@@ -60,10 +64,33 @@ def test_it_is_built_by_name_from_the_two_strategies_as_they_are_configured() ->
     agent = make_agent_from({**STRATEGY, "name": "apex_444"})
     assert isinstance(agent, Apex444Agent) and agent.name == "apex_444"
     assert type(agent.auction) is EnhancedV4Agent and type(agent.shop) is ApexPredatorAgent
-    # Each half reads its own tables: what is measured and set for a parent holds here unchanged.
+    # Each half reads its parent's tables: what is measured and set for a parent holds here too,
+    # but for what [strategy.apex_444.auction] and [strategy.apex_444.shop] say otherwise.
+    own_auction, own_shop = STRATEGY["apex_444"]["auction"], STRATEGY["apex_444"]["shop"]
+    assert own_auction == {} and own_shop == {"rating_weight": 0.8}
     assert agent.auction.cfg == make_agent_from({**STRATEGY, "name": "4:44_comeback"}).cfg
-    assert agent.shop.cfg == make_agent_from({**STRATEGY, "name": "apex_predator"}).cfg
+    parent_shop = make_agent_from({**STRATEGY, "name": "apex_predator"}).cfg
+    assert agent.shop.cfg == dataclasses.replace(parent_shop, **own_shop) and parent_shop.rating_weight == 0.5
     assert agent.cfg.parallel == PARALLEL_COMEBACK
+
+
+def test_its_own_tables_change_one_half_and_leave_the_parents_as_they_are() -> None:
+    plain = make_agent_from({**STRATEGY, "name": "apex_444"})
+    own = {**STRATEGY["apex_444"], "shop": {"rating_weight": 0.9}, "auction": {"late_guard": 0.6}}
+    tuned = make_agent_from({**STRATEGY, "name": "apex_444", "apex_444": own})
+    assert tuned.shop.cfg.rating_weight == 0.9 and tuned.auction.cfg.late_guard == 0.6
+    assert dataclasses.replace(tuned.shop.cfg, rating_weight=plain.shop.cfg.rating_weight) == plain.shop.cfg
+    assert dataclasses.replace(tuned.auction.cfg, late_guard=plain.auction.cfg.late_guard) == plain.auction.cfg
+    # The halves do not read each other's table, and the parents by their own names are untouched.
+    assert tuned.auction.cfg.rating_weight == plain.auction.cfg.rating_weight
+    parent = make_agent_from({**STRATEGY, "name": "apex_predator"}).cfg
+    assert make_agent_from({**STRATEGY, "name": "apex_predator", "apex_444": own}).cfg == parent
+    # A key the parent does not have is refused by the parent's own checks.
+    for half in ("shop", "auction"):
+        with pytest.raises(ConfigError):
+            make_agent_from({**STRATEGY, "name": "apex_444", "apex_444": {**STRATEGY["apex_444"], half: {"no_such_key": 1}}})
+    with pytest.raises(ConfigError):
+        make_agent_from({**STRATEGY, "name": "apex_444", "apex_444": {**STRATEGY["apex_444"], "shop": 3}})
 
 
 def test_the_live_bot_wraps_it_with_the_baseline_like_every_other_strategy() -> None:
@@ -74,9 +101,9 @@ def test_the_live_bot_wraps_it_with_the_baseline_like_every_other_strategy() -> 
 
 def test_a_wrong_value_for_parallel_is_refused() -> None:
     with pytest.raises(ConfigError):
-        make_agent_from({**STRATEGY, "name": "apex_444", "apex_444": {"parallel": "somebody else"}})
+        make_agent_from({**STRATEGY, "name": "apex_444", "apex_444": {**STRATEGY["apex_444"], "parallel": "somebody else"}})
     with pytest.raises(ConfigError):
-        make_agent_from({**STRATEGY, "name": "apex_444", "apex_444": {"parallel": PARALLEL_APEX, "extra": 1}})
+        make_agent_from({**STRATEGY, "name": "apex_444", "apex_444": {**STRATEGY["apex_444"], "extra": 1}})
 
 
 def test_one_round_at_a_time_is_bid_by_the_comeback_auction_and_the_shop_agent_sees_the_round_too() -> None:
@@ -103,6 +130,7 @@ class LobbyObs:
     team_count: int
     me: str
     stores: Any
+    auction: Any = dataclasses.field(default_factory=lambda: SimpleNamespace(max_stores_per_team=2))
 
 
 class TeamCounter(Scripted):
@@ -117,10 +145,20 @@ def test_the_auction_agent_counts_the_teams_that_play_and_the_shop_agent_gets_wh
     obs = LobbyObs(open_rounds={1: object()}, standings=standings, team_count=24, me="T0", stores={})
     for playing_teams, expected in ((True, 20), (False, 24)):
         auction, shop = TeamCounter("4:44_comeback", bid=111), TeamCounter("apex_predator", bid=222)
-        agent = Apex444Agent(Apex444Config(parallel=PARALLEL_COMEBACK, playing_teams=playing_teams), auction, shop)
+        cfg = Apex444Config(parallel=PARALLEL_COMEBACK, playing_teams=playing_teams, store_cap_from=2, store_cap_to=2)
+        agent = Apex444Agent(cfg, auction, shop)
         assert agent.auction_bid(obs, "round", final=True) == 111
         assert auction.asked == [("teams", expected)]
         assert shop.asked == [("teams", 24)], "apex_predator corrects the count itself, inside"
+
+
+def test_under_a_store_cap_it_was_not_measured_on_every_bid_is_apex_predators() -> None:
+    for cap, expected in ((1, 222), (2, 111), (3, 222)):  # `built` measures on two stores only
+        agent, auction, shop = built()
+        assert agent.auction_bid(obs_with(1, cap), "round", final=True) == expected, cap
+        assert len(auction.asked) == 1 and len(shop.asked) == 1, "both saw the round"
+    shipped = make_agent_from({**STRATEGY, "name": "apex_444"}).cfg
+    assert (shipped.store_cap_from, shipped.store_cap_to) == (2, 3), "one store a team is apex_predator's to bid"
 
 
 def test_a_bid_the_auction_agent_fails_on_is_taken_from_the_shop_agent() -> None:
@@ -185,7 +223,7 @@ def test_in_a_whole_game_it_buys_what_the_comeback_auction_buys_for_the_same_mon
         assert (ours[3], ours[4]) == (parent[3], parent[4]), seed
 
 
-def test_with_the_parallel_auction_left_to_apex_predator_a_parallel_game_is_its_game() -> None:
-    spec = {"kind": "spicebot", "strategy": "apex_444", "set": {"parallel": PARALLEL_APEX}}
+def test_with_the_parallel_auction_left_to_apex_predator_and_its_shop_as_shipped_a_parallel_game_is_its_game() -> None:
+    spec = {"kind": "spicebot", "strategy": "apex_444", "set": {"parallel": PARALLEL_APEX, "shop": {}}}
     for seed in ("apex-444-parallel-1", "apex-444-parallel-2"):
         assert _play(spec, "ZONE_PARALLEL", seed) == _play({"kind": "spicebot", "strategy": "apex_predator"}, "ZONE_PARALLEL", seed), seed

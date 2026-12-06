@@ -1143,6 +1143,58 @@ SPICEBOT_TEST_URL=http://127.0.0.1:8081 uv run python experiments/local_match.py
 - **Concluzii:** (a) cele două strategii sunt bune la jumătăți diferite de joc, iar împreună sunt peste amândouă pe fiecare teren măsurat; (b) o echipă, un bot: instanțele aceleiași strategii se sabotează la licitație; (c) pe terenul de azi cel mai mult s-a câștigat cu un magazin de top plătit aproape cu tot bugetul și un al doilea aproape gratis, lucru pe care nicio strategie de-a noastră nu îl face încă.
 - **Limite:** două meciuri reale, al doilea neterminat și fără export; în reluări rivalii nu reacționează la noi; duelurile sunt pe simulator, unde licitația este un model; cele patru meciuri live locale sunt prea puține pentru o medie, arată doar că totul rulează curat.
 
+## E51 — Cât de mult prețuiește magazinul ratingul: rivalii de top țin prețul la media zonei, ai noștri peste ea
+
+- **De la ce am pornit:** în meciul real din 6 decembrie (jocul 67) aproape toți rivalii din față au terminat cu ratingul 5,00 la ambele magazine (`αζ`, „Durlea-1", `g4`, „Rival Leader", „Echipa 13/14", „Distilled Stefan/Erikobot"), iar magazinele noastre cu 3,34–4,52. Prețurile din export (`db/price_changes.csv`) arată de ce: ei țin 28–31 până pe la tick-ul 250–300 și urcă abia apoi spre 40 (optimul pe tick, (R + cost)/2 ≈ 41), unde ajung toți la final; ai noștri sunt la 36 încă de la tick-ul 250. Față de media zonei: `αζ` −3% tot meciul, `g5` și „Durlea-1" la medie; `apex_predator` +3,2% → +7,5%, `4:44_comeback` −0,5% → +5…+10%. La +5…+10% peste medie, termenul de preț al ratingului (0,05 × abaterea) anulează cele +0,004 pe tick ale livrării complete: de aici ratingul care stă pe loc din tick-ul 200.
+- **Ce câștigă și ce pierde fiecare:** la 36 în loc de 31 profitul pe client este cu ~22% mai mare, dar cota de clienți scade odată cu ratingul. Cu magazinul nostru în locul lui `αζ` (reluarea jocului 67, aceleași două magazine) ies 3,10–3,25M față de 2,71M: marja noastră bate ratingul lor. Deci nu copiem prețurile lor; întrebarea este doar cât de sus trebuie să stea ratingul în socoteala noastră.
+- **Măsurat pe cele șase meciuri reale reluate** (`experiments/game_replay.py`, fiecare loc cu două magazine, ambele ordini: 192 de reluări pe variantă), magazinul lui `apex_predator` cu `rating_weight` (0,5 livrat):
+
+| `rating_weight` | Scor mediu | Față de 0,5 | Loc mediu | Rating final | Preț mediu |
+|---|---|---|---|---|---|
+| 0,5 (livrat) | 1.977.390 | — | 4,95 | 4,13 | 34,5 |
+| 0,65 | 2.013.409 | +1,8% | 4,65 | 4,47 | 33,7 |
+| **0,8** | **2.022.786** | **+2,3%** | 4,55 | 4,69 | 33,0 |
+| 1,0 | 2.013.032 | +1,8% | 4,54 | 4,83 | 32,3 |
+| 0,8 + `pricing_defend` | 2.020.324 | +2,2% | 4,56 | 4,70 | 33,0 |
+| 0,5 + `pricing_defend` | 1.984.065 | +0,3% | 4,86 | 4,15 | 34,5 |
+| 0,5 + `pricing_plan` | 1.977.574 | 0,0% | 4,83 | 4,62 | 33,4 |
+| (magazinul lui `4:44_comeback`) | 2.031.711 | +2,7% | 4,38 | 4,48 | 33,7 |
+
+- **În simulator, unde rivalii răspund** (`experiments/e51_batch.sh`, 30 de jocuri pereche, `apex_predator` cu 0,8 contra lui cu 0,5): clonele jocului 7 **+1,1% ± 0,8%** (22–8), ale jocului 20 **+3,4% ± 0,5%** (29–1), ale jocului 17 **+2,6% ± 1,0%** (26–4); observed19 −0,7% ± 1,1% (14–16), investors19 −0,5% ± 1,0% (13–17), strong19 −0,8% ± 1,1% (15–15). Cu 0,65 pe clonele jocului 7: +0,8% ± 0,7%.
+- **Hotărât:** `[strategy.apex_444.shop] rating_weight = 0.8`. Câștigă pe tot ce vine din meciurile reale (reluări și clone) și este în zgomot pe terenurile mai vechi ale arenei. `[strategy.apex_predator]` rămâne cum l-a lăsat Răzvan (0,5 din `adaptive`); `apex_444` are acum două sub-tabele, `auction` și `shop`, pentru ce setează altfel decât părinții.
+- **Varianta completă, verificată** (`experiments/e51_final.sh`, sămânța `e51f`, 30 de jocuri pereche; `apex_444` cu licitația lui `4:44_comeback`, magazinul lui `apex_predator` la 0,8 și numărul de echipe din clasament):
+
+| Teren (hartă) | față de `apex_predator` | față de `4:44_comeback` |
+|---|---|---|
+| clonele jocului 7 (Sunday40), secvențial | **+6,0% ± 4,7%**, 25–5 | **+5,2% ± 0,8%**, 30–0 |
+| clonele jocului 20 (practice20), secvențial | **+11,2% ± 7,0%**, 25–5 | **+6,5% ± 0,8%**, 30–0 |
+| clonele jocului 17 (practice17), secvențial | **+4,6% ± 3,2%**, 24–6 | — |
+| strong19 (hartă generată), secvențial | +2,8% ± 6,7%, 11–19 | **+2,4% ± 1,2%**, 22–8 |
+| observed19 (Sunday40), secvențial | +1,9% ± 3,9%, 16–14 | — |
+| strong19 (hartă generată), paralel | +1,3% ± 10,9%, 14–16 | — |
+| clonele jocului 20 (practice20), paralel | **+3,0% ± 0,6%**, 29–1 | — |
+
+- **Live, pe serverul oficial local** (campania `e51-live`, varianta completă, `bid_connection` pornit): secvențial `apex_444` **locul 1** cu 4.669.331 (`apex_predator` 3, 3.150.155; `4:44_comeback` 4, 3.024.343); paralel `apex_444` locul 2 cu 3.811.869 (`4:44_comeback` 3, `apex_predator` 9). Reconstituite exact, 0 oferte întârziate, 0 termene ratate. Pe toate cele șase meciuri live de azi: `apex_444` 1, 6, 10, 1, 1, 2; `4:44_comeback` 2, 7, 2, 2, 4, 3; `apex_predator` 3, 1, 1, 3, 3, 9.
+- **Setări ascunse ale jocului** (`arena/apex_bench.py`, terenul arena20, 16 jocuri pereche pe celulă, `apex_444` față de `apex_predator`):
+
+| Celulă | Scor B/A | Loc B − A | B / A mai bun | Clienți A / B |
+|---|---|---|---|---|
+| arena20, Sunday40, secvențial (setările obișnuite) | −4,6% ± 22,0% | +3,44 ± 3,10 | 6 / 10 | 327 / 281 |
+| … bani de pornire ×0,5 (`cash50`) | −2,7% ± 15,7% | +1,44 ± 2,85 | 9 / 7 | 391 / 368 |
+| … bani de pornire ×3 (`cash300`) | **+126,8% ± 34,7%** | −12,56 ± 2,58 | 16 / 0 | 144 / 406 |
+| … rating de două ori mai rapid (`ratefast`) | −4,0% ± 20,9% | +2,81 ± 3,62 | 5 / 11 | 346 / 301 |
+| … un magazin pe echipă (`cap1`), licitația lui `4:44_comeback` | **−15,5% ± 10,8%** | +2,44 ± 2,36 | 4 / 12 | 411 / 329 |
+| … un magazin pe echipă, cu regula de mai jos (licitează `apex_predator`) | −1,5% ± 1,3% | +0,12 ± 0,59 | 4 / 12 | 411 / 411 |
+| … trei magazine pe echipă (`cap3`), licitația lui `4:44_comeback` | +16,0% ± 20,0% | −1,75 ± 2,55 | 9 / 7 | 289 / 331 |
+| arena20, hartă generată, paralel, trei magazine pe echipă, licitația lui `4:44_comeback` | +4,9% ± 30,4% | +1,38 ± 2,02 | 5 / 11 | 356 / 343 |
+| arena20, hartă generată cu puține magazine, paralel (`fewstores`) | **−15,7% ± 11,1%** | +1,81 ± 1,82 | 3 / 13 | 456 / 357 |
+| 8 echipe (arena8), Sunday40, secvențial | −4,2% ± 6,5% | +0,56 ± 0,96 | 7 / 9 | 934 / 876 |
+| 30 de echipe (arena30), Sunday40, secvențial | +4,1% ± 25,4% | +0,44 ± 4,29 | 7 / 9 | 218 / 215 |
+
+  Ce spune tabelul: (a) contra celor 17 boți puternici ai arenei (arena20) licitația lui `4:44_comeback` aduce cu 8–14% mai puțini clienți decât cea a lui `enhanced_v3`, invers decât pe licitațiile reale (+18,6% și +36%) și pe clonele echipelor reale (+3…+11%); intervalele sunt largi, dar semnul se repetă; (b) cu un singur magazin pe echipă pierde clar, de aceea **`apex_444` lasă licitația lui `apex_predator` când plafonul publicat de server nu este 2 sau 3** (`store_cap_from`, `store_cap_to`); (c) cu bani de pornire triplați licitația lui `enhanced_v3` se prăbușește (26% din bani cheltuiți, locul 15,9) și a noastră nu; (d) la licitația paralelă pe hărți cu puține magazine planul lui `apex_predator` este mai bun, pe clonele reale al nostru: `parallel` rămâne `4:44_comeback`, cu această rezervă; (e) magazinul cu `rating_weight` 0,8 pierde 1,1–1,5% pe arena20 (celulele cu aceeași licitație), cât câștigă pe clone.
+- **Încercat și respins:** „după două runde pierdute la un preț între oferta și plafonul nostru, oferta devine plafonul" (`missed_to_full`): pe licitațiile reale plătește mai mult pentru aceleași magazine (−1,3% pe cele cinci vechi, −0,2% pe jocul 67).
+- **Limite:** în reluări rivalii nu răspund la prețurile noastre; clonele sunt modele ale echipelor reale, nu echipele; pe terenurile arenei semnul este minus. Alegerea de aici pariază pe ce s-a văzut la echipele reale: dacă la concurs vin echipe care licitează ca boții arenei (oferte mari, ascunse până în ultima clipă), `apex_predator` este alegerea mai sigură.
+
 ## Neexecutat încă
 
 Repornire chiar înaintea termenului unei runde de licitație, limitele de trafic coborâte cu 20 de echipe conectate (E27 le-a încercat doar cu 4; cu limitele implicite, 20 de echipe au jucat fără nicio respingere în E31), orice rulare pe serverul de producție. Jocurile de sute și mii de tick-uri și licitația contra unor adversari care licitează serios au fost jucate pe serverul real în E31.

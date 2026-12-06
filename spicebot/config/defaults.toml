@@ -458,6 +458,15 @@ parallel_jitter = 0.0          # share of a store's worth that depends on our te
 [strategy.apex_444]
 parallel = "4:44_comeback"     # who bids when several rounds are open at once: "4:44_comeback" or "apex_predator" (one round at a time is always 4:44_comeback's)
 playing_teams = true           # the auction of 4:44_comeback counts as rivals the teams the standings list when the lobby held more (off = the count given; apex_predator has its own switch, auction_playing_teams)
+store_cap_from = 2             # the auction of 4:44_comeback bids where a team may own at least this many stores ...
+store_cap_to = 3               # ... and at most this many (the cap is published with the auction settings); under any other cap every bid is apex_predator's. One store a team: -15.5% +- 10.8% for the comeback auction, which shades to the market where cash has no other use; three: +16% +- 20% and +5% +- 30% (E51)
+
+# What apex_444 sets differently from its parents: keys of [strategy."4:44_comeback"] (and the tables
+# under it) for the auction half, keys of [strategy.apex_predator] (and under it) for the shop half.
+[strategy.apex_444.auction]
+
+[strategy.apex_444.shop]
+rating_weight = 0.8            # (apex_predator: adaptive's 0.5) weight of future rating in pricing. On the six replayed real games 0.65 to 1.0 all beat 0.5 by 1.8-2.3%; against the clones of the real teams 0.8 wins by 1.1%, 2.6% and 3.4% (22-29 of 30 games), on the older arena fields it is level (-0.5% to -0.8%, within the noise) (E51)
 
 # SpiceBot 4:44_comeback = gemini-carbon (all of [strategy.gemini-carbon], [strategy.enhanced_v2],
 # [strategy.adaptive] and [strategy.baseline] apply) with what the practice matches against other
