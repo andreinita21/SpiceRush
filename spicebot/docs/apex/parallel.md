@@ -224,6 +224,40 @@ silent on Default, so the integrated bot would end the same way in that game: th
 protections of `enhanced_v3`/adaptive are what fails, with copies of the same logic choosing the
 same rounds. `enhanced_v4` held two stores in that game.
 
+### W4b. Robustness scenarios (seed `parallel-confirm2`, arena20 on generated maps, 2 games each)
+
+    $PY -m experiments.apex_parallel.arms --arm v3=... --arm par=... --arm integ=... \
+        --cells arena20:generated:par@{cash50,cash300,cap1,cap3,fewstores,manystores,crowded,short,long} \
+        --games 2 --seed parallel-confirm2 --workers 2 --out v1_scen.json
+
+**No game without a store in any arm and any scenario** (including `@cap1`, `@fewstores`,
+`@crowded`), no error. Module alone against v3 (integrated against v3 in brackets):
+@cash50 +36.3% (+44.1%), @cash300 +102.6% (+118.4%), @cap1 +2.7% (+5.5%), @cap3 0 (-0.3%: the
+module stands aside, 1.0 store per slot), @fewstores 0 (+9.3%: stands aside, 0.75), @manystores
+**-16.1% +- 4.3%** (-11.1%), @crowded +89.8% (+103.9%), @short **-35.8% +- 6.5%** (0/2; 341 customers
+against 550: two auctions, the length is not announced so the auction is played as in any game),
+@long +4.4% (+6.7%). All 18: +20.4% +- 23.5% (8/5). arena20 holds a copy of `enhanced_v3` (W4), so
+the gains are inflated the same way; two games a cell decide nothing beyond "no DNQ, no error".
+
+### W4c. Decision time (integrated defaults, one game a cell, seed `parallel-confirm2`, loaded machine)
+
+    $PY -m arena.apex_timing --spec '{"kind":"spicebot","strategy":"apex_predator"}' \
+        --cells arena20:generated:par,strong19:generated:par --games 1 --seed parallel-confirm2 --budget-ms 150
+
+| cell | auction decisions | mean | p95 | p99 | max (ms) | ticks: mean / max (ms) |
+|---|---|---|---|---|---|---|
+| arena20:generated:par | 123 | 0.50 | 2.55 | 3.77 | 4.20 | 5.22 / 8.60 |
+| strong19:generated:par | 152 | 0.36 | 2.52 | 3.40 | 4.94 | 5.22 / 8.73 |
+
+Every auction decision under 5 ms (asked: under ~20 ms, worst under 150 ms).
+
+### W4d. Kept object against fresh ones (integrated defaults)
+
+    $PY -m arena.apex_series --a '{"kind":"spicebot","strategy":"apex_predator"}' --b '{same}' --keep b \
+        --cells strong19:generated:par --series 2 --rounds 3 --seed parallel-confirm2 --workers 2
+
+Every game of the 2 series x 3 rounds identical between the kept object and fresh ones.
+
 ### W5. Risks, when to switch it off, open questions
 
 * **What the module now does**: on maps with stores to spare (generated maps), it chooses both

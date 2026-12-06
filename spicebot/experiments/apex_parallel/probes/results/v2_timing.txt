@@ -1,0 +1,5 @@
+celulă                             fel       decizii    medie      p50      p95      p99      max  (ms)
+arena20:generated:par              tick          520     5.22     5.69     7.78     8.07     8.60
+arena20:generated:par              auction       123     0.50     0.04     2.55     3.77     4.20
+strong19:generated:par             tick          518     5.22     5.53     7.78     8.05     8.73
+strong19:generated:par             auction       152     0.36     0.03     2.52     3.40     4.94
