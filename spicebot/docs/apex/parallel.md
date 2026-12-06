@@ -1,20 +1,65 @@
 # apex_predator, module `parallel`: the auction with several rounds open together
 
-## STATUS AT PAUSE (6 December 2026, about 04:00)
+## STATUS (6 December 2026, resumed at 04:17; updated at every commit)
 
-Work was paused on request in the middle of the measurements. This section is the whole state:
-what exists, what is measured, what is not, and how to go on from this file and the branch alone.
-The report proper (model, algorithm, measurements, failures, risks) is not written yet; the
-facts it needs are all below.
-
-Branch `apex-parallel`, worktree `/home/razvan/SpiceRush-wt/apex-parallel`. Commits: `dd81b45`
-(the planner), `704d4bd` (merge of `apex-predator` at `949e05c`: live-match exports, the sim
-belief fix, `gemini-carbon`), then the `WIP (paused)` commit that holds this file. Nothing pushed.
+Branch `apex-parallel`, worktree `/home/razvan/SpiceRush-wt/apex-parallel`, merged with
+`apex-predator` at `d076ea8` (fast-forward). Runs are played from a snapshot of the committed tree
+in the scratchpad (`git archive` of the commit), so that edits cannot change a run in progress.
+CPU: at most 2 workers, one run at a time; the machine is shared (load 16 on 16 cores), so a
+20-team game takes 25-50 s of wall time here.
 
 Shell for every command below:
 
     cd /home/razvan/SpiceRush-wt/apex-parallel/spicebot
     PY=/home/razvan/SpiceRush/spicebot/.venv/bin/python
+
+**Done**
+
+* The two failing unit tests (`8d45633`): both were wrong, not the code. With 6 stores for 6 teams
+  (test 1) and late in the 6-team generated auction (test 2) a first store is at risk, and then the
+  module hands the decision to the adaptive protections on purpose (`_first_store_at_risk`), whose
+  safety bids go out before the final call. Test 1 now uses maps with stores to spare; test 2
+  checks "one sealed bid per lot, nothing early" only on the decisions the module takes, and that
+  every early bid it did not take came with a first store at risk. Two more tests were passing
+  for the strategy below without reaching the module (a first store at risk); they now own a store
+  from a closed lot so that the plan decides (`87c4ad4`).
+* Interaction with the module `auction` (`8d45633`): with every `auction_` switch on, a
+  zone-parallel auction (four generated maps, every answer compared) and a whole 60-tick parallel
+  game (every team's rank, score, stores, payments, sales) are identical to this module alone.
+  Reason: `AuctionMixin._choose_bid` only learns (its own state) and returns `super()` when more
+  than one round is open, and the parallel path of the base never calls `_single_bid`.
+* The worth of cash left after the auction is now a setting (`87c4ad4`):
+  `parallel_capital_ticks` (working capital a store needs, in ticks of full stock for a fair share of
+  the customers) and `parallel_capital_worth` (a credit short of it is worth up to that much more,
+  the premium falling with the square of the share missing: the shape of the module `auction`).
+  Default 0 = every credit is worth `parallel_cash_value` = 1, as before. To follow the supply
+  agent's numbers when they come.
+* **Where the module decides at all** (arithmetic of `_first_store_at_risk`, checked on the maps):
+  a team without a store is "at risk" when the stores still to come do not exceed the rivals' free
+  slots. With 40 stores for 20 teams of 2 (Sunday40, practice13, practice17) that holds from the
+  first lot to the last (to come - free rival slots = 2 - stores open + (rival stores - closed
+  rounds) < 1 for every lot of two or more), and on Default (24 stores) as well. So on those maps the
+  **first store is always bought by the adaptive protections of `enhanced_v3`** in both arms and
+  this module decides only the second store; on generated maps (3 stores per team, 60 for 20) it
+  decides both unless it is still without a store late in the auction. Micro-timing of the plan on
+  three 20-team generated maps: 4 ms for the first call of the first lot (the plan of every later
+  lot), 3-5 ms for all final calls of a lot, on a loaded machine.
+
+**Measured** (whole games; see section 2.0)
+
+* (filled in as the runs end)
+
+**In progress / next**
+
+* R1: `"modules":["parallel"]` against `enhanced_v3`, 25 par cells (generated, sunday40, practice13,
+  practice17, default x arena20, openai2, strong19, pricewar19, v3copies5), 4 games each, seed
+  `parallel-confirm1` (the defaults were fixed before the pause on auction-only screens; nothing was
+  tuned on these games).
+* R2: the integrated defaults against `"modules":["supply","pricing","auction"]`, same cells and seed.
+* `cash0.py` with the focus `"modules":["supply","parallel"]`; robustness scenarios; `apex_timing`;
+  `apex_series` keep against fresh; the whole unit suite.
+
+## Findings before the pause (auction only, seed `parallel-dev`)
 
 ### 1. What is finished
 
