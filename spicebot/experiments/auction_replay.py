@@ -32,6 +32,7 @@ import random
 import statistics
 import sys
 from datetime import datetime
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -50,6 +51,30 @@ ALIKE = 0.85  # a displaced rival comes back for stores at least this good compa
 #: One figure for an auction: customers less the cash paid, a customer counted as this many credits
 #: (about 4,700 credits of profit a customer over 500 ticks, cash at the start worth 2-3 times its face).
 CREDITS_PER_CUSTOMER = 2000.0
+#: What a customer drawn at equal ratings brought over a game of 500 ticks, in credits of final
+#: score: the practice matches ended near customers x 4,000 to 5,300 (E42, E50).
+SCORE_PER_CUSTOMER = 4500.0
+#: What a credit kept after the auction is worth at the start of the game, by the cash at hand
+#: (the supply module's curve, docs/apex/supply.md: 6-9 at 5,000, 4 at 8,000, 2 at 15,000, face
+#: value from 25,000 on), as (cash, worth of the next credit) points joined by straight lines.
+CASH_WORTH = ((0, 9.0), (5_000, 7.5), (8_000, 4.0), (15_000, 2.0), (25_000, 1.0))
+
+
+def cash_score(cash: float) -> float:
+    """Final score that ``cash`` left after the auction stands for: the area under CASH_WORTH."""
+    total, cash = 0.0, max(0.0, cash)
+    for (c0, w0), (c1, w1) in pairwise(CASH_WORTH):
+        if cash <= c0:
+            return total
+        top = min(cash, c1)
+        w_top = w0 + (w1 - w0) * (top - c0) / (c1 - c0)
+        total += (w0 + w_top) / 2 * (top - c0)
+    return total + max(0.0, cash - CASH_WORTH[-1][0]) * CASH_WORTH[-1][1]
+
+
+def score_estimate(customers: float, paid: float) -> float:
+    """The final score an auction result points to: its customers and the cash it left."""
+    return SCORE_PER_CUSTOMER * customers + cash_score(RULES.starting_balance - paid)
 
 
 def _ts(text: str) -> float:
@@ -226,10 +251,11 @@ def main() -> int:
         results[label] = rows
     actual = [ex.actual(seat) for ex in exports for seat in (ex.teams if args.seats == "all" else
                                                               [s for s in args.seats.split(";") if s in ex.teams])]
-    print(f"{'varianta':44s} locuri  magazine  fara magazin  platit   clienti   clienti/1000cr   erori   net*   pe meci (clienti/platit)")
+    print(f"{'varianta':44s} locuri  magazine  fara magazin  platit   clienti   clienti/1000cr   erori   net*     scor*   pe meci (clienti/platit)")
     print(f"{'(ce a facut in realitate echipa inlocuita)':44s} {len(actual):5d}  {statistics.fmean(a[0] for a in actual):7.2f}  "
           f"{sum(1 for a in actual if a[0] == 0):10d}  {statistics.fmean(a[1] for a in actual):7,.0f}  "
-          f"{statistics.fmean(a[2] for a in actual):7.1f}")
+          f"{statistics.fmean(a[2] for a in actual):7.1f}  {'':11s}  {'':5s}   {'':6s}  "
+          f"{statistics.fmean(score_estimate(a[2], a[1]) for a in actual):9,.0f}")
     for label, rows in results.items():
         paid = statistics.fmean(r["paid"] for r in rows)
         cust = statistics.fmean(r["customers"] for r in rows)
@@ -242,7 +268,8 @@ def main() -> int:
         )
         print(f"{label[:44]:44s} {len(rows):5d}  {statistics.fmean(r['stores'] for r in rows):7.2f}  "
               f"{sum(1 for r in rows if r['stores'] == 0):10d}  {paid:7,.0f}  {cust:7.1f}  {cust / max(1.0, paid / 1000):11.1f}"
-              f"  {sum(r['errors'] for r in rows):5d}   {cust - paid / CREDITS_PER_CUSTOMER:6.1f}   {per_game}")
+              f"  {sum(r['errors'] for r in rows):5d}   {cust - paid / CREDITS_PER_CUSTOMER:6.1f}  "
+              f"{statistics.fmean(score_estimate(r['customers'], r['paid']) for r in rows):9,.0f}   {per_game}")
         if args.trace:
             for r in rows:
                 if r["seat"] == args.trace:

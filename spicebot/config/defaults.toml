@@ -444,6 +444,11 @@ parallel_cash_floor = 0.05     # no bid of the plan leaves less than this share 
 parallel_storeless_cost = 3.0  # ending without a store costs this many times what an average team's customers earn
 parallel_jitter = 0.0          # share of a store's worth that depends on our team name (keeps like-minded teams apart; 0 = off)
 
+# SpiceBot apex_444 = the auction of 4:44_comeback and the shop of apex_predator, each with its own
+# tables: nothing of either is set here. Used only with strategy.name = "apex_444".
+[strategy.apex_444]
+parallel = "4:44_comeback"     # who bids when several rounds are open at once: "4:44_comeback" or "apex_predator" (one round at a time is always 4:44_comeback's)
+
 # SpiceBot 4:44_comeback = gemini-carbon (all of [strategy.gemini-carbon], [strategy.enhanced_v2],
 # [strategy.adaptive] and [strategy.baseline] apply) with what the practice matches against other
 # teams' bots showed (E47; src/spicebot/strategy/enhanced_v4.py, its first name, which still

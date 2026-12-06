@@ -1,0 +1,112 @@
+{
+  "focus": "apex_444",
+  "about": "Cap la cap pe serverul oficial la 500 de tick-uri: apex_444 (licitatia lui 4:44_comeback, magazinul lui apex_predator) vs apex_predator vs 4:44_comeback contra 17 rivali modelati dupa meciurile de antrenament (terenul observed19), in licitatie secventiala si paralela.",
+  "scenarios": [
+    {
+      "name": "seq-500-apex444",
+      "repeats": 2,
+      "params": {
+        "map": "generated",
+        "tickIntervalMs": 500,
+        "auctionRoundDurationSeconds": 3,
+        "playingTicks": 500,
+        "announceLength": true,
+        "auctionStrategy": "SEQUENTIAL"
+      },
+      "roster": [
+        {
+          "kind": "spicebot",
+          "strategy": "apex_444",
+          "label": "apex_444"
+        },
+        {
+          "kind": "spicebot",
+          "strategy": "apex_predator",
+          "label": "apex_predator"
+        },
+        {
+          "kind": "spicebot",
+          "strategy": "4:44_comeback",
+          "label": "4:44_comeback"
+        },
+        {
+          "kind": "opponent",
+          "name": "house_leader",
+          "label": "house_leader",
+          "count": 6
+        },
+        {
+          "kind": "opponent",
+          "name": "human_leader",
+          "label": "human_leader",
+          "count": 5
+        },
+        {
+          "kind": "opponent",
+          "name": "high_pricer",
+          "label": "high_pricer",
+          "count": 4
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_average_follower",
+          "label": "zone_average_follower",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "parallel-500-apex444",
+      "repeats": 1,
+      "params": {
+        "map": "generated",
+        "tickIntervalMs": 500,
+        "auctionRoundDurationSeconds": 3,
+        "playingTicks": 500,
+        "announceLength": true,
+        "auctionStrategy": "ZONE_PARALLEL"
+      },
+      "roster": [
+        {
+          "kind": "spicebot",
+          "strategy": "apex_444",
+          "label": "apex_444"
+        },
+        {
+          "kind": "spicebot",
+          "strategy": "apex_predator",
+          "label": "apex_predator"
+        },
+        {
+          "kind": "spicebot",
+          "strategy": "4:44_comeback",
+          "label": "4:44_comeback"
+        },
+        {
+          "kind": "opponent",
+          "name": "house_leader",
+          "label": "house_leader",
+          "count": 6
+        },
+        {
+          "kind": "opponent",
+          "name": "human_leader",
+          "label": "human_leader",
+          "count": 5
+        },
+        {
+          "kind": "opponent",
+          "name": "high_pricer",
+          "label": "high_pricer",
+          "count": 4
+        },
+        {
+          "kind": "opponent",
+          "name": "zone_average_follower",
+          "label": "zone_average_follower",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

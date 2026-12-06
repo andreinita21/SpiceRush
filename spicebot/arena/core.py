@@ -59,6 +59,7 @@ SPICEBOT_STRATEGIES = (
     "4:44_comeback",
     "enhanced_v4",  # the first name of 4:44_comeback
     "apex_predator",
+    "apex_444",  # the auction of 4:44_comeback with the shop of apex_predator
     "gemini-carbon",
     "gemini_carbon",
 )

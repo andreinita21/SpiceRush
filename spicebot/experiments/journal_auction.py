@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "experiments"))
 
 from arena.core import base_settings  # noqa: E402
-from auction_replay import CREDITS_PER_CUSTOMER, Export, replay  # noqa: E402
+from auction_replay import CREDITS_PER_CUSTOMER, Export, replay, score_estimate  # noqa: E402
 
 
 class JournalAuction(Export):
@@ -95,7 +95,7 @@ def main() -> int:
     print(f"{ex.name}: {len(ex.rounds)} runde, {len(sold)} vândute, {len(ex.teams)} echipe; două zone: "
           f"{len(two)} la o mediană de {statistics.median(two) if two else 0:,.0f}; o zonă: {len(one)} la "
           f"{statistics.median(one) if one else 0:,.0f}")
-    print(f"{'varianta':40s} magazine  plătit   clienți   net*")
+    print(f"{'varianta':40s} magazine  plătit   clienți   net*      scor*")
     for text in args.spec:
         spec = json.loads(text)
         label = spec.get("label") or spec.get("strategy") or spec.get("name")
@@ -103,7 +103,7 @@ def main() -> int:
             label += " " + ",".join(f"{k}={v}" for k, v in spec["set"].items())
         out = replay(ex, args.seat, spec, strategy, lag=args.lag, arrive=args.arrive, trace=args.trace, lobby=args.lobby)
         print(f"{label[:40]:40s} {out['stores']:5d}  {out['paid']:7,d}  {out['customers']:7.1f}  "
-              f"{out['customers'] - out['paid'] / CREDITS_PER_CUSTOMER:6.1f}   {out['bought']}")
+              f"{out['customers'] - out['paid'] / CREDITS_PER_CUSTOMER:6.1f}  {score_estimate(out['customers'], out['paid']):9,.0f}   {out['bought']}")
         if args.trace:
             for line in out["log"]:
                 if line["ours"] or line["winner"] == args.seat:

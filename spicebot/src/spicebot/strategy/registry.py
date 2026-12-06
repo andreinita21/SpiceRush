@@ -11,6 +11,7 @@ from typing import Any
 from spicebot.config import ConfigError, Settings
 from spicebot.core.model import Agent
 from spicebot.strategy.adaptive import AdaptiveAgent, AdaptiveConfig
+from spicebot.strategy.apex_444 import Apex444Agent
 from spicebot.strategy.apex_predator import ApexPredatorAgent, ApexPredatorConfig
 from spicebot.strategy.baseline import BaselineAgent, BaselineConfig
 from spicebot.strategy.enhanced import EnhancedAgent, EnhancedConfig
@@ -29,6 +30,7 @@ STRATEGIES = (
     "4:44_comeback",
     "enhanced_v4",
     "apex_predator",
+    "apex_444",
     "gemini-carbon",
     "gemini_carbon",
 )
@@ -57,6 +59,8 @@ def make_agent_from(strategy: Mapping[str, Any]) -> Agent:
         return ApexPredatorAgent(ApexPredatorConfig.from_strategy(strategy))
     if name in ("4:44_comeback", "enhanced_v4"):  # one strategy, its name and its first name
         return EnhancedV4Agent(EnhancedV4Config.from_strategy(strategy))
+    if name == "apex_444":  # the auction of 4:44_comeback, the shop of apex_predator
+        return Apex444Agent.from_strategy(strategy)
     if name in ("gemini-carbon", "gemini_carbon"):
         return GeminiCarbonAgent(GeminiCarbonConfig.from_strategy(strategy))
     raise ConfigError(f"strategy.name: unknown strategy {name!r} (available: {', '.join(STRATEGIES)})")

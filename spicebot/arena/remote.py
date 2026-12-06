@@ -46,7 +46,7 @@ from spicebot.sim.opponents import all_opponents
 
 STATIC = ARENA_DIR / "static"
 RUNS = PROJECT / "var" / "remote"
-STRATEGIES = ("4:44_comeback", "apex_predator", "enhanced_v3", "enhanced_v2", "adaptive", "gemini-carbon")
+STRATEGIES = ("apex_444", "4:44_comeback", "apex_predator", "enhanced_v3", "enhanced_v2", "adaptive", "gemini-carbon")
 #: Arena opponents that can be run on the real server too (through arena/live_runner.py): the bots
 #: written from the plans of OpenAI models (E40), the Opus rivals, the arena's challengers and the
 #: rivals modelled on the practice exports.
