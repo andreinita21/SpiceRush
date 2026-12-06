@@ -34,9 +34,9 @@ the DNQ path with 32 auctions on `redteam-confirm3`; whole games on Default with
 |---|---|---|---|---|---|---|
 | A1 | (a) one store | last slot passes stores that close unbid and loses its late bids | one store in 6/50 auctions with no attacker (12%, 5.6-23.8%); a one-store game -54% to -73% of score | dev3, dev4, confirm2 (1/24) | `EnhancedV2Agent._single_bid`, `_ceiling` (free == 1) | auction |
 | A2 | (a) one store, exploiter | `hostile_closer`: tops every bid for our second store | one store 1/24 -> 8/24 with 3 closers; customers -130 ± 55; one closer -72 ± 55 and holds more customers than we do | **confirm2** | same as A1, plus bids that are a function of public data | auction |
-| A3 | (a) DNQ / one store, exploiter | deniers take our rounds by one credit; copies of our bot tie our at-risk bid, which keeps a reserve | Default sequential, 2 deniers: one store 19/32 -> 30/32, customers **-51 ± 19**; members hold more customers than we do; DNQ 1 in 48 per arm (2%, 0.4-11%) | **confirm3** (DNQ: dev4 only) | bids that are a function of public data; `AdaptiveAgent._first_store_bid` (reserve, `at_the_top` timing); no tie spread in v2/v3 | auction |
+| A3 | (a) DNQ / one store, exploiter | deniers take our rounds by one credit; copies of our bot tie our at-risk bid, which keeps a reserve | Default sequential, 2 deniers: one store 19/32 -> 30/32, customers **-51 ± 19**; members hold more customers than we do; DNQ 1 in 48 per arm (2%, 0.4-11%); Default ZONE_PARALLEL: DNQ 1/12 with 4 deniers (customers -59 ± 36), 1/12 with 2 closers | **confirm3** (DNQ: dev4 only) | bids that are a function of public data; `AdaptiveAgent._first_store_bid` (reserve, `at_the_top` timing); no tie spread in v2/v3 | auction |
 | C1 | (c) griefer | a rival next door selling at cost | two dumpers **-15.7% ± 6.7%** at 500 ticks, -7.6% ± 6.7% at 300; one dumper -14.0% ± 12.9% (300); predator -10.6% ± 8.2% (300), -4.0% ± 10.2% (500) | **confirm1** | `AdaptiveAgent._best_for_rating`, `_learn_rival_prices` | pricing |
-| A4 | (a) searched | walls of bids in ZONE_PARALLEL | Sunday40: one store 3/16 with one flooder, customers -17 ± 84 (no effect measured); no DNQ | dev4 | `_choose_in_batch` never bids under a bid in view | parallel |
+| A4 | (a) searched, negative | walls of bids in ZONE_PARALLEL | Sunday40: one store 3/16 with one flooder, customers -17 ± 84; Default: +2 ± 39 (one), -24 ± 37 (four): no effect measured, no DNQ | dev4 | `_choose_in_batch` never bids under a bid in view | parallel |
 
 ### A1. One store: the last-slot gamble (auction, sequential) — rank (a)
 
@@ -220,7 +220,18 @@ enter several bots). Against one-credit snipes in mid-auction: a private random 
 | 2 deniers | 0/32 | **30/32** (80-98%) | **-51 ± 19** | 12 / 1 | 1.5-1.8 stores, 169-198 customers |
 | 4 deniers | 0/32 | **30/32** | **-48 ± 21** | 13 / 2 | 1.5-1.9 stores, 168-205 customers |
 
-The DNQ did not recur: 1 in 48 auctions per coalition arm over both seeds (about 2%, interval 0.4-11%);
+**Default map, ZONE_PARALLEL** (12 auctions per arm, `redteam-dev4`, `dev4b_default_par_v3.txt`): DNQ
+**1/12 with four deniers** (customers -59 ± 36: 89 against 148) and **1/12 with two closers** (-26 ± 44);
+walls: +2 ± 39 (one flooder), -24 ± 37 (four). Base: one store in 12/12, no DNQ. In the deniers' DNQ
+(game 5) we bid 13-21 thousand through the auction against prices of 18-96 thousand; in the last batch a
+denier topped our 98,000 by one credit, and two others **met our all-cash bids of 100,000 with 100,000**
+(the denier's `all_in` move) and won both ties on arrival. In the closers' DNQ (game 10) a closer topped our
+98,000 by one credit in the last batch and our last bid did not stand. Here the members pay for it: they
+end with 0.75-1.42 stores each, some without one. So bidding all the cash at the end is not enough: a rival
+with untouched cash can meet it. The defence has to keep us from reaching the last batch without a store
+on a scarce map (at-risk logic that engages earlier, when the stores left are still contested by few).
+
+The DNQ did not recur in the sequential confirmation: 1 in 48 auctions per coalition arm over both seeds (about 2%, interval 0.4-11%);
 the path exists (one complete trace above) but is rare. What is confirmed is the loss of the second store
 where stores are scarce: two deniers take 30% of our customers, and each member ends with more customers
 than we hold even without attackers. On this map the coalition is an exploiter, not a sacrifice.
@@ -247,7 +258,7 @@ Sunday40, ZONE_PARALLEL, auction only, 16 auctions per arm, `redteam-dev4`
 With 13 batches our bot loses one or two to walls and buys in the next; we did not pay more afterwards
 (85,657 base, 77,621 with a flooder), so the unpaid wall bids that the simulator publishes as closing bids
 did not push our later bids up measurably. The wall costs the flooder most of its budget for one store.
-Default map (8 batches, scarce): queued (`dev4b_default_par_v3`).
+Default map (8 batches, scarce): no effect either (+2 ± 39 with one flooder, -24 ± 37 with four, 12 auctions; the flooder pays 72,915 for one store of 110 customers). Walls are a negative result.
 
 ### C1. The zone attack: a rival next door that sells at cost (`hostile_dumper`, `hostile_predator`) — rank (c), confirmed
 
