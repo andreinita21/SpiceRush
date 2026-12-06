@@ -1,6 +1,6 @@
 # Red team of `apex_predator`: opponents that play against us on purpose
 
-## STATUS (2026-12-06 06:15, checkpoint; branch `apex-redteam`)
+## STATUS (2026-12-06 06:30, checkpoint; branch `apex-redteam`)
 
 Targets: `enhanced_v3`; `apex_predator` with the merged defaults (supply module and `parallel_plan` on,
 `auction_lookahead` off, so its sequential auction is `enhanced_v3`'s); `enhanced_v4` (asked at 04:45).
@@ -15,8 +15,10 @@ Targets: `enhanced_v3`; `apex_predator` with the merged defaults (supply module 
   (and -24.8% ± 7.3% in the low-priced `investors19` field, dev9, 6/0; -19.7% ± 5.9% in `real20`, dev12, 6/0);
   predator -10.6% ± 8.2% at 300, -4.0% ± 10.2% at 500; one dumper -14.0% ± 12.9% at 300.
 
-**In the real field** (`real20` clones, 10 s rounds, dev12, 6 whole games): two dumpers **-19.7% ± 5.9%** (6/0),
-three closers **-16.5% ± 13.2%** (5/1, by worse stores: no one-store ending in 20 auctions), predator -8.1% ± 6.3%.
+- **In the real field** (`real20` clones, 10 s rounds, `redteam-confirm4`, 8 whole games): two dumpers
+  **-21.8% ± 4.3%** at 300 ticks (8/0) and **-31.5% ± 12.7%** at 500 (7/1, rank +6.5 ± 3.0: from 4th to 11th);
+  three closers -11.8% ± 11.6% at 300 (7/1), -10.0% ± 25.1% at 500 (by worse stores: no one-store ending in 20
+  auctions there, dev12).
 
 **Explained / dev seeds:**
 - A1, the one-store catastrophe: our last-slot rule (`EnhancedV2Agent._single_bid`), not the dumper. One store
@@ -46,9 +48,9 @@ the generated map; the other real-field cells (`real13`, `real17`, `real20b`, `r
 | # | rank | weakness | worst damage measured (95% interval) | seed | decision in our code | module |
 |---|---|---|---|---|---|---|
 | A1 | (a) one store | last slot passes stores that close unbid and loses its late bids | one store in 7/74 auctions with no attacker (9.5%, 4.7-18.3%; dev3 2/30, dev4 4/20, confirm2 1/24); a one-store game -54% to -73% of score | dev3, dev4, confirm2 | `EnhancedV2Agent._single_bid`, `_ceiling` (free == 1) | auction |
-| A2 | (a) one store, (b) exploiter | `hostile_closer`: tops every bid for our second store | one store 1/24 -> 8/24 with 3 closers, customers -130 ± 55; whole games: one closer **-16.2% ± 15.5%** (rank +4.5), three **-24.9% ± 18.5%** (rank +6.0); a closer gains +402k over the seat it takes; in `real20` three closers -16.5% ± 13.2% (dev12) | **confirm2** | same as A1, plus bids that are a function of public data | auction |
+| A2 | (a) one store, (b) exploiter | `hostile_closer`: tops every bid for our second store | one store 1/24 -> 8/24 with 3 closers, customers -130 ± 55; whole games: one closer **-16.2% ± 15.5%** (rank +4.5), three **-24.9% ± 18.5%** (rank +6.0); a closer gains +402k over the seat it takes; in `real20` three closers -11.8% ± 11.6% (confirm4) | **confirm2, confirm4** | same as A1, plus bids that are a function of public data | auction |
 | A3 | (a) DNQ / one store, exploiter | deniers take our rounds by one credit; copies of our bot tie our at-risk bid, which keeps a reserve | Default sequential, 2 deniers: one store 19/32 -> 30/32, customers **-51 ± 19**; members hold more customers than we do; DNQ 1 in 48 per arm (2%, 0.4-11%); Default ZONE_PARALLEL: DNQ 1/12 with 4 deniers (customers -59 ± 36), 1/12 with 2 closers | **confirm3** (DNQ: dev4 only) | bids that are a function of public data; `AdaptiveAgent._first_store_bid` (reserve, `at_the_top` timing); no tie spread in v2/v3 | auction |
-| C1 | (c) griefer | a rival next door selling at cost | in `real20` two dumpers **-19.7% ± 5.9%** (6/0, dev12); in `investors19` **-24.8% ± 7.3%** (6/0, dev9); in `arena20` two dumpers **-15.7% ± 6.7%** at 500 ticks, -7.6% ± 6.7% at 300; one dumper -14.0% ± 12.9% (300); predator -10.6% ± 8.2% (300), -4.0% ± 10.2% (500) | **confirm1** | `AdaptiveAgent._best_for_rating`, `_learn_rival_prices` | pricing |
+| C1 | (c) griefer | a rival next door selling at cost | in `real20` two dumpers **-31.5% ± 12.7%** at 500 ticks, **-21.8% ± 4.3%** at 300 (confirm4); in `investors19` **-24.8% ± 7.3%** (6/0, dev9); in `arena20` two dumpers **-15.7% ± 6.7%** at 500 ticks, -7.6% ± 6.7% at 300; one dumper -14.0% ± 12.9% (300); predator -10.6% ± 8.2% (300), -4.0% ± 10.2% (500) | **confirm1, confirm4** | `AdaptiveAgent._best_for_rating`, `_learn_rival_prices` | pricing |
 | V4 | (a) one store | `enhanced_v4` (not our base) loses its second store with no attacker | one store 3/6 with no attacker, 6/6 with 3 closers; rank 10.2 / 14.5 | dev7 only | `shade_to_market` in `strategy/enhanced_v4.py` | (team's v4) |
 | A4 | (a) searched, negative | walls of bids in ZONE_PARALLEL | Sunday40: one store 3/16 with one flooder, customers -17 ± 84; Default: +2 ± 39 (one), -24 ± 37 (four): no effect measured, no DNQ | dev4 | `_choose_in_batch` never bids under a bid in view | parallel |
 
@@ -374,7 +376,7 @@ price); compare the rating loss per tick (at most 0.05 x the gap) with the margi
 where a dumper shares only one of our store's zones, weigh that zone's share of our customers. The
 fixtures below are frozen for that work.
 
-### R. Attackers in the real field (`real20`: clones of practice game 12, 10 s rounds) — dev
+### R. Attackers in the real field (`real20`: clones of practice game 12, 10 s rounds) — confirmed
 
 One to three hostile seats replace the last four teams of game 12 (`WEAK["real20"]`); line-ups
 `hostile_<attack>_real20`; played with `--param auctionRoundDurationSeconds=10`. Seed `redteam-dev12`.
@@ -396,6 +398,16 @@ Whole games, Sunday40, 300 ticks, 6 per arm (`dev12_real20_zone_300.txt`):
 | 2 dumpers | **+2.33 ± 1.40** | **-19.7% ± 5.9%** | **6 / 0** | 2.75 / **1.55** | 35.5 / **29.2** | 17.0, 401,140 each |
 | predator | +0.50 ± 1.73 | -8.1% ± 6.3% | 5 / 1 | 2.81 / 2.54 | 36.3 / 32.0 | 12.2, 784,176 |
 | 3 closers | +3.17 ± 4.37 | **-16.5% ± 13.2%** | 5 / 1 | 2.99 / 2.99 | | 11.2, 897,362 each; above us in 33% of seats |
+
+**Confirmed** on `redteam-confirm4`, 8 whole games per arm (`confirm4_real20_300.txt`, `confirm4_real20_500.txt`;
+same command with `--seed redteam-confirm4 --games 8`, arms plain, zone2, closer3):
+
+| line-up | 300 ticks: rank, score, worse / better | 500 ticks: rank, score, worse / better | our rating t500 |
+|---|---|---|---|
+| real20 | 5.88 ± 2.33, 1,164,875 | 4.12 ± 1.41, 2,108,274 | 4.03 |
+| plain control | -0.50 ± 2.31, +3.6% ± 8.2%, 2 / 6 | +2.00 ± 2.10, -7.7% ± 13.3%, 6 / 2 | 4.09 |
+| 2 dumpers | **+2.38 ± 2.31, -21.8% ± 4.3%, 8 / 0** | **+6.50 ± 2.96, -31.5% ± 12.7%, 7 / 1** | **2.07** |
+| 3 closers | +2.00 ± 3.43, **-11.8% ± 11.6%**, 7 / 1 | +2.88 ± 4.72, -10.0% ± 25.1%, 5 / 3 | 4.32 |
 
 In the most realistic field we have, the zone attack and the closer coalition both hurt: two dumpers take a
 fifth of our score, three closers a sixth (by worse stores, not by a lost slot). Our rating is already stuck
