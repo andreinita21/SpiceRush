@@ -554,19 +554,14 @@ def test_short_of_cash_every_store_gets_its_share_of_the_budget() -> None:
     agent = only("supply_fair_split")
     base = only()
     obs = playing_obs(balance=4_000)
-    assert len(obs.my_store_ids) >= 1
     mine, theirs = orders(agent.actions(obs)), orders(base.actions(obs))
     assert mine and theirs
     round_ = agent._supply_round
     assert round_ is not None and round_[0] == obs.tick
-    _, units, budget = round_
-    cost: dict[int, int] = {}
-    for o in mine:
-        cost[o.store_id] = cost.get(o.store_id, 0) + o.cost
-    # No store spends more than its share of the round's budget (plus one order's rounding).
-    for store_id, spent in cost.items():
-        assert spent <= budget  # never more than the round has
-    assert sum(cost.values()) <= sum(o.cost for o in theirs) + budget  # it only redistributes
+    budget = round_[2]
+    assert sum(o.cost for o in mine) <= budget  # it only shares out what the round has
+    # Every store the base supplies is supplied, and none is left out that the base would supply.
+    assert {o.store_id for o in theirs} <= {o.store_id for o in mine}
     # With plenty of cash nothing is held back: the same orders as the base.
     rich = playing_obs(balance=10_000_000)
     assert orders(only("supply_fair_split").actions(rich)) == orders(only().actions(rich))

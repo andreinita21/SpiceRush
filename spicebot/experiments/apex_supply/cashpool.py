@@ -1,3 +1,9 @@
+# ruff: noqa  (analysis script of the apex supply work; see docs/apex/supply.md)
+"""Pool the cash curve of cashcurve.py over cells (paired per game), from its cache.
+
+    cd spicebot; python experiments/apex_supply/cashpool.py cache=DIR seed=supply-confirm-cash1 games=4 \
+        cells=a:b:seq,... arms='{"v3": {...spec...}, "supply2": [{...spec...}, "n2"]}'
+"""
 import json, sys, statistics, itertools
 from pathlib import Path
 sys.path.insert(0, '.'); sys.path.insert(0, 'experiments/apex_supply')
@@ -12,6 +18,12 @@ levels = [5000, 8000, 15000, 25000, 40000, 60000]
 def ci(v):
     m = statistics.fmean(v); return m, 1.96 * statistics.stdev(v) / len(v) ** 0.5
 def load(spec, cell, i, lv):
+    # An arm may be [spec, tag]: the tag (CASH_TAG of its cashcurve run) keeps two codes of one spec apart.
+    import os
+    tag = ""
+    if isinstance(spec, list):
+        spec, tag = spec
+    os.environ["CASH_TAG"] = tag
     p = S / (_key(spec, cell, 500, seed, i, lv) + ".json")
     if not p.is_file(): return None
     r = json.loads(p.read_text()); return None if "error" in r else r
@@ -46,8 +58,7 @@ for name, spec in arms.items():
     print("  profit per tick t1-30 / t31-60: " + "; ".join(f"{lv // 1000}k {p1[lv]:,.0f} / {p2[lv]:,.0f}" for lv in levels))
     print("  dry ticks (cash < 500 after a tick), games with any: " + "; ".join(
         f"{lv // 1000}k {sum(rs[lv]['dry_ticks'] for rs in rows.values())}/{sum(rs[lv]['dry_ticks'] > 0 for rs in rows.values())}" for lv in levels))
-if len(arms) == 2:
-    (n0, s0), (n1, s1) = arms.items()
+for (n0, s0), (n1, s1) in itertools.combinations(arms.items(), 2):
     out = []
     for lv in [None] + levels:
         v = []

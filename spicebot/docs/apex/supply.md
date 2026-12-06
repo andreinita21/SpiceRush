@@ -65,6 +65,60 @@ How to reproduce:
   where no offer saves), `supply_hazard_wait` (wait by the learned hazard), `supply_tier_prior`,
   `supply_split_orders` (pieces), `supply_share_factor`.
 
+### The redesign from the real queues (priority 2), exploration seed `supply-dev10`
+
+What was built (each a switch in `[strategy.apex_predator]`, all on by default; the derivations
+are part E of the record below):
+
+* `supply_saving_offer`: at every supplier the offer `l + d`, `d` in `0 .. min(supply_premium_max,
+  f - supply_value_margin - l)`, with the largest expected saving over the alternative `f` (the
+  cheapest dearer supplier with room, or the retail value `R/2` if none has room):
+  `(1 - miss_d)(f - o) n + miss_d [(1 - never)((f - o)(n - w) - w (pen o + (R/2 - o))) - never pen D o]`.
+  `miss_d` is learned per supplier (and apart for renewals in place) in a `QueueBook` of fading
+  counts (`supply_memory` 0.9): a miss at `d` counts at every lower offer, a request served at
+  `d` at every higher one, and at every offer if room was left behind it. Prior: `supply_prior_miss`
+  0.5 x `supply_prior_miss_decay` 0.4 per credit at suppliers of a contested tier, 0 elsewhere,
+  worth `supply_prior_weight` 4 requests (real: 24-77% / 2-24% / 3-10% at +0 / +1 / +2).
+  `h` (and from it `w = min(1/h, D - 3)`, `never = (1 - h)^(D - 4)`) is the learned chance per
+  later queue step that a request of ours that missed its first one is served, **per supplier and
+  offer level** (pooled over offers it lost on contested fields: a list-price request behind rivals
+  at +2 to +7 looked as likely to get in as one at +2, and long contracts kept choosing list price
+  and waiting). No offer with a positive saving: nothing is ordered there.
+* `supply_hazard_wait`: a request that missed its first step waits one more tick while
+  `h (L - 2) (pen + (f - o) / o) > (1 - h) (R/2 / o - 1)` (replaces `supply_wait_ticks`).
+* `supply_tier_prior`: contested = all capacity at its price or less is at most
+  `supply_prior_factor` x market demand (by tier, not supplier by supplier).
+* `supply_split_orders`: at a contested tier an order of at least 24 units is split into pieces of
+  about `supply_piece_units` 12 (at most 4; never with 120 live contracts or a third of the game's
+  contract allowance signed).
+* `supply_fair_split` (priority 1, found in the trace of our own 5,000 start, part P): when cash
+  cannot buy every store's shortfall at the chosen length, each store's new orders get the share of
+  the budget that its shortfall is of the total, so all stores clear at about the same price. The
+  base gave the whole budget to the stores in turn: at 5,000 the second store stayed closed for 30
+  ticks while the first sold at 31; even at 20,000 it sold 8-15 units at 53-58 while the first
+  sold 200 at 31-34. `enhanced_v4`'s `growth_start` shares the cash between stores the same way
+  (`EnhancedV4Agent._order`: each shortfall times the share the cash buys); credited.
+* `supply_share_factor` (1.0 = the base's fair-share cap): not varied yet.
+
+Measured (`experiments/apex_auction/bench.py`, 4 games a cell, 500 ticks, seed `supply-dev10`,
+A = the module as at the pause = `{"modules":["supply"],"set":{"supply_saving_offer":false,
+"supply_hazard_wait":false,"supply_tier_prior":false,"supply_split_orders":false}}`):
+
+| B | pricewar19:sunday40 | openai2:sunday40 | strong19:sunday40 | all 12 |
+|---|---|---|---|---|
+| first cut (hazard pooled over offers, no fair split) | -3.5% ± 3.0 (0/4) | -3.0% ± 2.4 (0/4) | +3.0% ± 0.6 (4/0) | (with strong19:generated +0.8%: -0.7% ± 1.6 over 16) |
+| **defaults** (hazard per offer, fair split) | **+3.4% ± 2.1 (4/0)** | **+3.7% ± 2.9 (4/0)** | **+3.8% ± 3.0 (4/0)** | **+3.6% ± 1.4** |
+| defaults, `supply_split_orders` off | -0.5% ± 3.7 | +1.9% ± 3.0 | +5.8% ± 1.7 | +2.4% ± 2.2 |
+| defaults, `supply_saving_offer` off (+1/-1 rule) | -1.0% ± 3.7 | +0.7% ± 1.6 | +1.8% ± 1.0 | +0.5% ± 1.4 |
+| defaults, `supply_hazard_wait` off | -1.8% ± 4.6 | +1.1% ± 3.9 | +4.0% ± 2.5 | +1.1% ± 2.4 |
+| defaults, `supply_fair_split` off | -2.0% ± 3.6 | +2.7% ± 2.0 | +2.6% ± 2.2 | +1.1% ± 1.9 |
+
+On the same games the module as at the pause was, against `enhanced_v3`: +8.9% ± 7.6,
++4.5% ± 2.1, +10.5% ± 6.1 (and strong19:generated +7.1% ± 1.8). The field dependence of the
+premium (V1 of the record: no premium -13.2% on pricewar19, the premium -3.4% on strong19) is gone
+on these seeds: the defaults gain on both. Each switch alone is inside its interval; together
+they are 12 of 12 games better. Confirm-seed numbers: below, when the validation run ends.
+
 ### Game 20, the fifth real match (`battles/exports/20261206-030035-game20-practice-base/`)
 
 `python3 -I experiments/apex_supply/real/{ladders,premium,teams}.py g20`. A fourth ladder: one
