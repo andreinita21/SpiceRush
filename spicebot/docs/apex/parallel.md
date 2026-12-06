@@ -65,7 +65,24 @@ Shell for every command below:
   others (openai2, strong19, pricewar19, investors19) it is level: +3.4% +- 11.2%, 11/12**, and
   strong19 is negative in both seeds. No game without a store, no error, in any arm.
 
-**In progress / next** (filled at the checkpoint)
+* Validation of the integrated defaults (W4b-W4f): no DNQ in any scenario (`@cash50 @cash300 @cap1
+  @cap3 @fewstores @manystores @crowded @short @long`, 2 games each), auction decisions under 5 ms
+  (mean 0.4-0.5 ms), a kept object plays every game of a series exactly like fresh ones, arena league
+  on generated-par: apex_predator 3.67 mean place over 6 games (`enhanced_v3` 9.83, `enhanced_v4`
+  7.17, opus-panther 5.00, opus-gamma 8.17, kelly_bidder 6.17). `cash0.py` with the supply module:
+  a credit is worth 18 / 8 / 3 / 3 in the bands 2-6k / 6-12k / 12-20k / 20-35k.
+
+**Defaults now**: `parallel_plan = true`, `parallel_spare_stores = 1.25` (new), `parallel_capital_worth
+= 0` (new, off), `parallel_capital_ticks = 2.0` (new); the others as at the pause.
+
+**Next**
+
+* More games on generated maps in fields without a copy of `enhanced_v3` (the only place where the
+  module both acts and is not flattered): openai2, strong19, pricewar19, investors19, realistic
+  line-ups; 32 paired games so far say +3.4% +- 11.2%.
+* strong19 and investors19 lose in every run: find which store the plan prefers there and why.
+* `@short` and `@manystores` lost in 2 games each (-36%, -16%): more games.
+* The `realpar` cells (merged at 05:50) are all 40-store maps, where the module stands aside (W4g).
 
 ## Whole games (resumed work, 6 December)
 
@@ -302,6 +319,17 @@ customers, and the cash it keeps changes little. To revisit with the supply agen
 `enhanced_v3` (our own `enhanced_v3` sits in the same games, but the apex seat does not bid like it),
 so the copy effect of W4 does not apply; six games are few (the baseline league before the
 modules had `enhanced_v3` at 8.67 over 30 games).
+
+### W4g. The real line-ups in ZONE_PARALLEL (`realpar`, seed `parallel-confirm2`, 2 games each)
+
+    $PY -m experiments.apex_parallel.arms --arm v3=... --arm par=... --arm v4=... \
+        --cells real20:sunday40:par,real13:practice13:par,real17:practice17:par,real20b:sunday40:par,realg20:practice20:par \
+        --games 2 --seed parallel-confirm2 --workers 2 --out w1_realpar.json
+
+All five are 40-store maps (practice20 too): the module stands aside and every game of `par` is the
+game of `enhanced_v3` (same scores to the credit). Mean place v3 / v4: real20 11.5 / 11.0, real13
+4.5 / 2.0, real17 6.5 / 6.5, real20b 9.0 / 4.0, realg20 7.5 / 10.5. No DNQ. (The clones never played
+this format and their late lots are softer than the real ones: one more field, not ground truth.)
 
 ### W5. Risks, when to switch it off, open questions
 
