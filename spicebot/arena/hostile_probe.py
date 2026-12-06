@@ -448,6 +448,14 @@ def render_auctions(title: str, records: list[dict[str, Any]], arms: list[str]) 
         errs = sum(sum(g["errors"].values()) for g in games.values())
         if errs:
             lines.append(f"    agent errors in the auction: {errs}")
+        refused: dict[str, int] = defaultdict(int)
+        for g in games.values():
+            for t, k in g.get("refused", {}).items():
+                if t == FOCUS or t.startswith(HOSTILE_PREFIX):
+                    refused[t] += k
+        if refused:
+            lines.append("    bids refused by the auction (same-slice races included): "
+                         + ", ".join(f"{t} {k / n:.2f}/auction" for t, k in sorted(refused.items())))
     return "\n".join(lines)
 
 
@@ -694,16 +702,17 @@ def main() -> int:
                   [t for t in args.track.split(",") if t], auction_only=args.auction_only)
     title = (f"{args.map}, {args.auction}, {args.ticks} tick-uri, sămânța {args.seed}, {args.games} jocuri, "
              f"focus {dumps(json.loads(args.focus))}")
+    out = Path(args.out) if args.out else VAR / "redteam" / f"probe-{time.strftime('%Y%m%d-%H%M%S')}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    # The records first: a failure while rendering must not lose the games.
+    out.write_text(dumps({"args": vars(args), "records": records}), encoding="utf-8")
     if args.auction_only:
-        summary: dict[str, Any] = {"auction_only": True}
         print(render_auctions(title + ", doar licitația", records, arms))
     else:
         summary = summarize(records, arms)
+        out.write_text(dumps({"args": vars(args), "summary": summary, "records": records}), encoding="utf-8")
         print(render(title, summary, arms))
     print(f"({time.time() - started:.0f} s)")
-    out = Path(args.out) if args.out else VAR / "redteam" / f"probe-{time.strftime('%Y%m%d-%H%M%S')}.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(dumps({"args": vars(args), "summary": summary, "records": records}), encoding="utf-8")
     print(f"detalii: {out}")
     return 0
 
