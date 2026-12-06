@@ -11,7 +11,8 @@ same simulated games (arena/duel.py), one cell at a time. A cell is ``field:map:
   ``strong19`` (strong rivals that do not fight over suppliers), ``v3copies5`` (five enhanced_v3),
   ``real20`` (clones of the 18 real teams of practice game 12; set name ``real``; 10 s rounds),
   ``real13`` (game 13 on its map ``practice13``: 18 clones and gpt62_blackout_v2), ``real17`` (game 17 on
-  ``practice17``: 15 clones and 3 idle seats), ``real20b`` (game 7 on Sunday40: 19 clones); set ``realpar``:
+  ``practice17``: 15 clones and 3 idle seats), ``real20b`` (game 7 on Sunday40: 19 clones), ``realg20`` (game 20
+  on ``practice20``: 19 clones, the focus seat a 20th team); set ``realpar``:
   the same four with ZONE_PARALLEL auctions (an extrapolation: the real teams never played one);
 * maps: ``sunday40`` (the practice server's map), ``generated`` (the organizers' generator),
   ``default`` (24 stores for 20 teams: stores are scarce);
@@ -125,10 +126,12 @@ SIZES = ("arena8:sunday40:seq", "arena8:generated:seq", "arena8:generated:par", 
 COPIES = ("apexcopies5:sunday40:seq", "apexcopies5:generated:seq", "apexcopies5:generated:par",
           "apexcopies5:default:seq", "apexcopies10:sunday40:seq", "apexcopies10:generated:par")
 #: The field of the practice games, cloned from their logs (sim/opponents/realfield.py, docs/apex/realfield.md).
-REAL = ("real20:sunday40:seq", "real13:practice13:seq", "real17:practice17:seq", "real20b:sunday40:seq")
+REAL = ("real20:sunday40:seq", "real13:practice13:seq", "real17:practice17:seq", "real20b:sunday40:seq",
+        "realg20:practice20:seq")
 #: The same line-ups with ZONE_PARALLEL auctions: an extrapolation (the practice server has only played
 #: SEQUENTIAL auctions; the clones keep their per-round timing and amounts in a zone lot).
-REAL_PAR = ("real20:sunday40:par", "real13:practice13:par", "real17:practice17:par", "real20b:sunday40:par")
+REAL_PAR = ("real20:sunday40:par", "real13:practice13:par", "real17:practice17:par", "real20b:sunday40:par",
+            "realg20:practice20:par")
 SETS = {"quick": QUICK, "full": FULL, "robust": ROBUST, "sizes": SIZES, "copies": COPIES, "real": REAL,
         "realpar": REAL_PAR}
 

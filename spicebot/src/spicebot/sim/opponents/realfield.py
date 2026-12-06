@@ -72,6 +72,9 @@ FAIR_STORE = 0.47
 TOP_STORE = 0.88
 #: Smallest contract an order is cut into (the Andrei bots' pieces were 12-26 units in game 12).
 PIECE_MIN = 12
+#: Highest share of its selling price a delivered unit may cost through the contract length
+#: (Erikobot-1 in game 20 signed 10-tick contracts with 7,170 in cash; 3-tick ones cost 1.5 x list).
+COST_GUARD = 0.8
 #: Live contracts kept free under the server's limit (cancels and renewals of one tick).
 CONTRACT_MARGIN = 8
 #: Slices before the end of a round from which the Andrei ladder only adds its opening bid.
@@ -258,10 +261,13 @@ class _RealTeam(_Challenger):
         floor = ranked[0].price
         return [s for s in ranked if s.price <= floor + self.max_over_cheapest]
 
-    def _duration(self, obs: Observation, qty: int, budget: int) -> int | None:
+    def _duration(self, obs: Observation, qty: int, budget: int, price: int | None = None) -> int | None:
         """The longest contract the whole need can be paid for, never shorter than
         ``start_duration``: short of cash a team signs short contracts for all it needs (and buys
-        fewer units only when even the shortest one is too dear)."""
+        fewer units only when even the shortest one is too dear). Never so short that a delivered
+        unit (D paid ticks for D - 1 deliveries) costs more than ``COST_GUARD`` of the price it sells
+        at: short contracts are what the cash-poor teams sign while they sell at the shelf-emptying
+        price (41-64), not once the price is back at 27-33."""
         longest = self.legal_duration(obs, self.max_duration)
         if longest is None:
             return None
@@ -272,6 +278,9 @@ class _RealTeam(_Challenger):
         shortest = min(longest, self.start_duration)
         usable = self._usable(obs)
         dear = max(1, self._offer_at(obs, usable[0].id) if usable else self.cheapest_price(obs) + self.premium)
+        if price is not None:
+            while shortest < longest and dear * shortest > COST_GUARD * price * (shortest - 1):
+                shortest += 1
         for d in range(longest, shortest - 1, -1):
             if qty * dear * d <= budget:
                 return d
@@ -351,6 +360,7 @@ class _RealTeam(_Challenger):
         may_order = self._allow_new_orders(obs)
         self._slots = LIVE_CONTRACT_LIMIT - CONTRACT_MARGIN - len(obs.contracts)
         wants: list[tuple[int, int, list[ContractInfo]]] = []
+        prices: dict[int, int] = {}
         for sid in obs.my_store_ids:
             own = obs.own.get(sid)
             if own is None:
@@ -367,6 +377,7 @@ class _RealTeam(_Challenger):
             # which the shelf just empties (the high opening prices of the cash-poor teams).
             price = self.closed(obs) if stock_next <= 0 else max(level, self._sell_out_price(obs, sid, stock_next))
             acts += self.set_price(obs, sid, price)
+            prices[sid] = level if stock_next <= 0 else price
             if not may_order:
                 continue
             target = min(own.capacity, math.ceil(self.willing(obs, sid, level) * self.buffer))
@@ -385,7 +396,7 @@ class _RealTeam(_Challenger):
         total = sum(need for _, need, _ in wants)
         for sid, need, rolled in wants:
             budget = cash * need // max(1, total)
-            duration = self._duration(obs, need, budget)
+            duration = self._duration(obs, need, budget, prices[sid])
             if duration is None:
                 continue
             orders = self._supply(obs, sid, need, duration, budget, claimed, rolled, waiting)
@@ -1533,6 +1544,30 @@ class Echipa14_7(_Answerer7):
     description = "Real field, Echipa 14 (game 7): answers bids up to a few thousand on small stores; price 41"
 
 
+class AlphaZ(Andrei):
+    """alpha-Z (game 20): the Andrei shop, but one sealed bid at 8.0 s instead of the ladder: 79-81%
+    of cash on a two-zone store in about 40% of their rounds (81,342 lost, 78,657 won), then about
+    4% of the rest for a second store (785)."""
+
+    name = "real_alphaz"
+    description = "Real field, alpha-Z (game 20): one bid of 79-81% of cash at 8.0 s on two-zone stores, 4% for a second; the Andrei shop"
+
+    def _wake(self, index: int, late: int) -> bool:
+        return late == 7
+
+    def _draw(self, obs: Observation, rnd: RoundInfo) -> dict[str, Any]:
+        r = self.rng
+        return {"keen": r.random() < 0.4, "share": r.uniform(0.79, 0.81)}
+
+    def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
+             news: bool) -> float | None:
+        if not plan["keen"] or not self._at(late, self._window(obs, 7)):
+            return None
+        if self.owned(obs) == 0:
+            return plan["share"] * obs.balance if self._quality(obs, rnd) >= GOOD_STORE else None
+        return 0.04 * obs.balance
+
+
 class Idle(_RealTeam):
     """The three Stefan teams of game 17: no accepted bid, no store, no action (a bot that did not
     run). Kept so that a line-up has the real number of seats; it ends DNQ."""
@@ -1558,7 +1593,7 @@ OPPONENTS: tuple[type[BaseOpponent], ...] = (
     Andrei, Diana13, Diana17, Stefan13, FixedBidder, Bot3, Bot4, Bot5, Bot6, Bot7, Bot8,
     Erikobot, Scavenger, Echipa13g, Echipa14g, Idle,
     Sniper17, Wildcard1, Wildcard2,
-    Andrei7, Andreea, Ioan1g7, Octabot7, Moto1, RivalLeader7, Echipa13_7, QJumper7, Sniper7, Echipa14_7,
+    AlphaZ, Andrei7, Andreea, Ioan1g7, Octabot7, Moto1, RivalLeader7, Echipa13_7, QJumper7, Sniper7, Echipa14_7,
 )
 
 #: Who is who: for each practice match the real teams in the order of the final ranking, each with
@@ -1590,6 +1625,16 @@ REAL_TEAMS: dict[str, tuple[tuple[str, str | None], ...]] = {
         ("Wildcard2", "real_wildcard2"), ("Wildcard1", "real_wildcard1"), ("Echipa 14", "real_echipa14_late"),
         ("\u03c0", "real_bot3"), ("Byte M3 Pro", None), ("\u03b3", "real_fixed35"), ("Erikobot-1", "real_erikobot"),
         ("Stefan 1", "real_idle"), ("Stefan 2", "real_idle"), ("Stefan 3", "real_idle"),
+    ),
+    # Game 20 (practice20, no bot of ours): alpha-Z, beta, pi, lambda, gamma, phi, kappa as escapes.
+    "game20": (
+        ("Diana 3", "real_diana17"), ("\u03b1Z", "real_alphaz"), ("Diana 1", "real_diana17"),
+        ("Stefan 1", "real_stefan1"), ("\u03b2", "real_andreea"), ("\u03c0", "real_bot3"),
+        ("Erikobot-1", "real_erikobot"), ("Sniper", "real_sniper_late"), ("Erikobot-2", "real_erikobot"),
+        ("Stefan 3", "real_stefan13"), ("\u03bb", "real_scavenger"), ("Echipa 14", "real_echipa14_late"),
+        ("Wildcard2", "real_wildcard2"), ("Stefan 2", "real_stefan2"), ("Diana 2", "real_diana17"),
+        ("\u03b3", "real_fixed35"), ("\u03c6", "real_bot5"), ("\u03ba", "real_andrei"),
+        ("Echipa 13", "real_echipa13_late"),
     ),
     "game7": (
         ("Nutmeg House", "real_andrei7"), ("Clove House", "real_andrei7"), ("Ioan 1", "real_ioan1_7"),

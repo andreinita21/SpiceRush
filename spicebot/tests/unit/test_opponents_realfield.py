@@ -24,7 +24,7 @@ from spicebot.sim.opponents import realfield as R
 from spicebot.sim.opponents.base import BaseOpponent
 
 each_class = pytest.mark.parametrize("cls", R.OPPONENTS, ids=lambda c: c.name)
-LINE_UPS = ("real20", "real13", "real17", "real20b")
+LINE_UPS = ("real20", "real13", "real17", "real20b", "realg20")
 
 
 def test_group_is_an_arena_group_with_unique_names() -> None:
@@ -40,7 +40,7 @@ def test_group_is_an_arena_group_with_unique_names() -> None:
 
 def test_every_seat_of_every_match_is_a_registered_clone() -> None:
     names = {cls.name for cls in R.OPPONENTS}
-    assert set(R.REAL_TEAMS) == {"game7", "game12", "game13", "game17"}
+    assert set(R.REAL_TEAMS) == {"game7", "game12", "game13", "game17", "game20"}
     for match, seats in R.REAL_TEAMS.items():
         teams = [team for team, _ in seats]
         assert len(set(teams)) == len(teams), match
@@ -112,11 +112,13 @@ def test_the_real_cells_build_from_their_names() -> None:
         assert game_map in SAVED_MAPS and auction == "seq" and scenario is None
         assert FIELD_PARAMS[field] == {"auctionRoundDurationSeconds": 10}
     maps = {_split(c)[0]: _split(c)[1] for c in cells}
-    assert maps == {"real20": "sunday40", "real13": "practice13", "real17": "practice17", "real20b": "sunday40"}
-    # One seat less than the match had (the focus seat takes our first entry): 20, 20, 19, 20 teams.
+    assert maps == {"real20": "sunday40", "real13": "practice13", "real17": "practice17", "real20b": "sunday40",
+                    "realg20": "practice20"}
+    # One seat less than the match had (the focus seat takes our first entry): 20, 20, 19, 20 teams; game 20
+    # had no bot of ours, the focus seat is a 20th team there.
     seats = {f: sum(int(e.get("count", 1)) for e in FIELDS[f]) for f in LINE_UPS}
-    assert seats == {"real20": 19, "real13": 19, "real17": 18, "real20b": 19}
-    labels = [e.get("label") for f in ("real13", "real17", "real20b") for e in FIELDS[f]]
+    assert seats == {"real20": 19, "real13": 19, "real17": 18, "real20b": 19, "realg20": 19}
+    labels = [e.get("label") for f in ("real13", "real17", "real20b", "realg20") for e in FIELDS[f]]
     assert all(labels), "every seat of a real line-up carries its team's name"
 
 

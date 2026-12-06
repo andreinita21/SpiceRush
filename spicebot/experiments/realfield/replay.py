@@ -28,6 +28,7 @@ MATCHES = {
     "game12": ("20261206-010602-game12-practice-fixed", "sunday40"),
     "game13": ("20261206-015024-game13-practice-base", "practice13"),
     "game17": ("20261206-023059-game17-practice-base", "practice17"),
+    "game20": ("20261206-030035-game20-practice-base", "practice20"),
 }
 OURS = {"kind": "spicebot", "strategy": "adaptive"}
 #: What played our seats in each match (the closest arena bot); ``OURS`` elsewhere.
@@ -38,6 +39,7 @@ OUR_SEATS = {
     "game13": {"Byte M3 Pro": {"kind": "opponent", "name": "gpt62_apex_v2"},
                "Byte M3 Pro 2": {"kind": "opponent", "name": "gpt62_blackout_v2"}},
     "game17": {"Byte M3 Pro": {"kind": "spicebot", "strategy": "enhanced_v2"}},
+    "game20": {},
 }
 MARKS = extract.MARKS
 

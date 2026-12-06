@@ -55,8 +55,8 @@ def _real(match: str, ours: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 #: Maps kept in arena/maps/: the three maps of the practice games on the teams' unofficial server
-#: (Sunday40: games 7 and 12; Practice13: game 13; Practice17: game 17).
-SAVED_MAPS = ("sunday40", "practice13", "practice17")
+#: (Sunday40: games 7 and 12; Practice13: game 13; Practice17: game 17; Practice20: game 20).
+SAVED_MAPS = ("sunday40", "practice13", "practice17", "practice20")
 
 #: Line-ups around the focus seat. ``copies5`` adds five teams that play the adaptive strategy (what
 #: "SpiceBot" was when the field was first used), ``v2copies5`` five that play ``enhanced_v2``.
@@ -114,12 +114,14 @@ FIELDS: dict[str, list[dict[str, Any]]] = {
     # Game 7 on Sunday40: 19 clones (the Andrei ladder of the day before, the "House" teams, the five of one
     # author selling at 41); the focus seat is Byte M3 Pro (enhanced_v2, 5th).
     "real20b": _real("game7", []),
+    # Game 20 on practice20, where no bot of ours played: its 19 teams as clones, the focus seat as a 20th team.
+    "realg20": _real("game20", []),
 }
 
 #: Game parameters a line-up brings with it (``--param`` still overrides them). The real-field clones
 #: time their bids against the deadline of a round, so their line-ups are played with the practice
 #: server's 10 s rounds (40 polling slices) instead of the arena's 2 s (8 slices).
-FIELD_PARAMS: dict[str, dict[str, Any]] = {name: {"auctionRoundDurationSeconds": 10} for name in ("real20", "real13", "real17", "real20b")}
+FIELD_PARAMS: dict[str, dict[str, Any]] = {name: {"auctionRoundDurationSeconds": 10} for name in ("real20", "real13", "real17", "real20b", "realg20")}
 
 
 def _hostile(base: str, swaps: dict[str, str]) -> list[dict[str, Any]]:
