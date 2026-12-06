@@ -370,8 +370,17 @@ game 1, the slow start of 3.3), 107 ms (R1 game 2), 117 ms (R2).
 
 Left of the budget at the 99th percentile of the answer time: at 500 ms ticks 300 - 107 to 190 = 110 to
 193 ms; at 2,000 ms ticks 1,200 - 190 = about 1,000 ms, of which the strategy uses at most 34 ms. The
-answer time is dominated by HTTP, not by the decision. `enhanced_v3` and `enhanced_v4` for comparison:
-PENDING.
+answer time is dominated by HTTP, not by the decision.
+
+For comparison, the same runs (same seed and cells) for the two other candidates, tick decisions, ms:
+
+| strategy | mean | p99 | max | auction decisions max |
+|---|---|---|---|---|
+| `apex_predator` (integrated) | 6.05-6.57 | 10.5-16.4 | 23.0 | 4.7 |
+| `enhanced_v3` | 5.02-5.85 | 8.9-11.3 | 21.7 | 6.0 |
+| `enhanced_v4` | 5.38-7.24 | 10.4-13.2 | 24.2 | 15.2 |
+
+The integrated bot thinks about as long as `enhanced_v3`; none of the three comes near the budget.
 
 ## 4. Live validation: the reference set
 

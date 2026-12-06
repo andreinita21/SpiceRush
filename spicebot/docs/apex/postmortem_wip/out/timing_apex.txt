@@ -1,0 +1,7 @@
+celulă                             fel       decizii    medie      p50      p95      p99      max  (ms)
+arena20:sunday40:seq               tick         1620     6.57     7.12     9.15    12.64    20.95
+arena20:sunday40:seq               auction       262     0.36     0.06     1.18     1.47     4.67
+arena20:generated:par              tick         1552     6.57     6.96     9.26    10.45    20.95
+arena20:generated:par              auction       359     0.61     0.04     3.25     4.06     4.58
+arena20:default:seq                tick         1572     6.05     5.99     9.31    16.38    22.97
+arena20:default:seq                auction       225     0.31     0.34     0.53     0.62     0.73
