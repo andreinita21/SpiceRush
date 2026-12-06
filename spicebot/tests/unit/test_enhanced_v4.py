@@ -340,3 +340,16 @@ def test_a_supplier_where_we_lost_the_queue_gets_the_premium_even_with_room_to_s
     untouched = make_v4(evidence_tightens=False)
     untouched._queue_lost[1] = obs.tick - 3
     assert offer(untouched) == 18, "switched off: as gemini-carbon"
+
+
+def test_the_queues_lost_in_one_game_are_forgotten_when_the_next_one_starts() -> None:
+    """The live bot keeps one agent for every round of the competition."""
+    agent = make_v4()
+    late = replace(two_store_shop(50_000), tick=480)
+    agent.actions(late)
+    agent._queue_lost[1] = 470
+    assert agent._pressed(late, 1) and agent._premium(late, 1) == 2
+    fresh = two_store_shop(50_000)  # tick 0 of the next game, same agent
+    assert not agent._pressed(fresh, 1), "a tick before the loss is not evidence"
+    agent.actions(fresh)
+    assert agent._queue_lost == {} and agent._premium(fresh, 1) == agent.cfg.queue_premium

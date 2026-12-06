@@ -234,7 +234,7 @@ class EnhancedV4Agent(GeminiCarbonAgent):
         if not self.cfg.evidence_tightens:
             return False
         lost = self._queue_lost.get(supplier_id)
-        return lost is not None and obs.tick - lost <= self.cfg.evidence_memory
+        return lost is not None and 0 <= obs.tick - lost <= self.cfg.evidence_memory
 
     # ------------------------------------------------------------------ 2. when a first store is at risk
 
