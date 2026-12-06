@@ -1,6 +1,6 @@
 # apex_predator, module `pricing`
 
-## STATUS (resumed 6 December 2026, 04:17; this update 05:35)
+## STATUS (resumed 6 December 2026, 04:17; this update 06:10)
 
 Resumed from the STATUS AT PAUSE below (kept as the hand-over of the first session). Branch
 `apex-pricing`, merged with `apex-predator` at 04:20 (d076ea8), 04:50 (e5d892e: game 20,
@@ -28,13 +28,16 @@ to 17% below it (sec. 4.3); real seats with rivals frozen, game 20: plan +2.6%, 
 six stores of the winners (sec. 4.5); game 13 (paused session): +8.5% / +3.1% plan, +14.9% / +7.4% plan
 with exact reading, v3 +2.8% / +1.9% over as played.
 
-**Why the simulator and the rest disagree.** In the simulator the zone follows the plan down (probe
-of `pricewar19:default`: the zone average 0.7 lower, the extra rating paid for by the lower price)
-and the units it adds cost more (+0.35 to +1.08 a delivered unit, two thirds of the loss there, a
-supply interaction). The real leaders do NOT follow their zones (`following` on five exports: slope
--0.10 to +0.16 for Nutmeg, Clove, Diana 2, Andrei, Diana 1, αZ; our own bots 0.33 to 0.79), which is the
-case the laboratory and the replays describe. Which world the competition is cannot be settled
-here; the simulator says "no effect", not "harm".
+**Why the simulator and the rest disagree (open).** In the simulator's generic fields the zone
+follows the plan down (probe of `pricewar19:default`: zone average 0.7 lower, the extra rating paid
+for by the lower price) and the added units cost more (+0.35 to +1.08 a delivered unit, a supply
+interaction that the integrated supply module removes there). The real leaders do NOT follow their
+zones (`following` on five exports: slope -0.10 to +0.16 for Nutmeg, Clove, Diana 2, Andrei,
+Diana 1, αZ; our own bots 0.33 to 0.79), which is the case the laboratory and the replays describe.
+But the real-field clones, which price by such schedules, show no effect either (0.0% +/- 1.6% on
+the five `real` cells, confirm seed): so a non-answering field is not enough, and what else the
+replays leave out (goods without limit at list cost, the supply plan answering the plan's volumes)
+is the likely rest. The simulator says "no effect", not "harm".
 
 **Done since the resume**
 * Tests: every test of `tests/unit/test_apex_pricing.py` switches the other modules off
