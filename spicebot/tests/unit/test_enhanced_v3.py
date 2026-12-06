@@ -37,8 +37,7 @@ def queued(obs: Observation, supplier_id: int, signed: int) -> ContractInfo:
     return ContractInfo(9_001, supplier_id, store_id, 5, 20, 10, None, signed + 10, "QUEUED")
 
 
-def test_only_enhanced_v3_turns_the_evidence_on_and_it_is_the_strategy_in_use() -> None:
-    assert STRATEGY["name"] == "enhanced_v3"
+def test_enhanced_v3_turns_the_evidence_on_at_five_and_the_strategies_under_it_keep_it_off() -> None:
     assert v3().cfg.evidence_premium == 5 and v3().cfg.evidence_memory == 50
     assert EnhancedV2Config.from_strategy(STRATEGY).evidence_premium == 0
     assert AdaptiveConfig.from_strategy(STRATEGY).evidence_premium == 0

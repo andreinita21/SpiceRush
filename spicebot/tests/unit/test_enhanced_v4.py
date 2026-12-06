@@ -1,4 +1,4 @@
-"""`enhanced_v4` (src/spicebot/strategy/enhanced_v4.py): `gemini-carbon` with a cash-poor start that
+"""`4:44_comeback`, first named `enhanced_v4` (src/spicebot/strategy/enhanced_v4.py): `gemini-carbon` with a cash-poor start that
 grows faster, a first store that is at risk only when rivals can outbid all our cash, and bids
 shaded to what the auction has shown (docs/EXPERIMENTS.md, E47)."""
 
@@ -13,18 +13,28 @@ from spicebot.core.model import AuctionRules, Observation, SubmitContract
 from spicebot.rules.engine import Store, Supplier, World, Zone
 from spicebot.rules.formulas import GameParams
 from spicebot.sim.adapter import observe
-from spicebot.strategy.enhanced_v4 import EnhancedV4Agent
+from spicebot.strategy.enhanced_v4 import ALIAS, NAME, EnhancedV4Agent
+from spicebot.strategy.fallback import FallbackAgent
 from spicebot.strategy.gemini_carbon import GeminiCarbonAgent
-from spicebot.strategy.registry import STRATEGIES, make_agent_from
+from spicebot.strategy.registry import STRATEGIES, make_agent, make_agent_from
 
 P = GameParams(1.5, 3.0, 0.8, 0.02, 0.05, 0.05, 3.0, 0.5, 5.0, 20, 0.1)
 RULES = AuctionRules(100_000, 10, 250, 500, 2, 1, 1_000_000)
 STRATEGY = make_settings(profile="simulation").strategy
-OFF = {"growth_start": False, "cash_risk": False, "shade_to_market": False, "evidence_premium": 0}
+OFF = {  # every setting of 4:44_comeback back to gemini-carbon's own
+    "growth_start": False,
+    "cash_risk": False,
+    "shade_to_market": False,
+    "evidence_premium": 0,
+    "evidence_tightens": False,
+    "parallel_seed_share": 0.025,
+    "rating_weight": 0.5,
+    "max_cash_share": 0.7,
+}
 
 
 def make_v4(**overrides: object) -> EnhancedV4Agent:
-    table = {**STRATEGY, "name": "enhanced_v4", "enhanced_v4": {**STRATEGY["enhanced_v4"], **overrides}}
+    table = {**STRATEGY, "name": NAME, NAME: {**STRATEGY[NAME], **overrides}}
     agent = make_agent_from(table)
     assert isinstance(agent, EnhancedV4Agent)
     return agent
@@ -70,16 +80,37 @@ def two_store_shop(balance: int) -> Observation:
 # --------------------------------------------------------------------------- the strategy itself
 
 
-def test_it_is_registered_and_its_switches_are_on() -> None:
-    assert "enhanced_v4" in STRATEGIES
+def test_it_is_the_strategy_in_use_and_its_switches_are_on() -> None:
+    assert (NAME, ALIAS) == ("4:44_comeback", "enhanced_v4")
+    assert {NAME, ALIAS} <= set(STRATEGIES) and STRATEGY["name"] == NAME
+    assert type(make_agent_from(STRATEGY)) is EnhancedV4Agent and make_agent_from(STRATEGY).name == NAME
     cfg = make_v4().cfg
     assert cfg.growth_start and cfg.cash_risk and cfg.shade_to_market
     assert (cfg.evidence_premium, cfg.risk_margin_rounds) == (2, 3)
     assert carbon().cfg.evidence_premium == 0, "the premium on evidence is enhanced_v4's, not gemini-carbon's"
+    # No early seed bids in zone-parallel batches (E47); gemini-carbon keeps its own.
+    assert cfg.parallel_seed_share == 0.0 and carbon().cfg.parallel_seed_share == 0.025
+    # What the replay of the real games favoured (E48); the strategies underneath keep theirs.
+    assert (cfg.evidence_tightens, cfg.rating_weight, cfg.max_cash_share) == (True, 0.65, 0.9)
+    assert (carbon().cfg.rating_weight, carbon().cfg.max_cash_share) == (0.5, 0.7)
+
+
+def test_both_names_select_it_and_the_first_name_carries_settings_from_the_environment() -> None:
+    by_alias = make_agent_from({**STRATEGY, "name": ALIAS})
+    assert type(by_alias) is EnhancedV4Agent and by_alias.name == NAME
+    assert by_alias.cfg == make_v4().cfg
+    # SPICEBOT_STRATEGY__ENHANCED_V4__LATE_GUARD=0.5 arrives as a table under the first name
+    # (an environment variable's name cannot hold the colon) and is read over the named table.
+    for name in (NAME, ALIAS):
+        tuned = make_agent_from({**STRATEGY, "name": name, ALIAS: {"late_guard": 0.5}})
+        assert isinstance(tuned, EnhancedV4Agent)
+        assert tuned.cfg.late_guard == 0.5 and tuned.cfg.snipe_prior == make_v4().cfg.snipe_prior
+    live = make_agent(make_settings({"strategy": {"name": NAME}}, profile="simulation"))
+    assert isinstance(live, FallbackAgent) and live.name == NAME
 
 
 def test_only_the_methods_meant_to_change_are_replaced() -> None:
-    meant = {"__init__", "actions", "_price_plan", "_duration", "_order", "_first_store_at_risk", "_single_bid"}
+    meant = {"__init__", "actions", "_price_plan", "_duration", "_order", "_pressed", "_first_store_at_risk", "_single_bid"}
     inherited = {name for klass in GeminiCarbonAgent.__mro__ for name in vars(klass)}
     own = {n for n, v in vars(EnhancedV4Agent).items() if callable(v) or isinstance(v, staticmethod)}
     assert own & inherited <= meant, sorted((own & inherited) - meant)
@@ -105,7 +136,7 @@ def orders(agent: GeminiCarbonAgent, obs: Observation) -> list[SubmitContract]:
 
 def test_a_cash_poor_start_takes_the_length_with_the_best_return_and_supplies_both_stores() -> None:
     shop = two_store_shop(6_000)
-    before = orders(make_v4(**{**OFF, "evidence_premium": 2}), shop)
+    before = orders(make_v4(growth_start=False), shop)
     after = orders(make_v4(), shop)
     # As gemini-carbon: the shortest contract, and all the cash to the first store.
     assert {o.duration for o in before} == {3} and {o.store_id for o in before} == {1}
@@ -279,3 +310,46 @@ def test_the_cover_is_whole_where_comparable_stores_closed_above_the_bid_in_view
     # Where rounds close at the bid in view, a little over it; where they are sniped, about what
     # the sniped stores cost (the estimate still leans on the prior of 47,000), under the ceiling.
     assert quiet_bid < 10_000 and 30_000 < sniped_bid < CEILING
+
+
+def test_a_supplier_where_we_lost_the_queue_gets_the_premium_even_with_room_to_spare() -> None:
+    """From tick 2 gemini-carbon offers list price to a supplier with twice the room it needs."""
+    w = World(
+        P,
+        playing_ticks=500,
+        zones=[Zone(1, "Ours", 600, (1,)), Zone(2, "Theirs", 3000, (2,))],
+        stores=[Store(1, "Ours", 2000, "T0", 3.0), Store(2, "Rival", 2000, "T1", 3.0)],
+        suppliers=[Supplier(1, "Cheap", 18, 5_000), Supplier(2, "Dear", 22, 5_000)],
+        balances={"T0": 200_000, "T1": 200_000},
+    )
+    while w.tick < 5:
+        w.step()
+    obs = observe(w, "T0", auction=RULES, phase=PHASE_PLAYING)
+
+    def offer(agent: GeminiCarbonAgent) -> int:
+        placed, _ = agent._order(obs, 1, 40, 10, 10**9, {}, {}, 1.0, 10**9)
+        return next(o.price for o in placed if isinstance(o, SubmitContract) and o.supplier_id == 1)
+
+    assert offer(make_v4()) == 18, "room to spare and no queue lost: the list price"
+    burnt = make_v4()
+    burnt._queue_lost[1] = obs.tick - 3
+    assert offer(burnt) == 18 + 2, "a queue lost there three ticks ago: the premium on evidence"
+    stale = make_v4()
+    stale._queue_lost[1] = obs.tick - 51
+    assert offer(stale) == 18, "evidence older than evidence_memory no longer counts"
+    untouched = make_v4(evidence_tightens=False)
+    untouched._queue_lost[1] = obs.tick - 3
+    assert offer(untouched) == 18, "switched off: as gemini-carbon"
+
+
+def test_the_queues_lost_in_one_game_are_forgotten_when_the_next_one_starts() -> None:
+    """The live bot keeps one agent for every round of the competition."""
+    agent = make_v4()
+    late = replace(two_store_shop(50_000), tick=480)
+    agent.actions(late)
+    agent._queue_lost[1] = 470
+    assert agent._pressed(late, 1) and agent._premium(late, 1) == 2
+    fresh = two_store_shop(50_000)  # tick 0 of the next game, same agent
+    assert not agent._pressed(fresh, 1), "a tick before the loss is not evidence"
+    agent.actions(fresh)
+    assert agent._queue_lost == {} and agent._premium(fresh, 1) == agent.cfg.queue_premium

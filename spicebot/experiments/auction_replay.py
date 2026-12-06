@@ -236,6 +236,8 @@ def main() -> int:
         per_game = "  ".join(
             f"{statistics.fmean(r['customers'] for r in rows if r['export'] == ex.name):4.0f}/"
             f"{statistics.fmean(r['paid'] for r in rows if r['export'] == ex.name) / 1000:2.0f}k"
+            if any(r["export"] == ex.name for r in rows)
+            else "   -    "  # none of the chosen seats played in this export
             for ex in exports
         )
         print(f"{label[:44]:44s} {len(rows):5d}  {statistics.fmean(r['stores'] for r in rows):7.2f}  "

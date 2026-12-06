@@ -1,0 +1,44 @@
+07:27:23.333 INFO    spicebot.bot: identified team="Byte M3 Pro" balance=0
+07:27:25.799 INFO    spicebot.bot: world_discovered phase="LOBBY" stores=40 zones=14 suppliers=7 teams=19 store_slots=38 membership_known=40 capacities_known=40 game="practice fixed" map_id=1
+07:27:26.126 INFO    spicebot.sse: stream_connected connection=1
+07:27:36.533 INFO    spicebot.bot: clock_calibrated offset_ms=-57.0 uncertainty_ms=113.1 samples=168
+07:28:44.032 INFO    spicebot.bot: game_finished game="practice fixed" tick=0 rank=5 teams=19 score=100000 classification="DNQ" top=[["Echipa 13", 100000, "DNQ"], ["Echipa 14", 100000, "DNQ"], ["Q Jumper", 100000, "DNQ"], ["Rival Leader", 100000, "DNQ"], ["Byte M3 Pro", 100000, "DNQ"]]
+07:29:08.679 INFO    spicebot.state: new_game_detected old_phase="FINISHED" new_phase="LOBBY"
+07:29:11.633 INFO    spicebot.bot: world_discovered phase="LOBBY" stores=40 zones=14 suppliers=7 teams=19 store_slots=38 membership_known=40 capacities_known=40 game="practice fixed" map_id=1
+07:29:17.475 INFO    spicebot.bot: clock_calibrated offset_ms=-45.6 uncertainty_ms=69.2 samples=447
+07:30:11.289 WARNING spicebot.sse: stream_disconnected connection=1 reason="closed by server" retry_in_s=0.0
+07:30:11.409 INFO    spicebot.api: http route="GET /game/state" status=502 ms=116.3 attempt=1 code=null
+07:30:11.572 INFO    spicebot.api: http route="GET /game/state" status=502 ms=109.6 attempt=2 code=null
+07:30:11.579 WARNING spicebot.sse: stream_disconnected connection=2 reason="open refused: HTTP 502" retry_in_s=0.26
+07:30:11.888 INFO    spicebot.api: http route="GET /game/state" status=502 ms=120.4 attempt=3 code=null
+07:30:12.111 INFO    spicebot.sse: stream_connected connection=3
+07:35:57.542 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=118.5 attempt=1 code="BID_TOO_LOW"
+07:35:57.542 INFO    spicebot.bot: bid_refused round_id=933 store="Outpost 35" amount=40697 final=true high_bid=27895 code="BID_TOO_LOW" error="Bid must exceed current high bid of 47292"
+07:36:38.552 INFO    spicebot.bot: bid_accepted round_id=937 store="Outpost 40" amount=4007 final=true high_bid=0 ms=99.8
+07:38:00.387 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=111.0 attempt=1 code="BID_TOO_LOW"
+07:38:00.387 INFO    spicebot.bot: bid_refused round_id=945 store="Outpost 29" amount=37663 final=true high_bid=19861 code="BID_TOO_LOW" error="Bid must exceed current high bid of 45210"
+07:38:21.202 WARNING spicebot.bot: bid_failed round_id=947 store="Outpost 04" amount=32254 final=true high_bid=3707 error="POST /auction/bid: no response: ReadTimeout"
+07:39:52.945 WARNING spicebot.bot: bid_failed round_id=956 store="Outpost 02" amount=52958 final=true high_bid=2541 error="POST /auction/bid: no response: ReadTimeout"
+07:40:03.197 WARNING spicebot.bot: bid_failed round_id=957 store="Outpost 20" amount=27832 final=true high_bid=2519 error="POST /auction/bid: no response: ReadTimeout"
+07:40:03.771 INFO    spicebot.bot: store_won store="Outpost 20" price=27832 outcome="HIGH_BIDDER" balance=72168
+07:40:23.434 WARNING spicebot.bot: bid_failed round_id=959 store="Outpost 15" amount=54370 final=true high_bid=26311 error="POST /auction/bid: could not connect: ConnectTimeout"
+07:40:33.688 WARNING spicebot.bot: bid_failed round_id=960 store="Outpost 22" amount=66175 final=true high_bid=2526 error="POST /auction/bid: no response: ReadTimeout"
+07:40:34.372 INFO    spicebot.bot: store_won store="Outpost 22" price=66175 outcome="HIGH_BIDDER" balance=5993
+07:40:34.373 INFO    spicebot.bot: playing_started tick=0 stores=["Outpost 20", "Outpost 22"] balance=5993
+07:40:34.517 INFO    spicebot.api: http route="POST /contracts" status=400 ms=143.7 attempt=1 code=null
+07:40:34.518 INFO    spicebot.state: game_length_inferred duration_limit=50 playing_ticks_low=500 playing_ticks_high=509
+07:40:50.642 WARNING spicebot.bot: cancel_failed contract_id=69047 error="DELETE /contracts/{id}: no response: ReadTimeout"
+07:40:50.642 WARNING spicebot.bot: price_failed store_id=20 price=48 error="PUT /stores/{id}/pricing: no response: ReadTimeout"
+07:41:08.039 WARNING spicebot.bot: price_failed store_id=22 price=48 error="PUT /stores/{id}/pricing: could not connect: ConnectTimeout"
+07:41:08.040 WARNING spicebot.bot: order_failed error="POST /contracts: could not connect: ConnectTimeout" order="SubmitContract(supplier_id=2, store_id=20, qty=7, price=20, duration=15)"
+07:41:10.572 WARNING spicebot.bot: order_failed error="POST /contracts: could not connect: ConnectTimeout" order="SubmitContract(supplier_id=2, store_id=22, qty=25, price=20, duration=17)"
+07:41:10.573 WARNING spicebot.bot: order_failed error="POST /contracts: could not connect: ConnectTimeout" order="SubmitContract(supplier_id=2, store_id=20, qty=9, price=20, duration=17)"
+07:41:10.573 WARNING spicebot.bot: price_failed store_id=22 price=45 error="PUT /stores/{id}/pricing: could not connect: ConnectTimeout"
+07:41:10.573 WARNING spicebot.bot: price_failed store_id=20 price=40 error="PUT /stores/{id}/pricing: could not connect: ConnectTimeout"
+07:41:12.417 WARNING spicebot.bot: price_failed store_id=20 price=43 error="PUT /stores/{id}/pricing: circuit breaker is open"
+07:41:12.418 WARNING spicebot.bot: price_failed store_id=22 price=48 error="PUT /stores/{id}/pricing: circuit breaker is open"
+07:41:12.418 WARNING spicebot.bot: order_failed error="POST /contracts: circuit breaker is open" order="SubmitContract(supplier_id=2, store_id=20, qty=19, price=20, duration=14)"
+07:41:12.418 WARNING spicebot.bot: order_failed error="POST /contracts: circuit breaker is open" order="SubmitContract(supplier_id=2, store_id=22, qty=50, price=20, duration=14)"
+07:41:14.348 INFO    spicebot.api: http route="POST /contracts" status=400 ms=204.6 attempt=1 code=null
+07:41:14.348 WARNING spicebot.bot: order_rejected error="Insufficient balance: need 24000" order="SubmitContract(supplier_id=2, store_id=22, qty=100, price=20, duration=12)"
+07:57:13.620 INFO    spicebot.bot: game_finished game="practice fixed" tick=500 rank=5 teams=19 score=1889062 classification=null top=[["αζ", 2708267, null], ["g5", 2385803, null], ["Byte M3 Pro 5", 2128462, null], ["Durlea-1", 2090225, null], ["Byte M3 Pro", 1889062, null]]

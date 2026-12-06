@@ -1,0 +1,44 @@
+06:37:56.224 INFO    spicebot.bot: identified team="Byte M3 Pro 3" balance=0
+06:38:02.049 INFO    spicebot.bot: world_discovered phase="LOBBY" stores=40 zones=14 suppliers=7 teams=13 store_slots=26 membership_known=40 capacities_known=26 game="practice fixed" map_id=1
+06:38:02.462 INFO    spicebot.sse: stream_connected connection=1
+06:38:07.570 INFO    spicebot.bot: clock_calibrated offset_ms=-45.5 uncertainty_ms=74.2 samples=134
+06:42:39.404 INFO    spicebot.bot: game_finished game="practice fixed" tick=0 rank=11 teams=19 score=100000 classification="DNQ" top=[["Echipa 13", 100000, "DNQ"], ["Q Jumper", 100000, "DNQ"], ["Rival Leader", 100000, "DNQ"], ["Byte M3 Pro", 100000, "DNQ"], ["Byte M3 Pro 2", 100000, "DNQ"]]
+06:42:43.004 INFO    spicebot.state: new_game_detected old_phase="FINISHED" new_phase="LOBBY"
+06:42:45.547 INFO    spicebot.bot: world_discovered phase="LOBBY" stores=40 zones=14 suppliers=7 teams=19 store_slots=38 membership_known=40 capacities_known=40 game="practice fixed" map_id=1
+06:42:51.319 INFO    spicebot.bot: clock_calibrated offset_ms=-21.7 uncertainty_ms=57.5 samples=512
+06:44:16.339 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=425.7 attempt=1 code="BID_TOO_LOW"
+06:44:16.340 INFO    spicebot.bot: bid_refused round_id=769 store="Outpost 07" amount=37629 final=true high_bid=3481 code="BID_TOO_LOW" error="Bid must exceed current high bid of 37848"
+06:44:36.483 INFO    spicebot.api: http route="POST /auction/bid" status=400 ms=111.1 attempt=1 code="BID_TOO_LOW"
+06:44:36.483 INFO    spicebot.bot: bid_refused round_id=771 store="Outpost 14" amount=4031 final=true high_bid=3937 code="BID_TOO_LOW" error="Bid must exceed current high bid of 6014"
+06:44:46.778 INFO    spicebot.bot: bid_accepted round_id=772 store="Outpost 09" amount=41537 final=true high_bid=29510 ms=158.0
+06:45:17.076 INFO    spicebot.bot: bid_accepted round_id=775 store="Outpost 29" amount=39183 final=true high_bid=20208 ms=91.6
+06:45:27.448 INFO    spicebot.bot: bid_accepted round_id=776 store="Outpost 35" amount=36729 final=true high_bid=6496 ms=216.9
+06:45:37.341 INFO    spicebot.bot: bid_accepted round_id=777 store="Outpost 40" amount=4014 final=true high_bid=0 ms=109.2
+06:45:38.159 INFO    spicebot.bot: store_won store="Outpost 40" price=4014 outcome="HIGH_BIDDER" balance=95986
+06:45:57.574 INFO    spicebot.bot: bid_accepted round_id=779 store="Outpost 36" amount=46663 final=true high_bid=6731 ms=99.3
+06:46:28.375 INFO    spicebot.bot: bid_accepted round_id=782 store="Outpost 02" amount=54934 final=true high_bid=1500 ms=154.8
+06:46:29.320 INFO    spicebot.bot: store_won store="Outpost 02" price=54934 outcome="HIGH_BIDDER" balance=41052
+06:47:56.796 INFO    spicebot.bot: game_finished game="practice fixed" tick=0 rank=10 teams=19 score=41052 classification=null top=[["g3", 100000, "DNQ"], ["g4", 100000, "DNQ"], ["g4a", 100000, "DNQ"], ["λ", 99998, null], ["Byte M3 Pro 5", 95995, null]]
+06:47:58.453 INFO    spicebot.state: new_game_detected old_phase="FINISHED" new_phase="LOBBY"
+06:48:02.440 INFO    spicebot.bot: world_discovered phase="LOBBY" stores=40 zones=14 suppliers=7 teams=19 store_slots=38 membership_known=40 capacities_known=27 game="practice fixed" map_id=1
+06:48:07.635 INFO    spicebot.bot: clock_calibrated offset_ms=-31.9 uncertainty_ms=62.3 samples=512
+06:48:33.990 INFO    spicebot.bot: game_finished game="practice fixed" tick=0 rank=10 teams=19 score=100000 classification="DNQ" top=[["Echipa 13", 100000, "DNQ"], ["Echipa 14", 100000, "DNQ"], ["Q Jumper", 100000, "DNS"], ["Byte M3 Pro", 100000, "DNQ"], ["Byte M3 Pro 2", 100000, "DNQ"]]
+06:48:34.605 INFO    spicebot.state: new_game_detected old_phase="FINISHED" new_phase="LOBBY"
+06:48:37.940 INFO    spicebot.bot: world_discovered phase="LOBBY" stores=40 zones=14 suppliers=7 teams=19 store_slots=38 membership_known=40 capacities_known=40 game="practice fixed" map_id=1
+06:48:43.588 INFO    spicebot.bot: clock_calibrated offset_ms=-34.6 uncertainty_ms=65.0 samples=512
+06:50:56.231 INFO    spicebot.bot: bid_accepted round_id=845 store="Outpost 14" amount=4014 final=true high_bid=389 ms=98.4
+06:53:18.995 INFO    spicebot.bot: bid_accepted round_id=859 store="Outpost 31" amount=4014 final=true high_bid=59 ms=107.8
+06:53:19.979 INFO    spicebot.bot: store_won store="Outpost 31" price=4014 outcome="HIGH_BIDDER" balance=95986
+06:53:39.484 INFO    spicebot.bot: bid_accepted round_id=861 store="Outpost 04" amount=34775 final=true high_bid=1500 ms=96.2
+06:55:21.900 INFO    spicebot.bot: bid_accepted round_id=871 store="Outpost 09" amount=72002 final=true high_bid=68984 ms=260.7
+06:55:22.763 INFO    spicebot.bot: store_won store="Outpost 09" price=72002 outcome="HIGH_BIDDER" balance=23984
+06:56:54.735 INFO    spicebot.bot: playing_started tick=0 stores=["Outpost 09", "Outpost 31"] balance=23984
+06:56:54.839 INFO    spicebot.api: http route="POST /contracts" status=400 ms=104.4 attempt=1 code=null
+06:56:54.839 INFO    spicebot.state: game_length_inferred duration_limit=50 playing_ticks_low=500 playing_ticks_high=509
+06:57:41.072 INFO    spicebot.api: http route="POST /contracts" status=400 ms=295.2 attempt=1 code=null
+06:57:41.072 WARNING spicebot.bot: order_rejected error="Insufficient balance: need 6840" order="SubmitContract(supplier_id=2, store_id=31, qty=9, price=20, duration=38)"
+07:00:09.441 WARNING spicebot.bot: price_failed store_id=31 price=29 error="PUT /stores/{id}/pricing: no response: ReadTimeout"
+07:08:03.019 WARNING spicebot.sse: stream_disconnected connection=1 reason="closed by server" retry_in_s=0.0
+07:08:05.037 INFO    spicebot.sse: stream_connected connection=2
+07:10:56.891 WARNING spicebot.bot: price_failed store_id=9 price=40 error="PUT /stores/{id}/pricing: could not connect: ConnectTimeout"
+07:13:34.225 INFO    spicebot.bot: game_finished game="practice fixed" tick=500 rank=3 teams=18 score=2026025 classification=null top=[["g5", 2183241, null], ["Distilled Erikobot 2", 2132123, null], ["Byte M3 Pro 3", 2026025, null], ["Distilled Diana 1", 1939141, null], ["Byte M3 Pro", 1911716, null]]

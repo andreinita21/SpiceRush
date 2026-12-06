@@ -1,7 +1,11 @@
-"""`enhanced_v4`: `gemini-carbon` with what five practice matches against other teams' bots showed
-(docs/EXPERIMENTS.md, E47). Three decisions change; each has its own switch in
-``[strategy.enhanced_v4]``, and with all of them off and ``evidence_premium`` 0 the strategy is
-`gemini-carbon`.
+"""`4:44_comeback` (first built as `enhanced_v4`, which stays as an alias): `gemini-carbon` with what
+five practice matches against other teams' bots showed (docs/EXPERIMENTS.md, E47). Three decisions
+change; each has its own switch in ``[strategy."4:44_comeback"]``, and with all of them off,
+``evidence_premium`` 0 and ``parallel_seed_share`` 0.025 the strategy is `gemini-carbon`.
+
+The name has a colon in it, which an environment variable's name cannot carry: a setting given
+through the environment or through an arena spec goes to the alias table, ``[strategy.enhanced_v4]``
+(``SPICEBOT_STRATEGY__ENHANCED_V4__LATE_GUARD=0.5``), which is read over the named one.
 
 1. **A cash-poor start that grows as fast as the leaders' did** (``growth_start``). After the
    auction the bot has a few thousand credits and customers for ten times that. The shop sized
@@ -40,8 +44,11 @@
    in the last moments). What is saved stays for the other slot, whose ceiling is all the cash
    that is left.
 
-The supplier premium on evidence (E41, ``evidence_premium``) is on at 2 credits: it costs nothing
-where nobody contests the queues and holds the cheap suppliers where somebody does (E45).
+Two settings of the strategies underneath are changed as well. The supplier premium on evidence
+(E41, ``evidence_premium``) is on at 2 credits: it costs nothing where nobody contests the queues
+and holds the cheap suppliers where somebody does (E45). And `gemini-carbon`'s early seed bids in
+zone-parallel batches are off (``parallel_seed_share`` 0): against the round-2 OpenAI bots they
+cost 46 customers a game, and on the other fields they change nothing (E47).
 """
 
 from __future__ import annotations
@@ -58,6 +65,11 @@ from spicebot.strategy.adaptive import _EPS, _ROLL_CANCEL_BEFORE_END
 from spicebot.strategy.baseline import BaselineAgent
 from spicebot.strategy.gemini_carbon import GeminiCarbonAgent, GeminiCarbonConfig
 
+#: The strategy's name, and the older one it still answers to (also the table that takes its
+#: settings from the environment, where a colon cannot be written).
+NAME = "4:44_comeback"
+ALIAS = "enhanced_v4"
+
 #: Ticks of prepayment a contract cancelled one tick before its end gets back, before the penalty.
 _ROLL_REFUNDED_TICKS = 2.0
 #: Steps of the search for the return of a contract length (bisection on the discount factor).
@@ -70,6 +82,7 @@ _HALF = 0.5
 @dataclass(frozen=True, slots=True)
 class EnhancedV4Config(GeminiCarbonConfig):
     growth_start: bool = setting()
+    evidence_tightens: bool = setting()
     cash_risk: bool = setting()
     risk_margin_rounds: int = setting(ge=0)
     shade_to_market: bool = setting()
@@ -84,21 +97,26 @@ class EnhancedV4Config(GeminiCarbonConfig):
 
     @classmethod
     def from_strategy(cls, strategy: Mapping[str, Any]) -> EnhancedV4Config:
-        """``[strategy.enhanced_v4]`` over ``[strategy.gemini-carbon]`` over ``[strategy.enhanced_v2]``
-        over ``[strategy.adaptive]`` over ``[strategy.baseline]``."""
+        """``[strategy.enhanced_v4]`` (the alias: environment and arena specs) over
+        ``[strategy."4:44_comeback"]`` over ``[strategy.gemini-carbon]`` over
+        ``[strategy.enhanced_v2]`` over ``[strategy.adaptive]`` over ``[strategy.baseline]``."""
+        # The tables underneath are checked as they stand: a wrong value there must not pass just
+        # because this strategy sets the same key itself (rating_weight, max_cash_share, ...).
+        GeminiCarbonConfig.from_strategy(strategy)
         merged = {
             **strategy.get("baseline", {}),
             **strategy.get("adaptive", {}),
             **strategy.get("enhanced_v2", {}),
             **strategy.get("gemini-carbon", {}),
             **strategy.get("gemini_carbon", {}),
-            **strategy.get("enhanced_v4", {}),
+            **strategy.get(NAME, {}),
+            **strategy.get(ALIAS, {}),
         }
-        return parse_section("strategy.enhanced_v4", cls, merged)
+        return parse_section(f"strategy.{NAME}", cls, merged)
 
 
 class EnhancedV4Agent(GeminiCarbonAgent):
-    name = "enhanced_v4"
+    name = NAME
 
     def __init__(self, cfg: EnhancedV4Config) -> None:
         super().__init__(cfg)
@@ -208,6 +226,15 @@ class EnhancedV4Agent(GeminiCarbonAgent):
         if self._share < 1.0:
             qty = max(self.cfg.min_order_qty, math.floor(qty * self._share))
         return super()._order(obs, store_id, qty, duration, budget, claimed, held, share, market)
+
+    def _pressed(self, obs: Observation, supplier_id: int) -> bool:
+        """A supplier where one of our contracts lost the queue lately is contested, however much
+        room it shows: several bots take the same free capacity in one tick and the dearer offers
+        go first. `gemini-carbon` offered such a supplier its list price again and lost again."""
+        if not self.cfg.evidence_tightens:
+            return False
+        lost = self._queue_lost.get(supplier_id)
+        return lost is not None and 0 <= obs.tick - lost <= self.cfg.evidence_memory
 
     # ------------------------------------------------------------------ 2. when a first store is at risk
 
@@ -369,7 +396,11 @@ class EnhancedV4Agent(GeminiCarbonAgent):
         else:
             urgency = 1.0 - min(1.0, alike / cfg.plenty)
             usual = min(limit, max(need, math.ceil(cfg.reference_markup * reference)))
-            cap = usual + (limit - usual) * cfg.urgent_share * urgency
+            # In the last rounds of the auction a slot still free has nowhere else to go: there
+            # the cap rises all the way to the ceiling, as `enhanced_v2` bids.
+            to_come = len(obs.stores) - obs.rounds_closed - len(obs.open_rounds)
+            reach = 1.0 if to_come < cfg.safety_rounds else cfg.urgent_share
+            cap = usual + (limit - usual) * reach * urgency
             jumps = self._late_jumps(obs, store_id)
             cover = cfg.late_guard + (1.0 - cfg.late_guard) * max(urgency, jumps)
             amount = math.floor(need + cover * (cap - need))

@@ -20,8 +20,18 @@ from spicebot.strategy.enhanced_v4 import EnhancedV4Agent, EnhancedV4Config
 from spicebot.strategy.fallback import FallbackAgent
 from spicebot.strategy.gemini_carbon import GeminiCarbonAgent, GeminiCarbonConfig
 
-STRATEGIES = ("baseline", "adaptive", "enhanced", "enhanced_v2", "enhanced_v3", "enhanced_v4", "apex_predator",
-              "gemini-carbon", "gemini_carbon")
+STRATEGIES = (
+    "baseline",
+    "adaptive",
+    "enhanced",
+    "enhanced_v2",
+    "enhanced_v3",
+    "4:44_comeback",
+    "enhanced_v4",
+    "apex_predator",
+    "gemini-carbon",
+    "gemini_carbon",
+)
 
 
 def make_agent_from(strategy: Mapping[str, Any]) -> Agent:
@@ -45,7 +55,7 @@ def make_agent_from(strategy: Mapping[str, Any]) -> Agent:
         return EnhancedV3Agent(EnhancedV3Config.from_strategy(strategy))
     if name == "apex_predator":
         return ApexPredatorAgent(ApexPredatorConfig.from_strategy(strategy))
-    if name == "enhanced_v4":
+    if name in ("4:44_comeback", "enhanced_v4"):  # one strategy, its name and its first name
         return EnhancedV4Agent(EnhancedV4Config.from_strategy(strategy))
     if name in ("gemini-carbon", "gemini_carbon"):
         return GeminiCarbonAgent(GeminiCarbonConfig.from_strategy(strategy))

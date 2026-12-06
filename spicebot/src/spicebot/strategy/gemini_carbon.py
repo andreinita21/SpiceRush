@@ -728,6 +728,12 @@ class GeminiCarbonAgent(EnhancedV2Agent):
             )
         return super()._price_plan(obs, store_id, pools, stock, unit_cost)
 
+    def _pressed(self, obs: Observation, supplier_id: int) -> bool:
+        """Whether a supplier that shows room to spare has a queue to jump all the same. Never,
+        here: a strategy built on this one may know better (`4:44_comeback` does, from the queues
+        its own contracts lost)."""
+        return False
+
     def _order(
         self,
         obs: Observation,
@@ -772,6 +778,7 @@ class GeminiCarbonAgent(EnhancedV2Agent):
                 or freed > 0
                 or self.cfg.unpressured_free_ratio <= 0
                 or room < self.cfg.unpressured_free_ratio * max(left, chunk)
+                or self._pressed(obs, sup.id)
             )
             if (contested or freed > 0) and tight:
                 dearer = [s.price for s in ladder[i + 1 :] if s.price > sup.price]

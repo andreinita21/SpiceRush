@@ -223,6 +223,7 @@ class BaselineAgent:
         if obs.tick < self._seen_tick:
             # A new game with the same agent object (the live bot builds its strategy once and plays
             # every round with it): the queues of the previous game say nothing about this one.
+            # Found on branch apex-predator (6d0da73), where it cost about 3% in rounds 2 and 3.
             self._queued_since, self._queue_lost = {}, {}
         self._seen_tick = obs.tick
 

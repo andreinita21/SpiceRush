@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -45,7 +46,7 @@ from spicebot.sim.opponents import all_opponents
 
 STATIC = ARENA_DIR / "static"
 RUNS = PROJECT / "var" / "remote"
-STRATEGIES = ("enhanced_v2", "enhanced_v3", "enhanced_v4", "apex_predator", "adaptive", "gemini-carbon")
+STRATEGIES = ("4:44_comeback", "apex_predator", "enhanced_v3", "enhanced_v2", "adaptive", "gemini-carbon")
 #: Arena opponents that can be run on the real server too (through arena/live_runner.py): the bots
 #: written from the plans of OpenAI models (E40), the Opus rivals, the arena's challengers and the
 #: rivals modelled on the practice exports.
@@ -54,7 +55,7 @@ OPPONENTS = tuple(all_opponents(("openai_plans", "opus", "challengers", "observe
 #: whose URL and keys arrive on Sunday morning). Any other URL can be typed on the page.
 DEFAULT_URL = "https://sap-hackathon-2026.durlea.com"
 SAMPLE_S = 20.0
-DEFAULT_STRATEGY = "enhanced_v2"  # --strategy changes it for one launcher (two launchers, two bots)
+DEFAULT_STRATEGY = "4:44_comeback"  # --strategy changes it for one launcher (two launchers, two bots)
 
 
 def _clean_url(url: str) -> str:
@@ -134,7 +135,8 @@ class Launcher:
             if self.proc is not None and self.proc.poll() is None:
                 raise ValueError("botul rulează deja; oprește-l întâi")
             stamp = time.strftime("%Y%m%d-%H%M%S")
-            self.run_dir = RUNS / f"{stamp}-{strategy}"
+            # A folder name every system accepts (the strategy in use has a colon in its name).
+            self.run_dir = RUNS / f"{stamp}-{re.sub(r'[^A-Za-z0-9._-]+', '_', strategy)}"
             self.run_dir.mkdir(parents=True, exist_ok=True)
             env = {
                 **os.environ,
