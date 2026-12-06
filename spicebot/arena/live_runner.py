@@ -28,7 +28,7 @@ from spicebot.core.model import Action, Agent, Observation, RoundInfo
 from spicebot.logging_setup import Journal, configure_logging, event
 from spicebot.runtime.bot import Counters, LiveBot
 
-log = logging.getLogger("arena.live_runner")
+log = logging.getLogger("spicebot.arena")  # the bot's log is configured on the "spicebot" logger
 
 
 class FreshEachGame:
