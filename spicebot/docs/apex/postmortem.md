@@ -240,6 +240,11 @@ wants to lead early and bids 5,000 more at the final call):
 | before (`d076ea8`) | 28 of 100 (all skipped: the cooldown ran past the deadline) | 2,013 | 3,466 |
 | after (`fd736db`) | 0 of 100 | 0 | 1,453 |
 
+Live, the arena20 field does not exercise it: every seat runs our runtime in its own process, and over
+all 20 seats (`postmortem_wip/scripts/field_bids.py`) the predecessor's L1 (3 games, old runtime) had
+411 bid requests and 0 HTTP 429, R1 and R2 (3 games, new runtime) 487 and 0: nobody in that field bids
+before the final call. The live check is `gpt62_blackout_v2` itself in the focus seat (run B1 below).
+
 **Fix.** One worker sends early bids, one at a time: it waits until a bid can be admitted, then asks the
 agent with the state of that moment and makes the final-call check then. A bid still unanswered counts
 as a running cooldown from the moment it left (two bids never travel together). Tests: no 429 and gaps
