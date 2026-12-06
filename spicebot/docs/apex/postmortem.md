@@ -43,13 +43,13 @@ are played from a snapshot of a commit, so that a restart in the middle of a gam
 |---|---|---|---|
 | `postmortem-R1-apex-series` | integrated `apex_predator`, practice map SEQUENTIAL, 2 games, one process, 500 ms | d076ea8 | done (3.3, 3.5) |
 | `postmortem-R2-apex-restart100` | the same, process killed at tick 100 | 09409b9 | done (3.4) |
-| `postmortem-V3A/V3C/V3D/V3B` | `enhanced_v3` reference set (4) | 09409b9 | running (chain 1) |
-| `postmortem-O1/O2` | game-13 outage, new and old runtime | e3cc279 / d076ea8 | queued (chain 2) |
-| `postmortem-B1/B2` | `gpt62_blackout_v2` in focus, new and old runtime: the 429 burst live | e3cc279 / d076ea8 | queued (chain 2) |
-| `postmortem-V4C/V4D/V4A/V4B` | `enhanced_v4`, the same reference set | e3cc279 | queued (chain 3) |
+| `postmortem-V3A/V3D/V3B`, `-V3C2` | `enhanced_v3` reference set (V3C failed on my snapshot, rerun as V3C2) | 09409b9 | done (4.2) |
+| `postmortem-O1/O2` | game-13 outage, new and old runtime | 540a366 / d076ea8 | done (3.2) |
+| `postmortem-V4C/V4D/V4A/V4B` | `enhanced_v4`, the same reference set | 540a366 | running |
+| `postmortem-B1-blackout-new` | `gpt62_blackout_v2` in focus: the 429 burst live, new runtime (old: game 13's journal) | 540a366 | queued last |
 
-**Next:** `apex_series` (kept object against fresh ones, simulator) once the timing runs free the worker;
-fill 3.2 live, 3.5 and 4 from the runs; message to the coordinator at 07:00.
+**Next:** the `enhanced_v4` rows and B1 in 4.2 as they finish; message to the coordinator at 07:00.
+After the checkpoint: the same set (4.1, A-D and O) with the integrated `apex_predator` on its final commit.
 
 ---
 
@@ -504,6 +504,15 @@ half as long and not rolled, first sale 2-3 ticks later. Details: `postmortem_wi
   `Date` header feeds the estimate, so it exists as soon as one request has succeeded.
 * The head estimate of 3.2 needs the lobby to have been seen by this process; a process started in the
   middle of an auction has only the lower bound of the sold stores.
+* A restarted process re-plans its supply at once (`apex_predator` R2: 3 young contracts cancelled, about
+  3,000-4,300; `enhanced_v3` V3C2: 4 cancelled, profit per tick 0.81 of before). One game each; whether a
+  restarted strategy should first adopt the contracts it finds is a question for the supply module, and
+  so is keeping strategy state in `var/` across a restart (not started).
+* The first lot of an auction on a cold local server answered one final bid after its deadline (V3C2,
+  ReadTimeout). The decisive bid leaves `assumed_rtt_ms` (150) + 60 ms before the deadline until three
+  bid latencies are measured; on a cold or loaded server that can be short. Not changed.
+* The integrated `apex_predator` won one store in R2 (5 of 8 final bids below a rival's); a question for
+  the auction module, from one game.
 * A final bid that fails in transport is not retried (one attempt by design); with time left before the
   deadline a second attempt would be possible. Not changed.
 
