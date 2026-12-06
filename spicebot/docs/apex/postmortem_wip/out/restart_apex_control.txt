@@ -1,0 +1,14 @@
+arena20:sunday40:seq g0: focus rank 1 score 2294732 stores 2 wasted 52
+arena20:sunday40:seq g1: focus rank 4 score 2010553 stores 2 wasted 10
+arena20:sunday40:seq g2: focus rank 1 score 2482991 stores 2 wasted 133
+arena20:sunday40:seq g3: focus rank 7 score 1550528 stores 2 wasted 0
+arena20:generated:par g0: focus rank 3 score 2143223 stores 2 wasted 52
+arena20:generated:par g1: focus rank 4 score 2422001 stores 2 wasted 42
+arena20:generated:par g2: focus rank 6 score 1832359 stores 2 wasted 17
+arena20:generated:par g3: focus rank 3 score 1644582 stores 2 wasted 83
+ticks -10..-1 (old object): 0 cancellations, by rule {}, cost 0
+restart tick (fresh): 0 cancellations, by rule {}, cost 0
+ticks +1..+10 (fresh): 0 cancellations, by rule {}, cost 0
+
+0 restarts. cancellations by rule: kept {}; fresh {}
+cost of those cancellations (credits, all games): kept 0, fresh 0

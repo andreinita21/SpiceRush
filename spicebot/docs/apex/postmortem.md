@@ -459,21 +459,78 @@ that differ between the two objects at the restart: `restart_diff.py`):
 The 4 that remain are `_retire` (`baseline.py:255`, the supply module's roll at the end of a contract),
 made by the continuing object too.
 
-RESTART_STUDY_PLACEHOLDER
+Then the full study: 8 games (4 on the practice map SEQUENTIAL, 4 on generated maps ZONE_PARALLEL), seeds
+`postmortem-restart/<cell>/g<i>`, restart at tick 100; the cost of a cancellation is what the refund keeps
+back, 20% of the ticks left counted from activation (`GAME_RULES.md`, cancellation)
+(`postmortem_wip/out/restart_apex2.txt`, `.json`; `restart_v3.txt`; `restart_apex_hold.txt`):
+
+| | cancellations | of which the trim (`baseline.py:301`) | units a tick | median age | cost, 8 games |
+|---|---|---|---|---|---|
+| `apex_predator`, the continuing object at tick 100 | 8 | 1 | 104 | 24 | 1,994 |
+| `apex_predator`, the fresh object at tick 100 | 119 | 112 (13 of them queued) | 1,075 | 19 | 94,662 |
+| `apex_predator`, ticks 90-99 (the old object, for scale) | 93 | 6 | | 49 (85 are the roll, 1 tick left) | 13,090 |
+| `apex_predator`, ticks 101-110 (the fresh object) | 34 | 7 | | | 34,741 |
+| `enhanced_v3`, the fresh object at tick 100 | 75 | 69 | | | 90,501 |
+| `apex_predator`, cancellations of the first decision held back by the runtime: ticks 101-110 | 122 | 82 | | | 83,283 (*) |
+
+(*) This run counted an active contract's ticks left from the signing, not from activation (a first version
+of the tool): compare it with the same count without the hold, 88,794 at tick 100 + 30,467 after.
+
+So a restart at tick 100 costs `apex_predator` about 12,000 credits of refunds at its first tick and
+about 2,700 more over the next ten than the old object would have spent (34,741 against 13,090 for 8
+games); `enhanced_v3` the same (the code is shared). In every game the fresh object also moved one store's
+price to 40-43 from 29-36 (the probe of step 4).
+
+**What a restart costs in score** (the same 8 games played again without a restart,
+`restart_apex_control.txt`; the simulator is deterministic, so the games are identical up to tick 100):
+the restarted bot ends 24,383 lower on average (−1.14%), lower in 7 of 8 games (+872 to −66,361). The
+refunds above account for about 14,500 of it; the rest is the probe price, the re-learning and the
+supply re-bought at list price.
+
+**The causality check** (`postmortem_wip/scripts/restart_share.py`, `restart_apex_share1.txt`): the same 8
+restarts with `initial_supply_share` = 1 in the fresh object only (the warm-up rule made neutral after the
+restart, untouched at tick 0). Cancellations at the restart tick fall from 119 to 45 (refunds 94,662 to
+32,298), those of the next ten ticks from 34,741 to 20,542, and the score is the control's: +1,848 on
+average (+0.08%), lower in 4 of 8 games (−14,227 to +19,283), against −24,383 (−1.14%, 7 of 8) with the
+rule. The probe price still happens, and costs nothing measurable here. The warm-up rule is the cause.
+
+What the ten ticks after the restart add, and where the supply module's own memory matters
+(`postmortem_wip/out/restart_supply.txt`):
+
+* 9 queued contracts cancelled for queue patience (cost 18,830 of the 34,741), all at suppliers 2 and 3
+  (the cheap, contested ones). Two kinds. (a) Contracts the old object had left waiting on purpose
+  (aged 12 to 21 ticks): `supply_queue_wait` lets a queued contract wait longer before the base's
+  `queue_patience_ticks` (2) starts to run, but the base's clock (`_queued_since`) starts for the fresh
+  object at the first tick it sees them, and two ticks later it cancels them. (b) Its own new orders
+  (aged 3 to 7 ticks), placed without the per-supplier knowledge the old object had built
+  (`SupplyKnowledge.premium`, `full_since`, `lost`, `_queue_lost`; e.g. premium +3 at suppliers 2 and 3).
+  This is the part the supply module can repair from what it finds: a queued contract found at the
+  first decision, with its age, says that its supplier was full and that it was meant to wait.
+* 7 trims of contracts 5 ticks old (10,882): the fresh object re-orders at tick 101 and trims again while
+  its demand estimate settles after the probe.
+* Holding the first decision's cancellations in the runtime does not help: the trim fires at the next
+  tick instead (82 trims in ticks 101-110; 83,283 against 88,794 + 30,467 without the hold, same count). The cause is in the
+  strategy, so is the fix; nothing in the runtime changes.
 
 **What I suggest to the supply and pricing agents** (strategy code; I changed nothing there):
 
-* The "nothing sold yet" test should ask the game, not the object's memory: apply the 0.6 share only while
-  no contract of that store has delivered (no active contract, or `obs.tick` before the first delivery),
-  not whenever the estimator is empty. Equivalently: no oversupply trim while `_demand.observations == 0`
-  and `obs.tick > 0`. The fresh object then keeps the contracts it finds for one tick, learns one point
-  of sales, and decides as the old one would.
-* The probe at the first decision: the same test, so that a restart does not start price exploration
-  with a full shelf.
+* **Pricing / adaptive layer (the cause, about all of the score lost):** the "nothing sold yet" test of
+  `AdaptiveAgent._price_plan` (`adaptive.py:880`) should ask the game, not the object's memory: apply
+  `initial_supply_share` only while no contract of that store has delivered yet (no active contract for the
+  store, or `obs.tick` before the first delivery), not whenever the estimator is empty. The causality check
+  above is this change, measured. `adaptive.py` is shared by `enhanced_v3`, `enhanced_v4` and the apex
+  bot, so an override in the apex pricing module is the way if `adaptive.py` stays frozen.
+* **Supply module (smaller, about 19,000 over 8 restarts):** at the first decision of a fresh object,
+  rebuild from the contracts it finds what it can: a queued contract and its age say that the supplier was
+  full and that the contract was meant to wait (`_supply_standing`, `_supply_waiting`, `full_since`),
+  so the base's patience should not start running on it at the first sight. The age is in the
+  observation: `tick - (end_tick - duration)`.
+* The probe price at the first decision (one store at 40-43 for a tick) cost nothing measurable once the
+  warm-up rule was neutral; leave it.
 * The runtime could instead save the strategy object (a pickle per tick, reloaded by a process that
   starts in the same game) and carry over everything, the rival model and the auction memory included. A
   larger change, with a risk of loading an object from another version of the code; not done, and I do
-  not recommend it for the contest: a restart is rare and costs a few thousand credits.
+  not recommend it for the contest: a restart is rare, and with the warm-up fix it costs nothing measurable.
 
 ### 3.5 Same object for a second game (live: R1)
 
@@ -636,6 +693,43 @@ No exception from `apex_predator`, no fallback, no refused order. What is not ze
   (60), which trades it against showing the bid to rivals earlier. I left it.
 * **S-C: the restart cancelled 13 contracts** at the first tick of the new process and ordered 149 units a
   tick again one tick later: 3.4b.
+
+### 4.5 The final live set (prepared: `arena/apex_final.py`)
+
+The integrated bot against `enhanced_v4` and `enhanced_v3` on the same live games, then the safety runs
+for the integrated bot alone. 16 runs, about 2 h (122 min by the times measured today), one server at a time:
+
+    git merge <the newest apex-predator>                  # the bot and enhanced_v4 as they are then
+    export ARENA_JAVA=$HOME/.local/opt/sapmachine-jdk-25.0.5.1/bin/java
+    cd spicebot
+    PYTHONPATH=src $PY -m arena.apex_final --tag postmortem-final-live --dry-run       # the plan
+    PYTHONPATH=src $PY -m arena.apex_final --tag postmortem-final-live --snapshot <new empty dir>   # ~2 h
+    PYTHONPATH=src $PY -m arena.apex_final --tag postmortem-final-live --summary       # the tables again
+
+* **Paired block** (12 runs, about 75 min): cells `seq1` and `seq2` (practice map, SEQUENTIAL), `par`
+  (generated map, ZONE_PARALLEL), `default` (the organizers' Default map, SEQUENTIAL), all 500 ticks of
+  500 ms, field `arena20`. In a cell every arm plays with the same `--pair-seed` (default
+  `postmortem-live/<cell>`): the generated map comes from it, and so does every rival's random generator
+  (from the seed and the seat's label, no longer from the API key the server issues anew). The server's
+  simulation has no randomness of its own (its only random source draws the API keys), and the server
+  settings are the same for every arm. The arm that plays first rotates from cell to cell.
+* **Safety block** for the integrated bot (4 runs, about 48 min): two games with one process (A),
+  generated map ZONE_PARALLEL killed at tick 120 (C), the game-13 outage (O, `--outage a10:60`), real time
+  with 2,000 ms ticks and 10 s rounds (B).
+* `--snapshot` plays from a `git archive` of HEAD with the jar and `game-server/src` linked, so that a
+  change made meanwhile, or the process restarted in C, cannot mix two versions. `--only` plays a subset
+  (names as in `--dry-run`); `--arms apex,v4` drops an arm.
+
+**What "paired" can mean live** (check `postmortem-P1-pair-apex` and `-P2-pair-v3`, the same pair seed,
+`apex_predator` then `enhanced_v3` in focus, generated map ZONE_PARALLEL, 60 ticks;
+`postmortem_wip/scripts/pair_check.py`): the map is the same (zones, stores, population, supplier
+prices) and the same stores come up in the same rounds; the rivals' bids are not the same from the first
+lot on (0 of 44 rounds with identical bids): who sees which high bid when depends on live timing and on the
+focus bot's own bids, which the rivals answer. So a live pair shares the game, not the course of its
+auction; four cells per arm are a sanity check of strength, not a measure (that is the simulator's paired
+duels), and the safety counters are the main output.
+
+REHEARSAL_PLACEHOLDER
 
 ## 5. What `gpt62_apex_v2` does better than `enhanced_v3` (simulator)
 

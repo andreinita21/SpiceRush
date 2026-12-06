@@ -1,0 +1,120 @@
+arena20:sunday40:seq g0: focus rank 3 score 1934555 stores 2 wasted 74
+arena20:sunday40:seq g1: focus rank 6 score 1758065 stores 2 wasted 33
+arena20:sunday40:seq g2: focus rank 1 score 2320688 stores 2 wasted 48
+arena20:sunday40:seq g3: focus rank 11 score 1430813 stores 2 wasted 42
+arena20:generated:par g0: focus rank 13 score 1341904 stores 2 wasted 56
+arena20:generated:par g1: focus rank 6 score 2105186 stores 2 wasted 109
+arena20:generated:par g2: focus rank 8 score 1724674 stores 2 wasted 138
+arena20:generated:par g3: focus rank 13 score 1385802 stores 2 wasted 123
+arena20:sunday40:seq/g0 tick 100: 15 contracts, prices before {16: 34, 35: 35}, stock {16: 36, 35: 251}
+   kept  prices {} orders 0 cancels 1
+         cancel {'id': 1107, 'store': 35, 'supplier': 2, 'state': 'active', 'age': 49, 'qty': 30, 'price': 21, 'duration': 50, 'left': 1, 'cost': 378, 'rule': 'actions:255'}
+   fresh prices {35: 42} orders 0 cancels 6
+         cancel {'id': 1107, 'store': 35, 'supplier': 2, 'state': 'active', 'age': 49, 'qty': 30, 'price': 21, 'duration': 50, 'left': 1, 'cost': 378, 'rule': 'actions:255'}
+         cancel {'id': 1620, 'store': 35, 'supplier': 1, 'state': 'active', 'age': 1, 'qty': 6, 'price': 22, 'duration': 50, 'left': 49, 'cost': 1320, 'rule': 'actions:301'}
+         cancel {'id': 1619, 'store': 35, 'supplier': 3, 'state': 'active', 'age': 1, 'qty': 16, 'price': 21, 'duration': 50, 'left': 49, 'cost': 3360, 'rule': 'actions:301'}
+         cancel {'id': 1347, 'store': 35, 'supplier': 3, 'state': 'active', 'age': 30, 'qty': 17, 'price': 19, 'duration': 50, 'left': 20, 'cost': 1357, 'rule': 'actions:301'}
+         cancel {'id': 1133, 'store': 35, 'supplier': 3, 'state': 'active', 'age': 47, 'qty': 20, 'price': 19, 'duration': 50, 'left': 3, 'cost': 304, 'rule': 'actions:301'}
+         cancel {'id': 1495, 'store': 35, 'supplier': 5, 'state': 'active', 'age': 15, 'qty': 20, 'price': 22, 'duration': 50, 'left': 35, 'cost': 3168, 'rule': 'actions:301'}
+arena20:sunday40:seq/g1 tick 100: 13 contracts, prices before {18: 34, 35: 35}, stock {18: 141, 35: 296}
+   kept  prices {35: 33} orders 2 cancels 1
+         cancel {'id': 1189, 'store': 35, 'supplier': 3, 'state': 'active', 'age': 49, 'qty': 16, 'price': 19, 'duration': 50, 'left': 1, 'cost': 122, 'rule': 'actions:255'}
+   fresh prices {18: 33, 35: 42} orders 0 cancels 9
+         cancel {'id': 1189, 'store': 35, 'supplier': 3, 'state': 'active', 'age': 49, 'qty': 16, 'price': 19, 'duration': 50, 'left': 1, 'cost': 122, 'rule': 'actions:255'}
+         cancel {'id': 1224, 'store': 18, 'supplier': 2, 'state': 'active', 'age': 47, 'qty': 8, 'price': 21, 'duration': 50, 'left': 3, 'cost': 134, 'rule': 'actions:301'}
+         cancel {'id': 1417, 'store': 18, 'supplier': 2, 'state': 'active', 'age': 36, 'qty': 8, 'price': 21, 'duration': 50, 'left': 14, 'cost': 504, 'rule': 'actions:301'}
+         cancel {'id': 1468, 'store': 18, 'supplier': 2, 'state': 'active', 'age': 33, 'qty': 13, 'price': 21, 'duration': 50, 'left': 17, 'cost': 983, 'rule': 'actions:301'}
+         cancel {'id': 1789, 'store': 18, 'supplier': 1, 'state': 'active', 'age': 8, 'qty': 18, 'price': 22, 'duration': 50, 'left': 42, 'cost': 3406, 'rule': 'actions:301'}
+         cancel {'id': 1499, 'store': 35, 'supplier': 3, 'state': 'active', 'age': 31, 'qty': 15, 'price': 19, 'duration': 50, 'left': 19, 'cost': 1140, 'rule': 'actions:301'}
+         cancel {'id': 1439, 'store': 35, 'supplier': 2, 'state': 'active', 'age': 35, 'qty': 16, 'price': 21, 'duration': 50, 'left': 15, 'cost': 1075, 'rule': 'actions:301'}
+         cancel {'id': 1390, 'store': 35, 'supplier': 3, 'state': 'active', 'age': 38, 'qty': 19, 'price': 19, 'duration': 50, 'left': 12, 'cost': 939, 'rule': 'actions:301'}
+         cancel {'id': 1776, 'store': 35, 'supplier': 2, 'state': 'active', 'age': 9, 'qty': 21, 'price': 21, 'duration': 50, 'left': 41, 'cost': 3793, 'rule': 'actions:301'}
+arena20:sunday40:seq/g2 tick 100: 15 contracts, prices before {3: 35, 35: 33}, stock {3: 173, 35: 265}
+   kept  prices {} orders 0 cancels 1
+         cancel {'id': 1043, 'store': 35, 'supplier': 3, 'state': 'active', 'age': 49, 'qty': 13, 'price': 19, 'duration': 50, 'left': 1, 'cost': 99, 'rule': 'actions:255'}
+   fresh prices {3: 33, 35: 42} orders 0 cancels 12
+         cancel {'id': 1043, 'store': 35, 'supplier': 3, 'state': 'active', 'age': 49, 'qty': 13, 'price': 19, 'duration': 50, 'left': 1, 'cost': 99, 'rule': 'actions:255'}
+         cancel {'id': 1279, 'store': 3, 'supplier': 3, 'state': 'active', 'age': 31, 'qty': 7, 'price': 19, 'duration': 38, 'left': 7, 'cost': 213, 'rule': 'actions:301'}
+         cancel {'id': 1319, 'store': 3, 'supplier': 2, 'state': 'active', 'age': 28, 'qty': 10, 'price': 21, 'duration': 50, 'left': 22, 'cost': 966, 'rule': 'actions:301'}
+         cancel {'id': 1388, 'store': 3, 'supplier': 2, 'state': 'active', 'age': 23, 'qty': 10, 'price': 21, 'duration': 50, 'left': 27, 'cost': 1260, 'rule': 'actions:301'}
+         cancel {'id': 1467, 'store': 3, 'supplier': 2, 'state': 'active', 'age': 16, 'qty': 15, 'price': 21, 'duration': 50, 'left': 34, 'cost': 2268, 'rule': 'actions:301'}
+         cancel {'id': 1280, 'store': 3, 'supplier': 1, 'state': 'active', 'age': 31, 'qty': 23, 'price': 22, 'duration': 38, 'left': 7, 'cost': 810, 'rule': 'actions:301'}
+         cancel {'id': 1281, 'store': 35, 'supplier': 1, 'state': 'active', 'age': 31, 'qty': 12, 'price': 22, 'duration': 38, 'left': 7, 'cost': 422, 'rule': 'actions:301'}
+         cancel {'id': 1401, 'store': 35, 'supplier': 2, 'state': 'active', 'age': 22, 'qty': 13, 'price': 21, 'duration': 50, 'left': 28, 'cost': 1638, 'rule': 'actions:301'}
+         cancel {'id': 1469, 'store': 35, 'supplier': 1, 'state': 'active', 'age': 16, 'qty': 17, 'price': 22, 'duration': 50, 'left': 34, 'cost': 2618, 'rule': 'actions:301'}
+         cancel {'id': 1657, 'store': 35, 'supplier': 2, 'state': 'active', 'age': 1, 'qty': 17, 'price': 21, 'duration': 50, 'left': 49, 'cost': 3570, 'rule': 'actions:301'}
+         cancel {'id': 1402, 'store': 35, 'supplier': 3, 'state': 'active', 'age': 22, 'qty': 18, 'price': 19, 'duration': 50, 'left': 28, 'cost': 1984, 'rule': 'actions:301'}
+         cancel {'id': 1092, 'store': 35, 'supplier': 2, 'state': 'active', 'age': 46, 'qty': 20, 'price': 21, 'duration': 50, 'left': 4, 'cost': 504, 'rule': 'actions:301'}
+arena20:sunday40:seq/g3 tick 100: 20 contracts, prices before {1: 32, 40: 34}, stock {1: 207, 40: 153}
+   kept  prices {1: 33} orders 0 cancels 2
+         cancel {'id': 1360, 'store': 1, 'supplier': 2, 'state': 'active', 'age': 49, 'qty': 5, 'price': 21, 'duration': 50, 'left': 1, 'cost': 42, 'rule': 'actions:255'}
+         cancel {'id': 1361, 'store': 1, 'supplier': 3, 'state': 'active', 'age': 49, 'qty': 5, 'price': 19, 'duration': 50, 'left': 1, 'cost': 38, 'rule': 'actions:255'}
+   fresh prices {1: 34, 40: 41} orders 0 cancels 15
+         cancel {'id': 1360, 'store': 1, 'supplier': 2, 'state': 'active', 'age': 49, 'qty': 5, 'price': 21, 'duration': 50, 'left': 1, 'cost': 42, 'rule': 'actions:255'}
+         cancel {'id': 1361, 'store': 1, 'supplier': 3, 'state': 'active', 'age': 49, 'qty': 5, 'price': 19, 'duration': 50, 'left': 1, 'cost': 38, 'rule': 'actions:255'}
+         cancel {'id': 1784, 'store': 1, 'supplier': 1, 'state': 'active', 'age': 24, 'qty': 3, 'price': 22, 'duration': 50, 'left': 26, 'cost': 356, 'rule': 'actions:301'}
+         cancel {'id': 2091, 'store': 1, 'supplier': 2, 'state': 'active', 'age': 4, 'qty': 4, 'price': 19, 'duration': 50, 'left': 46, 'cost': 714, 'rule': 'actions:301'}
+         cancel {'id': 1785, 'store': 1, 'supplier': 5, 'state': 'active', 'age': 24, 'qty': 5, 'price': 22, 'duration': 50, 'left': 26, 'cost': 594, 'rule': 'actions:301'}
+         cancel {'id': 1783, 'store': 1, 'supplier': 3, 'state': 'active', 'age': 24, 'qty': 10, 'price': 19, 'duration': 50, 'left': 26, 'cost': 1026, 'rule': 'actions:301'}
+         cancel {'id': 1919, 'store': 1, 'supplier': 2, 'state': 'active', 'age': 15, 'qty': 10, 'price': 21, 'duration': 50, 'left': 35, 'cost': 1554, 'rule': 'actions:301'}
+         cancel {'id': 2145, 'store': 1, 'supplier': 3, 'state': 'active', 'age': 1, 'qty': 10, 'price': 19, 'duration': 50, 'left': 49, 'cost': 1900, 'rule': 'actions:301'}
+         cancel {'id': 1873, 'store': 1, 'supplier': 2, 'state': 'active', 'age': 18, 'qty': 11, 'price': 21, 'duration': 50, 'left': 32, 'cost': 1525, 'rule': 'actions:301'}
+         cancel {'id': 1808, 'store': 40, 'supplier': 2, 'state': 'active', 'age': 23, 'qty': 3, 'price': 21, 'duration': 50, 'left': 27, 'cost': 353, 'rule': 'actions:301'}
+         cancel {'id': 1621, 'store': 40, 'supplier': 3, 'state': 'active', 'age': 34, 'qty': 6, 'price': 19, 'duration': 50, 'left': 16, 'cost': 388, 'rule': 'actions:301'}
+         cancel {'id': 1809, 'store': 40, 'supplier': 3, 'state': 'active', 'age': 23, 'qty': 7, 'price': 19, 'duration': 50, 'left': 27, 'cost': 745, 'rule': 'actions:301'}
+         cancel {'id': 1887, 'store': 40, 'supplier': 3, 'state': 'active', 'age': 17, 'qty': 11, 'price': 19, 'duration': 50, 'left': 33, 'cost': 1421, 'rule': 'actions:301'}
+         cancel {'id': 1620, 'store': 40, 'supplier': 2, 'state': 'active', 'age': 34, 'qty': 12, 'price': 21, 'duration': 50, 'left': 16, 'cost': 907, 'rule': 'actions:301'}
+         cancel {'id': 1462, 'store': 40, 'supplier': 2, 'state': 'active', 'age': 44, 'qty': 13, 'price': 21, 'duration': 50, 'left': 6, 'cost': 382, 'rule': 'actions:301'}
+arena20:generated:par/g0 tick 100: 9 contracts, prices before {41: 33, 56: 30}, stock {41: 53, 56: 236}
+   kept  prices {} orders 2 cancels 1
+         cancel {'id': 1546, 'store': 41, 'supplier': 2, 'state': 'queued', 'age': 3, 'qty': 25, 'price': 19, 'duration': 50, 'left': 47, 'cost': 4750, 'rule': 'actions:249'}
+   fresh prices {56: 41} orders 0 cancels 7
+         cancel {'id': 1546, 'store': 41, 'supplier': 2, 'state': 'queued', 'age': 3, 'qty': 25, 'price': 19, 'duration': 50, 'left': 47, 'cost': 4750, 'rule': 'actions:301'}
+         cancel {'id': 1547, 'store': 41, 'supplier': 3, 'state': 'active', 'age': 3, 'qty': 8, 'price': 20, 'duration': 50, 'left': 47, 'cost': 1536, 'rule': 'actions:301'}
+         cancel {'id': 1503, 'store': 41, 'supplier': 3, 'state': 'active', 'age': 6, 'qty': 14, 'price': 20, 'duration': 50, 'left': 44, 'cost': 2520, 'rule': 'actions:301'}
+         cancel {'id': 972, 'store': 56, 'supplier': 2, 'state': 'active', 'age': 48, 'qty': 8, 'price': 19, 'duration': 50, 'left': 2, 'cost': 91, 'rule': 'actions:301'}
+         cancel {'id': 1548, 'store': 56, 'supplier': 3, 'state': 'active', 'age': 3, 'qty': 9, 'price': 20, 'duration': 50, 'left': 47, 'cost': 1728, 'rule': 'actions:301'}
+         cancel {'id': 1244, 'store': 56, 'supplier': 4, 'state': 'active', 'age': 26, 'qty': 10, 'price': 20, 'duration': 39, 'left': 13, 'cost': 560, 'rule': 'actions:301'}
+         cancel {'id': 1330, 'store': 56, 'supplier': 2, 'state': 'active', 'age': 20, 'qty': 11, 'price': 19, 'duration': 50, 'left': 30, 'cost': 1338, 'rule': 'actions:301'}
+arena20:generated:par/g1 tick 100: 13 contracts, prices before {6: 32, 45: 39}, stock {6: 193, 45: 168}
+   kept  prices {6: 33} orders 0 cancels 0
+   fresh prices {6: 34, 45: 43} orders 0 cancels 10
+         cancel {'id': 1136, 'store': 6, 'supplier': 7, 'state': 'active', 'age': 30, 'qty': 4, 'price': 20, 'duration': 50, 'left': 20, 'cost': 336, 'rule': 'actions:301'}
+         cancel {'id': 1137, 'store': 6, 'supplier': 1, 'state': 'active', 'age': 30, 'qty': 7, 'price': 21, 'duration': 50, 'left': 20, 'cost': 617, 'rule': 'actions:301'}
+         cancel {'id': 973, 'store': 6, 'supplier': 3, 'state': 'active', 'age': 45, 'qty': 9, 'price': 20, 'duration': 50, 'left': 5, 'cost': 216, 'rule': 'actions:301'}
+         cancel {'id': 1100, 'store': 6, 'supplier': 3, 'state': 'active', 'age': 34, 'qty': 9, 'price': 20, 'duration': 50, 'left': 16, 'cost': 648, 'rule': 'actions:301'}
+         cancel {'id': 1135, 'store': 6, 'supplier': 3, 'state': 'active', 'age': 30, 'qty': 10, 'price': 20, 'duration': 50, 'left': 20, 'cost': 880, 'rule': 'actions:301'}
+         cancel {'id': 1340, 'store': 45, 'supplier': 3, 'state': 'queued', 'age': 2, 'qty': 9, 'price': 20, 'duration': 50, 'left': 48, 'cost': 1800, 'rule': 'actions:301'}
+         cancel {'id': 974, 'store': 45, 'supplier': 3, 'state': 'active', 'age': 45, 'qty': 15, 'price': 20, 'duration': 50, 'left': 5, 'cost': 420, 'rule': 'actions:301'}
+         cancel {'id': 1341, 'store': 45, 'supplier': 7, 'state': 'active', 'age': 2, 'qty': 15, 'price': 20, 'duration': 50, 'left': 48, 'cost': 2940, 'rule': 'actions:301'}
+         cancel {'id': 1037, 'store': 45, 'supplier': 1, 'state': 'active', 'age': 39, 'qty': 17, 'price': 21, 'duration': 50, 'left': 11, 'cost': 857, 'rule': 'actions:301'}
+         cancel {'id': 1074, 'store': 45, 'supplier': 3, 'state': 'active', 'age': 36, 'qty': 30, 'price': 20, 'duration': 50, 'left': 14, 'cost': 2040, 'rule': 'actions:301'}
+arena20:generated:par/g2 tick 100: 7 contracts, prices before {30: 30, 57: 35}, stock {30: 124, 57: 174}
+   kept  prices {} orders 0 cancels 0
+   fresh prices {30: 35, 57: 44} orders 0 cancels 5
+         cancel {'id': 1448, 'store': 30, 'supplier': 4, 'state': 'active', 'age': 17, 'qty': 3, 'price': 21, 'duration': 50, 'left': 33, 'cost': 428, 'rule': 'actions:301'}
+         cancel {'id': 1449, 'store': 30, 'supplier': 7, 'state': 'active', 'age': 17, 'qty': 10, 'price': 21, 'duration': 50, 'left': 33, 'cost': 1428, 'rule': 'actions:301'}
+         cancel {'id': 1549, 'store': 30, 'supplier': 1, 'state': 'active', 'age': 5, 'qty': 37, 'price': 20, 'duration': 21, 'left': 16, 'cost': 2664, 'rule': 'actions:301'}
+         cancel {'id': 1551, 'store': 57, 'supplier': 7, 'state': 'active', 'age': 5, 'qty': 9, 'price': 21, 'duration': 21, 'left': 16, 'cost': 643, 'rule': 'actions:301'}
+         cancel {'id': 1553, 'store': 57, 'supplier': 3, 'state': 'active', 'age': 5, 'qty': 20, 'price': 23, 'duration': 21, 'left': 16, 'cost': 1564, 'rule': 'actions:301'}
+arena20:generated:par/g3 tick 100: 16 contracts, prices before {5: 36, 31: 32}, stock {5: 255, 31: 105}
+   kept  prices {31: 31} orders 0 cancels 1
+         cancel {'id': 836, 'store': 5, 'supplier': 3, 'state': 'active', 'age': 49, 'qty': 13, 'price': 19, 'duration': 50, 'left': 1, 'cost': 148, 'rule': 'actions:255'}
+   fresh prices {5: 32, 31: 41} orders 0 cancels 11
+         cancel {'id': 836, 'store': 5, 'supplier': 3, 'state': 'active', 'age': 49, 'qty': 13, 'price': 19, 'duration': 50, 'left': 1, 'cost': 148, 'rule': 'actions:255'}
+         cancel {'id': 1215, 'store': 5, 'supplier': 4, 'state': 'active', 'age': 1, 'qty': 4, 'price': 19, 'duration': 50, 'left': 49, 'cost': 760, 'rule': 'actions:301'}
+         cancel {'id': 1216, 'store': 5, 'supplier': 1, 'state': 'active', 'age': 1, 'qty': 5, 'price': 21, 'duration': 50, 'left': 49, 'cost': 1050, 'rule': 'actions:301'}
+         cancel {'id': 1146, 'store': 5, 'supplier': 4, 'state': 'active', 'age': 14, 'qty': 11, 'price': 19, 'duration': 50, 'left': 36, 'cost': 1547, 'rule': 'actions:301'}
+         cancel {'id': 1104, 'store': 5, 'supplier': 3, 'state': 'active', 'age': 18, 'qty': 13, 'price': 20, 'duration': 50, 'left': 32, 'cost': 1716, 'rule': 'actions:301'}
+         cancel {'id': 1214, 'store': 5, 'supplier': 3, 'state': 'active', 'age': 1, 'qty': 14, 'price': 20, 'duration': 50, 'left': 49, 'cost': 2800, 'rule': 'actions:301'}
+         cancel {'id': 970, 'store': 31, 'supplier': 3, 'state': 'active', 'age': 37, 'qty': 4, 'price': 20, 'duration': 50, 'left': 13, 'cost': 224, 'rule': 'actions:301'}
+         cancel {'id': 1186, 'store': 31, 'supplier': 3, 'state': 'active', 'age': 5, 'qty': 4, 'price': 20, 'duration': 50, 'left': 45, 'cost': 736, 'rule': 'actions:301'}
+         cancel {'id': 864, 'store': 31, 'supplier': 3, 'state': 'active', 'age': 47, 'qty': 5, 'price': 19, 'duration': 50, 'left': 3, 'cost': 76, 'rule': 'actions:301'}
+         cancel {'id': 986, 'store': 31, 'supplier': 3, 'state': 'active', 'age': 35, 'qty': 5, 'price': 20, 'duration': 50, 'left': 15, 'cost': 360, 'rule': 'actions:301'}
+         cancel {'id': 1159, 'store': 31, 'supplier': 3, 'state': 'active', 'age': 11, 'qty': 5, 'price': 20, 'duration': 50, 'left': 39, 'cost': 800, 'rule': 'actions:301'}
+ticks -10..-1 (old object): 37 cancellations, by rule {'actions:255': 31, 'actions:301': 5, 'actions:249': 1}, cost 14206
+restart tick (fresh): 75 cancellations, by rule {'actions:255': 6, 'actions:301': 69}, cost 90501
+ticks +1..+10 (fresh): 11 cancellations, by rule {'actions:255': 4, 'actions:301': 3, 'actions:249': 4}, cost 36105
+
+8 restarts. cancellations by rule: kept {'actions:255': 6, 'actions:249': 1}; fresh {'actions:255': 6, 'actions:301': 69}
+cost of those cancellations (credits, all games): kept 5577, fresh 90501
