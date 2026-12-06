@@ -14,7 +14,7 @@ matches (`battles/exports/<match>/`). Branch `apex-realfield`, worktree
 | `real20:sunday40:seq` | game 12 | 18 clones + SpiceBot `adaptive` + focus = 20 | Byte M3 Pro (`enhanced_v2`, 7th) | 0.97 0.95 1.06 0.89 (0.98) | clones pay 0.86 of the real total; `enhanced_v2` gets 498 customers, 371 on the server | 0.96 / 0.91 / 0.86; `enhanced_v2` 1.16 of its real score, place 3.8 (real 7) |
 | `real13:practice13:seq` | game 13 | 18 clones + `gpt62_blackout_v2` + focus = 20 | Byte M3 Pro (`gpt62_apex_v2`, 11th) | 0.97 1.15 1.03 1.10 (1.09) | 0.90; top four 513 / 510 / 445 / 527 customers against 520 / 507 / 444 / 449 | 0.95 / 0.93 / 1.18; `gpt62_apex_v2` 1.15, place 12.5 (real 11) |
 | `real17:practice17:seq` | game 17 | 15 clones + 3 idle seats + focus = 19 | Byte M3 Pro (`gemini_plan`, 14th) | 0.94 0.95 0.92 1.00 (1.00) | 0.95; Echipa 13 misses its 83,627 top store (343 customers against 479) | 0.91 / 1.02 / 0.96; `gemini_plan` 0.97, place 14.8 (real 14) |
-| `real20b:sunday40:seq` | game 7 | 19 clones + focus = 20 | Byte M3 Pro (`enhanced_v2`, 5th) | 0.92 0.85 1.05 0.98 (1.00) | 0.86; `enhanced_v2` 532 customers against 390 | 1.08 / 1.05 / 1.10; `enhanced_v2` 1.30, place 4.0 (real 5) |
+| `real20b:sunday40:seq` | game 7 | 19 clones + focus = 20 | Byte M3 Pro (`enhanced_v2`, 5th) | 0.92 0.85 1.05 0.98 (1.00) | 0.85; `enhanced_v2` 516 customers against 390 | 1.15 / 1.05 / 1.06; `enhanced_v2` 1.31, place 3.2 (real 5) |
 | `realg20:practice20:seq` | game 20 | 19 clones + focus as a 20th team (no bot of ours played) | nobody | 1.04 0.91 0.93 0.96 (0.99) | 0.94; Stefan 1 343 customers against 430 | 1.00 / 0.94 / 0.89; `enhanced_v3` as 20th team: place 4.0 |
 
 Set `realpar` holds the same five line-ups with ZONE_PARALLEL auctions: **an extrapolation**, the real teams
@@ -38,11 +38,12 @@ seed `realfield-confirm`). A whole line-up game combines both errors. Per-team t
   20) and Andrei (games 13, 17) buy when the simulated auction lets them (see the auction caveat).
 - The auction is softer than the real one. In every match the clones spend 0.86-0.95 of what the real field
   spent, almost all of the shortfall in the last third of the auction (sum of closing prices in rounds 27-40:
-  real 205 / 473 / 440 / 220 / 432 thousand, simulated 152 / 325 / 262 / 115 / 186 thousand in games 12 / 13 /
+  real 205 / 473 / 440 / 220 / 432 thousand, simulated 152 / 325 / 304 / 115 / 186 thousand in games 12 / 13 /
   7 / 17 / 20), and our own bots get more customers in the simulated auction than they did on the server
-  (`enhanced_v2`: 498 against 371 in game 12, 532 against 390 in game 7). Part of that is our bot (the real
+  (`enhanced_v2`: 498 against 371 in game 12, 516 against 390 in game 7). Part of that is our bot (the real
   `enhanced_v2` bought a 127-customer store for 1,516 in round 4 of game 12 that it does not buy in the
-  simulation, which leaves it a slot for the 283-customer store of round 37), part is the clones: the real
+  simulation, which leaves it a slot for the 283-customer store of round 37; in game 7 it paid 26,596 in round 4
+  for a store the field had left at 5,287, which the simulated `enhanced_v2` does not do), part is the clones: the real
   late buyers (Diana 1 and 3 of game 20 and Diana 1 of game 17 taking top stores in rounds 35-39, Echipa 13's
   83,627 in round 34 of game 17, Bots 3/4/6/7 of game 13) have often bought earlier in the simulation. **A
   result of our auction on these cells is optimistic; a result of our shop is close to the real field.**
@@ -54,7 +55,10 @@ seed `realfield-confirm`). A whole line-up game combines both errors. Per-team t
    levels, a contract-length cost guard, `most_room` supplier choice for Octabot / Ioan 1. Game 12 replay, dev
    seed: top four 0.92 / 0.77 / 1.22 / 0.77 before, 0.98 / 0.95 / 1.05 / 0.91 after; mean absolute
    log-residual of all clones 0.304 -> 0.177.
-2. The kinds of games 7, 13, 17 and 20 (34 new clone classes, 52 in all) and `REAL_TEAMS` for all five matches.
+2. The kinds of games 7, 13, 17 and 20 (35 new clone classes, 53 in all) and `REAL_TEAMS` for all five matches.
+   Auction rules re-read from the data in the session: Andrei's caps from its opening bids, Andrei of games
+   13/17/20 on two-zone stores only, the ladder's late answer, Stefan's 85% cap, Bot 4 on one-zone stores only
+   late, Wildcards and Echipa 14's timing, Bot 6's second store, Sumac / Moto1 / the five of game 7.
 3. Line-ups `real13`, `real17`, `real20b`, `realg20` in `arena/duel.py` (labels are the real team names), cells
    in `arena/apex_bench.py` (sets `real` and `realpar`), map `arena/maps/practice20.json` (added to
    `SAVED_MAPS`).
@@ -90,8 +94,8 @@ three games (`ladder_caps.py`: 0.851 x q^2.45 x left^-0.40, sd 0.26 in logs; gam
   Bot 7 (never supplies), Stefan 2 of game 7 (signed nothing for 280 ticks, 2.7x), Sniper / Echipa 14 of game
   12 (stopped at tick 235; their score is near zero, so the ratio is unstable), Erikobot-1 and Echipa 14 of
   game 13 (stock-outs in the real game, 1.4x).
-- Whole line-up games (auction + shop, 4 games each, confirm seed): the score of places 1 / 4 / 10 is 0.91-1.08
-  / 0.91-1.05 / 0.86-1.18 of the real one; our seat's bot ends 1.15-1.30 of its real score in real20, real13 and
+- Whole line-up games (auction + shop, 4 games each, confirm seed): the score of places 1 / 4 / 10 is 0.91-1.15
+  / 0.91-1.05 / 0.86-1.18 of the real one; our seat's bot ends 1.15-1.31 of its real score in real20, real13 and
   real20b (more customers from the softer auction), 0.97 in real17. Individual clones swing much more in whole
   games than in the shop replay (Andrei 70% of game 12 0.60, Bot 3 of game 13 2.3, gamma of game 17 2.1): which
   store a team gets is where the simulated auction differs from the real one.
@@ -349,29 +353,29 @@ top four, customers real -> sim: Diana 1 520 -> 513, Diana 2 507 -> 510, Andrei 
 Game 7 (Sunday40):
 
 ```
- 1 Nutmeg House   real_andrei7         2/2.0   75,128 ->  61,435 (11,429)    474 ->  414 ( 64)
- 2 Clove House    real_andrei7         2/2.0   92,690 ->  70,506 (14,671)    364 ->  406 ( 43)
- 3 Ioan 1         real_ioan1_7         2/1.2   53,548 ->  61,522 ( 4,263)    432 ->  300 (109)
- 4 Stefan 1       real_stefan1         2/2.0   94,884 ->  95,697 ( 1,782)    400 ->  416 ( 34)
- 5 Byte M3 Pro    enhanced_v2          2/2.0   87,259 ->  83,360 ( 2,884)    390 ->  532 ( 37)
- 6 Sumac House    real_bot8            2/2.0   88,000 ->  46,661 ( 2,287)    383 ->  260 ( 23)
- 7 Andreea (Andre real_andreea         2/2.0   71,271 ->  30,575 (19,591)    396 ->  266 ( 49)
- 8 Fennel House   real_fixed35         2/2.0   61,450 ->  61,450 (     0)    252 ->  252 (  9)
- 9 Ioan 2         real_ioan2           2/2.0   54,565 ->  72,299 ( 1,556)    363 ->  303 ( 49)
-10 Anise House    real_andrei5         1/2.0   75,422 ->  91,750 (     0)    264 ->  500 ( 62)
-11 Octabot        real_octabot7        2/2.0   93,000 ->  91,232 ( 4,129)    426 ->  368 ( 40)
-12 Rival Leader   real_rival_leader7   2/2.0   65,859 ->  39,128 (19,192)    330 ->  384 ( 65)
-13 Moto1          real_moto1           2/2.0   60,081 ->  16,978 (   342)    315 ->  268 ( 19)
-14 Cardamom House real_scavenger       2/2.0    4,246 ->   4,246 ( 2,109)    255 ->  253 ( 33)
-15 Mace House     real_bot3            1/2.0   70,000 ->  91,000 (     0)    254 ->  442 ( 42)
-16 Sniper         real_sniper7         2/1.7    7,375 ->  12,681 ( 9,901)    276 ->  259 (108)
-17 Echipa 13      real_echipa13_7      2/2.0   74,016 ->  19,096 ( 1,905)    267 ->  239 ( 14)
-18 Q Jumper       real_q_jumper7       2/1.0   11,849 ->  13,019 (11,724)    231 ->  194 (163)
-19 Echipa 14      real_echipa14_7      2/1.4   14,052 ->  14,422 (11,913)    254 ->  237 (129)
-20 Stefan 2       real_stefan2         2/2.0   99,467 ->  95,744 ( 1,753)    376 ->  408 ( 23)
-closing prices, sum by third of the auction (real -> sim mean): rounds 1-13: 438,967 -> 443,356 | rounds 14-26: 375,514 -> 367,494 | rounds 27-40: 439,681 -> 261,949
-total paid: 1,254,162 -> 1,072,799; stores without a winner: 2 -> 2.7; sold under 1,000: 1 -> 0.9
-top four, customers real -> sim: Nutmeg House 474 -> 414, Clove House 364 -> 406, Ioan 1 432 -> 300, Stefan 1 400 -> 416
+ 1 Nutmeg House   real_andrei7         2/2.0   75,128 ->  63,836 (11,023)    474 ->  406 ( 41)
+ 2 Clove House    real_andrei7         2/2.0   92,690 ->  48,608 (23,016)    364 ->  412 ( 65)
+ 3 Ioan 1         real_ioan1_7         2/1.7   53,548 ->  66,468 ( 5,303)    432 ->  428 (126)
+ 4 Stefan 1       real_stefan1         2/2.0   94,884 ->  94,802 ( 3,260)    400 ->  393 ( 51)
+ 5 Byte M3 Pro    enhanced_v2          2/2.0   87,259 ->  82,400 ( 3,175)    390 ->  516 ( 38)
+ 6 Sumac House    real_sumac           2/1.9   88,000 ->  86,354 ( 7,520)    383 ->  426 ( 87)
+ 7 Andreea (Andre real_andreea         2/2.0   71,271 ->  15,757 ( 6,888)    396 ->  254 ( 32)
+ 8 Fennel House   real_fixed35         2/2.0   61,450 ->  61,450 (     0)    252 ->  247 (  4)
+ 9 Ioan 2         real_ioan2           2/2.0   54,565 ->  72,138 ( 1,578)    363 ->  293 ( 37)
+10 Anise House    real_andrei5         1/2.0   75,422 ->  91,750 (     0)    264 ->  472 ( 64)
+11 Octabot        real_octabot7        2/2.0   93,000 ->  91,090 (   230)    426 ->  395 ( 13)
+12 Rival Leader   real_rival_leader7   2/2.0   65,859 ->  12,328 ( 1,242)    330 ->  246 ( 20)
+13 Moto1          real_moto1           2/2.0   60,081 ->  55,515 ( 4,422)    315 ->  354 ( 23)
+14 Cardamom House real_scavenger       2/2.0    4,246 ->   4,027 ( 2,542)    255 ->  246 ( 14)
+15 Mace House     real_bot3            1/2.0   70,000 ->  91,000 (     0)    254 ->  403 ( 26)
+16 Sniper         real_sniper7         2/1.7    7,375 ->   8,175 ( 3,374)    276 ->  211 ( 91)
+17 Echipa 13      real_echipa13_7      2/2.0   74,016 ->  14,732 ( 1,722)    267 ->  238 (  0)
+18 Q Jumper       real_q_jumper7       2/1.4   11,849 ->   5,567 ( 4,027)    231 ->  171 ( 92)
+19 Echipa 14      real_echipa14_7      2/1.6   14,052 ->   7,289 ( 4,054)    254 ->  202 ( 80)
+20 Stefan 2       real_stefan2         2/2.0   99,467 ->  95,130 ( 2,999)    376 ->  388 ( 35)
+closing prices, sum by third of the auction (real -> sim mean): rounds 1-13: 438,967 -> 396,526 | rounds 14-26: 375,514 -> 367,576 | rounds 27-40: 439,681 -> 304,314
+total paid: 1,254,162 -> 1,068,416; stores without a winner: 2 -> 1.7; sold under 1,000: 1 -> 1.6
+top four, customers real -> sim: Nutmeg House 474 -> 406, Clove House 364 -> 412, Ioan 1 432 -> 428, Stefan 1 400 -> 393
 ```
 
 Game 17 (practice17):
@@ -522,29 +526,29 @@ place 10: real 1,857,962, sim 1,779,853 (0.96)
 ```
 real20b (game7 on sunday40): 4 whole games, seed 'realfield-confirm'; focus = {'kind': 'spicebot', 'strategy': 'enhanced_v2'}
 rk team             real score -> sim mean (ratio) | sim rank | customers real -> sim | paid % real -> sim
- 1 Nutmeg House     2,530,504 -> 2,078,451 (0.82) |  4.5 |  474 ->  423 |  75 ->  70
- 2 Clove House      2,201,259 -> 2,124,220 (0.97) |  4.2 |  364 ->  454 |  93 ->  73
- 3 Ioan 1           2,169,679 -> 2,432,442 (1.12) |  3.8 |  432 ->  486 |  54 ->  64
- 4 Stefan 1         1,997,842 -> 1,964,091 (0.98) |  4.8 |  400 ->  388 |  95 ->  95
- 5 Byte M3 Pro      1,743,864 -> 2,264,996 (1.30) |  4.0 |  390 ->  487 |  87 ->  79
- 6 Sumac House      1,707,251 -> 1,192,880 (0.70) | 15.0 |  383 ->  225 |  88 ->  47
- 7 Andreea (Andrei  1,652,610 -> 1,609,716 (0.97) |  9.5 |  396 ->  286 |  71 ->  17
- 8 Fennel House     1,576,010 -> 1,220,336 (0.77) | 14.0 |  252 ->  242 |  61 ->  61
- 9 Ioan 2           1,573,647 -> 1,332,784 (0.85) | 12.2 |  363 ->  260 |  55 ->  71
-10 Anise House      1,408,158 -> 2,087,790 (1.48) |  5.0 |  264 ->  416 |  75 ->  92
-11 Octabot          1,374,081 -> 1,440,491 (1.05) | 11.8 |  426 ->  323 |  93 ->  80
-12 Rival Leader     1,320,739 -> 1,363,461 (1.03) | 12.5 |  330 ->  338 |  66 ->  59
-13 Moto1            1,299,779 -> 1,096,122 (0.84) | 15.8 |  315 ->  247 |  60 ->  16
-14 Cardamom House   1,296,789 -> 1,313,522 (1.01) | 13.8 |  255 ->  229 |   4 ->   7
-15 Mace House         973,488 -> 1,741,050 (1.79) |  6.8 |  254 ->  392 |  70 ->  91
-16 Sniper             915,529 -> 1,305,229 (1.43) | 13.0 |  276 ->  388 |   7 ->  18
-17 Echipa 13          875,667 ->   850,860 (0.97) | 18.2 |  267 ->  234 |  74 ->  18
-18 Q Jumper           773,972 ->   850,276 (1.10) | 18.5 |  231 ->  228 |  12 ->   9
-19 Echipa 14          748,456 -> 1,008,782 (1.35) | 15.8 |  254 ->  286 |  14 ->  16
-20 Stefan 2           743,536 -> 1,898,906 (2.55) |  7.0 |  376 ->  370 |  99 ->  91
-place 1: real 2,530,504, sim 2,722,896 (1.08)
-place 4: real 1,997,842, sim 2,107,128 (1.05)
-place 10: real 1,408,158, sim 1,544,711 (1.10)
+ 1 Nutmeg House     2,530,504 -> 2,187,350 (0.86) |  5.8 |  474 ->  419 |  75 ->  85
+ 2 Clove House      2,201,259 -> 2,209,267 (1.00) |  3.8 |  364 ->  453 |  93 ->  75
+ 3 Ioan 1           2,169,679 -> 2,120,758 (0.98) |  5.8 |  432 ->  416 |  54 ->  64
+ 4 Stefan 1         1,997,842 -> 1,768,361 (0.89) |  8.2 |  400 ->  339 |  95 ->  93
+ 5 Byte M3 Pro      1,743,864 -> 2,280,144 (1.31) |  3.2 |  390 ->  467 |  87 ->  80
+ 6 Sumac House      1,707,251 -> 1,820,518 (1.07) |  7.5 |  383 ->  405 |  88 ->  80
+ 7 Andreea (Andrei  1,652,610 -> 1,402,222 (0.85) | 12.0 |  396 ->  233 |  71 ->  23
+ 8 Fennel House     1,576,010 -> 1,210,874 (0.77) | 14.5 |  252 ->  243 |  61 ->  61
+ 9 Ioan 2           1,573,647 -> 1,437,203 (0.91) | 11.0 |  363 ->  291 |  55 ->  70
+10 Anise House      1,408,158 -> 2,097,698 (1.49) |  5.2 |  264 ->  438 |  75 ->  92
+11 Octabot          1,374,081 -> 1,603,051 (1.17) |  9.5 |  426 ->  371 |  93 ->  72
+12 Rival Leader     1,320,739 -> 1,243,150 (0.94) | 13.8 |  330 ->  266 |  66 ->  12
+13 Moto1            1,299,779 -> 1,348,908 (1.04) | 12.2 |  315 ->  356 |  60 ->  55
+14 Cardamom House   1,296,789 -> 1,261,790 (0.97) | 14.8 |  255 ->  213 |   4 ->   5
+15 Mace House         973,488 -> 2,153,896 (2.21) |  4.8 |  254 ->  455 |  70 ->  91
+16 Sniper             915,529 ->   901,094 (0.98) | 17.2 |  276 ->  277 |   7 ->  10
+17 Echipa 13          875,667 ->   849,239 (0.97) | 18.2 |  267 ->  236 |  74 ->  16
+18 Q Jumper           773,972 ->   780,416 (1.01) | 18.5 |  231 ->  261 |  12 ->   8
+19 Echipa 14          748,456 ->   784,036 (1.05) | 18.2 |  254 ->  227 |  14 ->   7
+20 Stefan 2           743,536 -> 1,874,151 (2.52) |  5.8 |  376 ->  333 |  99 ->  91
+place 1: real 2,530,504, sim 2,910,742 (1.15)
+place 4: real 1,997,842, sim 2,094,463 (1.05)
+place 10: real 1,408,158, sim 1,498,138 (1.06)
 ```
 
 ```

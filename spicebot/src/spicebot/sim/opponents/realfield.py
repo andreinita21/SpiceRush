@@ -1223,6 +1223,26 @@ class Bot8(_RealTeam):
         return min(40.0, 30.0 + max(0.0, (self._elapsed(obs) - 0.2) / 0.07))
 
 
+class Sumac(Bot8):
+    """Sumac House (game 7), the Bot 8 author's bot of the day before: 54-66 thousand at 8.0-9.0 s on
+    two-zone stores, then 70% of the rest on a one-zone store of 0.45 of the best and up (27,592)."""
+
+    name = "real_sumac"
+    description = "Real field, Sumac House (game 7): 54-66% of cash at 8-9 s on two-zone stores, then 70% of the rest; Bot 8's shop"
+
+    def _draw(self, obs: Observation, rnd: RoundInfo) -> dict[str, Any]:
+        r = self.rng
+        return {"keen": r.random() < 0.6, "share": r.uniform(0.54, 0.66), "slot": r.choice((3, 5, 7)), "second": 0.7}
+
+    def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
+             news: bool) -> float | None:
+        if not plan["keen"] or not self._at(late, self._window(obs, plan["slot"])):
+            return None
+        if self.owned(obs) == 0:
+            return plan["share"] * obs.balance if len(rnd.zone_names) >= 2 else None
+        return plan["second"] * obs.balance if self._quality(obs, rnd) >= 0.45 else None
+
+
 class Erikobot(_Octabot):
     """Erikobot-1/-2 (games 13, 17), the Octabot author's later bot: 2 credits at 9.2 s on a store
     nobody bid more than 1 on; else x1.01-1.07 of the visible bid at 9.2 s and x1.01-1.28 at 9.8 s,
@@ -1516,8 +1536,14 @@ class Moto1(_RealTeam):
         cash, k = obs.balance, self._cash_scale(obs)
         cap = 0.51 * cash
         if self._at(late, self._window(obs, 10)) and plan["bids"] == 0:
-            amount = max(rnd.high_bid + 800 * k, 0.2 * cash * self._quality(obs, rnd))
-            return amount if amount <= cap and self._quality(obs, rnd) >= 0.4 else None
+            # 19,104 on a two-zone store in round 6, 7,528 on a one-zone store in round 32; it won only in
+            # rounds 35 (38,281) and 39 (21,800 = +800 over a late bid).
+            quality, late_game = self._quality(obs, rnd), self._progress(obs) >= 0.75
+            if quality < 0.4 or (len(rnd.zone_names) < 2 and not late_game):
+                return None
+            base = (0.65 if late_game else 0.2) * cash * quality
+            amount = max(rnd.high_bid + 800 * k, base)
+            return amount if amount <= cap else None
         if late == LATE and plan["bids"] > 0 and news:
             amount = rnd.high_bid + 800 * k
             return amount if amount <= cap else None
@@ -1534,9 +1560,9 @@ class _Answerer7(_Answerer):
 
     raise_by = (1.1, 1.4)
     opens = 0.4
-    top_cap = 0.3
-    power = 4.0
-    second_cap = 0.1
+    top_cap = 0.1                # stores won for 3,673-8,565 on one-zone stores of 0.4-0.5 of the best
+    power = 1.0
+    second_cap = 0.06            # second stores for 3.8-5.9% of what was left
     roll = True
     price = 41.0
 
@@ -1548,6 +1574,8 @@ class RivalLeader7(_Answerer7):
     name = "real_rival_leader7"
     description = "Real field, Rival Leader (game 7): answers bids up to 60% of cash on a two-zone store; price 35, then 41"
     top_cap = 0.6
+    power = 3.0                  # 58,492 on a two-zone store, 7,367 on a one-zone one
+    second_cap = 0.18
     premium = 1
 
     def _level(self, obs: Observation, store_id: int) -> float:
@@ -1557,9 +1585,9 @@ class RivalLeader7(_Answerer7):
 class Echipa13_7(_Answerer7):
     name = "real_echipa13_7"
     description = "Real field, Echipa 13 (game 7): answers bids up to 30-40% of cash even on one-zone stores; price 41"
-    top_cap = 0.6
+    top_cap = 0.6                # 32,450 and 41,566 on stores of 118 and 149 customers
     power = 1.0
-    second_cap = 0.45
+    second_cap = 0.62
 
 
 class QJumper7(_Answerer7):
@@ -1625,7 +1653,7 @@ OPPONENTS: tuple[type[BaseOpponent], ...] = (
     Octabot3, Octabot4,
     RivalLeader, QJumper, Echipa13, Sniper, Echipa14,
     Andrei, Diana13, Diana17, Stefan13, FixedBidder, Bot3, Bot4, Bot5, Bot6, Bot7, Bot8,
-    Erikobot, Scavenger, Echipa13g, Echipa14g, Idle,
+    Erikobot, Scavenger, Echipa13g, Echipa14g, Idle, Sumac,
     Sniper17, Wildcard1, Wildcard2,
     AlphaZ, Andrei7, Andreea, Ioan1g7, Octabot7, Moto1, RivalLeader7, Echipa13_7, QJumper7, Sniper7, Echipa14_7,
 )
@@ -1672,7 +1700,7 @@ REAL_TEAMS: dict[str, tuple[tuple[str, str | None], ...]] = {
     ),
     "game7": (
         ("Nutmeg House", "real_andrei7"), ("Clove House", "real_andrei7"), ("Ioan 1", "real_ioan1_7"),
-        ("Stefan 1", "real_stefan1"), ("Byte M3 Pro", None), ("Sumac House", "real_bot8"),
+        ("Stefan 1", "real_stefan1"), ("Byte M3 Pro", None), ("Sumac House", "real_sumac"),
         ("Andreea (Andrei era ocupat)", "real_andreea"), ("Fennel House", "real_fixed35"), ("Ioan 2", "real_ioan2"),
         ("Anise House", "real_andrei5"), ("Octabot", "real_octabot7"), ("Rival Leader", "real_rival_leader7"),
         ("Moto1", "real_moto1"), ("Cardamom House", "real_scavenger"), ("Mace House", "real_bot3"),
