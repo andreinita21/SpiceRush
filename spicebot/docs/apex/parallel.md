@@ -209,6 +209,21 @@ stores as its copies (271 and 289 customers, 1.4 stores in v3copies5), and any o
 (openai2, strong19, pricewar19, investors19) the module is level: +3.4% +- 11.2%, rank
 -0.13 +- 1.02, 11 better / 12 worse**, with strong19 negative in both seeds (-9.2%, -6.6%).
 
+**Maps without stores to spare** (seed `parallel-confirm2`, `c2b`/`c2c` in the same results folder):
+with the switch the module stands aside there, and the games are the same game for game: on
+openai2:practice17 and pricewar19:sunday40 the module alone scored exactly what `enhanced_v3` scored
+(2,260,886 and 3,218,940) and the integrated bot exactly what it scores without this module
+(2,151,955 and 3,450,513). So on Sunday40, practice13, practice17 and Default both numbers are 0 by
+construction. `enhanced_v4` against `enhanced_v3` on those 20 cells (2 games each): rank
+-1.50 +- 1.20, 19 better / 6 worse (practice13 +11.7% +- 15.5%, practice17 +12.1% +- 10.8%, Sunday40
+-2.3% +- 8.4%, strong19 field +14.8% +- 4.6%, 4/0).
+
+**A store-less game of `enhanced_v3`**: v3copies5:default:par game 0, the focus `enhanced_v3` ended
+without a store (rank 18, 100,000) among five copies of itself on the Default map. This module is
+silent on Default, so the integrated bot would end the same way in that game: the first-store
+protections of `enhanced_v3`/adaptive are what fails, with copies of the same logic choosing the
+same rounds. `enhanced_v4` held two stores in that game.
+
 ### W5. Risks, when to switch it off, open questions
 
 * **What the module now does**: on maps with stores to spare (generated maps), it chooses both

@@ -1,0 +1,6 @@
+openai2:practice17:par         par        n 1 rank  1.00 score    2260886 cust  584 paid 0.94 stores 2.00 DNQ 0
+openai2:practice17:par         integ      n 1 rank  1.00 score    2151955 cust  584 paid 0.94 stores 2.00 DNQ 0
+openai2:practice17:par         nopar      n 1 rank  1.00 score    2151955 cust  584 paid 0.94 stores 2.00 DNQ 0
+pricewar19:sunday40:par        par        n 1 rank  1.00 score    3218940 cust  673 paid 0.91 stores 2.00 DNQ 0
+pricewar19:sunday40:par        integ      n 1 rank  1.00 score    3450513 cust  673 paid 0.91 stores 2.00 DNQ 0
+pricewar19:sunday40:par        nopar      n 1 rank  1.00 score    3450513 cust  673 paid 0.91 stores 2.00 DNQ 0
