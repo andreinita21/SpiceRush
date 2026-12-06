@@ -16,11 +16,13 @@ from typing import Any
 import httpx
 from test_bot_lifecycle import ME, FakeServer, NoStream, Scripted, stream_event
 
-from conftest import make_settings, run
+from conftest import fixture_json, make_settings, run
 from spicebot.api.client import ApiClient
-from spicebot.api.models import AuctionEvent
+from spicebot.api.models import AuctionEvent, GameStateSnapshot
+from spicebot.api.sse import SignalKind, StreamSignal
 from spicebot.core.model import Observation, RoundInfo
 from spicebot.runtime.bot import LiveBot
+from spicebot.runtime.state import GameState
 from spicebot.util.timeutil import FakeClock
 
 #: Event-loop turns given to the tasks before the virtual clock moves (a request through the
@@ -237,3 +239,128 @@ def test_bids_in_flight_hold_back_the_next_one() -> None:
 
     run(scenario())
     assert [b["code"] for b in server.bids] == ["OK"]
+
+
+# --------------------------------------------------------------------------- missed auction rounds
+
+
+def auction_state() -> GameState:
+    settings = make_settings()
+    st = GameState(settings.overrides, settings.priors)
+    snap = {**fixture_json("game_state.json"), "phase": "AUCTION", "gameName": "game-1"}
+    for s in snap["stores"]:
+        s["owner"] = None
+    st.apply_state(GameStateSnapshot.from_json(snap))
+    st.me = ME
+    return st
+
+
+def round_frame(st: GameState, round_id: int, store_id: int, *, ends_ms: float, status: str = "OPEN",
+                high: int = 100) -> AuctionEvent:
+    return AuctionEvent.from_json({
+        "roundId": round_id, "storeName": st.stores[store_id].name, "shelfCapacity": 400,
+        "currentHighBid": high, "currentLeader": "Team Beta", "endsAtEpochMs": int(ends_ms),
+        "restricted": False, "status": status, "zoneNames": [], "winOutcome": None,
+    })
+
+
+T0 = 1_800_000_000_000.0
+ROUND_MS = 10_000.0
+
+
+def test_a_round_that_closed_while_the_stream_was_down_is_not_left_open() -> None:
+    """SEQUENTIAL. Round 301 was open when the stream went down; it closed and 302, 303 came and
+    went unseen; the snapshot after the reconnect shows 304. Before: 301 stayed open for the rest of
+    the auction (two rounds open in a sequential auction: the strategies' parallel-auction rules,
+    and every early bid held back by a deadline long past) and three closed rounds were not counted."""
+    st = auction_state()
+    st.apply_auction(round_frame(st, 300, 1, ends_ms=T0, status="CLOSED", high=900))
+    st.apply_auction(round_frame(st, 301, 2, ends_ms=T0 + ROUND_MS + 250))
+    assert st.rounds_closed() == 1 and list(st.open_rounds) == [301]
+    st.apply_auction(round_frame(st, 304, 5, ends_ms=T0 + 4 * (ROUND_MS + 250)))
+    obs = st.observation()
+    assert [r.round_id for r in obs.open_rounds] == [304]
+    assert obs.rounds_closed == 4, "300 seen closing, 301 closed unseen, 302 and 303 never seen"
+    assert obs.closing_prices == {1: 900}, "no closing price is made up for the rounds missed"
+    assert 2 in obs.auctioned_store_ids
+    # A late OPEN frame of the missed round does not bring it back.
+    assert st.apply_auction(round_frame(st, 301, 2, ends_ms=T0 + ROUND_MS + 250)) is None
+    assert list(st.open_rounds) == [304]
+
+
+def test_rounds_of_one_parallel_lot_close_in_any_order_without_being_counted_twice() -> None:
+    st = auction_state()
+    lot1 = T0 + ROUND_MS
+    for rid, sid in ((401, 1), (402, 2), (403, 3)):
+        st.apply_auction(round_frame(st, rid, sid, ends_ms=lot1))
+    assert st.rounds_closed() == 0 and len(st.open_rounds) == 3
+    st.apply_auction(round_frame(st, 402, 2, ends_ms=lot1, status="CLOSED"))
+    assert st.rounds_closed() == 1, "401 and 403 are still open, not skipped"
+    for rid, sid in ((403, 3), (401, 1)):
+        st.apply_auction(round_frame(st, rid, sid, ends_ms=lot1, status="CLOSED"))
+    lot2 = lot1 + ROUND_MS + 250
+    st.apply_auction(round_frame(st, 405, 5, ends_ms=lot2))  # 404 of the same lot arrives after 405
+    assert st.rounds_closed() == 3
+    st.apply_auction(round_frame(st, 404, 4, ends_ms=lot2))
+    assert st.rounds_closed() == 3 and sorted(st.open_rounds) == [404, 405]
+    # The stream drops; lot 2 closes unseen; lot 3 is in the snapshot.
+    st.apply_auction(round_frame(st, 407, 6, ends_ms=lot2 + ROUND_MS + 250))
+    assert sorted(st.open_rounds) == [407]
+    # 406 may be a round of lot 3 whose frame is still to come: not counted yet.
+    assert st.rounds_closed() == 5, "404 and 405 closed unseen"
+    st.apply_auction(round_frame(st, 407, 6, ends_ms=lot2 + ROUND_MS + 250, status="CLOSED"))
+    assert st.rounds_closed() == 7, "406 was skipped below a closed round: it closed too"
+
+
+def test_the_count_of_closed_rounds_never_falls_and_sold_stores_bound_it() -> None:
+    st = auction_state()
+    st.stores[7].owner, st.stores[8].owner = "Team Beta", "Team Gamma"
+    assert st.rounds_closed() == 2, "two stores have an owner: at least two rounds closed"
+    st.stores[7].owner = None  # a store given back cannot reopen a round
+    assert st.rounds_closed() == 2
+
+
+def test_rounds_missed_before_the_first_one_seen_are_estimated_after_a_reconnect() -> None:
+    """Game 13: lobby last seen at 01:50:18, stream back at 01:51:33, the first frame is round 7,
+    opened at 01:51:24 (rounds of 10 s): six rounds missed, which the count must include."""
+    clock = VirtualClock()
+    server = AuctionServer(clock, one_way_s=0.0)
+    server.phase = "LOBBY"
+    bot = auction_bot(server, Scripted(), clock)
+
+    async def scenario() -> None:
+        await clock.drive(bot._discover(full=True))
+        assert bot._lobby_seen_wall_ms is not None
+        # The Date headers of the lobby's requests (none from this fake server) align the clocks.
+        bot.api.clock_sync.observe_date_header(clock.wall_ms(), clock.wall_ms(), int(clock.wall_ms() // 1000))
+        clock.advance(75.0)  # away: 75 s without a word from the server
+        server.phase = "AUCTION"
+        await clock.drive(bot._on_signal(StreamSignal(SignalKind.CONNECTED, "open", 2, clock.monotonic())))
+        server.open_round(287, 5, 10.0)
+        server.ends_at -= 9.0  # it opened 9 s ago: 66 s after we last saw the lobby
+        frame = server.frame()
+        await clock.drive(bot._on_auction(AuctionEvent.from_json(frame), stream_event(clock, "auction", frame)))
+
+    run(scenario())
+    assert bot.state.rounds_missed_before == 6
+    assert bot.state.observation().rounds_closed == 6
+    # Without a clock estimate the round is taken to have started when its frame arrived: the
+    # count can then be one too high (earlier urgency), never too low.
+
+
+def test_an_auction_seen_from_its_start_counts_no_missed_round() -> None:
+    clock = VirtualClock()
+    server = AuctionServer(clock, one_way_s=0.0)
+    server.phase = "LOBBY"
+    bot = auction_bot(server, Scripted(), clock)
+
+    async def scenario() -> None:
+        await clock.drive(bot._discover(full=True))
+        clock.advance(25.0)  # a long lobby, then the first round's frame, no reconnect between
+        server.phase = "AUCTION"
+        server.open_round(281, 5, 10.0)
+        frame = server.frame()
+        await clock.drive(bot._on_auction(AuctionEvent.from_json(frame), stream_event(clock, "auction", frame)))
+
+    run(scenario())
+    assert bot.state.rounds_missed_before == 0 and bot.state.observation().rounds_closed == 0

@@ -40,6 +40,11 @@ _ROUTE = "GET /stream"
 #: The server keeps one stream per key; the second connection only lets a reconnect start before
 #: the previous socket has finished closing.
 _STREAM_CONNECTIONS = 2
+#: Retry interval while the server cannot be reached at all (no TCP connection: nothing reached
+#: it, so nothing counts against its open budget). Short, so that the stream is back within about
+#: this long of the network: in game 13 our own budget and backoff added up to 15 s per try while
+#: the auction went on (rounds of 10 s).
+_UNREACHABLE_RETRY_S = 0.5
 
 
 @dataclass(frozen=True, slots=True)
@@ -169,12 +174,16 @@ class EventStream:
 
     async def __aiter__(self) -> AsyncIterator[StreamEvent | StreamSignal]:
         failures = 0
+        unreachable = False  # the last attempt never reached the server
         while not self._closed:
-            wait = self._opens.try_acquire()
+            # An attempt after one that never reached the server takes no token of our open budget:
+            # the server counted nothing, and the budget would only delay the return (by 10 s a try).
+            wait = 0.0 if unreachable else self._opens.try_acquire()
             if wait > 0:
                 event(log, logging.INFO, "stream_open_throttled", wait_s=round(wait, 2))
                 await self._clock.sleep(wait)
                 continue
+            unreachable = False
             self.connections += 1
             conn = self.connections
             reason = "closed by server"
@@ -221,6 +230,9 @@ class EventStream:
                 raise
             except httpx.ReadTimeout:
                 reason = f"no data for {self._s.stale_after_s:g}s"
+            except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
+                reason = f"transport error: {type(exc).__name__}"
+                unreachable = True
             except httpx.TransportError as exc:
                 reason = f"transport error: {type(exc).__name__}"
             except GeneratorExit:
@@ -236,6 +248,8 @@ class EventStream:
             if limited:
                 self._opens.penalize(self._s.limit_backoff_s)
                 delay = self._s.limit_backoff_s
+            elif unreachable:
+                delay = _UNREACHABLE_RETRY_S
             elif failures == 0:
                 delay = 0.0
             else:

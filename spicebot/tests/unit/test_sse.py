@@ -164,8 +164,9 @@ def test_stream_stops_on_rejected_credentials() -> None:
 
 
 def test_stream_throttles_its_own_opens() -> None:
+    """Opens that reach the server (here refused with 503) count against its budget: ours stays below."""
     always_down = Script(
-        *[httpx.ConnectError("down") for _ in range(12)], [sse("tick", {"tick": 1, "phase": "PLAYING"})]
+        *[httpx.Response(503) for _ in range(12)], [sse("tick", {"tick": 1, "phase": "PLAYING"})]
     )
     clock = FakeClock()
     s = make_settings()
@@ -175,3 +176,23 @@ def test_stream_throttles_its_own_opens() -> None:
     opens = len(always_down.requests)
     assert opens == 13
     assert opens <= s.stream.opens_burst + s.stream.opens_per_minute / 60.0 * elapsed + 1e-6
+
+
+def test_an_unreachable_server_is_tried_again_quickly_and_costs_no_open_budget() -> None:
+    """Game 13: no TCP connection for 73 s. Every attempt that never reached the server waited for
+    our own open budget and an exponential backoff (12 to 15 s a try by the end), so the stream came
+    back up to 15 s after the network did, with the auction going on. Such attempts are free for the
+    server: try every half second, and keep the budget for the opens it counts."""
+    down = [httpx.ConnectError("unreachable") for _ in range(40)] + [httpx.ConnectTimeout("no answer") for _ in range(5)]
+    script = Script(*down, [sse("tick", {"tick": 1, "phase": "PLAYING"})])
+    clock = FakeClock()
+    stream = make_stream(script, clock)
+    start = clock.monotonic()
+    items = run(collect(stream, 1))
+    assert isinstance(items[0], StreamSignal) and items[0].kind is SignalKind.CONNECTED
+    assert len(script.requests) == 46
+    assert max(clock.slept) <= 0.5 + 1e-9, "never waits longer than the retry interval"
+    assert clock.monotonic() - start <= 45 * 0.5 + 1e-6
+    assert stream.stats()["open_budget"]["tokens"] >= make_settings().stream.opens_burst - 1, (
+        "only the open that reached the server took a token"
+    )

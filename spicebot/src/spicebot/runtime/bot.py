@@ -102,6 +102,10 @@ class LiveBot:
         self._early_task: asyncio.Task[None] | None = None
         self._bids_in_flight = 0
         self._bid_sent_at = 0.0
+        #: Local wall time at which this game was last seen in its lobby, and whether the stream
+        #: has been reconnected since (then rounds may have opened and closed unseen).
+        self._lobby_seen_wall_ms: float | None = None
+        self._reconnected_since_lobby = False
         self._background: set[asyncio.Task[Any]] = set()
         self._generation = 0
         self._discovered_generation = -1
@@ -250,6 +254,9 @@ class LiveBot:
         st = self.state
         if st.generation != self._generation:
             await self._new_game()
+        if st.phase == c.PHASE_LOBBY:
+            self._lobby_seen_wall_ms = self.clock.wall_ms()
+            self._reconnected_since_lobby = False
         if st.phase in (c.PHASE_LOBBY, c.PHASE_AUCTION):
             self._saw_pre_playing = True
         if st.phase in (c.PHASE_AUCTION, c.PHASE_PLAYING):
@@ -268,6 +275,7 @@ class LiveBot:
         now = self.clock.monotonic()
         if signal.kind is SignalKind.CONNECTED:
             self._stream_opened_at = now
+            self._reconnected_since_lobby = True
             # Events may have been missed while disconnected: rebuild from the server, then let the
             # snapshot that follows on the stream fill in market, contracts and open rounds.
             self.counters.resyncs += 1
@@ -369,6 +377,8 @@ class LiveBot:
         self._playing_started = False
         self._playing_since = None
         self._saw_pre_playing = False
+        self._lobby_seen_wall_ms = None
+        self._reconnected_since_lobby = False
         self._pending_tick = None
         self._decided_tick = self._contracts_tick = -1
         self._last_tick_at = None
@@ -506,7 +516,10 @@ class LiveBot:
             st.phase = c.PHASE_AUCTION
             # Starting balances are assigned when the auction starts; in the lobby ours was 0.
             await self._refresh_identity()
+        first_frame = not (st.open_rounds or st.closed_rounds or st.missed_rounds)
         rnd = st.apply_auction(ev)
+        if first_frame and rnd is not None:
+            self._estimate_rounds_missed_before(rnd, raw)
         self.journal.write(
             "auction",
             round_id=ev.round_id,
@@ -535,6 +548,32 @@ class LiveBot:
             self._round_tasks[ev.round_id] = asyncio.ensure_future(self._play_round(ev.round_id))
         else:
             self._request_early_bid(ev.round_id)
+
+    def _estimate_rounds_missed_before(self, rnd: Any, raw: StreamEvent) -> None:
+        """The first round of this game we see arrived after a reconnect: rounds may have opened
+        and closed while we were away (game 13: rounds 1 to 6), and nothing on the server lists
+        them. Count how many fit between the last time we saw the lobby and the start of this
+        round. Rounded down with the bare round duration as the step, the estimate can only err
+        towards more rounds closed, which brings the "last rounds" rules earlier, never later."""
+        st = self.state
+        if not self._reconnected_since_lobby or self._lobby_seen_wall_ms is None or st.auction is None:
+            return
+        round_ms = st.auction.round_duration_s * 1000.0
+        if round_ms <= 0:
+            return
+        started = self.api.clock_sync.to_local_ms(rnd.ends_at_ms - round_ms)
+        started = raw.recv_wall_ms if started is None else min(started, raw.recv_wall_ms)
+        missed = max(0, int((started - self._lobby_seen_wall_ms) // round_ms))
+        st.rounds_missed_before = missed
+        event(
+            log,
+            logging.WARNING if missed else logging.INFO,
+            "rounds_missed_estimated",
+            round_id=rnd.round_id,
+            missed=missed,
+            away_s=round((started - self._lobby_seen_wall_ms) / 1000.0, 1),
+        )
+        self.journal.write("rounds_missed", round_id=rnd.round_id, missed=missed)
 
     def _request_early_bid(self, round_id: int) -> None:
         """Ask the agent about ``round_id`` before its final call, as soon as a bid can be admitted.
