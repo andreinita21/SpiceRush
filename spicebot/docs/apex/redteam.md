@@ -15,8 +15,10 @@ Since the checkpoint (coordinator, 06:25): the acceptance suite (below, `arena/h
 - Default, whole games: sniper and deniers, no change of score measured (8 games).
 - Line-ups `hostile_<attack>_<cell>` for `real13`, `real17`, `real20b`, `realg20`; `--map` accepts the practice maps.
 
-In progress: the reference run of the suite on the current `apex_predator` (seed `redteam-accept-ref1`), then
-`enhanced_v3` against the supply trap on the same seed as v4 and apex (dev11).
+- **The suite's reference run on the current `apex_predator`: DNQ in 4 of 16 Default ZONE_PARALLEL auctions
+  with four deniers** (A3 at four times v3's rate); two dumpers -24.8% ± 9.3% in `real20`, -11.9% ± 7.9% in `arena20`.
+
+In progress: `enhanced_v3` against the supply trap on the same seed as v4 and apex (dev11).
 
 ### The checkpoint STATUS (06:30), unchanged below
 
@@ -87,7 +89,32 @@ games without the attack (95% interval, worse / better), plus the attackers' own
 The same prefix gives the same games, so two bots run with one prefix compare line by line. Lines of cells
 that play the auction alone report customers (a customer is worth about 4,700 credits of score over 500
 ticks), the others the final score. Code: `arena/hostile_acceptance.py`; test in `tests/unit/test_opponents_hostile.py`.
-Reference run on the current `apex_predator` (seed `redteam-accept-ref1`): see below when it is done.
+**Reference run on the current `apex_predator`** (merged defaults at 3080a34, seed `redteam-accept-ref1`,
+1,245 s with 2 workers = about 41 worker-minutes on this loaded machine; `--scale 0.8` brings it near 33;
+`docs/apex/redteam_runs/acceptance_ref1_apex.txt`):
+
+    second-slot  no attacker  n= 20  one store  2/20  DNQ  0/20   (369 customers)
+    second-slot  closer x1    n= 20  one store  3/20  DNQ  0/20   customers   -41.8 ±  42.7 ( -9.0% ±  9.1%)  worse/better 8/7
+    second-slot  closer x3    n= 20  one store  5/20  DNQ  0/20   customers   -63.7 ±  43.4 (-11.1% ± 16.8%)  worse/better 14/6
+    zone-arena   no attacker  n=  6  one store  0/6   DNQ  0/6    (score 2,065,164)
+    zone-arena   2 dumpers    n=  6  one store  0/6   DNQ  0/6    score  -11.9% ±  7.9%  worse/better 6/0
+    zone-arena   predator     n=  6  one store  0/6   DNQ  0/6    score   -6.2% ±  9.7%  worse/better 4/2
+    zone-real    no attacker  n=  8  one store  0/8   DNQ  0/8    (score 2,385,853)
+    zone-real    2 dumpers    n=  8  one store  0/8   DNQ  0/8    score  -24.8% ±  9.3%  worse/better 8/0
+    zone-real    predator     n=  8  one store  0/8   DNQ  0/8    score  -11.2% ± 11.0%  worse/better 6/2
+    deniers-seq  no attacker  n= 24  one store 13/24  DNQ  0/24   (180 customers)
+    deniers-seq  2 deniers    n= 24  one store 20/24  DNQ  0/24   customers   -37.1 ±  34.7 ( -5.7% ± 24.0%)  worse/better 16/6
+    deniers-par  no attacker  n= 16  one store 13/16  DNQ  0/16   (158 customers)
+    deniers-par  4 deniers    n= 16  one store 11/16  DNQ  4/16   customers   -79.5 ±  33.9 (-46.1% ± 19.2%)  worse/better 13/1
+
+**The integrated defaults end with no store in 4 of 16 Default ZONE_PARALLEL auctions against four deniers**
+(`enhanced_v3`: 1 of 12, A3). In all four the planner's sealed bids stay far under the prices paid (12-20
+thousand on stores sold for 30-84 thousand), the few rounds it would have won (33,712; 84,020; 87,870) go to a
+denier for one credit more, and at the end the at-risk bid, 95,118, exactly ties a SpiceBot copy of the line-up
+and loses on arrival, and 98,000 is tied or topped by 98,001. This is the most urgent item for the auction and
+parallel modules: the all-cash bid at DNQ risk, a tie spread, and a planner that does not reach the last batch
+without a store on a scarce map. When the integrated bot is run with the same prefix, every line compares
+game for game with this one.
 
 ## Findings, ranked (resumed session)
 
@@ -948,10 +975,15 @@ $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' \
 # loader rejects unknown variables with that prefix.
 REDTEAM_SHADOW=apex_predator $PY -m arena.hostile_probe \
     --focus '{"kind":"spicebot","strategy":"apex_predator"}' --base arena20 --hostile hostile_closer3_19 ...
+
+# The acceptance suite: the confirmed attacks, one line each (about 20 minutes with 2 workers)
+$PY -m arena.hostile_acceptance --seed <prefix> --focus '{"kind":"spicebot","strategy":"apex_predator"}'
 ```
 
 Line-ups: `hostile_<attack>19` on `arena20`, `hostile_<attack>_openai` on `openai2`,
-`hostile_<attack>_strong` on `strong19`, `hostile_<attack>_investors` on `investors19`, with `<attack>` one of
+`hostile_<attack>_strong` on `strong19`, `hostile_<attack>_investors` on `investors19`, `hostile_<attack>_<cell>` on the
+real-field cells `real20`, `real13`, `real17`, `real20b`, `realg20` (play them with `--param auctionRoundDurationSeconds=10`
+and their map: `sunday40`, `practice13`, `practice17`, `sunday40`, `practice20`), with `<attack>` one of
 `plain` (control), `plain4`, `copy`, `copy3` (controls: plain copies of SpiceBot), `auction` (sniper), `raid`,
 `raid3`, `shill`, `zone`, `zone2`, `predator`, `supply`, `supply4`, `coalition2`, `coalition3`, `coalition`
 (four deniers), `closer`, `closer2`, `closer3`, `flood`, `flood2`, `flood4`, `mix`. Opponents built on SpiceBot
