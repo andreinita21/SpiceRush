@@ -41,9 +41,9 @@ The other three are strategy tests on the integration branch, not runtime:
 `test_apex_parallel.py::test_a_new_first_lot_is_a_new_auction_even_if_nothing_closed_before`,
 `test_apex_parallel.py::test_it_bids_once_per_lot_at_the_final_call_and_within_its_means`,
 `test_apex_pricing.py::test_with_the_plan_off_every_decision_is_the_one_of_enhanced_v3`
-(`postmortem_wip/out/unit_suite_2.log`). The whole suite again at 6c9d51e (after the second merge and every
-runtime change but the last, `5edc9ce`, whose test files pass): the same four failures and no other (`postmortem_wip/out/unit_suite_3.log`; 30 s stack
-dumps in it are slow opponent simulations on a loaded machine, not failures).
+(`postmortem_wip/out/unit_suite_2.log`). The whole suite again at 6c9d51e and on the final runtime (`5edc9ce`
+and later): the same four failures and no other (`postmortem_wip/out/unit_suite_3.log`, `unit_suite_4.log`;
+30 s stack dumps in them are slow opponent simulations on a loaded machine, not failures).
 
 **Live runs** (local Java server, port 8080, one at a time; outputs `var/arena/apex/live/<tag>/`; runs
 are played from a snapshot of a commit, so that a restart in the middle of a game imports a stable tree)
