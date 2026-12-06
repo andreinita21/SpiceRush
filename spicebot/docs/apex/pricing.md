@@ -18,7 +18,7 @@ the full simulator wins; see "Headline" for what would be switched on, and why o
 | plan + exact + top, value x0.7 ("PXT7") | 15 cells (sec. 4.2) | `pricing-dev2` | 60 | +0.3% +/- 1.0% (31/29) |
 | PXT7 | the five real-field cells (`real`) and four others | `pricing-confirm2` | 36 | CONFIRM_PENDING |
 | plan alone / PXT7 | red team's dumpers and predator, 300 ticks | `pricing-dev3` | 18 / 18 | 0.0% +/- 2.1% / +0.1% +/- 2.3% |
-| PXT7 inside the integrated bot (defaults + PXT7 against defaults) | 8 cells | `pricing-dev2` | 32 | INTEG_PENDING |
+| PXT7 inside the integrated bot (defaults + PXT7 against defaults) | 8 cells | `pricing-dev2` | 32 | -0.1% +/- 1.0% (17/15) |
 | `enhanced_v4` against `enhanced_v3` (the arm asked for; a whole strategy, mostly its auction) | 8 cells | `pricing-dev2` | 32 | +8.3% +/- 10.4% (22/10); `investors19`, same stores: +13.3% +/- 2.0% (4/0) |
 
 Outside the simulator (rivals scripted or frozen, so the field does not answer): zone laboratory,
@@ -842,7 +842,30 @@ the whole agent 8.5 to 9.5 ms mean, p99 17 to 22 ms (two stores; v3 6.4 to 7.0 a
 
 ### 4.6 Inside the integrated bot, and the `enhanced_v4` arm
 
-INTEG_SECTION
+**The module inside the integrated bot** (A = `{"kind":"spicebot","strategy":"apex_predator"}`, the
+integrated defaults: supply on, auction `playing_teams`, parallel plan, pricing off; B = the same
+with PXT7 set; 8 cells, 4 games, seed `pricing-dev2`, so the games are those of the module-alone
+runs except that both arms now play the integrated bot):
+
+| cell | module alone (PXT7 vs v3), pricing-dev2 | inside the integrated bot (defaults + PXT7 vs defaults) |
+|---|---|---|
+| arena20:sunday40:seq | -2.8% ± 4.9% (2/2) | -1.7% ± 3.6% (1/3) |
+| openai2:sunday40:seq | -1.4% ± 0.5% (0/4) | -1.9% ± 3.8% (2/2) |
+| pricewar19:sunday40:seq | -0.5% ± 1.1% (1/3) | +0.1% ± 4.9% (3/1) |
+| strong19:generated:seq | +0.2% ± 2.0% (2/2) | +0.8% ± 0.8% (3/1) |
+| pricewar19:default:seq | -3.6% ± 3.7% (1/3) | +0.1% ± 0.8% (2/2) |
+| arena20:generated:par | -1.2% ± 5.3% (2/2) | -0.1% ± 1.2% (2/2) |
+| real20:sunday40:seq | -0.3% ± 3.0% (3/1) | +2.3% ± 4.0% (3/1) |
+| investors19:sunday40:seq | +1.8% ± 2.1% (3/1) | -0.4% ± 0.5% (1/3) |
+| pooled | +0.3% +/- 1.0% (60 games, 15 cells) | -0.1% +/- 1.0% (32 games, 17/15) |
+
+**No effect measured inside the integrated bot either.** One thing the supply module does change:
+the loss of the module alone on `pricewar19:default` (-3.6%, and -5.2% for the plan alone, two
+thirds of it dearer units) is gone (+0.1% +/- 0.8%), which fits the probe's reading that the loss
+there was the supply plan's, not the price's. The integration decision this asks for: leave
+pricing off in the defaults; switching PXT7 on inside the integrated bot costs nothing measurable
+in the simulator.
+
 
 **`enhanced_v4` as an arm** (coordinator, 05:00; `--a enhanced_v3 --b '{"kind":"spicebot","strategy":
 "enhanced_v4"}'`, 8 cells, 4 games, seed `pricing-dev2`, the same games as the module's runs):
