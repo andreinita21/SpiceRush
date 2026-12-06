@@ -16,7 +16,7 @@ the full simulator wins; see "Headline" for what would be switched on, and why o
 |---|---|---|---|---|
 | plan alone | 14 cells (sec. 4.2) | `pricing-dev2` | 56 | -0.7% +/- 1.3% (23/33) |
 | plan + exact + top, value x0.7 ("PXT7") | 15 cells (sec. 4.2) | `pricing-dev2` | 60 | +0.3% +/- 1.0% (31/29) |
-| PXT7 | the five real-field cells (`real`) and four others | `pricing-confirm2` | 36 | CONFIRM_PENDING |
+| PXT7 | the five real-field cells (`real`) and four others | `pricing-confirm2` | 36 | -0.3% +/- 1.1% (16/20); real cells alone 0.0% +/- 1.6% (9/11) |
 | plan alone / PXT7 | red team's dumpers and predator, 300 ticks | `pricing-dev3` | 18 / 18 | 0.0% +/- 2.1% / +0.1% +/- 2.3% |
 | PXT7 inside the integrated bot (defaults + PXT7 against defaults) | 8 cells | `pricing-dev2` | 32 | -0.1% +/- 1.0% (17/15) |
 | `enhanced_v4` against `enhanced_v3` (the arm asked for; a whole strategy, mostly its auction) | 8 cells | `pricing-dev2` | 32 | +8.3% +/- 10.4% (22/10); `investors19`, same stores: +13.3% +/- 2.0% (4/0) |
@@ -652,6 +652,34 @@ not touch the auction), so the differences are the shop's. The lab's +1 to +8% o
 profit does not survive the simulator's fields: rivals there move with the zone (the `openai_plans`
 opponents follow the average by construction; the investors and leaders move on schedules) and
 goods are not unlimited at a fixed cost.
+
+**Confirm seed** (`--a enhanced_v3 --b <PXT7, modules pricing> --cells real,arena20:sunday40:seq,
+openai2:sunday40:seq,pricewar19:default:seq,investors19:sunday40:seq --games 4 --workers 3 --seed
+pricing-confirm2`, after the merge of 5352791: `real` is the five real-field cells, clones of the
+teams of games 12, 13, 17, 7 and 20 on their own maps, whose price paths follow the real ones to
+within a credit, docs/apex/realfield.md):
+
+| cell | PXT7 against enhanced_v3, pricing-confirm2 |
+|---|---|
+| real20:sunday40:seq | -0.8% ± 5.3% (1/3) |
+| real13:practice13:seq | -1.8% ± 2.4% (1/3) |
+| real17:practice17:seq | -0.2% ± 4.7% (2/2) |
+| real20b:sunday40:seq | +0.9% ± 2.7% (2/2) |
+| realg20:practice20:seq | +1.9% ± 3.2% (3/1) |
+| arena20:sunday40:seq | -1.5% ± 1.6% (1/3) |
+| openai2:sunday40:seq | -0.1% ± 2.8% (2/2) |
+| pricewar19:default:seq | -0.3% ± 4.5% (2/2) |
+| investors19:sunday40:seq | -0.4% ± 1.8% (2/2) |
+| pooled | -0.3% ± 1.1% (n=36, 16/20) |
+
+**Confirmed: no effect** (-0.3% +/- 1.1%, rank -0.06 +/- 0.25). On the five real-field cells alone:
+0.0% +/- 1.6% (20 games, 9/11). These clones are the most realistic rivals available, they price by
+schedules like the real teams, and the gain of the frozen replays (+3.0% on game 20, more on game
+13) still does not appear: so it is not only that the simulator's generic opponents answer. What
+else separates a replay from a simulated game (goods not unlimited, our supply plan answering the
+plan's volumes, the rivals' ratings moving with ours, and the clones' rules reading their own
+rating) was not separated in this session; a probe on `real13` follows in section 4.7 if it
+finished in time.
 
 **Where the loss comes from** (`PYTHONPATH=src $PY -m arena.apex_pricing_probe --a <v3> --b <plan
 alone> --cell pricewar19:default:seq --games 4 --seed pricing-dev2`, the same games as the bench;
