@@ -141,9 +141,10 @@ class SupplyKnowledge:
     #: supplier id -> first queue steps of fresh orders, and of renewals in place, by premium
     book: dict[int, QueueBook] = field(default_factory=dict)
     renew_book: dict[int, QueueBook] = field(default_factory=dict)
-    #: supplier id -> queue steps waited (after a missed first one) and how many of them served the request
-    waited_steps: dict[int, float] = field(default_factory=dict)
-    waited_served: dict[int, float] = field(default_factory=dict)
+    #: (supplier id, premium) -> queue steps waited (after a missed first one) and how many of them
+    #: served the request: behind rivals who pay more, a list-price request waits longer than one at +2
+    waited_steps: dict[tuple[int, int], float] = field(default_factory=dict)
+    waited_served: dict[tuple[int, int], float] = field(default_factory=dict)
 
 
 @dataclass(slots=True)
@@ -181,8 +182,8 @@ class SupplyMixin:
         self._supply_fed: set[int] = set()  # requests of ours that a renewal of this decision hands its slot to
         self._supply_waiting: set[int] = set()  # queued contracts that wait instead of being cancelled
         self._supply_tied_memo: dict[tuple[int, bool], float] = {}
-        #: requests of ours that missed their first queue step: contract id -> (supplier, signed, last tick seen queued)
-        self._supply_queue_track: dict[int, tuple[int, int, int]] = {}
+        #: requests of ours that missed their first queue step: contract id -> (supplier, premium, signed, last tick seen queued)
+        self._supply_queue_track: dict[int, tuple[int, int, int, int]] = {}
         self._supply_contested: frozenset[int] = frozenset()  # suppliers of a contested price tier (this decision)
         #: (tick, units per tick, budget) of the last length asked for: all stores' shortfalls this decision
         self._supply_round: tuple[int, int, int] | None = None
@@ -254,10 +255,11 @@ class SupplyMixin:
                 queue_book = books[sup.id] = QueueBook.empty(cfg.supply_premium_max + 1)
             queue_book.record(c.price - sup.price, on_time, spare=not renewal and sup.free >= c.qty,
                               memory=cfg.supply_memory)
+            level = self._supply_level(c.price - sup.price)
             if not on_time and c.start_tick is None:
-                self._supply_queue_track[c.id] = (sup.id, signed, obs.tick)
+                self._supply_queue_track[c.id] = (sup.id, level, signed, obs.tick)
             elif not on_time and c.start_tick is not None:
-                self._supply_count_wait(sup.id, c.start_tick - signed - _FIRST_QUEUE_STEP_AFTER_TICKS, served=True)
+                self._supply_count_wait((sup.id, level), c.start_tick - signed - _FIRST_QUEUE_STEP_AFTER_TICKS, served=True)
             if not on_time:
                 # Somebody with a better offer, or an older request at the same offer, took the room.
                 known.lost[sup.id] = known.lost.get(sup.id, 0) + 1
@@ -276,16 +278,16 @@ class SupplyMixin:
                         book[sup.id] -= 1
                         known.spare[sup.id] = 0
         # Requests that missed their first step: each later step they waited, and whether it served them.
-        for cid, (sup_id, signed, last) in list(self._supply_queue_track.items()):
+        for cid, (sup_id, level, signed, last) in list(self._supply_queue_track.items()):
             c = by_id.get(cid)
             if c is not None and not c.active:
-                self._supply_queue_track[cid] = (sup_id, signed, obs.tick)
+                self._supply_queue_track[cid] = (sup_id, level, signed, obs.tick)
                 continue
             del self._supply_queue_track[cid]
             if c is not None and c.start_tick is not None:
-                self._supply_count_wait(sup_id, c.start_tick - signed - _FIRST_QUEUE_STEP_AFTER_TICKS, served=True)
+                self._supply_count_wait((sup_id, level), c.start_tick - signed - _FIRST_QUEUE_STEP_AFTER_TICKS, served=True)
             else:  # given up (by us) or expired in the queue
-                self._supply_count_wait(sup_id, last - signed - _FIRST_QUEUE_STEP_AFTER_TICKS, served=False)
+                self._supply_count_wait((sup_id, level), last - signed - _FIRST_QUEUE_STEP_AFTER_TICKS, served=False)
         self._supply_renewals = {r for r in self._supply_renewals if r[3] > obs.tick}
         self._supply_stand_new = {r for r in self._supply_stand_new if r[3] > obs.tick}
 
@@ -320,23 +322,28 @@ class SupplyMixin:
             # The base cancels a queued contract once this clock has run for queue_patience_ticks.
             self._queued_since[c.id] = obs.tick  # type: ignore[attr-defined]
 
-    def _supply_count_wait(self, sup_id: int, steps: int, *, served: bool) -> None:
-        """``steps`` queue steps waited after a missed first one; the last of them served the
-        request if ``served``. Fades like the queue books."""
+    def _supply_level(self, premium: int) -> int:
+        return max(0, min(self.cfg.supply_premium_max, premium))  # type: ignore[attr-defined]
+
+    def _supply_count_wait(self, key: tuple[int, int], steps: int, *, served: bool) -> None:
+        """``steps`` queue steps waited after a missed first one by a request at (supplier,
+        premium) ``key``; the last of them served it if ``served``. Fades like the queue books."""
         if steps <= 0:
             return
         known = self._supply_known
         memory = self.cfg.supply_memory  # type: ignore[attr-defined]
-        known.waited_steps[sup_id] = known.waited_steps.get(sup_id, 0.0) * memory + steps
-        known.waited_served[sup_id] = known.waited_served.get(sup_id, 0.0) * memory + (1.0 if served else 0.0)
+        known.waited_steps[key] = known.waited_steps.get(key, 0.0) * memory + steps
+        known.waited_served[key] = known.waited_served.get(key, 0.0) * memory + (1.0 if served else 0.0)
 
-    def _supply_hazard(self, sup_id: int) -> float:
-        """Chance per queue step that a request of ours that missed its first step is served."""
+    def _supply_hazard(self, sup_id: int, premium: int) -> float:
+        """Chance per queue step that a request of ours at list + ``premium`` that missed its first
+        step is served at a later one."""
         cfg = self.cfg  # type: ignore[attr-defined]
         known = self._supply_known
+        key = (sup_id, self._supply_level(premium))
         weight = cfg.supply_prior_weight
-        steps = known.waited_steps.get(sup_id, 0.0)
-        return (known.waited_served.get(sup_id, 0.0) + cfg.supply_prior_hazard * weight) / (steps + weight)
+        steps = known.waited_steps.get(key, 0.0)
+        return (known.waited_served.get(key, 0.0) + cfg.supply_prior_hazard * weight) / (steps + weight)
 
     def _supply_retail(self, obs: Observation) -> float:
         return _RETAIL_SHARE_OF_RESERVATION * reservation_price(obs.params.demand_elasticity_k, obs.wholesale_mean)
@@ -364,7 +371,7 @@ class SupplyMixin:
         left = c.end_tick - obs.tick - FIRST_DELIVERY_AFTER_TICKS
         if left <= 0:
             return False
-        h = self._supply_hazard(sup.id)
+        h = self._supply_hazard(sup.id, c.price - sup.price)
         offer = float(c.price)
         f = self._supply_alternative(obs, sup, c.qty, {})
         margin = max(0.0, self._supply_retail(obs) / offer - 1.0)
@@ -407,16 +414,16 @@ class SupplyMixin:
             return None
         pen = self._supply_penalty(obs)
         retail = self._supply_retail(obs)
-        h = self._supply_hazard(sup.id)
         # Served after ``w`` more steps, a request still delivers ``D - 3 - w`` times (rolled): it
         # can wait at most ``D - 3`` steps, of which the first after the miss is its first chance.
         longest_wait = float(max(0, duration - SHORTEST_ROLLED_DURATION))
-        waited = min(1.0 / h, longest_wait) if h > 0 else longest_wait
-        never = (1.0 - h) ** max(0, duration - SHORTEST_ROLLED_DURATION - _STEPS_AFTER_A_MISS)
         best: tuple[float, int] | None = None
         for d in range(top + 1):
             offer = sup.price + d
             miss = self._supply_miss(sup.id, d, renewal=renewal)
+            h = self._supply_hazard(sup.id, d)
+            waited = min(1.0 / h, longest_wait) if h > 0 else longest_wait
+            never = (1.0 - h) ** max(0, duration - SHORTEST_ROLLED_DURATION - _STEPS_AFTER_A_MISS)
             margin = max(0.0, retail - offer)
             late = (f - offer) * max(0.0, n - waited) - waited * (pen * offer + margin)
             saving = (1.0 - miss) * (f - offer) * n + miss * ((1.0 - never) * late - never * pen * duration * offer)

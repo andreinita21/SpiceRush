@@ -65,6 +65,21 @@ How to reproduce:
   where no offer saves), `supply_hazard_wait` (wait by the learned hazard), `supply_tier_prior`,
   `supply_split_orders` (pieces), `supply_share_factor`.
 
+### Game 20, the fifth real match (`battles/exports/20261206-030035-game20-practice-base/`)
+
+`python3 -I experiments/apex_supply/real/{ladders,premium,teams}.py g20`. A fourth ladder: one
+supplier at 18 (capacity 1,502), two at 19 (1,597 and 1,786), three at 20, one at 21; the market
+bought 4,700-5,100 units a tick from tick 31. The 18 was full from tick 1 (99-100% to the end), the
+19s 77-98%, the 20s at most 17%, the 21 never used. Fresh requests at the 18 served at their first
+queue step at list price: 35% (ticks 0-10), 9% (11-30), 22% (31-60), 51-63% later; at +1: 100%,
+84%, 90%, 73-90%; of the list-price requests that missed, 22-35% were served later (after 1.3-1.8
+steps) and 12-62% never. At the 19s list price was served at once 55-100% of the time, +1 85-100%.
+Same picture as the four other matches: the price of priority at the one tier everybody needs is
+one credit, nothing is needed elsewhere, and a list-price request at the contested tier is a
+gamble early in the game. Leaders' net cost per delivered unit 19.0-19.3 (premium 0.00-0.02;
+Stefan 1 always +1 at 19.93, 4th); Diana 3 won while losing 62,925 on 139 requests that never got
+capacity.
+
 ### In progress / next
 
 (see the end of this section, updated at each commit)

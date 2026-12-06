@@ -485,8 +485,9 @@ def test_no_order_where_no_offer_is_expected_to_save_anything() -> None:
     book = agent._supply_known.book[cheap.id] = supply.QueueBook.empty(agent.cfg.supply_premium_max + 1)
     for _ in range(50):
         book.record(agent.cfg.supply_premium_max, False, spare=False, memory=1.0)  # every offer misses
-    agent._supply_known.waited_steps[cheap.id] = 500.0  # and nobody behind a miss is ever served
-    assert agent._supply_hazard(cheap.id) < 0.01
+    for d in range(agent.cfg.supply_premium_max + 1):  # and nobody behind a miss is ever served
+        agent._supply_known.waited_steps[(cheap.id, d)] = 500.0
+    assert agent._supply_hazard(cheap.id, 0) < 0.01
     assert agent._supply_best_offer(obs, cheap, 5, 30, {}, renewal=False) is None
 
 
@@ -501,7 +502,7 @@ def test_a_request_that_missed_its_step_waits_by_the_learned_hazard() -> None:
     assert agent._supply_worth_waiting(o, long_one) is True
     assert agent._supply_worth_waiting(dataclasses.replace(o, tick=14), short_one) is False
     # Where nobody behind a miss gets served, even the long one gives up.
-    agent._supply_known.waited_steps[cheap.id] = 400.0
+    agent._supply_known.waited_steps[(cheap.id, 0)] = 400.0
     assert agent._supply_worth_waiting(o, long_one) is False
 
 
@@ -515,7 +516,9 @@ def test_waited_steps_and_late_service_are_learned_per_supplier() -> None:
     served = dataclasses.replace(queued, start_tick=14, status="ACTIVE")
     agent.actions(dataclasses.replace(obs, tick=14, contracts=(served,)))
     known = agent._supply_known
-    assert known.waited_served[cheap.id] == 1.0 and known.waited_steps[cheap.id] == 14 - 10 - 1
+    assert known.waited_served[(cheap.id, 0)] == 1.0 and known.waited_steps[(cheap.id, 0)] == 14 - 10 - 1
+    # Learned for its own offer only: a request at +1 there still starts from the prior.
+    assert agent._supply_hazard(cheap.id, 1) == agent.cfg.supply_prior_hazard
     assert known.book[cheap.id].missed[0] > 0
 
 
