@@ -241,21 +241,31 @@ def test_a_diana_bids_on_no_top_store_before_its_start() -> None:
             assert len(top_bids) == 1 and 0.85 * obs.balance <= top_bids[0] <= 0.93 * obs.balance, seed
 
 
-def test_the_erikobot_bids_in_few_rounds_and_up_to_93_percent() -> None:
+def test_the_erikobot_bids_on_some_good_stores_up_to_93_percent_and_never_on_small_ones() -> None:
     world, obs, sid = _auction_obs()
     n = _slices()
+
+    def quality(s: int) -> float:
+        return sum(z.population / len(z.store_ids) for z in world.zones if s in z.store_ids)
+
+    small = min(world.stores, key=quality)
+    assert quality(small) < 0.45 * quality(sid)
     keen = 0
     for seed in range(200):
-        bot = R.Erikobot(random.Random(seed))
-        rnd = round_for(world, sid, high_bid=80_000, leader="T1")
-        bids = []
-        for index in range(n):
-            bot.auction_slice(index, n)
-            bids.append(bot.auction_bid(obs, rnd, final=index == n - 1))
-        placed = [b for b in bids if b is not None]
-        assert all(b <= 0.93 * obs.balance for b in placed)
-        keen += bool(placed)
-    assert 0 < keen < 40  # one round in ten, and only where its cap is over the visible bid
+        for store, high in ((sid, 80_000), (small, 5_000)):
+            bot = R.Erikobot(random.Random(seed))
+            rnd = round_for(world, store, high_bid=high, leader="T1")
+            bids = []
+            for index in range(n):
+                bot.auction_slice(index, n)
+                bids.append(bot.auction_bid(obs, rnd, final=index == n - 1))
+            placed = [b for b in bids if b is not None]
+            assert all(b <= 0.93 * obs.balance for b in placed)
+            if store == small:
+                assert placed == [], seed
+            else:
+                keen += bool(placed)
+    assert 15 < keen < 70  # two stores in five, and only where its cap is over the visible bid
 
 
 def test_kappa_ladders_to_at_most_78_percent() -> None:

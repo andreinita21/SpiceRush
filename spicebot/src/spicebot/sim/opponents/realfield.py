@@ -1353,21 +1353,25 @@ class Sumac(Bot8):
 class Erikobot(_Octabot):
     """Erikobot-1/-2 (games 13, 17, 20), the Octabot author's later bot: 2 credits at 9.2 s on a
     store nobody bid more than 1 on; else x1.01-1.10 of the visible bid at 9.2-9.5 s and x1.01-1.28
-    at 9.8 s, in about one round in ten. Its cap is high: 92,000 over 84,863 in round 1 of game 20
-    (x1.08), 77,000 over 76,000 in game 13 (lost to a later 77,827), 71,613 on a one-zone store; so
-    75-93% of cash for a first store, a third of the rest for a second (19,081 of 85,851 won, 28,251
-    of 86,010 and 8,192 of 28,387 lost). Twelve priced bids in six Erikobot-games: one round in ten
-    (the earlier clone bid in four rounds in ten and bought by round 6, against round 15 in the games)."""
+    at 9.8 s, on about two stores in five of 0.45 of the best and up and on no smaller one: 11 of its 12
+    priced bids in six Erikobot-games were on such stores (0.46-0.61 one-zone, 0.70-0.89 two-zone), on
+    about 2 of every 5 of them where a bid of its would have been logged (both Erikobots bid in round 17 of
+    game 13, Erikobot-2 in round 22). Its cap is high: 92,000 over 84,863 in round 1 of game 20 (x1.08),
+    77,000 over 76,000 in game 13 (lost to a later 77,827), 71,613 on a one-zone store; so 75-93% of
+    cash for a first store, a third of the rest for a second (19,081 of 85,851 won, 28,251 of 86,010
+    and 8,192 of 28,387 lost). (The earlier clone bid on four stores in ten of any size and bought by
+    round 6, against round 15 in the games.)"""
 
     name = "real_erikobot"
-    description = "Real field, Erikobot: two late steps over the visible bid in one round in ten, up to 75-93% of cash; 2 credits on unbid stores; 3- then 30-tick contracts; price 32 to 39 late"
+    description = "Real field, Erikobot: two late steps over the visible bid on 2 in 5 stores of 0.45+, up to 75-93% of cash; 2 credits on unbid stores; 3- then 30-tick contracts; price 32 to 39 late"
     start_duration = 3
     max_duration = 30
 
     def _draw(self, obs: Observation, rnd: RoundInfo) -> dict[str, Any]:
         r = self.rng
-        return {"first": r.uniform(1.01, 1.10), "second": r.uniform(1.01, 1.28), "keen": r.random() < 0.1,
-                "cap": r.uniform(0.75, 0.93)}
+        # Keen on two stores in five of 0.45 of the best and up, never on smaller ones (but for the 2s).
+        return {"first": r.uniform(1.01, 1.10), "second": r.uniform(1.01, 1.28),
+                "keen": self._quality(obs, rnd) >= 0.45 and r.random() < 0.4, "cap": r.uniform(0.75, 0.93)}
 
     def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
              news: bool) -> float | None:

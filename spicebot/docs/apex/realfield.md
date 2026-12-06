@@ -5,12 +5,12 @@ the real teams met on the teams' practice server, built from the full server exp
 matches (`battles/exports/<match>/`). Branch `apex-realfield`, worktree
 `/home/razvan/SpiceRush-wt/apex-realfield`.
 
-## STATUS (2026-12-06 07:00; task 2: the late auction, the Dianas' top store, the bias; until 08:30)
+## STATUS (2026-12-06 07:05; task 2: the late auction, the Dianas' top store, the bias; until 08:30)
 
-**In one line:** the simulated late auction (rounds 27-40) now closes at 0.64-0.96 of the real prices in the
-five games (before: 0.47-0.75); in game 20 the whole auction is now within 4% of the real one block by block;
-game 13 is not fixed (0.64 late, see "what failed"). A customer in the simulated auction still costs **8-14%
-less** than in the real one (per cell below): auction modules should discount what they measure by that.
+**In one line:** the simulated late auction (rounds 27-40) now closes at 0.72-0.97 of the real prices in the
+five games (before: 0.47-0.75); in game 20 the whole auction is now within 3% of the real one block by block;
+game 13 is only partly fixed (0.72 late, see "what failed"). A customer in the simulated auction still costs
+**4-14% less** than in the real one (per cell below): auction modules should discount what they measure by that.
 
 ### 1. The late buyers: timing rules read from the bid logs
 
@@ -29,7 +29,7 @@ who won at what. (The server logs accepted bids only: a bid under the visible pr
 | Bot 4 (omega) | ladder from 200 (x1.28-1.42) to 65,000 on two-zone stores, one-zone stores from round 33 | 50% of the rest (17,500, rounds 37-40) | won round 36 at its cap |
 | Bot 6 | ladder to 55,000 on stores of 0.47+ in 4 rounds of 5 | 50% of the rest, the next round (22,500) | 12 rounds lost to higher bids, won round 37 |
 | Bot 7 | ladder from 500 (x1.35) to 38,457 on stores of **0.5+** in two rounds of three (8 of 12; none of the seven 0.47-0.49 stores) | the same ladder | won rounds 39, 40 at 21,542 |
-| Erikobot | in **one round in ten** (12 priced bids in 143 team-rounds), x1.01-1.10 of the visible bid at 9.2-9.5 s, x1.01-1.28 at 9.8 s, up to **75-93% of cash** (its 92,000 in round 1 of game 20 = 1.084 x Diana 2's 84,863, placed at 9.47 s); 2 credits on unbid stores | a third of the rest | before: 40% of the rounds, cap 78% (bought by round 6, real round 15) |
+| Erikobot | on **two stores in five of 0.45 of the best and up, never on smaller ones** (11 of its 12 priced bids were on such stores; both Erikobots in round 17 of game 13), x1.01-1.10 of the visible bid at 9.2-9.5 s, x1.01-1.28 at 9.8 s, up to **75-93% of cash** (its 92,000 in round 1 of game 20 = 1.084 x Diana 2's 84,863, placed at 9.47 s); 2 credits on unbid stores | a third of the rest | before: 40% of all stores, cap 78% (bought by round 6, real round 15) |
 | Andrei (13, 17), kappa (20) | ladder caps from the openings: Andrei/alpha 0.73-0.91 of cash on stores of 0.75+ (0.30-0.40 below and in the first rounds); **kappa its own: 0.73-0.78**, 0.14 on a one-zone store from a third of the auction | **mostly late**: before 0.65 of the auction caps 0.2-0.53 in one round in ten, from 0.65 on 0.74-0.81 in most rounds (15 second-store openings) | before: one fit for the three, clipped at 0.91, so Andrei won a top store by round 18 (real 28) and kappa won one (real: none) |
 | Stefan | a cap of its own per team, **69-86% of cash** (69,225 ... 85,230), sealed in the last 250 ms; Stefan 1 and the game-13/20 Stefans only on stores of 0.75+ (all their first stores were); Stefan 2 of game 20 silent until round 30, then the first store | after a wait of its own, **0.15-0.97 of the auction** (observed 0.17 0.30 0.38 0.78 0.82 0.97), 60-89% of the rest | before: always 85% and a second store from 0.3 |
 | others of game 20 | Wildcard2: silent until round 21, then 74%; beta: 45-48% on top stores, one-zone stores only from round 31; Sniper: two-zone stores of 0.68+ only (assumption: any store of 0.4+ if still without one in the last 15%) | | |
@@ -46,7 +46,7 @@ took others, some late. **For the Dianas of games 17 and 20 the choice is theref
 rule**, fitted to where they ended up: each starts bidding on top stores at once with probability 1/3, else
 from a point drawn uniformly in 0.3-0.85 of the rounds. Where they end up, real order, 30 auctions
 (`realfield-confirm`): game 17 top store at 0.52 of the auction (real 0.54), game 20 at 0.58 (real 0.67),
-98-100% of them get one (real all six); game 13 (the rule) 0.33 (real 0.30), 100%. (Game 12's Dianas are an
+97-100% of them get one (real all six); game 13 (the rule) 0.35 (real 0.30), 100%. (Game 12's Dianas are an
 older version with no top-store rule; unchanged.)
 
 ### 3. The bias, per cell (for the auction modules)
@@ -59,12 +59,12 @@ mean +- 95%. Our seats are played by the bots that sat there in the real game.
 | cell | match | customers cheaper in the simulation (all rounds) | rounds 27-40 only | clones' stores only | real order of the stores (all rounds) |
 |---|---|---|---|---|---|
 | `real20` | game 12 | **13%** (ratio 0.868 +- 0.016) | -9% (1.094 +- 0.057: dearer) | 14% | 17% (0.834) |
-| `real13` | game 13 | **14%** (0.863 +- 0.017) | 24% (0.760 +- 0.063) | 17% | 14% (0.856) |
-| `real17` | game 17 | **9%** (0.913 +- 0.029) | -13% (1.130 +- 0.174, wide) | 12% | 6% (0.944) |
+| `real13` | game 13 | **10%** (0.902 +- 0.017) | 19% (0.809 +- 0.052) | 13% | 10% (0.896) |
+| `real17` | game 17 | **4%** (0.959 +- 0.037) | -9% (1.088 +- 0.147, wide) | 7% | 4% (0.964) |
 | `real20b` | game 7 | **14%** (0.864 +- 0.014) | 21% (0.791 +- 0.039) | 12% | 13% (0.874) |
-| `realg20` | game 20 | **8%** (0.917 +- 0.014) | 10% (0.904 +- 0.051) | 8% | 3% (0.969) |
+| `realg20` | game 20 | **6%** (0.939 +- 0.015) | 8% (0.919 +- 0.054) | 6% | 2% (0.981) |
 
-To discount: multiply a credits-per-customer measured in a cell by 1 / ratio (1.15, 1.16, 1.10, 1.16, 1.09).
+To discount: multiply a credits-per-customer measured in a cell by 1 / ratio (1.15, 1.11, 1.04, 1.16, 1.06).
 The ratios come from one real game per cell: the real game is one draw, the interval covers only the
 simulation's spread. Before this task (same measure, random order): 0.880, 0.930, 0.961, 0.873, 0.934 (all
 rounds), 1.036, 0.781, 1.011, 0.741, 0.649 (rounds 27-40).
@@ -84,33 +84,38 @@ as the real one, share of rounds before -> after.
 
 | game | role | rounds 1-10 | rounds 11-26 | rounds 27-40 | cust. per 1,000 cr. 1-10 / 11-26 / 27-40 | all rounds | same winner |
 |---|---|---|---|---|---|---|---|
-| 13 | fit | 358 / 377 -> 376 (1.05) | 406 / 421 -> 379 (0.93) | 473 / 320 -> 305 (**0.64**, before 0.68) | 5.20 / 5.07 -> 5.12; 5.76 / 6.28 -> 7.09; 5.29 / 6.70 -> 6.86 | 0.904 -> 0.856 | 0.18 -> 0.23 |
-| 20 | fit | 348 / 447 -> 334 (0.96) | 371 / 431 -> 366 (0.99) | 432 / 203 -> 415 (**0.96**, before 0.47) | 5.92 / 4.64 -> 6.11; 5.99 / 6.15 -> 6.46; 5.62 / 9.74 -> 5.54 | 0.940 -> 0.969 | 0.14 -> 0.30 |
+| 13 | fit | 358 / 377 -> 381 (1.06) | 406 / 421 -> 387 (0.95) | 473 / 320 -> 341 (**0.72**, before 0.68) | 5.20 / 5.07 -> 5.03; 5.76 / 6.28 -> 6.90; 5.29 / 6.70 -> 6.19 | 0.904 -> 0.896 | 0.18 -> 0.26 |
+| 20 | fit | 348 / 447 -> 336 (0.97) | 371 / 431 -> 372 (1.00) | 432 / 203 -> 420 (**0.97**, before 0.47) | 5.92 / 4.64 -> 6.07; 5.99 / 6.15 -> 6.24; 5.62 / 9.74 -> 5.57 | 0.940 -> 0.981 | 0.14 -> 0.31 |
 | 12 | check | 265 / 264 -> 260 (0.98) | 774 / 659 -> 603 (0.78) | 205 / 153 -> 176 (**0.86**, before 0.75) | 6.33 / 6.44 -> 6.61; 4.12 / 4.94 -> 5.38; 8.92 / 11.36 -> 9.90 | 0.865 -> 0.834 | 0.26 -> 0.23 |
 | 7 | check | 386 / 356 -> 350 (0.91) | 429 / 407 -> 406 (0.95) | 440 / 320 -> 340 (**0.77**, before 0.73) | 4.67 / 5.09 -> 5.17; 5.53 / 6.46 -> 6.41; 5.75 / 7.06 -> 6.73 | 0.864 -> 0.874 | 0.11 -> 0.11 |
-| 17 | check | 297 / 342 -> 286 (0.96) | 361 / 378 -> 373 (1.03) | 220 / 123 -> 170 (**0.77**, before 0.56) | 6.16 / 6.33 -> 7.72; 7.73 / 8.84 -> 8.23; 9.44 / 9.68 -> 8.35 | 0.960 -> 0.944 | 0.26 -> 0.25 |
+| 17 | check | 297 / 342 -> 290 (0.98) | 361 / 378 -> 386 (1.07) | 220 / 123 -> 170 (**0.77**, before 0.56) | 6.16 / 6.33 -> 7.47; 7.73 / 8.84 -> 7.85; 9.44 / 9.68 -> 8.79 | 0.960 -> 0.964 | 0.26 -> 0.24 |
 
 Rich teams still without a store (50,000+) at rounds 11 / 27 / 34, real -> simulated now: game 13 13/6/3 ->
-12.8/4.4/2.3; game 20 12/4/1 -> 11.6/4.8/2.2; game 12 11/3/1 -> 12.0/3.3/1.9; game 7 12/4/1 -> 13.3/3.8/2.2;
-game 17 13/7/5 -> 11.5/4.6/4.6. Bidders per round (game 20, 10 auctions): 4.1 / 1.6 / 2.0 real, 3.9 / 1.9 /
-1.9 simulated (before 4.4 / 2.8 / 1.2).
+12.9/5.0/2.6; game 20 12/4/1 -> 11.7/4.9/2.2; game 12 11/3/1 -> 12.0/3.3/1.9; game 7 12/4/1 -> 13.3/3.8/2.2;
+game 17 13/7/5 -> 11.3/4.7/4.6. Teams bidding per round in blocks 1-10 / 11-26 / 27-40 (`bidders.py`, 10
+auctions): game 20 real 4.1 / 1.6 / 2.0, simulated 4.2 / 2.0 / 2.0 (before 4.4 / 2.8 / 1.2); game 13 real
+3.5 / 2.6 / 2.4, simulated 4.9 / 2.6 / 1.6 (the answerers Echipa 13 / 14 bid in about twice as many early
+rounds as in the game). Game 13 with our two seats replaying their real bids (`RF_SCRIPT_OURS=1`): rounds
+27-40 at 0.69 +- 0.05 of the real closing prices, all rounds 0.875 per customer: our seats are not what keeps
+game 13's late auction soft.
 
 Whole games (`lineup_check.py`, 4 games each, scores of places 1 / 4 / 10 simulated / real): real20 1.01 /
-0.94 / 0.90 (before 0.96 / 0.91 / 0.86); real13 0.94 / 0.96 / 1.26 (0.95 / 0.93 / 1.18); real17 0.91 / 0.99 /
-1.02 (0.91 / 1.02 / 0.96); real20b 1.06 / 1.11 / 1.05 (1.17 / 1.07 / 1.07); realg20 0.97 / 0.93 / 0.92 (1.00 /
+0.94 / 0.90 (before 0.96 / 0.91 / 0.86); real13 0.87 / 0.97 / 1.24 (0.95 / 0.93 / 1.18); real17 0.89 / 1.00 /
+0.95 (0.91 / 1.02 / 0.96); real20b 1.06 / 1.11 / 1.05 (1.17 / 1.07 / 1.07); realg20 1.06 / 0.95 / 0.93 (1.00 /
 0.94 / 0.89). Our seats: `enhanced_v2` 1.12 of its real score in real20 (445 customers against 371; before
-1.16, 498), 1.34 in real20b (510 against 390); `gpt62_apex_v2` 1.22 in real13; `gemini_plan` 0.98 in real17.
+1.16, 498), 1.34 in real20b (510 against 390; before 1.30); `gpt62_apex_v2` 1.28 in real13 (before 1.15);
+`gemini_plan` 1.05 in real17 (before 0.97). Four games each: these move by +-0.1 between runs.
 
 ### What failed, what I am unsure of
 
-- **Game 13's late auction is not fixed** (0.64 of the real closing prices in rounds 27-40; customers 24%
-  cheaper there in random order). Two causes found, neither a clone rule: (a) our own two seats
-  (`gpt62_apex_v2`, `gpt62_blackout_v2`) buy in rounds 1, 3, 22 and 27 of the simulation instead of rounds 12,
-  13, 29 and 34 in the game, which removes the 69,737 of round 34 and leaves the late field thinner; (b) in
-  the game, Bot 6 stayed without a store until round 37 because late snipers took the two mid stores it
-  laddered on (our `Byte M3 Pro` at 9.8 s in round 12, both Erikobots at 9.8 s in round 17; both Erikobots in
-  one round has a chance of about 1% under the one-in-ten rule), so it bought at 55,000 and 22,500 in rounds
-  37-38; in the simulation it buys in round 17 on average. I did not force either.
+- **Game 13's late auction is only partly fixed** (0.72 of the real closing prices in rounds 27-40, before
+  0.68; customers 19% cheaper there in random order). What is left: in the game Bot 6 stayed without a store
+  until round 37 because late snipers took the mid stores it laddered on (our `Byte M3 Pro` at 9.8 s in round
+  12, both Erikobots at 9.8 s in round 17), so it bought at 55,000 and 22,500 in rounds 37-38 and pushed Bot 4
+  to its 65,000 cap in round 36; in the simulation Bot 6 buys by round 22 on average and Bot 7 ends with one
+  store (real two at 21,542). Andrei still takes its top store in round 18 on average (real 28: it lost rounds
+  9, 10, 16 and 20 to bids just over its caps). Our own seats buy earlier than in the game (rounds 1, 3 instead
+  of 12, 13), but replaying their real bids leaves rounds 27-40 at 0.69, so they are not the cause.
 - Game 12 (check) got cheaper in the middle block (0.85 -> 0.78 of the real closing prices): the old Stefan
   second-store wait (0.3 of the auction) had been fitted on game 12; the new wait is a draw (0.15-0.97). The
   share of same winners there fell from 0.26 to 0.23.
@@ -119,14 +124,16 @@ Whole games (`lineup_check.py`, 4 games each, scores of places 1 / 4 / 10 simula
 - The Sniper fallback (any store of 0.4+ when still without one in the last 15% of the rounds) is an
   assumption: the real Sniper always had its first store by then; without it the Sniper clone of game 20 ended
   storeless in all four whole games.
-- Echipa 13 / Echipa 14 (answerers) still bid in about twice as many early rounds as in the games (50
+- Echipa 13 / Echipa 14 (answerers) still bid in about twice as many early rounds as in game 13 (50
   openers and small raises); they move small prices only.
+- The Erikobot rule (two stores in five of 0.45+) gives it more purchases at 30-70 thousand than in the
+  games in some seeds (game 13: 38-40 thousand paid on average against 33 and 72 thousand real).
 - The bias numbers assume the cells' own bots in our seats; with another bot in the focus seat the field's
   prices move with it.
 
 ### Defaults changed (all in `realfield.py`)
 
-Erikobot keen 0.4 -> 0.1, cap 0.78 -> 0.75-0.93; Andrei first-store caps 0.73-0.91 (q >= 0.75) and the late
+Erikobot keen 0.4 on any store -> 0.4 on stores of 0.45+ only, cap 0.78 -> 0.75-0.93; Andrei first-store caps 0.73-0.91 (q >= 0.75) and the late
 second store; new clones `real_kappa`, `real_beta`, `real_stefan2_20`, `real_wildcard2_20`,
 `real_echipa13_20` (game 20 seats now: kappa, beta, Stefan 2, Wildcard2, Echipa 13); Stefan per-team cap
 0.69-0.86, top stores only for Stefan 1 / Stefan 13, second-store wait 0.15-0.97; Diana top share 0.85-0.93
@@ -480,38 +487,38 @@ top four, customers real -> sim: Diana 2 432 -> 390, Andrei 70% 449 -> 266, Ioan
 Game 13 (practice13):
 
 ```
- 1 Diana 1        real_diana13         2/2.0   91,791 ->  91,087 ( 4,604)    520 ->  512 ( 54) | R10 R21 -> 11.1 21.8
- 2 Diana 2        real_diana13         2/2.0   91,865 ->  91,519 ( 4,557)    507 ->  509 ( 50) | R20 R23 -> 10.6 20.8
- 3 Andrei         real_andrei          2/1.9   88,521 ->  78,628 (15,699)    444 ->  407 ( 54) | R28 R32 -> 18.7 26.6
- 4 Diana 3        real_diana13         2/2.0   91,892 ->  92,267 ( 2,357)    449 ->  528 ( 46) | R03 R09 -> 10.6 22.4
- 5 Stefan 1       real_stefan13        1/1.0   77,827 ->  76,252 ( 3,923)    281 ->  305 ( 29) | R16   - -> 22.3  0.0
- 6 Bot 2          real_fixed35         2/2.0   61,450 ->  61,450 (     0)    288 ->  273 ( 11) | R18 R27 -> 18.2 29.0
- 7 Stefan 2       real_stefan13        1/1.0   81,067 ->  76,666 ( 4,274)    338 ->  316 ( 37) | R02   - -> 18.7  0.0
- 8 Erikobot-2     real_erikobot        2/2.0   71,615 ->  17,228 (25,707)    304 ->  255 ( 74) | R22 R30 -> 11.4 21.9
- 9 Bot 1          real_scavenger       2/2.0    4,375 ->   3,347 ( 2,821)    237 ->  189 ( 19) | R08 R14 ->  4.6  7.7
-10 Echipa 14      real_echipa14_late   2/2.0   59,655 ->     738 (   240)    298 ->  205 ( 42) | R01 R07 -> 11.7 16.8
-11 Byte M3 Pro    gpt62_apex_v2        2/2.0   21,136 ->  72,476 ( 6,164)    254 ->  286 ( 23) | R12 R13 ->  1.0  3.0
-12 Bot 5          real_bot5            2/2.0   78,880 ->  78,880 (     0)    376 ->  375 ( 35) | R25 R26 -> 20.2 23.3
-13 Byte M3 Pro 2  gpt62_blackout_v2    2/2.0   84,171 ->  67,399 (11,782)    338 ->  323 ( 48) | R29 R34 -> 22.0 26.8
-14 Bot 4          real_bot4            1/2.0   65,000 ->  46,648 (21,630)    261 ->  408 ( 56) | R36   - -> 34.8 36.9
-15 Bot 8          real_bot8            2/2.0   43,482 ->  47,633 ( 2,315)    251 ->  258 ( 16) | R05 R11 ->  8.4 10.3
-16 Erikobot-1     real_erikobot        2/2.0   33,230 ->  14,516 (19,975)    340 ->  261 ( 64) | R17 R31 -> 14.0 22.1
-17 Echipa 13      real_echipa13_late   2/2.0      600 ->   6,952 (19,994)    188 ->  264 ( 75) | R04 R06 -> 17.6 24.7
-18 Bot 3          real_bot3            1/2.0   70,000 ->  91,000 (     0)    180 ->  412 ( 39) | R33   - -> 30.4 33.2
-19 Bot 6          real_bot6            2/2.0   77,500 ->  35,424 (23,710)    336 ->  376 ( 88) | R37 R38 -> 14.2 26.0
-20 Bot 7          real_bot7            2/1.1   43,084 ->   9,395 (16,168)    512 ->  239 (183) | R39 R40 -> 38.0 39.4
+ 1 Diana 1        real_diana13         2/2.0   91,791 ->  90,700 ( 5,402)    520 ->  514 ( 56) | R10 R21 ->  9.8 20.7
+ 2 Diana 2        real_diana13         2/2.0   91,865 ->  91,120 ( 4,645)    507 ->  497 ( 40) | R20 R23 -> 10.0 20.5
+ 3 Andrei         real_andrei          2/1.8   88,521 ->  73,999 (25,130)    444 ->  375 (134) | R28 R32 -> 18.0 28.5
+ 4 Diana 3        real_diana13         2/2.0   91,892 ->  91,446 ( 3,086)    449 ->  518 ( 56) | R03 R09 -> 10.4 20.3
+ 5 Stefan 1       real_stefan13        1/1.0   77,827 ->  76,642 ( 4,039)    281 ->  307 ( 33) | R16   - -> 24.0  0.0
+ 6 Bot 2          real_fixed35         2/2.0   61,450 ->  61,450 (     0)    288 ->  274 ( 27) | R18 R27 -> 18.1 29.2
+ 7 Stefan 2       real_stefan13        1/1.0   81,067 ->  74,405 (14,433)    338 ->  301 ( 66) | R02   - -> 20.8  0.0
+ 8 Erikobot-2     real_erikobot        2/2.0   71,615 ->  42,923 (33,626)    304 ->  354 ( 84) | R22 R30 -> 13.3 24.1
+ 9 Bot 1          real_scavenger       2/2.0    4,375 ->   2,806 ( 2,536)    237 ->  192 ( 20) | R08 R14 ->  3.9  6.5
+10 Echipa 14      real_echipa14_late   2/2.0   59,655 ->     737 (   142)    298 ->  189 ( 14) | R01 R07 ->  8.6 11.6
+11 Byte M3 Pro    gpt62_apex_v2        2/2.0   21,136 ->  75,599 ( 5,660)    254 ->  274 ( 18) | R12 R13 ->  1.7  3.5
+12 Bot 5          real_bot5            2/2.0   78,880 ->  78,880 (     0)    376 ->  376 ( 36) | R25 R26 -> 22.1 24.3
+13 Byte M3 Pro 2  gpt62_blackout_v2    2/2.0   84,171 ->  68,926 (11,610)    338 ->  308 ( 53) | R29 R34 -> 23.2 27.5
+14 Bot 4          real_bot4            1/1.9   65,000 ->  45,240 (23,360)    261 ->  389 ( 92) | R36   - -> 34.9 37.5
+15 Bot 8          real_bot8            2/2.0   43,482 ->  46,651 ( 2,693)    251 ->  259 ( 28) | R05 R11 ->  8.9 10.8
+16 Erikobot-1     real_erikobot        2/2.0   33,230 ->  39,506 (36,039)    340 ->  368 ( 95) | R17 R31 -> 12.3 22.7
+17 Echipa 13      real_echipa13_late   2/2.0      600 ->     712 ( 1,597)    188 ->  227 ( 39) | R04 R06 -> 13.4 17.0
+18 Bot 3          real_bot3            1/2.0   70,000 ->  91,000 (     0)    180 ->  390 ( 34) | R33   - -> 31.3 34.1
+19 Bot 6          real_bot6            2/2.0   77,500 ->  45,100 (21,726)    336 ->  382 ( 60) | R37 R38 -> 21.6 32.5
+20 Bot 7          real_bot7            2/1.0   43,084 ->  11,039 (18,875)    512 ->  207 (148) | R39 R40 -> 38.1 39.3
 by block of rounds: closing prices summed, real -> sim mean; customers per 1,000 credits, real -> sim mean
-  rounds  1-10:   357,961 ->   375,506 (1.05) | customers per 1,000 credits   5.20 ->   5.12
-  rounds 11-26:   406,121 ->   379,158 (0.93) | customers per 1,000 credits   5.76 ->   7.09
-  rounds 27-40:   473,059 ->   304,841 (0.64) | customers per 1,000 credits   5.29 ->   6.86
-  all rounds: 1,237,141 -> 1,059,505 (0.86) | customers per 1,000 credits   5.42 ->   6.32 | credits per customer  184.6 ->  158.1
-  clones' stores only (our seats left out): credits per customer  185.3 ->  151.0 (sim/real 0.815)
-BIAS (per auction, mean +- 95%): credits per customer sim/real, all stores 0.856 +- 0.016; clones' stores 0.815 +- 0.018; rounds 27-40 0.773 +- 0.038; rounds 27-40 closing sum sim/real 0.644 +- 0.030
-teams without a store and with at least 50,000 at the start of rounds 11 / 27 / 34: real 13 / 6 / 3 -> sim 12.8 / 4.4 / 2.3
-round by round (real order only meaningful): same winner as in the game 0.23 of the rounds; closing price off by 10,559 on average
-stores without a winner: 4 -> 3.0; sold under 1,000: 7 -> 10.1
-Dianas' top store (0.7 and up), round real -> sim: Diana 1 R10 -> 14.7, Diana 2 R20 -> 14.8, Diana 3 R09 -> 13.2; share of Dianas with one: real 1.00 -> sim 1.00; share of the auction when bought: real 0.30 -> sim 0.33
-top four, customers real -> sim: Diana 1 520 -> 512, Diana 2 507 -> 509, Andrei 444 -> 407, Diana 3 449 -> 528
+  rounds  1-10:   357,961 ->   380,785 (1.06) | customers per 1,000 credits   5.20 ->   5.03
+  rounds 11-26:   406,121 ->   387,264 (0.95) | customers per 1,000 credits   5.76 ->   6.90
+  rounds 27-40:   473,059 ->   340,833 (0.72) | customers per 1,000 credits   5.29 ->   6.19
+  all rounds: 1,237,141 -> 1,108,882 (0.90) | customers per 1,000 credits   5.42 ->   6.04 | credits per customer  184.6 ->  165.5
+  clones' stores only (our seats left out): credits per customer  185.3 ->  157.6 (sim/real 0.851)
+BIAS (per auction, mean +- 95%): credits per customer sim/real, all stores 0.896 +- 0.016; clones' stores 0.851 +- 0.016; rounds 27-40 0.852 +- 0.038; rounds 27-40 closing sum sim/real 0.720 +- 0.037
+teams without a store and with at least 50,000 at the start of rounds 11 / 27 / 34: real 13 / 6 / 3 -> sim 12.9 / 5.0 / 2.6
+round by round (real order only meaningful): same winner as in the game 0.26 of the rounds; closing price off by 9,873 on average
+stores without a winner: 4 -> 3.4; sold under 1,000: 7 -> 10.3
+Dianas' top store (0.7 and up), round real -> sim: Diana 1 R10 -> 14.3, Diana 2 R20 -> 16.2, Diana 3 R09 -> 14.9; share of Dianas with one: real 1.00 -> sim 1.00; share of the auction when bought: real 0.30 -> sim 0.35
+top four, customers real -> sim: Diana 1 520 -> 514, Diana 2 507 -> 497, Andrei 444 -> 375, Diana 3 449 -> 518
 ```
 
 Game 7 (Sunday40):
@@ -553,73 +560,73 @@ top four, customers real -> sim: Nutmeg House 474 -> 398, Clove House 364 -> 388
 Game 17 (practice17):
 
 ```
- 1 Diana 2        real_diana17         2/2.0   75,060 ->  81,464 ( 7,518)    681 ->  529 ( 65) | R23 R25 -> 13.2 26.4
- 2 α              real_andrei          2/2.0   84,305 ->  79,646 ( 5,622)    551 ->  511 ( 58) | R09 R37 ->  8.0 25.8
- 3 Diana 1        real_diana17         2/2.0   77,264 ->  84,115 ( 8,254)    452 ->  513 ( 72) | R13 R35 -> 11.4 23.9
- 4 Echipa 13      real_echipa13_late   2/2.0   83,677 ->   6,270 ( 7,856)    479 ->  330 ( 64) | R34 R38 ->  5.7 10.6
- 5 ω              real_bot4            2/2.0   62,897 ->  58,487 (12,496)    484 ->  508 ( 95) | R11 R21 -> 11.8 27.4
- 6 Diana 3        real_diana17         2/2.0   93,421 ->  82,314 ( 7,816)    486 ->  507 ( 66) | R04 R08 -> 11.3 24.3
- 7 Erikobot-2     real_erikobot        2/2.0   23,303 ->  19,440 (23,015)    530 ->  360 ( 87) | R10 R14 -> 10.3 20.0
- 8 Sniper         real_sniper_late     2/2.0   50,872 ->  42,455 ( 9,814)    417 ->  558 (109) | R12 R15 -> 26.4 28.2
- 9 λ              real_scavenger       2/2.0      666 ->   2,022 ( 1,212)    383 ->  311 ( 39) | R01 R02 ->  2.1  3.5
-10 Wildcard2      real_wildcard2       2/2.0   63,424 ->  62,380 (     0)    390 ->  386 ( 78) | R06 R20 -> 10.2 14.7
-11 Wildcard1      real_wildcard1       2/2.0   90,150 ->  90,100 (     0)    379 ->  361 ( 72) | R18 R22 -> 20.2 25.3
-12 Echipa 14      real_echipa14_late   2/2.0      100 ->   7,309 ( 5,786)    348 ->  328 ( 49) | R31 R32 ->  5.4 17.2
-13 π              real_bot3            2/2.0   91,000 ->  91,000 (     0)    408 ->  600 ( 67) | R07 R28 ->  9.5 14.3
-14 Byte M3 Pro    gemini_plan          1/1.0   21,052 ->  43,182 (20,391)    290 ->  192 ( 41) | R36   - -> 37.0  0.0
-15 γ              real_fixed35         2/2.0   61,450 ->  61,450 (     0)    242 ->  346 ( 44) | R19 R27 -> 18.4 27.0
-16 Erikobot-1     real_erikobot        1/2.0        2 ->  17,592 (23,263)    183 ->  362 ( 98) | R29   - -> 10.9 20.5
+ 1 Diana 2        real_diana17         2/2.0   75,060 ->  81,672 ( 7,608)    681 ->  521 ( 68) | R23 R25 -> 13.1 27.7
+ 2 α              real_andrei          2/2.0   84,305 ->  77,153 (11,399)    551 ->  533 ( 73) | R09 R37 ->  8.5 25.1
+ 3 Diana 1        real_diana17         2/2.0   77,264 ->  84,613 ( 7,935)    452 ->  499 ( 76) | R13 R35 -> 11.8 24.9
+ 4 Echipa 13      real_echipa13_late   2/2.0   83,677 ->  10,312 (14,306)    479 ->  325 ( 65) | R34 R38 ->  5.6 13.4
+ 5 ω              real_bot4            2/2.0   62,897 ->  60,093 (13,895)    484 ->  515 (144) | R11 R21 -> 12.7 28.7
+ 6 Diana 3        real_diana17         2/2.0   93,421 ->  82,894 ( 7,840)    486 ->  501 ( 53) | R04 R08 -> 11.9 26.0
+ 7 Erikobot-2     real_erikobot        2/2.0   23,303 ->  25,611 (27,509)    530 ->  420 ( 91) | R10 R14 ->  4.5 15.1
+ 8 Sniper         real_sniper_late     2/2.0   50,872 ->  39,596 (12,334)    417 ->  522 (116) | R12 R15 -> 27.0 29.5
+ 9 λ              real_scavenger       2/2.0      666 ->   1,982 ( 1,231)    383 ->  267 ( 44) | R01 R02 ->  2.6  3.7
+10 Wildcard2      real_wildcard2       2/2.0   63,424 ->  62,380 (     0)    390 ->  376 ( 72) | R06 R20 -> 10.2 15.8
+11 Wildcard1      real_wildcard1       2/2.0   90,150 ->  90,100 (     0)    379 ->  346 ( 53) | R18 R22 -> 20.2 26.8
+12 Echipa 14      real_echipa14_late   2/2.0      100 ->   3,642 ( 4,862)    348 ->  305 ( 47) | R31 R32 -> 11.6 20.5
+13 π              real_bot3            2/2.0   91,000 ->  91,000 (     0)    408 ->  594 (102) | R07 R28 ->  9.9 15.4
+14 Byte M3 Pro    gemini_plan          1/1.0   21,052 ->  42,319 (21,331)    290 ->  204 ( 52) | R36   - -> 36.9  0.0
+15 γ              real_fixed35         2/2.0   61,450 ->  61,450 (     0)    242 ->  341 ( 49) | R19 R27 -> 18.4 27.0
+16 Erikobot-1     real_erikobot        1/2.0        2 ->  32,263 (25,019)    183 ->  432 (105) | R29   - ->  4.8 15.6
 17 Stefan 1       real_idle            0/0.0        0 ->       0 (     0)      0 ->    0 (  0) |   -   - ->  0.0  0.0
 18 Stefan 2       real_idle            0/0.0        0 ->       0 (     0)      0 ->    0 (  0) |   -   - ->  0.0  0.0
 19 Stefan 3       real_idle            0/0.0        0 ->       0 (     0)      0 ->    0 (  0) |   -   - ->  0.0  0.0
 by block of rounds: closing prices summed, real -> sim mean; customers per 1,000 credits, real -> sim mean
-  rounds  1-10:   297,415 ->   285,544 (0.96) | customers per 1,000 credits   6.16 ->   7.72
-  rounds 11-26:   361,315 ->   373,271 (1.03) | customers per 1,000 credits   7.73 ->   8.23
-  rounds 27-40:   219,913 ->   170,411 (0.77) | customers per 1,000 credits   9.44 ->   8.35
-  all rounds:   878,643 ->   829,226 (0.94) | customers per 1,000 credits   7.63 ->   8.08 | credits per customer  131.1 ->  123.7
-  clones' stores only (our seats left out): credits per customer  133.8 ->  120.8 (sim/real 0.903)
-BIAS (per auction, mean +- 95%): credits per customer sim/real, all stores 0.944 +- 0.013; clones' stores 0.903 +- 0.013; rounds 27-40 1.145 +- 0.131; rounds 27-40 closing sum sim/real 0.775 +- 0.085
-teams without a store and with at least 50,000 at the start of rounds 11 / 27 / 34: real 13 / 7 / 5 -> sim 11.5 / 4.6 / 4.6
-round by round (real order only meaningful): same winner as in the game 0.25 of the rounds; closing price off by 11,482 on average
-stores without a winner: 10 -> 9.0; sold under 1,000: 8 -> 9.0
-Dianas' top store (0.7 and up), round real -> sim: Diana 2 R25 -> 23.8, Diana 1 R35 -> 20.2, Diana 3 R08 -> 21.9; share of Dianas with one: real 1.00 -> sim 1.00; share of the auction when bought: real 0.54 -> sim 0.52
-top four, customers real -> sim: Diana 2 681 -> 529, α 551 -> 511, Diana 1 452 -> 513, Echipa 13 479 -> 330
+  rounds  1-10:   297,415 ->   290,243 (0.98) | customers per 1,000 credits   6.16 ->   7.47
+  rounds 11-26:   361,315 ->   386,499 (1.07) | customers per 1,000 credits   7.73 ->   7.85
+  rounds 27-40:   219,913 ->   170,337 (0.77) | customers per 1,000 credits   9.44 ->   8.79
+  all rounds:   878,643 ->   847,079 (0.96) | customers per 1,000 credits   7.63 ->   7.91 | credits per customer  131.1 ->  126.4
+  clones' stores only (our seats left out): credits per customer  133.8 ->  123.9 (sim/real 0.926)
+BIAS (per auction, mean +- 95%): credits per customer sim/real, all stores 0.964 +- 0.014; clones' stores 0.926 +- 0.013; rounds 27-40 1.081 +- 0.115; rounds 27-40 closing sum sim/real 0.775 +- 0.083
+teams without a store and with at least 50,000 at the start of rounds 11 / 27 / 34: real 13 / 7 / 5 -> sim 11.3 / 4.7 / 4.6
+round by round (real order only meaningful): same winner as in the game 0.24 of the rounds; closing price off by 11,433 on average
+stores without a winner: 10 -> 9.0; sold under 1,000: 8 -> 7.9
+Dianas' top store (0.7 and up), round real -> sim: Diana 2 R25 -> 24.0, Diana 1 R35 -> 19.9, Diana 3 R08 -> 21.9; share of Dianas with one: real 1.00 -> sim 1.00; share of the auction when bought: real 0.54 -> sim 0.52
+top four, customers real -> sim: Diana 2 681 -> 521, α 551 -> 533, Diana 1 452 -> 499, Echipa 13 479 -> 325
 ```
 
 Game 20 (practice20):
 
 ```
- 1 Diana 3        real_diana17         2/2.0   74,185 ->  81,902 ( 6,835)    484 ->  439 ( 43) | R15 R39 -> 10.3 27.3
- 2 αZ             real_alphaz          2/1.8   79,442 ->  77,759 (14,449)    415 ->  410 (121) | R12 R28 -> 14.3 20.1
- 3 Diana 1        real_diana17         2/2.0   83,660 ->  80,743 (13,843)    440 ->  431 ( 61) | R16 R35 ->  9.1 25.7
- 4 Stefan 1       real_stefan1         2/2.0   89,504 ->  93,344 ( 2,648)    430 ->  442 ( 25) | R11 R40 -> 16.5 30.6
- 5 β              real_beta            2/1.9   49,912 ->  38,538 (24,642)    389 ->  341 ( 50) | R32 R36 -> 32.4 33.7
- 6 π              real_bot3            2/1.7   91,000 ->  84,700 ( 9,623)    484 ->  377 (120) | R22 R33 -> 21.6 28.3
- 7 Erikobot-1     real_erikobot        2/2.0   92,830 ->  16,098 (28,707)    472 ->  296 ( 67) | R01 R02 ->  9.2 16.5
- 8 Sniper         real_sniper_late     2/1.4   75,857 ->  34,859 (11,170)    392 ->  313 (114) | R37 R38 -> 34.3 33.6
- 9 Erikobot-2     real_erikobot        2/2.0    4,338 ->  23,684 (34,325)    312 ->  300 ( 72) | R09 R26 -> 10.3 16.5
-10 Stefan 3       real_stefan13        1/1.0   85,230 ->  75,323 ( 5,003)    330 ->  299 ( 24) | R08   - -> 14.9  0.0
-11 λ              real_scavenger       2/2.0    3,250 ->   2,504 ( 2,885)    295 ->  286 ( 22) | R04 R05 ->  3.1  5.0
-12 Echipa 14      real_echipa14_late   2/2.0    1,204 ->     146 (   101)    288 ->  276 ( 25) | R03 R06 ->  8.6 13.8
-13 Wildcard2      real_wildcard2_20    2/1.9   78,688 ->  77,831 ( 1,503)    353 ->  303 ( 62) | R21 R23 -> 21.0 27.2
-14 Stefan 2       real_stefan2_20      2/2.0   84,113 ->  94,360 ( 1,905)    284 ->  284 ( 30) | R30 R34 -> 30.0 34.6
-15 Diana 2        real_diana17         2/2.0   90,345 ->  80,633 (14,924)    377 ->  424 ( 73) | R10 R13 ->  6.9 21.4
-16 γ              real_fixed35         2/2.0   61,450 ->  61,450 (     0)    289 ->  308 ( 24) | R18 R27 -> 18.0 27.0
-17 φ              real_bot5            2/2.0   78,880 ->  78,880 (     0)    390 ->  387 ( 31) | R07 R17 ->  7.2 12.1
-18 κ              real_kappa           1/2.0   14,342 ->  78,689 ( 5,184)    147 ->  441 ( 36) | R14   - -> 11.6 24.3
-19 Echipa 13      real_echipa13_20     1/1.8   11,908 ->  33,369 (25,796)    132 ->  345 (108) | R31   - -> 32.1 34.6
+ 1 Diana 3        real_diana17         2/2.0   74,185 ->  80,352 (14,928)    484 ->  431 ( 70) | R15 R39 -> 10.3 27.6
+ 2 αZ             real_alphaz          2/1.8   79,442 ->  77,781 (14,454)    415 ->  396 ( 98) | R12 R28 -> 14.3 19.0
+ 3 Diana 1        real_diana17         2/2.0   83,660 ->  80,720 (13,980)    440 ->  430 ( 58) | R16 R35 -> 10.1 27.4
+ 4 Stefan 1       real_stefan1         2/2.0   89,504 ->  93,111 ( 2,412)    430 ->  456 ( 43) | R11 R40 -> 16.5 29.6
+ 5 β              real_beta            2/2.0   49,912 ->  37,178 (22,859)    389 ->  341 ( 77) | R32 R36 -> 32.9 34.3
+ 6 π              real_bot3            2/1.6   91,000 ->  81,900 (10,406)    484 ->  333 (135) | R22 R33 -> 23.1 26.5
+ 7 Erikobot-1     real_erikobot        2/2.0   92,830 ->  35,809 (37,278)    472 ->  338 ( 91) | R01 R02 ->  6.6 15.0
+ 8 Sniper         real_sniper_late     2/1.5   75,857 ->  34,409 ( 8,117)    392 ->  322 (126) | R37 R38 -> 35.4 37.4
+ 9 Erikobot-2     real_erikobot        2/2.0    4,338 ->  30,287 (35,918)    312 ->  337 ( 68) | R09 R26 ->  5.1 13.7
+10 Stefan 3       real_stefan13        1/1.0   85,230 ->  75,534 ( 4,885)    330 ->  297 ( 22) | R08   - -> 15.7  0.0
+11 λ              real_scavenger       2/2.0    3,250 ->   1,027 ( 1,641)    295 ->  289 ( 20) | R04 R05 ->  3.7  5.1
+12 Echipa 14      real_echipa14_late   2/2.0    1,204 ->     124 (    72)    288 ->  270 ( 36) | R03 R06 -> 11.2 15.5
+13 Wildcard2      real_wildcard2_20    2/1.8   78,688 ->  77,683 ( 1,647)    353 ->  292 ( 66) | R21 R23 -> 21.0 27.2
+14 Stefan 2       real_stefan2_20      2/2.0   84,113 ->  94,602 ( 2,076)    284 ->  294 ( 31) | R30 R34 -> 30.0 34.3
+15 Diana 2        real_diana17         2/2.0   90,345 ->  80,964 (14,641)    377 ->  425 ( 69) | R10 R13 ->  7.8 21.9
+16 γ              real_fixed35         2/2.0   61,450 ->  61,450 (     0)    289 ->  309 ( 24) | R18 R27 -> 18.0 27.0
+17 φ              real_bot5            2/2.0   78,880 ->  78,880 (     0)    390 ->  379 ( 43) | R07 R17 ->  8.2 13.8
+18 κ              real_kappa           1/2.0   14,342 ->  76,443 (13,150)    147 ->  435 ( 47) | R14   - -> 12.2 22.4
+19 Echipa 13      real_echipa13_20     1/1.7   11,908 ->  30,089 (24,155)    132 ->  328 (105) | R31   - -> 33.2 35.7
 by block of rounds: closing prices summed, real -> sim mean; customers per 1,000 credits, real -> sim mean
-  rounds  1-10:   347,713 ->   333,571 (0.96) | customers per 1,000 credits   5.92 ->   6.11
-  rounds 11-26:   370,535 ->   366,315 (0.99) | customers per 1,000 credits   5.99 ->   6.46
-  rounds 27-40:   431,890 ->   414,925 (0.96) | customers per 1,000 credits   5.62 ->   5.54
-  all rounds: 1,150,138 -> 1,114,811 (0.97) | customers per 1,000 credits   5.83 ->   6.01 | credits per customer  171.6 ->  166.3
-  clones' stores only (our seats left out): credits per customer  171.6 ->  166.3 (sim/real 0.969)
-BIAS (per auction, mean +- 95%): credits per customer sim/real, all stores 0.969 +- 0.014; clones' stores 0.969 +- 0.014; rounds 27-40 1.015 +- 0.031; rounds 27-40 closing sum sim/real 0.961 +- 0.035
-teams without a store and with at least 50,000 at the start of rounds 11 / 27 / 34: real 12 / 4 / 1 -> sim 11.6 / 4.8 / 2.2
-round by round (real order only meaningful): same winner as in the game 0.30 of the rounds; closing price off by 5,948 on average
-stores without a winner: 5 -> 4.6; sold under 1,000: 6 -> 8.6
-Dianas' top store (0.7 and up), round real -> sim: Diana 3 R39 -> 26.6, Diana 1 R35 -> 25.0, Diana 2 R10 -> 20.5; share of Dianas with one: real 1.00 -> sim 0.98; share of the auction when bought: real 0.67 -> sim 0.58
-top four, customers real -> sim: Diana 3 484 -> 439, αZ 415 -> 410, Diana 1 440 -> 431, Stefan 1 430 -> 442
+  rounds  1-10:   347,713 ->   335,962 (0.97) | customers per 1,000 credits   5.92 ->   6.07
+  rounds 11-26:   370,535 ->   372,047 (1.00) | customers per 1,000 credits   5.99 ->   6.24
+  rounds 27-40:   431,890 ->   420,333 (0.97) | customers per 1,000 credits   5.62 ->   5.57
+  all rounds: 1,150,138 -> 1,128,343 (0.98) | customers per 1,000 credits   5.83 ->   5.94 | credits per customer  171.6 ->  168.4
+  clones' stores only (our seats left out): credits per customer  171.6 ->  168.4 (sim/real 0.981)
+BIAS (per auction, mean +- 95%): credits per customer sim/real, all stores 0.981 +- 0.013; clones' stores 0.981 +- 0.013; rounds 27-40 1.009 +- 0.032; rounds 27-40 closing sum sim/real 0.973 +- 0.036
+teams without a store and with at least 50,000 at the start of rounds 11 / 27 / 34: real 12 / 4 / 1 -> sim 11.7 / 4.9 / 2.2
+round by round (real order only meaningful): same winner as in the game 0.31 of the rounds; closing price off by 5,647 on average
+stores without a winner: 5 -> 4.8; sold under 1,000: 6 -> 8.1
+Dianas' top store (0.7 and up), round real -> sim: Diana 3 R39 -> 26.5, Diana 1 R35 -> 26.3, Diana 2 R10 -> 21.0; share of Dianas with one: real 1.00 -> sim 0.97; share of the auction when bought: real 0.67 -> sim 0.59
+top four, customers real -> sim: Diana 3 484 -> 431, αZ 415 -> 396, Diana 1 440 -> 430, Stefan 1 430 -> 456
 ```
 
 ### Whole games of the line-ups (auction and shop, as `apex_bench` plays them), 4 games each
@@ -661,56 +668,56 @@ place 10: real 1,644,139, sim 1,487,607 (0.90)
 ```
 real13 (game13 on practice13): 4 whole games, seed 'realfield-confirm'; focus = {'kind': 'opponent', 'name': 'gpt62_apex_v2'}
 rk team             real score -> sim mean (ratio) | sim rank | customers real -> sim | paid % real -> sim
- 1 Diana 1          2,532,588 -> 2,152,910 (0.85) |  2.8 |  520 ->  472 |  92 ->  80
- 2 Diana 2          2,322,022 -> 1,879,576 (0.81) |  5.8 |  507 ->  406 |  92 ->  64
- 3 Andrei           1,967,968 -> 1,865,784 (0.95) |  4.0 |  444 ->  421 |  89 ->  79
- 4 Diana 3          1,942,699 -> 2,189,036 (1.13) |  2.5 |  449 ->  487 |  92 ->  86
- 5 Stefan 1         1,529,364 -> 1,424,279 (0.93) |  9.2 |  281 ->  309 |  78 ->  79
- 6 Bot 2            1,401,414 -> 1,205,376 (0.86) | 12.2 |  288 ->  270 |  61 ->  61
- 7 Stefan 2         1,395,370 -> 1,569,808 (1.13) |  7.0 |  338 ->  336 |  81 ->  76
- 8 Erikobot-2       1,358,551 ->   981,586 (0.72) | 15.5 |  304 ->  279 |  72 ->  16
- 9 Bot 1            1,229,364 -> 1,216,374 (0.99) | 11.5 |  237 ->  230 |   4 ->   4
-10 Echipa 14        1,097,828 -> 1,082,408 (0.99) | 14.0 |  298 ->  219 |  60 ->   1
-11 Byte M3 Pro      1,024,010 -> 1,244,668 (1.22) | 12.5 |  254 ->  278 |  21 ->  59
-12 Bot 5            1,006,007 -> 1,285,843 (1.28) | 11.2 |  376 ->  434 |  79 ->  79
-13 Byte M3 Pro 2    1,001,544 -> 1,326,424 (1.32) | 10.8 |  338 ->  319 |  84 ->  80
-14 Bot 4              967,758 -> 1,194,083 (1.23) | 11.8 |  261 ->  329 |  65 ->  41
-15 Bot 8              960,007 -> 1,404,464 (1.46) |  9.0 |  251 ->  325 |  43 ->  47
-16 Erikobot-1         827,359 ->   991,367 (1.20) | 15.8 |  340 ->  268 |  33 ->  18
-17 Echipa 13          826,159 -> 1,369,097 (1.66) | 10.2 |  188 ->  274 |   1 ->  19
-18 Bot 3              773,512 -> 1,731,597 (2.24) |  5.2 |  180 ->  465 |  70 ->  91
-19 Bot 6               72,262 ->   470,161 (6.51) | 19.0 |  336 ->  343 |  78 ->  51
-20 Bot 7               19,463 ->    74,046 (3.80) | 20.0 |  512 ->  236 |  43 ->  26
-place 1: real 2,532,588, sim 2,368,527 (0.94)
-place 4: real 1,942,699, sim 1,857,085 (0.96)
-place 10: real 1,097,828, sim 1,381,672 (1.26)
+ 1 Diana 1          2,532,588 -> 2,055,942 (0.81) |  2.8 |  520 ->  464 |  92 ->  84
+ 2 Diana 2          2,322,022 -> 1,707,192 (0.74) |  5.8 |  507 ->  374 |  92 ->  61
+ 3 Andrei           1,967,968 -> 2,027,709 (1.03) |  3.0 |  444 ->  462 |  89 ->  81
+ 4 Diana 3          1,942,699 -> 1,818,600 (0.94) |  5.8 |  449 ->  379 |  92 ->  66
+ 5 Stefan 1         1,529,364 -> 1,574,342 (1.03) |  6.5 |  281 ->  337 |  78 ->  79
+ 6 Bot 2            1,401,414 -> 1,194,376 (0.85) | 13.2 |  288 ->  251 |  61 ->  61
+ 7 Stefan 2         1,395,370 -> 1,657,950 (1.19) |  6.0 |  338 ->  320 |  81 ->  76
+ 8 Erikobot-2       1,358,551 -> 1,305,172 (0.96) | 12.2 |  304 ->  377 |  72 ->  50
+ 9 Bot 1            1,229,364 -> 1,283,266 (1.04) | 12.5 |  237 ->  245 |   4 ->   4
+10 Echipa 14        1,097,828 -> 1,338,228 (1.22) | 12.0 |  298 ->  264 |  60 ->   1
+11 Byte M3 Pro      1,024,010 -> 1,307,307 (1.28) | 11.2 |  254 ->  286 |  21 ->  59
+12 Bot 5            1,006,007 -> 1,295,462 (1.29) | 11.2 |  376 ->  445 |  79 ->  79
+13 Byte M3 Pro 2    1,001,544 -> 1,238,468 (1.24) | 12.2 |  338 ->  324 |  84 ->  78
+14 Bot 4              967,758 -> 1,138,456 (1.18) | 13.0 |  261 ->  313 |  65 ->  47
+15 Bot 8              960,007 -> 1,266,224 (1.32) | 13.0 |  251 ->  304 |  43 ->  46
+16 Erikobot-1         827,359 -> 1,206,165 (1.46) | 14.0 |  340 ->  368 |  33 ->  58
+17 Echipa 13          826,159 -> 1,441,503 (1.74) |  9.0 |  188 ->  328 |   1 ->  23
+18 Bot 3              773,512 -> 1,488,991 (1.92) |  7.5 |  180 ->  424 |  70 ->  91
+19 Bot 6               72,262 ->   413,803 (5.73) | 19.0 |  336 ->  300 |  78 ->  57
+20 Bot 7               19,463 ->    80,692 (4.15) | 20.0 |  512 ->  134 |  43 ->  19
+place 1: real 2,532,588, sim 2,206,308 (0.87)
+place 4: real 1,942,699, sim 1,890,272 (0.97)
+place 10: real 1,097,828, sim 1,360,997 (1.24)
 ```
 
 ```
 real17 (game17 on practice17): 4 whole games, seed 'realfield-confirm'; focus = {'kind': 'opponent', 'name': 'gemini_plan'}
 rk team             real score -> sim mean (ratio) | sim rank | customers real -> sim | paid % real -> sim
- 1 Diana 2          3,178,791 -> 2,144,886 (0.67) |  6.5 |  681 ->  477 |  75 ->  85
- 2 α                2,518,464 -> 2,273,726 (0.90) |  5.2 |  551 ->  481 |  84 ->  80
- 3 Diana 1          2,345,771 -> 2,509,526 (1.07) |  2.5 |  452 ->  529 |  77 ->  80
- 4 Echipa 13        2,283,991 -> 1,933,530 (0.85) |  9.2 |  479 ->  351 |  84 ->  20
- 5 ω                2,176,650 -> 2,094,968 (0.96) |  6.8 |  484 ->  467 |  63 ->  51
- 6 Diana 3          2,153,224 -> 2,321,234 (1.08) |  5.5 |  486 ->  487 |  93 ->  79
- 7 Erikobot-2       2,125,730 -> 1,361,493 (0.64) | 14.0 |  530 ->  354 |  23 ->   7
- 8 Sniper           1,999,980 -> 2,242,843 (1.12) |  5.5 |  417 ->  457 |  51 ->  40
- 9 λ                1,865,354 -> 1,664,722 (0.89) | 10.5 |  383 ->  341 |   1 ->   2
-10 Wildcard2        1,857,962 -> 1,706,683 (0.92) | 11.2 |  390 ->  372 |  63 ->  62
-11 Wildcard1        1,840,022 -> 2,020,578 (1.10) |  7.8 |  379 ->  449 |  90 ->  90
-12 Echipa 14        1,714,927 -> 2,199,962 (1.28) |  6.0 |  348 ->  392 |   0 ->   7
-13 π                1,629,039 -> 2,087,876 (1.28) |  7.0 |  408 ->  459 |  91 ->  91
-14 Byte M3 Pro      1,131,196 -> 1,108,152 (0.98) | 14.8 |  290 ->  355 |  21 ->  34
-15 γ                1,048,945 -> 1,732,780 (1.65) |  9.8 |  242 ->  402 |  61 ->  61
-16 Erikobot-1         818,543 -> 1,206,622 (1.47) | 13.8 |  183 ->  329 |   0 ->  15
+ 1 Diana 2          3,178,791 -> 2,492,697 (0.78) |  3.0 |  681 ->  528 |  75 ->  85
+ 2 α                2,518,464 -> 2,142,053 (0.85) |  5.8 |  551 ->  465 |  84 ->  83
+ 3 Diana 1          2,345,771 -> 2,394,499 (1.02) |  4.8 |  452 ->  513 |  77 ->  81
+ 4 Echipa 13        2,283,991 -> 1,848,834 (0.81) |  9.2 |  479 ->  332 |  84 ->   6
+ 5 ω                2,176,650 -> 2,076,200 (0.95) |  7.0 |  484 ->  445 |  63 ->  41
+ 6 Diana 3          2,153,224 -> 2,339,568 (1.09) |  5.0 |  486 ->  495 |  93 ->  83
+ 7 Erikobot-2       2,125,730 -> 1,391,004 (0.65) | 13.8 |  530 ->  367 |  23 ->  11
+ 8 Sniper           1,999,980 -> 2,258,266 (1.13) |  5.0 |  417 ->  434 |  51 ->  37
+ 9 λ                1,865,354 -> 1,474,270 (0.79) | 12.8 |  383 ->  286 |   1 ->   2
+10 Wildcard2        1,857,962 -> 1,681,177 (0.90) | 10.8 |  390 ->  357 |  63 ->  62
+11 Wildcard1        1,840,022 -> 1,847,023 (1.00) | 10.0 |  379 ->  440 |  90 ->  90
+12 Echipa 14        1,714,927 -> 2,036,222 (1.19) |  6.8 |  348 ->  373 |   0 ->   5
+13 π                1,629,039 -> 2,023,613 (1.24) |  7.2 |  408 ->  467 |  91 ->  91
+14 Byte M3 Pro      1,131,196 -> 1,188,365 (1.05) | 14.5 |  290 ->  373 |  21 ->  21
+15 γ                1,048,945 -> 1,937,718 (1.85) |  8.0 |  242 ->  429 |  61 ->  61
+16 Erikobot-1         818,543 -> 1,526,348 (1.86) | 12.5 |  183 ->  397 |   0 ->  28
 17 Stefan 1           100,000 ->   100,000 (1.00) | 17.0 |    0 ->    0 |   0 ->   0
 18 Stefan 2           100,000 ->   100,000 (1.00) | 18.0 |    0 ->    0 |   0 ->   0
 19 Stefan 3           100,000 ->   100,000 (1.00) | 19.0 |    0 ->    0 |   0 ->   0
-place 1: real 3,178,791, sim 2,895,140 (0.91)
-place 4: real 2,283,991, sim 2,263,706 (0.99)
-place 10: real 1,857,962, sim 1,891,636 (1.02)
+place 1: real 3,178,791, sim 2,820,203 (0.89)
+place 4: real 2,283,991, sim 2,276,177 (1.00)
+place 10: real 1,857,962, sim 1,772,645 (0.95)
 ```
 
 ```
@@ -744,29 +751,29 @@ place 10: real 1,408,158, sim 1,476,010 (1.05)
 ```
 realg20 (game20 on practice20): 4 whole games, seed 'realfield-confirm'; focus = {'kind': 'spicebot', 'strategy': 'enhanced_v3'}
 rk team             real score -> sim mean (ratio) | sim rank | customers real -> sim | paid % real -> sim
- 1 Diana 3          1,869,035 -> 1,546,811 (0.83) |  4.8 |  484 ->  434 |  74 ->  81
- 2 αZ               1,784,134 -> 1,601,817 (0.90) |  5.5 |  415 ->  404 |  79 ->  81
- 3 Diana 1          1,725,183 -> 1,372,359 (0.80) |  8.0 |  440 ->  361 |  84 ->  65
- 4 Stefan 1         1,714,802 -> 1,679,150 (0.98) |  3.0 |  430 ->  460 |  90 ->  94
- 5 β                1,704,884 -> 1,142,989 (0.67) | 12.2 |  389 ->  265 |  50 ->  45
- 6 π                1,693,121 -> 1,537,020 (0.91) |  6.2 |  484 ->  429 |  91 ->  91
- 7 Erikobot-1       1,527,236 -> 1,372,837 (0.90) |  9.2 |  472 ->  378 |  93 ->  41
- 8 Sniper           1,496,924 ->   747,429 (0.50) | 17.0 |  392 ->  174 |  76 ->  15
- 9 Erikobot-2       1,425,374 -> 1,156,403 (0.81) | 13.5 |  312 ->  303 |   4 ->  21
-10 Stefan 3         1,424,105 -> 1,096,784 (0.77) | 15.0 |  330 ->  266 |  85 ->  73
-11 λ                1,330,869 -> 1,126,106 (0.85) | 13.8 |  295 ->  270 |   3 ->   1
-12 Echipa 14        1,283,214 -> 1,321,476 (1.03) |  9.2 |  288 ->  310 |   1 ->   0
-13 Wildcard2        1,245,834 -> 1,131,674 (0.91) | 12.2 |  353 ->  301 |  79 ->  77
-14 Stefan 2         1,228,221 -> 1,404,522 (1.14) |  8.0 |  284 ->  361 |  84 ->  94
-15 Diana 2          1,107,218 -> 1,310,757 (1.18) |  8.8 |  377 ->  350 |  90 ->  64
-16 γ                1,076,641 ->   985,804 (0.92) | 16.2 |  289 ->  251 |  61 ->  61
-17 φ                  952,808 -> 1,140,360 (1.20) | 13.5 |  390 ->  410 |  79 ->  79
-18 κ                  631,434 -> 1,450,350 (2.30) |  7.0 |  147 ->  355 |  14 ->  44
-19 Echipa 13          593,084 -> 1,015,145 (1.71) | 16.0 |  132 ->  245 |  12 ->  30
-   focus (extra seat) sim mean 1,315,172 | rank 10.8
-place 1: real 1,869,035, sim 1,821,775 (0.97)
-place 4: real 1,714,802, sim 1,599,296 (0.93)
-place 10: real 1,424,105, sim 1,305,159 (0.92)
+ 1 Diana 3          1,869,035 -> 1,233,528 (0.66) |  9.5 |  484 ->  335 |  74 ->  61
+ 2 αZ               1,784,134 -> 1,633,788 (0.92) |  3.8 |  415 ->  413 |  79 ->  81
+ 3 Diana 1          1,725,183 -> 1,330,077 (0.77) |  7.8 |  440 ->  356 |  84 ->  65
+ 4 Stefan 1         1,714,802 -> 1,651,756 (0.96) |  3.8 |  430 ->  452 |  90 ->  94
+ 5 β                1,704,884 -> 1,421,740 (0.83) |  8.8 |  389 ->  336 |  50 ->  48
+ 6 π                1,693,121 -> 1,315,685 (0.78) |  9.2 |  484 ->  367 |  91 ->  86
+ 7 Erikobot-1       1,527,236 -> 1,584,518 (1.04) |  8.8 |  472 ->  449 |  93 ->  63
+ 8 Sniper           1,496,924 -> 1,154,028 (0.77) | 11.8 |  392 ->  272 |  76 ->  18
+ 9 Erikobot-2       1,425,374 -> 1,321,162 (0.93) | 10.2 |  312 ->  361 |   4 ->  38
+10 Stefan 3         1,424,105 ->   858,136 (0.60) | 16.5 |  330 ->  202 |  85 ->  55
+11 λ                1,330,869 -> 1,221,106 (0.92) | 12.5 |  295 ->  285 |   3 ->   1
+12 Echipa 14        1,283,214 -> 1,254,336 (0.98) | 11.5 |  288 ->  294 |   1 ->   0
+13 Wildcard2        1,245,834 -> 1,043,637 (0.84) | 13.2 |  353 ->  258 |  79 ->  76
+14 Stefan 2         1,228,221 -> 1,404,536 (1.14) |  7.5 |  284 ->  366 |  84 ->  94
+15 Diana 2          1,107,218 ->   996,762 (0.90) | 14.8 |  377 ->  235 |  90 ->  31
+16 γ                1,076,641 ->   948,558 (0.88) | 16.2 |  289 ->  251 |  61 ->  61
+17 φ                  952,808 -> 1,197,972 (1.26) | 12.8 |  390 ->  425 |  79 ->  79
+18 κ                  631,434 -> 1,534,568 (2.43) |  6.8 |  147 ->  388 |  14 ->  60
+19 Echipa 13          593,084 -> 1,011,097 (1.70) | 15.8 |  132 ->  245 |  12 ->  31
+   focus (extra seat) sim mean 1,413,990 | rank  9.0
+place 1: real 1,869,035, sim 1,974,381 (1.06)
+place 4: real 1,714,802, sim 1,628,396 (0.95)
+place 10: real 1,424,105, sim 1,329,992 (0.93)
 ```
 
 ## Forensics (from the raw exports; preliminary where marked)

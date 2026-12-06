@@ -9,7 +9,7 @@ population over the owned stores of the zone), real against the mean of the simu
 Per third of the auction: the sum of the closing prices; stores without a bid; stores sold under
 1,000. Our own seats are played by the arena bots named in OURS (what ran there, or the nearest).
 """
-import argparse, collections, os, random, statistics as st, sys
+import argparse, collections, csv, os, random, statistics as st, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -48,6 +48,54 @@ def customers(world_owner, zones, zs, sz):
     return out
 
 
+class ScriptedSeat:
+    """One of our seats replaying its accepted bids of the real game: the same amount on the same store
+    in the slice of the round where it was made (a bid that is no longer above the visible price is not
+    sent). Isolates the clones from our bots' differences in the simulated auction."""
+
+    def __init__(self, bids):
+        self._bids = bids  # store id -> [(slice, amount)]
+        self._slice = 0
+        self._sent = set()
+
+    def auction_slice(self, index, slices):
+        self._slice = index
+        return True
+
+    def auction_bid(self, obs, rnd, *, final):
+        for k, (at, amount) in enumerate(self._bids.get(rnd.store_id, ())):
+            if (rnd.store_id, k) in self._sent or at > self._slice:
+                continue
+            self._sent.add((rnd.store_id, k))
+            if amount > rnd.high_bid and rnd.leader != obs.me:
+                return amount
+        return None
+
+    def actions(self, obs):
+        return []
+
+
+def scripted_bids(match, team):
+    """The real accepted bids of a team: store id -> [(slice of the 10 s round, amount)]."""
+    import timing  # noqa: PLC0415 (analysis helper of this folder)
+
+    folder = os.path.join(ROOT, "battles", "exports", timing.MATCHES[match], "db")
+    rows = lambda n: list(csv.DictReader(open(os.path.join(folder, n), newline="", encoding="utf-8")))  # noqa: E731
+    names = {r["ID"]: r["NAME"] for r in rows("teams.csv")}
+    rounds = {r["ID"]: r for r in rows("auction_rounds.csv")}
+    out = collections.defaultdict(list)
+    for b in sorted(rows("auction_bids.csv"), key=lambda b: int(b["ID"])):
+        if names.get(b["TEAM_ID"]) != team:
+            continue
+        r = rounds[b["ROUND_ID"]]
+        seconds = (timing.ts(b["TIMESTAMP"]) - timing.ts(r["START_TIME"])).total_seconds()
+        out[int(r["STORE_ID"])].append((min(39, max(0, int(seconds / 0.25))), int(b["AMOUNT"])))
+    return out
+
+
+SCRIPT_OURS = os.environ.get("RF_SCRIPT_OURS") == "1"
+
+
 def play(match, seed, random_order=False):
     folder, map_name = MATCHES[match]
     data = extract.load(os.path.join(ROOT, "battles", "exports", folder))
@@ -72,6 +120,8 @@ def play(match, seed, random_order=False):
         if spec is None:  # an idle seat (a team that never bid)
             spec = {"kind": "opponent", "name": "real_idle"}
         agents[team] = build_agent(spec, strategy, random.Random(f"{seed}/agent/{team}"))
+        if SCRIPT_OURS and team in OURS[match]:
+            agents[team] = ScriptedSeat(scripted_bids(match, team))
     real_order = [int(r["STORE_ID"]) for r in data["rounds"]]
     rng = random.Random(f"{seed}/auction") if random_order else _FixedFirstShuffle(f"{seed}/auction", real_order)
     result = run_auction(world, agents, rules, rng, beliefs=beliefs)
