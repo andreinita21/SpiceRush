@@ -302,7 +302,26 @@ it left; an unanswered bid holds back the next one.
   45 connect failures are retried at 0.5 s and leave the open budget whole; a reconnected stream lets the
   final bid of a round ending 1 s later through (before: not sent); the end of an auction is recognised
   after rounds were missed.
-* Live: PENDING (`--outage a10:60`, new and old runtime, 3.2 live).
+* Live, the game-13 outage replayed (`apex_live --outage a10:60`: the focus bot alone cut off for 60 s from
+  10 s into the auction; practice map SEQUENTIAL, 4 s rounds, 100 ticks of 500 ms; integrated
+  `apex_predator`; the whole field on the runtime named; `postmortem_wip/scripts/outage_account.py`). Two
+  different games, so the scores are not a paired comparison; the mechanism is visible in both:
+
+| | O1, new runtime (`540a366`) | O2, old runtime (`d076ea8`) |
+|---|---|---|
+| stream silent noticed | +38.2 s after the cut | +38.3 s |
+| stream back after the link | 0.18 s | 8.0 s |
+| rounds missed | 13 | 15 |
+| round open at the cut, never seen closing | round 3 | round 3 |
+| first frame after: rounds closed / open in the bot's state | 16 / 1 (exact) | (field not in the old journal) |
+| bids after the outage | rounds 17, 18 at once, then 30, 32, 33, 35: 6 finals, 6 accepted | none on rounds 19-28, then 29, 31, 36-40: 7 finals, 3 accepted |
+| count of closed rounds against the truth after the outage | exact on every frame, 40 of 40 at the end | |
+| result | rank 2, 2 stores, every counter zero | rank 9, 1 store, 1 final bid lost in the cut (round 3, ReadTimeout) |
+
+  In O2 the bot sat out ten rounds in a row right after the reconnect with the dead round 3 still "open"
+  beside the real one, which is defect 1 at work (the strategies' parallel-lot rules aim the one final bid
+  at their preferred round, which can be the dead one). In O1 the dead round was dropped at the first frame
+  and the bot bid on the next two rounds.
 
 ### 3.3 Overlapping decisions ordered twice (found live in R1, fixed, `09409b9`)
 
