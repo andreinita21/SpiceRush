@@ -275,6 +275,47 @@ def test_lobby_tick_snapshot_also_triggers_the_reset(sse_events: dict[str, Any])
     assert st.generation == 1 and st.stores == {} and st.phase == "LOBBY"
 
 
+def _played_out(sse_events: dict[str, Any]) -> GameState:
+    st = fresh()
+    st.apply_state(lobby_state())
+    st.apply_tick(TickEvent.from_json(sse_events["tick"]))
+    st.apply_market(MarketEvent.from_json(sse_events["market"]))
+    st.apply_tick(TickEvent.from_json(dict(sse_events["tick"], phase="FINISHED", tick=40)))
+    return st
+
+
+def test_an_auction_after_a_played_game_is_a_new_game_even_if_its_lobby_was_never_seen(
+    sse_events: dict[str, Any],
+) -> None:
+    """The server sends no event when a game is published and a lobby can be shorter than the poll
+    of the state; the practice server also gives every game the same name and map. The bot then
+    kept the finished game's state and tick counter and decided nothing in the next game."""
+    st = _played_out(sse_events)
+    auction = lobby_state(phase="AUCTION")  # same name, same map, nothing owned yet
+    # An answer that a background task asked for may be an old one: nothing is concluded from it ...
+    assert st.apply_state(auction) is False and st.generation == 0 and st.tick == 40
+    # ... and it does not hide the new game from the next poll of the main loop.
+    assert st.apply_state(auction, in_order=True) is True
+    assert st.generation == 1 and st.phase == "AUCTION" and st.tick == 0
+    assert st.stock == {} and st.contracts == {} and not st.played_out
+    assert st.apply_state(auction, in_order=True) is False, "the new game is not new twice"
+
+
+def test_a_tick_of_another_game_after_the_end_is_a_new_game(sse_events: dict[str, Any]) -> None:
+    st = _played_out(sse_events)
+    st.apply_tick(TickEvent.from_json(dict(sse_events["tick"], tick=3)))  # lobby and auction both missed
+    assert st.generation == 1 and st.phase == "PLAYING" and st.tick == 3 and st.stock == {}
+
+
+def test_a_game_cancelled_before_its_first_tick_proves_nothing_about_the_next() -> None:
+    """After a cancelled auction an AUCTION answer can be an old one of the same game."""
+    st = fresh()
+    st.apply_state(lobby_state())
+    st.apply_state(lobby_state(phase="AUCTION"))
+    st.apply_state(lobby_state(phase="FINISHED"))
+    assert st.apply_state(lobby_state(phase="AUCTION"), in_order=True) is False and st.generation == 0
+
+
 def test_standings_read_during_the_auction_reach_the_observation() -> None:
     """No tick carries the standings before PLAYING; the bot reads them before each decisive bid,
     because they say how much cash every rival has left."""

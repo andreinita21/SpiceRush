@@ -1,0 +1,183 @@
+A = {"kind": "spicebot", "strategy": "enhanced_v3"}
+B = {"kind": "opponent", "name": "gpt62_apex_v2"}
+
+arena20:sunday40:seq
+  12 paired games
+                                          A            B   B - A (paired, 95%)
+  rank                                4.333        9.083   +4.75 ± 3.3
+  score                           1,889,720    1,496,596   -3.93e+05 ± 2.5e+05
+  stores                              2.000        2.000   +0 ± 0
+  paid                               79,382       87,449   +8.07e+03 ± 5e+03
+  customers_bought                    380.2        338.8   -41.4 ± 55
+  price_per_customer                  213.4        269.4   +56 ± 36
+  cash_after_auction                 20,618       12,551   -8.07e+03 ± 5e+03
+  operating_profit                1,869,101    1,484,045   -3.85e+05 ± 2.5e+05
+  customer_ticks                    203,966      181,292   -2.27e+04 ± 3e+04
+  customers_last                      400.6        377.5   -23.1 ± 58
+  rating_last                         4.777        4.886   +0.109 ± 0.15
+  price_mean                           37.1         36.9   -0.211 ± 0.37
+  fulfilment                          0.999        1.000   +0.000818 ± 0.00025
+  units_sold                        119,699      103,718   -1.6e+04 ± 1.6e+04
+  unit_cost_delivered                  21.5         22.6   +1.14 ± 0.3
+  unit_cost_sold                       21.5         22.6   +1.12 ± 0.29
+  list_price_ordered                   19.0         18.2   -0.83 ± 0.13
+  premium_ordered                     1.664        2.090   +0.426 ± 0.11
+  share_cheapest                      0.659        0.936   +0.277 ± 0.042
+  contracts                           267.2        303.1   +35.9 ± 42
+  cancels                             234.6         34.3   -200 ± 27
+  cancels_queued                      6.583         34.3   +27.8 ± 8.2
+  duration_mean                        30.4         21.9   -8.53 ± 1.8
+  duration_units                       42.3         22.6   -19.7 ± 0.62
+  waste_share                         0.000        0.000   -0.000288 ± 0.00039
+  peak_live                            21.9         17.7   -4.25 ± 1.8
+  idle_ticks                          0.000        1.500   +1.5 ± 0.45
+  empty_ticks                         1.000        0.000   -1 ± 0.34
+  first_sale_tick                     2.000        4.333   +2.33 ± 1.5
+  -- start 1-30
+     profit                          53,661       18,841   -3.48e+04 ± 7e+03
+     profit_per_customer_tick         4.781        1.987   -2.79 ± 0.71
+     customers                        382.7        336.7   -46 ± 54
+     price                             36.5         39.0   +2.46 ± 1.3
+     price_vs_rivals                  0.879        0.985   +0.106 ± 0.086
+     rating_end                       3.119        2.968   -0.151 ± 0.046
+     fulfilment                       0.984        1.000   +0.0157 ± 0.0059
+     units_per_customer               0.542        0.267   -0.276 ± 0.068
+     d_rating_price                   0.047       -0.225   -0.272 ± 0.094
+     d_rating_fulfil                  0.191        0.160   -0.0304 ± 0.024
+     spend                          286,250      130,512   -1.56e+05 ± 4e+04
+     cancels                           56.8        4.083   -52.8 ± 9.2
+     wasted                           0.000        0.000   +0 ± 0
+  -- growth 31-150
+     profit                         398,068      304,276   -9.38e+04 ± 5.2e+04
+     profit_per_customer_tick         8.130        7.408   -0.721 ± 0.41
+     customers                        410.3        343.9   -66.5 ± 59
+     price                             34.2         35.3   +1.18 ± 0.7
+     price_vs_rivals                  0.891        0.936   +0.0444 ± 0.055
+     rating_end                       3.764        3.472   -0.292 ± 0.076
+     fulfilment                       1.000        1.000   +4.48e-06 ± 8.8e-06
+     units_per_customer               0.669        0.614   -0.0556 ± 0.027
+     d_rating_price                   0.330        0.064   -0.266 ± 0.12
+     d_rating_fulfil                  0.960        0.945   -0.0153 ± 0.019
+     spend                          890,314      720,861   -1.69e+05 ± 1.8e+05
+     cancels                           64.8         10.3   -54.5 ± 9.8
+     wasted                           1.250        0.000   -1.25 ± 1.7
+  -- middle 151-400
+     profit                         987,939      795,941   -1.92e+05 ± 1.4e+05
+     profit_per_customer_tick         9.601        8.664   -0.937 ± 0.19
+     customers                        411.8        368.2   -43.6 ± 61
+     price                             37.7         36.6   -1.04 ± 0.33
+     price_vs_rivals                  0.971        0.941   -0.03 ± 0.034
+     rating_end                       4.568        4.613   +0.0443 ± 0.17
+     fulfilment                       1.000        1.000   +0 ± 0
+     units_per_customer               0.583        0.607   +0.0239 ± 0.0081
+     d_rating_price                  -0.366        0.292   +0.658 ± 0.3
+     d_rating_fulfil                  2.000        2.000   -0.000333 ± 0.00065
+     spend                        1,374,488    1,433,814   +5.93e+04 ± 2.5e+05
+     cancels                           81.4         15.2   -66.2 ± 9.5
+     wasted                            30.8        0.000   -30.8 ± 34
+  -- end 401-500
+     profit                         429,434      364,987   -6.44e+04 ± 6e+04
+     profit_per_customer_tick          10.7        9.630   -1.03 ± 0.22
+     customers                        403.0        378.9   -24.1 ± 60
+     price                             40.7         39.6   -1.07 ± 0.36
+     price_vs_rivals                  0.996        0.981   -0.0146 ± 0.037
+     rating_end                       4.777        4.886   +0.109 ± 0.15
+     fulfilment                       1.000        1.000   +0 ± 0
+     units_per_customer               0.511        0.533   +0.0221 ± 0.0096
+     d_rating_price                  -0.128        0.003   +0.131 ± 0.077
+     d_rating_fulfil                  0.800        0.800   +0 ± 0
+     spend                          346,659      435,523   +8.89e+04 ± 7.5e+04
+     cancels                           31.5        4.667   -26.8 ± 4.6
+     wasted                            10.9        7.167   -3.75 ± 21
+
+openai2:sunday40:seq
+  12 paired games
+                                          A            B   B - A (paired, 95%)
+  rank                                1.333        6.833   +5.5 ± 3
+  score                           2,269,502    1,520,148   -7.49e+05 ± 3.4e+05
+  stores                              2.000        2.000   +0 ± 0
+  paid                               79,123       86,904   +7.78e+03 ± 4.9e+03
+  customers_bought                    406.6        340.8   -65.8 ± 47
+  price_per_customer                  195.3        264.0   +68.6 ± 28
+  cash_after_auction                 20,877       13,096   -7.78e+03 ± 4.9e+03
+  operating_profit                2,248,624    1,507,052   -7.42e+05 ± 3.4e+05
+  customer_ticks                    241,088      192,763   -4.83e+04 ± 2.9e+04
+  customers_last                      475.2        397.0   -78.2 ± 63
+  rating_last                         5.000        4.831   -0.169 ± 0.33
+  price_mean                           38.1         38.1   +0.0237 ± 0.78
+  fulfilment                          0.999        1.000   +0.000654 ± 0.00015
+  units_sold                        135,962      100,797   -3.52e+04 ± 2.1e+04
+  unit_cost_delivered                  21.6         34.5   +12.9 ± 23
+  unit_cost_sold                       21.6         34.5   +12.9 ± 23
+  list_price_ordered                   19.0         18.1   -0.906 ± 0.063
+  premium_ordered                     1.734        2.057   +0.323 ± 0.24
+  share_cheapest                      0.670        0.972   +0.302 ± 0.021
+  contracts                           270.9        290.0   +19.1 ± 58
+  cancels                             241.0         40.7   -200 ± 22
+  cancels_queued                      9.500         40.7   +31.2 ± 10
+  duration_mean                        30.3         20.6   -9.71 ± 3.2
+  duration_units                       42.6         21.2   -21.4 ± 3.2
+  waste_share                         0.000        0.000   -8.43e-05 ± 0.00032
+  peak_live                            21.9         16.0   -5.92 ± 2.5
+  idle_ticks                          0.000         41.2   +41.2 ± 79
+  empty_ticks                         1.083        0.000   -1.08 ± 0.29
+  first_sale_tick                     2.000        5.083   +3.08 ± 2.7
+  -- start 1-30
+     profit                          60,563       13,699   -4.69e+04 ± 8.8e+03
+     profit_per_customer_tick         4.905        1.298   -3.61 ± 0.91
+     customers                        412.1        338.6   -73.5 ± 46
+     price                             36.1         38.8   +2.78 ± 1.6
+     price_vs_rivals                  0.818        0.953   +0.135 ± 0.072
+     rating_end                       3.150        2.969   -0.181 ± 0.049
+     fulfilment                       0.987        1.000   +0.0126 ± 0.0027
+     units_per_customer               0.563        0.201   -0.362 ± 0.088
+     d_rating_price                   0.101       -0.200   -0.301 ± 0.1
+     d_rating_fulfil                  0.199        0.138   -0.0606 ± 0.038
+     spend                          327,991      110,184   -2.18e+05 ± 2.6e+04
+     cancels                           63.1        4.083   -59 ± 5.4
+     wasted                           0.000        0.000   +0 ± 0
+  -- growth 31-150
+     profit                         468,876      302,634   -1.66e+05 ± 7.4e+04
+     profit_per_customer_tick         8.444        6.882   -1.56 ± 1.3
+     customers                        462.2        356.6   -106 ± 51
+     price                             35.1         35.9   +0.935 ± 0.81
+     price_vs_rivals                  0.881        0.882   +0.00456 ± 0.033
+     rating_end                       3.973        3.601   -0.372 ± 0.16
+     fulfilment                       1.000        0.917   -0.0833 ± 0.16
+     units_per_customer               0.646        0.554   -0.0927 ± 0.096
+     d_rating_price                   0.686        0.388   -0.298 ± 0.18
+     d_rating_fulfil                  0.960        0.875   -0.0846 ± 0.16
+     spend                          960,973      717,464   -2.44e+05 ± 1.7e+05
+     cancels                           62.2         10.8   -51.3 ± 7.5
+     wasted                           5.750        0.000   -5.75 ± 5.7
+  -- middle 151-400
+     profit                       1,209,823      826,202   -3.84e+05 ± 1.8e+05
+     profit_per_customer_tick         9.697        7.991   -1.71 ± 1.4
+     customers                        498.9        397.7   -101 ± 61
+     price                             38.8         39.5   +0.698 ± 3.8
+     price_vs_rivals                  0.970        0.975   +0.00527 ± 0.089
+     rating_end                       4.963        4.726   -0.237 ± 0.33
+     fulfilment                       1.000        1.000   +0 ± 0
+     units_per_customer               0.554        0.533   -0.0216 ± 0.095
+     d_rating_price                   0.328        0.619   +0.291 ± 0.2
+     d_rating_fulfil                  2.000        1.833   -0.167 ± 0.33
+     spend                        1,623,438    1,441,625   -1.82e+05 ± 3.4e+05
+     cancels                           84.5         19.1   -65.4 ± 11
+     wasted                            25.9        8.167   -17.8 ± 26
+  -- end 401-500
+     profit                         509,362      364,517   -1.45e+05 ± 8e+04
+     profit_per_customer_tick          10.5        8.644   -1.86 ± 1.6
+     customers                        485.2        403.9   -81.3 ± 63
+     price                             41.2         40.8   -0.442 ± 0.38
+     price_vs_rivals                  0.993        0.975   -0.0174 ± 0.016
+     rating_end                       5.000        4.831   -0.169 ± 0.33
+     fulfilment                       1.000        0.917   -0.0833 ± 0.16
+     units_per_customer               0.498        0.461   -0.0368 ± 0.083
+     d_rating_price                   0.019        0.025   +0.00602 ± 0.059
+     d_rating_fulfil                  0.800        0.733   -0.0667 ± 0.13
+     spend                          429,403      457,752   +2.83e+04 ± 1e+05
+     cancels                           31.2        6.667   -24.6 ± 4.4
+     wasted                           4.333        7.750   +3.42 ± 16
+
+(374 s) details: /tmp/claude-1000/s/884759033213/scratchpad/out/trace_confirm.json
+exit=0

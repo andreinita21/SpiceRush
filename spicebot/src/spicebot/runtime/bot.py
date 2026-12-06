@@ -367,6 +367,9 @@ class LiveBot:
         self._calibrated = False
         self._next_identify = 0.0
         await self._discover(full=True)
+        if self.state.phase != c.PHASE_LOBBY:
+            # First seen after its lobby: the cash we hold is still the previous game's.
+            await self._refresh_identity()
 
     def _finish_game(self) -> None:
         st = self.state
@@ -408,7 +411,7 @@ class LiveBot:
                 self._spawn(self._calibrate_clock())
         if st.phase != c.PHASE_PLAYING and now >= self._next_poll:
             self._next_poll = now + self.settings.lifecycle.state_poll_s
-            await self._poll_state()
+            await self._poll_state(in_order=True)
         last_heard = self._last_tick_at if self._last_tick_at is not None else self._playing_since
         if st.phase == c.PHASE_PLAYING and last_heard is not None:
             interval = self._tick_interval_s or self.settings.playing.assumed_tick_ms / 1000.0
@@ -416,13 +419,15 @@ class LiveBot:
                 self._next_poll = now + max(interval, self.settings.lifecycle.state_poll_s)
                 event(log, logging.WARNING, "tick_watchdog", silent_s=round(now - last_heard, 2))
                 self.counters.resyncs += 1
-                await self._poll_state()
+                await self._poll_state(in_order=True)
                 await self._decide_without_stream()
 
-    async def _poll_state(self) -> None:
+    async def _poll_state(self, *, in_order: bool = False) -> None:
+        """``in_order``: called from the main loop, which handles nothing else while it waits for
+        the answer (see :meth:`GameState.apply_state`)."""
         st = self.state
         try:
-            st.apply_state(await self.api.get_state())
+            st.apply_state(await self.api.get_state(), in_order=in_order)
         except (ApiError, SchemaError) as exc:
             if isinstance(exc, AuthError):
                 raise

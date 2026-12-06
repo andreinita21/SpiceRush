@@ -136,6 +136,8 @@ class GameState:
                 self.playing_ticks, self.params.max_contract_duration_fraction
             )
         self.restricted_rounds_seen = False
+        #: This game was seen FINISHED after at least one tick: whatever the server runs next is another game.
+        self.played_out = False
 
     # ------------------------------------------------------------------ lookups
 
@@ -162,17 +164,22 @@ class GameState:
 
     # ------------------------------------------------------------------ REST snapshots
 
-    def apply_state(self, snap: GameStateSnapshot) -> bool:
-        """Apply ``GET /game/state``. Returns ``True`` if this is a different game than before."""
+    def apply_state(self, snap: GameStateSnapshot, *, in_order: bool = False) -> bool:
+        """Apply ``GET /game/state``. Returns ``True`` if this is a different game than before.
+
+        ``in_order`` says that the snapshot was asked for after everything already applied here and
+        that nothing else was applied while it was awaited, so it cannot be an old answer arriving
+        late (the answers of requests made by background tasks can)."""
         new_game = bool(self.stores) and (
             (snap.map_id is not None and self.map_id is not None and snap.map_id != self.map_id)
             or (
                 snap.game_name is not None and self.game_name is not None and snap.game_name != self.game_name
             )
         )
-        new_game = self._maybe_new_game(snap.phase, force=new_game)
+        new_game = self._maybe_new_game(snap.phase, force=new_game, in_order=in_order)
         self.phase = snap.phase
         self.tick = max(self.tick, snap.tick) if not new_game else snap.tick
+        self.played_out = self.played_out or (self.phase == c.PHASE_FINISHED and self.tick > 0)
         self.map_id = snap.map_id if snap.map_id is not None else self.map_id
         if snap.game_name is not None:
             self.game_name = snap.game_name
@@ -260,14 +267,22 @@ class GameState:
 
     # ------------------------------------------------------------------ stream events
 
-    def _maybe_new_game(self, phase: str, *, force: bool = False) -> bool:
-        """A lobby after any later phase means the organizer published a new game."""
+    def _maybe_new_game(self, phase: str, *, force: bool = False, in_order: bool = False) -> bool:
+        """A lobby after any later phase means the organizer published a new game.
+
+        So does an auction or a playing phase after a game that was played to its end, when the
+        message cannot be an old one: the lobby in between was never seen. The server sends no
+        event when a game is published, the lobby can be shorter than the interval at which the
+        state is polled, and a server that gives every game the same name and map leaves nothing
+        else to tell two games apart. Without this the bot kept the finished game's state and its
+        tick counter, and decided nothing for the whole of the next game."""
         back_to_lobby = phase == c.PHASE_LOBBY and self.phase in (
             c.PHASE_AUCTION,
             c.PHASE_PLAYING,
             c.PHASE_FINISHED,
         )
-        if not (force or back_to_lobby):
+        lobby_missed = in_order and self.played_out and phase in (c.PHASE_AUCTION, c.PHASE_PLAYING)
+        if not (force or back_to_lobby or lobby_missed):
             return False
         event(log, logging.INFO, "new_game_detected", old_phase=self.phase, new_phase=phase)
         self.reset_game()
@@ -285,9 +300,10 @@ class GameState:
         self.note_team_count(len(entries))
 
     def apply_tick(self, ev: TickEvent) -> None:
-        self._maybe_new_game(ev.phase)
+        self._maybe_new_game(ev.phase, in_order=True)  # the stream delivers its events in order
         self.phase = ev.phase
         self.tick = ev.tick if ev.phase != c.PHASE_LOBBY else 0
+        self.played_out = self.played_out or (self.phase == c.PHASE_FINISHED and self.tick > 0)
         self.standings = tuple(
             Standing(e.team_name, e.score, e.balance, e.total_revenue, e.classification)
             for e in ev.leaderboard

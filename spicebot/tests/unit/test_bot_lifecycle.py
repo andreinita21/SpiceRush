@@ -197,6 +197,51 @@ def test_started_in_mid_game_it_sends_only_prices_until_it_has_seen_its_contract
     assert bot.counters.agent_errors == 0
 
 
+def test_the_next_game_is_played_even_if_its_lobby_was_never_seen() -> None:
+    """Rounds of a series on a server that gives every game the same name and map: a lobby shorter
+    than the poll of the state went unseen, the bot kept the finished game's tick counter and its
+    "already playing" flag, and decided nothing for the whole of the next game."""
+    server, agent, clock = FakeServer("PLAYING", 0), Scripted([SetPrice(5, 44)]), FakeClock()
+    bot = make_bot(server, agent, clock)
+    grace = bot.settings.playing.event_grace_ms / 1000.0
+
+    async def decide_on(tick: int) -> None:
+        clock.advance(2.0)
+        await bot._on_event(tick_event(clock, tick))
+        clock.advance(grace)
+        await bot._housekeeping()
+
+    async def poll() -> None:
+        clock.advance(bot.settings.lifecycle.state_poll_s + 0.1)
+        await bot._housekeeping()
+
+    async def scenario() -> int:
+        await bot._discover(full=True)
+        await decide_on(5)
+        server.phase, server.tick = "FINISHED", 60
+        await bot._on_event(tick_event(clock, 60, "FINISHED"))
+        assert bot.counters.games_finished == 1
+        played = len(agent.calls)
+        # The next game is published and its auction starts between two polls of the state.
+        server.phase, server.tick = "AUCTION", 0
+        for sid in OWN:
+            server.stores[sid]["owner"] = None
+        await poll()
+        assert bot.state.generation == 1 and bot.state.tick == 0 and not bot._playing_started
+        assert bot.state.my_store_ids() == [] and bot.state.balance == 90_000
+        for sid in OWN:
+            server.stores[sid]["owner"] = ME
+        server.phase = "PLAYING"
+        await poll()
+        assert bot._playing_started and len(agent.calls) == played + 1, "tick 0 of the new game"
+        await decide_on(1)
+        await decide_on(2)
+        return len(agent.calls) - played
+
+    assert run(scenario()) == 3
+    assert bot._decided_tick == 2 and bot.counters.agent_errors == 0
+
+
 def test_a_silent_stream_does_not_freeze_the_bot(caplog: pytest.LogCaptureFixture) -> None:
     plan = [SetPrice(9, 51), SubmitContract(1, 9, 30, 20, 4)]
     server, agent, clock = FakeServer("PLAYING", 3), Scripted(plan), FakeClock()

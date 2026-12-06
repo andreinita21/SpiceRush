@@ -1,0 +1,22 @@
+run postmortem-L2: focus {"kind": "spicebot", "strategy": "apex_predator"} in arena20; output in /home/razvan/SpiceRush-wt/apex-postmortem/spicebot/var/arena/apex/live/postmortem-L2
+game server on port 8080, pid 420392
+match                  g who                    rank     score st | rej  dl bid late unsn  fb exc unc 429 | signed live lag p99 dec ms recon
+game server stopped
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/arena/apex_live.py", line 819, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/arena/apex_live.py", line 755, in main
+    record = play(job, server, out_dir)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/arena/apex_live.py", line 507, in play
+    match.run()
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/arena/live.py", line 276, in run
+    self._run()
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/arena/live.py", line 331, in _run
+    self._play_round(org, round_no, label, map_id)
+  File "/home/razvan/SpiceRush-wt/apex-postmortem/spicebot/arena/apex_live.py", line 252, in _play_round
+    time.sleep(min(1.0, max(0.25, tick_s / 2)))
+KeyboardInterrupt

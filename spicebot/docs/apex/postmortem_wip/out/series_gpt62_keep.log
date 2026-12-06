@@ -1,0 +1,18 @@
+A = {"kind": "opponent", "name": "gpt62_apex_v2"}
+B = {"kind": "opponent", "name": "gpt62_apex_v2"}
+păstrează agentul: b
+
+arena20:sunday40:seq: 6 serii de 3 runde
+  runda 1: loc A  8.67  B  8.67   scor B/A-1 +0.000 ± 0.000   identice 6/6
+  runda 2: loc A  8.83  B  6.17   scor B/A-1 +0.172 ± 0.190   identice 1/6
+  runda 3: loc A  4.33  B  4.17   scor B/A-1 +0.036 ± 0.081   identice 1/6
+  serie:   loc A  7.33  B  6.17   scor B/A-1 +0.061 ± 0.072   loc 1: A 0/6  B 0/6
+
+pricewar19:sunday40:seq: 6 serii de 3 runde
+  runda 1: loc A  5.50  B  5.50   scor B/A-1 +0.000 ± 0.000   identice 6/6
+  runda 2: loc A 12.33  B  8.17   scor B/A-1 +1.641 ± 2.629   identice 0/6
+  runda 3: loc A  8.50  B  7.00   scor B/A-1 +12.223 ± 23.916   identice 0/6
+  serie:   loc A  7.83  B  5.50   scor B/A-1 +0.196 ± 0.317   loc 1: A 0/6  B 1/6
+
+(1113 s)
+detalii: /tmp/claude-1000/s/884759033213/scratchpad/out/series_gpt62_keep.json
