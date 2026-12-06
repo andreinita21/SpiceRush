@@ -46,8 +46,15 @@ import random
 from collections.abc import Sequence
 from typing import Any
 
-from spicebot.core.model import (Action, CancelContract, ContractInfo, Observation, RoundInfo, SubmitContract,
-                                  SupplierInfo)
+from spicebot.core.model import (
+    Action,
+    CancelContract,
+    ContractInfo,
+    Observation,
+    RoundInfo,
+    SubmitContract,
+    SupplierInfo,
+)
 from spicebot.sim.opponents.base import BaseOpponent
 from spicebot.sim.opponents.challengers import LIVE_CONTRACT_LIMIT, _Challenger
 
@@ -81,6 +88,7 @@ class _RealTeam(_Challenger):
     roll = True                  # cancel a contract one tick before its end and renew it in place
     premium = 0                  # credits offered over the list price
     premium_from = 0.0           # ... at suppliers used above this share (0 = everywhere)
+    premium_above_cheapest = False  # ... only at suppliers dearer than the cheapest
     max_duration: int | None = None  # longest contract it signs (None = the server's limit)
     start_duration = 5           # shortest contract it signs while cash is short
     buffer = 1.05                # deliveries ordered per unit of expected sales
@@ -234,6 +242,8 @@ class _RealTeam(_Challenger):
     def _offer_at(self, obs: Observation, supplier_id: int) -> int:
         sup = obs.suppliers[supplier_id]
         used = sup.used / sup.capacity if sup.capacity else 1.0
+        if self.premium_above_cheapest and sup.price <= self.cheapest_price(obs):
+            return sup.price
         return sup.price + (self.premium if self.premium > 0 and used >= self.premium_from else 0)
 
     def _usable(self, obs: Observation) -> list[SupplierInfo]:
@@ -404,15 +414,20 @@ class _Ladder(_RealTeam):
         progress = self._progress(obs)
         cap = None
         if self.owned(obs) == 0:
-            wanted = quality >= GOOD_STORE or (progress >= 0.4 and quality >= FAIR_STORE)
-            if wanted and self.rng.random() < self.join:
-                left = max(1, self._rounds_left(obs)) / max(1, len(obs.stores))
-                share = 0.4457 * quality ** 1.93 / left ** 0.885 * self.appetite
-                cap = obs.balance * min(0.85, share * math.exp(self.rng.gauss(0.0, self.noise)))
+            if self.rng.random() < self.join:
+                cap = self._first_cap(obs, quality, progress)
         elif quality >= self.second_quality and self.rng.random() < self.second_join:
             share = self.second_base + 2.2 * (progress - 0.4)
             cap = obs.balance * max(0.15, min(self.second_max, share))
         return {"cap": cap, "open": self.rng.random() < self.open_first, "answers": 0}
+
+    def _first_cap(self, obs: Observation, quality: float, progress: float) -> float | None:
+        """Game 12 fit: cash x 0.4457 x q^1.93 / (share of rounds left)^0.885 (23 caps, sd 0.27 in logs)."""
+        if not (quality >= GOOD_STORE or (progress >= 0.4 and quality >= FAIR_STORE)):
+            return None
+        left = max(1, self._rounds_left(obs)) / max(1, len(obs.stores))
+        share = 0.4457 * quality ** 1.93 / left ** 0.885 * self.appetite
+        return obs.balance * min(0.85, share * math.exp(self.rng.gauss(0.0, self.noise)))
 
     def _catch_up(self, obs: Observation) -> float:
         """The raise that still reaches the cap in a round too short for the real ladder."""
@@ -523,6 +538,9 @@ class _RatingShop(_RealTeam):
 class _Diana(_RatingShop):
     """Sealed late bids. Without a store past the middle of the auction it bids to win."""
 
+    ramp_from = 0.32             # share of the game until which it sells at ``base``
+    ramp_every = 0.046           # ... then one credit more per this share of the game (23 of 500 ticks)
+
     premium = 1
     max_over_cheapest = 1        # 99-100% of its units from list prices at most the cheapest + 1
     top = 41.0
@@ -564,6 +582,17 @@ class _Diana(_RatingShop):
         return cash * (plan["lowball"] if plan["low"] else plan["second"])
 
 
+    def _level(self, obs: Observation, store_id: int) -> float:
+        """27 until tick ~160 of 500, then +1 per 23 ticks to 41; 40 as soon as the rating is at the
+        maximum. The ramp is by time, not by rating: in game 13 the ratings were 3.2-3.7 at tick
+        300 and the prices the same as in game 12 (ratings 4.4-5.0)."""
+        level = min(self.top, self.base + max(0.0, (self._elapsed(obs) - self.ramp_from) / self.ramp_every))
+        store = obs.stores.get(store_id)
+        if store is not None and store.rating >= obs.params.max_rating - 0.01:
+            level = max(level, 40.0)
+        return level
+
+
 class Diana1(_Diana):
     name = "real_diana1"
     description = "Real field, Diana 1: no bid until the middle of the auction, then up to 80% of cash; price 27 until the rating is high"
@@ -585,7 +614,7 @@ class _Stefan(_RatingShop):
 
     premium = 1
     base = 29.0
-    second_from = 0.3            # share of the rounds closed before it bids for a second store
+    second_from: float | None = 0.3  # share of the rounds closed before it bids for a second store (None: never)
 
     def __init__(self, rng: random.Random) -> None:
         super().__init__(rng)
@@ -599,6 +628,8 @@ class _Stefan(_RatingShop):
             return None
         cash = obs.balance
         if self.owned(obs) > 0:
+            if self.second_from is None:
+                return None
             return cash * self.rng.uniform(0.773, 0.784) if self._progress(obs) >= self.second_from else None
         total = sum(z.population for z in obs.zones.values())
         here = self.round_population(obs, rnd)
@@ -852,6 +883,410 @@ class Echipa14(_Reactor):
     price = 30.0
 
 
+# ====================================================================== the kinds of games 7, 13 and 17
+# Seconds are within the real 10 s round; with 40 slices of 250 ms, a bid at 9.0-9.25 s is three
+# slices before the last (``late`` = 3), 8.5 s five, 8.0 s seven.
+
+
+class Andrei(_Ladder):
+    """The Andrei bot of games 13 and 17 (one team): the game-12 ladder with a much higher cap on
+    its first store (0.82-0.90 of cash on the best stores at any time; 0.39 on a 0.84 store in round
+    2 rising to 0.91 on a 0.78 store in round 28; 0.31 on a 0.67 store), 0.74 of cash for a second."""
+
+    name = "real_andrei"
+    description = "Real field, Andrei (games 13, 17): open ladder to 82-90% of cash on a top store, 74% for a second; price 31 rising to 40"
+    join = 1.0
+    open_first = 1.0
+    second_join = 0.75
+    second_max = 0.74
+    late_level = ((0.75, 36.0), (0.85, 39.0), (0.95, 40.0))
+
+    def _first_cap(self, obs: Observation, quality: float, progress: float) -> float | None:
+        if quality >= 0.95:
+            share = self.rng.uniform(0.82, 0.90)
+        elif quality >= GOOD_STORE:
+            share = min(0.91, 0.39 + 0.8 * progress)
+        elif quality >= 0.62:
+            share = 0.31
+        else:
+            return None
+        return obs.balance * share
+
+
+class _DianaTop(_Diana):
+    """Diana as in games 13 and 17: the bulk of the cash (88-93% without a store, 73-92% with a
+    cheap one) on one of the best stores in a sealed bid 0.1-0.6 s before the end; now and then a
+    small bid on an ordinary store before (a store for 4 to 6,562); with the top store in hand, a
+    second one for 27-32% of what is left. Without a top store near the end it bids to have one."""
+
+    premium_above_cheapest = True  # game 13: list at the cheapest supplier, +1 at the next level
+    start_duration = 3
+
+    def _wake(self, index: int, late: int) -> bool:
+        return late <= 4
+
+    def _draw(self, obs: Observation, rnd: RoundInfo) -> dict[str, Any]:
+        r = self.rng
+        return {"slot": r.choice((FINAL, FINAL, LATE, LATE, EARLY_LATE)), "top": r.uniform(0.88, 0.93),
+                "with_one": r.uniform(0.73, 0.92), "probe": r.random() < 0.3, "small": r.uniform(0.005, 0.14),
+                "keen": r.random() < 0.8, "second": r.uniform(0.275, 0.317), "probe_slot": r.choice((LATE, 3, 4))}
+
+    def _has_top(self, obs: Observation) -> bool:
+        names = {z.id: z.name for z in obs.zones.values()}
+        best = self._best or 0.0
+        return any(best > 0 and self._nominal(obs, [names[z] for z in (obs.stores[sid].zone_ids or ()) if z in names])
+                   >= TOP_STORE * best for sid in obs.my_store_ids if sid in obs.stores)
+
+    def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
+             news: bool) -> float | None:
+        cash = obs.balance
+        quality = self._quality(obs, rnd)
+        owned = self.owned(obs)
+        if not self._has_top(obs):
+            if quality >= TOP_STORE and self._at(late, plan["slot"]):
+                return cash * (plan["top"] if owned == 0 else plan["with_one"])
+            if owned == 0 and self._rounds_left(obs) <= 3:
+                return 0.7 * cash if self._at(late, LATE) else None
+            if owned == 0 and 0.25 <= quality < GOOD_STORE and plan["probe"] and self._at(late, self._window(obs, plan["probe_slot"])):
+                return cash * plan["small"]
+            return None
+        if quality >= 0.34 and plan["keen"] and self._at(late, plan["slot"]):
+            return cash * plan["second"]
+        return None
+
+
+class Diana13(_DianaTop):
+    name = "real_diana13"
+    description = "Real field, Diana (game 13): 88-93% of cash on a top store at 9.5-9.9 s, a second for 30% of the rest; price 27 then a time ramp to 41"
+
+
+class Diana17(_DianaTop):
+    name = "real_diana17"
+    description = "Real field, Diana (game 17): the same bids; list price at the cheapest suppliers only"
+    premium = 0
+
+
+class Stefan13(_Stefan):
+    name = "real_stefan13"
+    description = "Real field, Stefan (game 13): one sealed bid 50 ms before the end by the zones' population, one store only; price by rating"
+    second_from = None
+
+
+class FixedBidder(_RealTeam):
+    """Fennel House (game 7), Bot 2 (13), gamma (17): exactly 35,750 at 9.0 s in every round from
+    round 18 until it owns a store, then exactly 25,700 from round 27, whatever the store."""
+
+    name = "real_fixed35"
+    description = "Real field, Bot 2 / Fennel House: 35,750 at 9.0 s from round 18, then 25,700 from round 27; price 33 rising late, +1 offers, no rolling"
+    premium = 1
+    roll = False
+    start_duration = 8
+
+    def _wake(self, index: int, late: int) -> bool:
+        return late == 3
+
+    def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
+             news: bool) -> float | None:
+        if not self._at(late, self._window(obs, 3)):
+            return None
+        k, progress = self._cash_scale(obs), self._progress(obs)
+        if self.owned(obs) == 0:
+            return 35_750 * k if progress >= 17 / 40 else None
+        return 25_700 * k if progress >= 26 / 40 else None
+
+    def _level(self, obs: Observation, store_id: int) -> float:
+        elapsed = self._elapsed(obs)
+        return 39.5 if elapsed >= 0.88 else 33.0 + max(0, math.floor((elapsed - 0.35) / 0.1))
+
+
+class Bot3(_RealTeam):
+    """Mace House (game 7), Bot 3 (13), pi (17): 70,000 at 9.66 s on two-zone stores (refused
+    wherever the visible bid is higher, so it is seen only where it won), on the larger one-zone
+    stores late in the auction; then 70% of the 30,000 left."""
+
+    name = "real_bot3"
+    description = "Real field, Bot 3 / Mace House: 70,000 at 9.66 s on two-zone stores, then 70% of the rest; price 32 rising late, 8-24-tick contracts"
+    roll = False
+    start_duration = 8
+    max_duration = 24
+
+    def _wake(self, index: int, late: int) -> bool:
+        return late == LATE
+
+    def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
+             news: bool) -> float | None:
+        if not self._at(late, LATE):
+            return None
+        quality = self._quality(obs, rnd)
+        if self.owned(obs) == 0:
+            if len(rnd.zone_names) >= 2 or (self._progress(obs) >= 0.75 and quality >= FAIR_STORE):
+                return 70_000 * self._cash_scale(obs)
+            return None
+        return 0.7 * obs.balance if quality >= FAIR_STORE else None
+
+    def _level(self, obs: Observation, store_id: int) -> float:
+        elapsed = self._elapsed(obs)
+        return 39.5 if elapsed >= 0.88 else 32.0 + (elapsed >= 0.5) + (elapsed >= 0.6)
+
+
+class _Ladder200(_RealTeam):
+    """Bot 4 / Bot 6 (game 13), omega (17): opens 200 at 0.1 s on every store of 0.47 of the best
+    and up, answers each rival bid by x1.28-1.42 (at least +200) up to a fixed cap; flat price."""
+
+    roll = False
+    start_duration = 8
+    first_cap = 65_000           # credits (practice cash 100,000)
+    second_share = 0.5           # of cash, for the second store
+    flat = 32.0
+    final = 49.0                 # price from 90% of the game
+
+    def _wake(self, index: int, late: int) -> bool:
+        return index == 0
+
+    def _draw(self, obs: Observation, rnd: RoundInfo) -> dict[str, Any]:
+        join = self._quality(obs, rnd) >= FAIR_STORE and self.rng.random() < 0.85
+        cap = (self.first_cap * self._cash_scale(obs) if self.owned(obs) == 0 else self.second_share * obs.balance)
+        return {"cap": cap if join else None}
+
+    def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
+             news: bool) -> float | None:
+        cap, k = plan["cap"], self._cash_scale(obs)
+        if cap is None or rnd.high_bid >= cap or late == FINAL:
+            return None
+        if rnd.high_bid == 0:
+            return 200 * k if index <= 2 and plan["bids"] == 0 else None
+        if not news:
+            return None
+        return min(cap, max(math.ceil(rnd.high_bid * self.rng.uniform(1.28, 1.42)), rnd.high_bid + 200 * k))
+
+    def _level(self, obs: Observation, store_id: int) -> float:
+        return self.final if self._elapsed(obs) >= 0.9 else self.flat
+
+
+class Bot4(_Ladder200):
+    name = "real_bot4"
+    description = "Real field, Bot 4 / omega: ladder from 200 by x1.3-1.4 to 65,000, half of the rest for a second store; price 32, 49 at the end"
+    max_duration = 20
+
+
+class Bot6(_Ladder200):
+    name = "real_bot6"
+    description = "Real field, Bot 6: ladder from 200 to 55,000, all the rest for a second store; sells at its cost (25) all game, 8-tick contracts"
+    first_cap = 55_000
+    second_share = 1.0
+    max_duration = 8
+    flat = 25.0
+    final = 25.0
+
+
+class Bot5(_RealTeam):
+    """Bot 5 (game 13): 76,000 at 8.5 s on two-zone stores, then 12% of the rest at 8.5 s."""
+
+    name = "real_bot5"
+    description = "Real field, Bot 5: 76,000 at 8.5 s on two-zone stores, then 12% of the rest; price 31, 8-tick contracts"
+    roll = False
+    start_duration = 8
+    max_duration = 8
+
+    def _wake(self, index: int, late: int) -> bool:
+        return late == 5
+
+    def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
+             news: bool) -> float | None:
+        if not self._at(late, self._window(obs, 5)):
+            return None
+        if self.owned(obs) == 0:
+            return 76_000 * self._cash_scale(obs) if len(rnd.zone_names) >= 2 else None
+        return 0.12 * obs.balance
+
+    def _level(self, obs: Observation, store_id: int) -> float:
+        elapsed = self._elapsed(obs)
+        return 37.5 if elapsed >= 0.9 else 31.0 + (elapsed >= 0.6)
+
+
+class Bot7(_RealTeam):
+    """Bot 7 (game 13): a ladder from 500 by x1.35 of the visible bid to 38,457 in about half the
+    rounds of good stores; won the last two rounds at 21,542 and never supplied them."""
+
+    name = "real_bot7"
+    description = "Real field, Bot 7: ladder from 500 to 38,457, never supplies its stores (they fall to rating 0.5)"
+
+    def _wake(self, index: int, late: int) -> bool:
+        return index == 0
+
+    def _draw(self, obs: Observation, rnd: RoundInfo) -> dict[str, Any]:
+        join = self._quality(obs, rnd) >= FAIR_STORE and self.rng.random() < 0.5
+        return {"cap": 38_457 * self._cash_scale(obs) if join else None}
+
+    def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
+             news: bool) -> float | None:
+        cap, k = plan["cap"], self._cash_scale(obs)
+        if cap is None or rnd.high_bid >= cap or late == FINAL:
+            return None
+        if rnd.high_bid == 0:
+            return 500 * k if index <= 2 and plan["bids"] == 0 else None
+        return min(cap, max(math.ceil(rnd.high_bid * 1.35), rnd.high_bid + 500 * k)) if news else None
+
+    def playing_actions(self, obs: Observation) -> Sequence[Action]:
+        return []
+
+
+class Bot8(_RealTeam):
+    """Bot 8 (game 13), Sumac House (7): one bid at 8.0-8.5 s of 36-46% of cash on a one-zone store
+    of 0.4 of the best and up, then about 10% of the rest at 9.0 s; price 30 rising from tick 100."""
+
+    name = "real_bot8"
+    description = "Real field, Bot 8 / Sumac House: 36-46% of cash at 8-8.5 s, then 10% of the rest; 3-tick contracts first, 40-tick rolled; price 30 to 40"
+    start_duration = 3
+    max_duration = 40
+
+    def _wake(self, index: int, late: int) -> bool:
+        return late in (3, 5, 7)
+
+    def _draw(self, obs: Observation, rnd: RoundInfo) -> dict[str, Any]:
+        r = self.rng
+        return {"keen": r.random() < 0.5, "share": r.uniform(0.36, 0.46), "slot": r.choice((5, 7)),
+                "second": r.uniform(0.08, 0.12)}
+
+    def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
+             news: bool) -> float | None:
+        if self.owned(obs) == 0:
+            fits = len(rnd.zone_names) == 1 and self._quality(obs, rnd) >= 0.4
+            if fits and plan["keen"] and self._at(late, self._window(obs, plan["slot"])):
+                return plan["share"] * obs.balance
+            return None
+        return plan["second"] * obs.balance if plan["keen"] and self._at(late, self._window(obs, 3)) else None
+
+    def _level(self, obs: Observation, store_id: int) -> float:
+        return min(40.0, 30.0 + max(0.0, (self._elapsed(obs) - 0.2) / 0.07))
+
+
+class Erikobot(_Octabot):
+    """Erikobot-1/-2 (games 13, 17), the Octabot author's later bot: 2 credits at 9.2 s on a store
+    nobody bid more than 1 on; else x1.01-1.07 of the visible bid at 9.2 s and x1.01-1.28 at 9.8 s,
+    up to 78% of cash for a first store, 30% for a second, in about 40% of the rounds."""
+
+    name = "real_erikobot"
+    description = "Real field, Erikobot: Octabot's two late steps up to 78% of cash, 2 credits on unbid stores; 3- then 30-tick contracts; price 32 to 39 late"
+    start_duration = 3
+    max_duration = 30
+
+    def _draw(self, obs: Observation, rnd: RoundInfo) -> dict[str, Any]:
+        r = self.rng
+        return {"first": r.uniform(1.01, 1.07), "second": r.uniform(1.01, 1.28), "keen": r.random() < 0.4}
+
+    def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
+             news: bool) -> float | None:
+        cap = obs.balance * (0.78 if self.owned(obs) == 0 else 0.3)
+        if rnd.high_bid <= 1:
+            return 2 if self._at(late, EARLY_LATE) else None
+        if not plan["keen"]:
+            return None
+        if self._slice is not None and late == EARLY_LATE:
+            amount = math.ceil(rnd.high_bid * plan["first"])
+            return amount if amount <= cap else None
+        if late == FINAL and (plan["bids"] > 0 or self._slice is None):
+            amount = math.ceil(rnd.high_bid * plan["second"])
+            return amount if amount <= cap else None
+        return None
+
+    def _level(self, obs: Observation, store_id: int) -> float:
+        elapsed = self._elapsed(obs)
+        return 39.0 if elapsed >= 0.95 else 36.5 if elapsed >= 0.9 else 33.0 if elapsed >= 0.8 else 32.0
+
+
+class Scavenger(_RatingShop):
+    """Cardamom House (7), Bot 1 (13), lambda (17): 1 credit at 9.0 s on stores nobody bid on;
+    x1.25-1.4 over a small visible bid at 9.5-9.75 s (up to 6% of cash). It keeps nearly all its
+    cash. Price 27 until its rating is high; 49-tick contracts from the start, never cancelled."""
+
+    name = "real_scavenger"
+    description = "Real field, Bot 1 / Cardamom House: 1 credit on unbid stores, nibbles over small bids; keeps its cash; 49-tick contracts"
+    base = 27.0
+    lift_from = 4.3
+    peak = 31.0
+    top = 39.5
+    premium = 1
+    premium_from = 0.7
+    roll = False
+    start_duration = 20
+    max_duration = 49
+
+    def _wake(self, index: int, late: int) -> bool:
+        return late in (LATE, 3)
+
+    def _draw(self, obs: Observation, rnd: RoundInfo) -> dict[str, Any]:
+        return {"factor": self.rng.uniform(1.25, 1.4)}
+
+    def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
+             news: bool) -> float | None:
+        cash = obs.balance
+        if self._at(late, self._window(obs, 3)):
+            if rnd.high_bid == 0:
+                return 1
+            return rnd.high_bid + 3 if rnd.high_bid <= 0.002 * cash else None
+        if self._at(late, LATE) and rnd.high_bid > 0:
+            amount = math.ceil(rnd.high_bid * plan["factor"])
+            return amount if amount <= 0.06 * cash else None
+        return None
+
+
+class _Answerer(_RealTeam):
+    """The five of one author as they played in games 13 and 17: a 50 opener on unopened stores,
+    then every rival bid answered by x1.08-1.3 up to a cap that falls steeply with the store's
+    quality; with a store in hand, small raises only. Shop: 31 for the first 50 ticks, 27 until the
+    rating is high, then up to 40."""
+
+    raise_by = (1.08, 1.3)
+    opens = 0.6
+    top_cap = 0.8                # of cash, on a store of 0.84 of the best and up
+    power = 6.0                  # the cap falls as (quality / 0.84) ** power below that
+    floor_cap = 0.0              # ... but never below this share of cash
+    second_cap = 0.006
+    start_duration = 6
+
+    def _wake(self, index: int, late: int) -> bool:
+        return index == 1
+
+    def _draw(self, obs: Observation, rnd: RoundInfo) -> dict[str, Any]:
+        quality = self._quality(obs, rnd)
+        share = self.second_cap if self.owned(obs) else max(self.floor_cap, self.top_cap * min(1.0, quality / 0.84) ** self.power)
+        return {"cap": max(400 * self._cash_scale(obs), share * obs.balance), "opens": self.rng.random() < self.opens}
+
+    def _bid(self, obs: Observation, rnd: RoundInfo, plan: dict[str, Any], index: int, late: int,
+             news: bool) -> float | None:
+        k = self._cash_scale(obs)
+        if rnd.high_bid == 0:
+            first_look = index <= 1 or self._slice is None
+            return 50 * k if plan["opens"] and plan["bids"] == 0 and first_look else None
+        if not news or late == FINAL:
+            return None
+        amount = max(math.ceil(rnd.high_bid * self.rng.uniform(*self.raise_by)), rnd.high_bid + 54 * k)
+        return amount if amount <= plan["cap"] else None
+
+    def _level(self, obs: Observation, store_id: int) -> float:
+        if self._elapsed(obs) < 0.1:
+            return 31.0
+        store = obs.stores.get(store_id)
+        rating = store.rating if store is not None else obs.params.initial_rating
+        if rating < 4.3:
+            return 27.0
+        return self._at_top(obs, store_id, min(34.0, 27.0 + math.ceil((rating - 4.3) * 10)), 40.0, 8)
+
+
+class Echipa13g(_Answerer):
+    name = "real_echipa13_late"
+    description = "Real field, Echipa 13 (games 13, 17): 50 openers, answers by x1.1-1.3 up to 80% of cash on a top store, little on others; plays to the end"
+
+
+class Echipa14g(_Answerer):
+    name = "real_echipa14_late"
+    description = "Real field, Echipa 14 (games 13, 17): 50 openers, answers by x1.08-1.1 up to 60% of cash on any fair store; plays to the end"
+    raise_by = (1.08, 1.1)
+    power = 0.0
+    top_cap = 0.6
+
+
 OPPONENTS: tuple[type[BaseOpponent], ...] = (
     Andrei70, Andrei30, Andrei20, Andrei5,
     Diana1, Diana2, Diana3,
@@ -859,6 +1294,8 @@ OPPONENTS: tuple[type[BaseOpponent], ...] = (
     Ioan1, Ioan2,
     Octabot3, Octabot4,
     RivalLeader, QJumper, Echipa13, Sniper, Echipa14,
+    Andrei, Diana13, Diana17, Stefan13, FixedBidder, Bot3, Bot4, Bot5, Bot6, Bot7, Bot8,
+    Erikobot, Scavenger, Echipa13g, Echipa14g,
 )
 
 #: Who is who: for each practice match the real teams in the order of the final ranking, each with
@@ -872,5 +1309,14 @@ REAL_TEAMS: dict[str, tuple[tuple[str, str | None], ...]] = {
         ("Diana 1", "real_diana1"), ("Ioan 2", "real_ioan2"), ("Byte M3 Pro 2", None),
         ("Q Jumper", "real_q_jumper"), ("Echipa 13", "real_echipa13"), ("Rival Leader", "real_rival_leader"),
         ("Sniper", "real_sniper"), ("Echipa 14", "real_echipa14"),
+    ),
+    "game13": (
+        ("Diana 1", "real_diana13"), ("Diana 2", "real_diana13"), ("Andrei", "real_andrei"),
+        ("Diana 3", "real_diana13"), ("Stefan 1", "real_stefan13"), ("Bot 2", "real_fixed35"),
+        ("Stefan 2", "real_stefan13"), ("Erikobot-2", "real_erikobot"), ("Bot 1", "real_scavenger"),
+        ("Echipa 14", "real_echipa14_late"), ("Byte M3 Pro", None), ("Bot 5", "real_bot5"),
+        ("Byte M3 Pro 2", None), ("Bot 4", "real_bot4"), ("Bot 8", "real_bot8"),
+        ("Erikobot-1", "real_erikobot"), ("Echipa 13", "real_echipa13_late"), ("Bot 3", "real_bot3"),
+        ("Bot 6", "real_bot6"), ("Bot 7", "real_bot7"),
     ),
 }

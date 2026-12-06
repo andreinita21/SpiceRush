@@ -24,6 +24,7 @@ from typing import Any
 
 from arena.core import VAR, base_settings, dumps, merged_params, validate_spec
 from arena.fastsim import expand_roster, play_one
+from spicebot.sim.opponents.realfield import REAL_TEAMS
 
 FOCUS = "Focus"
 
@@ -42,6 +43,16 @@ DEV = ["lookahead_optimizer", "zone_average_follower", "market_controller", "lea
 REAL12 = ["real_diana2", "real_andrei70", "real_ioan1", "real_andrei30", "real_andrei5", "real_stefan1",
           "real_andrei20", "real_octabot4", "real_octabot3", "real_stefan2", "real_diana3", "real_diana1",
           "real_ioan2", "real_q_jumper", "real_echipa13", "real_rival_leader", "real_sniper", "real_echipa14"]
+
+
+
+def _real(match: str, ours: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """A practice match as it was: every real team by its clone (labelled with the real team's name,
+    so siblings of one kind keep their own seats), then the arena bots standing in for our other
+    entries; the focus seat takes the place of our first entry."""
+    return [{"kind": "opponent", "name": clone, "label": team, "count": 1}
+            for team, clone in REAL_TEAMS[match] if clone] + ours
+
 
 #: Maps kept in arena/maps/: the three maps of the practice games on the teams' unofficial server
 #: (Sunday40: games 7 and 12; Practice13: game 13; Practice17: game 17).
@@ -92,12 +103,15 @@ FIELDS: dict[str, list[dict[str, Any]]] = {
     # Game 12 as it was: the 18 real teams as clones and our adaptive bot (Byte M3 Pro 2); the focus seat
     # is where enhanced_v2 sat (Byte M3 Pro, 7th). Validation against the match: docs/apex/realfield.md.
     "real20": [_o(n) for n in REAL12] + [{"kind": "spicebot", "strategy": "adaptive", "label": "SpiceBot adaptive"}],
+    # Game 13 on its own map (practice13): 18 clones and gpt62_blackout_v2, which played Byte M3 Pro 2 there;
+    # the focus seat is Byte M3 Pro (gpt62_apex_v2, 11th).
+    "real13": _real("game13", [{"kind": "opponent", "name": "gpt62_blackout_v2", "label": "Byte M3 Pro 2", "count": 1}]),
 }
 
 #: Game parameters a line-up brings with it (``--param`` still overrides them). The real-field clones
 #: time their bids against the deadline of a round, so their line-ups are played with the practice
 #: server's 10 s rounds (40 polling slices) instead of the arena's 2 s (8 slices).
-FIELD_PARAMS: dict[str, dict[str, Any]] = {"real20": {"auctionRoundDurationSeconds": 10}}
+FIELD_PARAMS: dict[str, dict[str, Any]] = {name: {"auctionRoundDurationSeconds": 10} for name in ("real20", "real13")}
 
 
 def _hostile(base: str, swaps: dict[str, str]) -> list[dict[str, Any]]:
