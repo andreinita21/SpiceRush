@@ -286,47 +286,37 @@ def table(game: dict[str, Any]) -> str:
 
 
 def belief_errors(game: dict[str, Any]) -> dict[str, Any] | None:
-    """How far the focus agent's published beliefs were from the truth (zone averages, rival prices)."""
+    """How far the focus agent's beliefs were from the truth. ``agent.pricing_trace`` is
+    tick -> our store id -> {"zone_avg": {zone id: average price it believed the zone had on the
+    tick before, at the price we charged then}, ...}; the truth is the tick report of that tick."""
     trace = game.get("trace")
     if not trace:
         return None
     by_tick = {r["tick"]: r for r in game["log"]}
-    avg_err: list[float] = []
-    exact = total = 0
-    rival_err: list[float] = []
-    rival_exact = rival_total = 0
-    for tick, per_zone in trace.get("zone_avg", {}).items():
+    errors: list[float] = []
+    capped: list[float] = []
+    ticks = 0
+    for tick, per_store in trace.items():
         row = by_tick.get(int(tick))
         if row is None:
             continue
-        for zid, believed in per_zone.items():
-            truth = row["zone_avg"].get(int(zid))
-            if truth is None or believed is None or row["zone_sellers"].get(int(zid), 0) < 2:
-                continue
-            avg_err.append(abs(believed - truth))
-            total += 1
-            exact += abs(believed - truth) < 0.05
-    for tick, per_store in trace.get("rival_price", {}).items():
-        row = by_tick.get(int(tick))
-        if row is None:
-            continue
-        for sid, believed in per_store.items():
-            st = row["stores"].get(int(sid))
-            if st is None or believed is None or st["sold"] <= 0:
-                continue
-            rival_err.append(abs(believed - st["price"]))
-            rival_total += 1
-            rival_exact += abs(believed - st["price"]) < 0.5
-    out: dict[str, Any] = {}
-    if avg_err:
-        avg_err.sort()
-        out["zone_avg"] = {"n": total, "within_0.05": exact / total, "mean_abs": statistics.fmean(avg_err),
-                           "p90": avg_err[int(0.9 * (len(avg_err) - 1))]}
-    if rival_err:
-        rival_err.sort()
-        out["rival_price"] = {"n": rival_total, "exact": rival_exact / rival_total,
-                              "mean_abs": statistics.fmean(rival_err), "p90": rival_err[int(0.9 * (len(rival_err) - 1))]}
-    return out or None
+        ticks += 1
+        for sid, held in per_store.items():
+            own = row["stores"].get(int(sid)) or row["stores"].get(str(sid))
+            for zid, believed in (held.get("zone_avg") or {}).items():
+                truth = row["zone_avg"].get(int(zid), row["zone_avg"].get(str(zid)))
+                sellers = row["zone_sellers"].get(int(zid), row["zone_sellers"].get(str(zid), 0))
+                if truth is None or believed is None or sellers < 2:
+                    continue
+                at_top = own is not None and own["rating"] >= 5.0 - 1e-9
+                (capped if at_top else errors).append(abs(believed - truth))
+    out: dict[str, Any] = {"ticks_planned": ticks}
+    for name, errs in (("zone_avg", errors), ("zone_avg_at_top", capped)):
+        if errs:
+            errs.sort()
+            out[name] = {"n": len(errs), "within_0.25": sum(e < 0.25 for e in errs) / len(errs),
+                         "mean_abs": statistics.fmean(errs), "p90": errs[int(0.9 * (len(errs) - 1))]}
+    return out
 
 
 def _fmt_phase(name: str, ph: dict[str, Any]) -> str:

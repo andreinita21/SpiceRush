@@ -314,6 +314,26 @@ evidence_premium = 5
 # --- supply (src/spicebot/strategy/apex/supply.py; keys start with supply_) ---
 
 # --- pricing (src/spicebot/strategy/apex/pricing.py; keys start with pricing_) ---
+# What rivals charge, read from our own rating change: solve the server's equation on its rising
+# branch instead of taking the closest whole price (which jumps to a second, absurd solution).
+pricing_exact_reading = false  # off = the fit of enhanced_v3, unchanged
+pricing_reading_memory = 0.3   # weight of the previous belief when a new reading arrives (enhanced_v3: rival_price_memory)
+# The price as an optimal-control problem (docs/apex/pricing.md): what a rating point is worth comes
+# from a plan of the rest of the game instead of rating_weight x today's profit x ticks left.
+pricing_plan = false           # off = the valuation of enhanced_v3, unchanged
+pricing_cash_guard = true      # while cash cannot pay the longest contract for the plan's units, the supply plan is enhanced_v3's
+pricing_plan_steps = 16        # time steps of the plan between now and the end of the game
+pricing_plan_sweeps = 2        # forward-backward sweeps per tick (the plan of the last tick is the start)
+pricing_value_memory = 0.8     # weight of the last tick's values in this tick's (0 = each tick on its own)
+pricing_value_weight = 1.0     # 1 = the plan's values as computed; below 1 hedges against a wrong model
+pricing_rival_weight = 1.0     # share of the rivals' rating changes counted (a lower zone average costs them rating); 0 = ours only
+pricing_field_response = 0.0   # credits rivals are expected to follow per credit of ours, until our own prices tell (0 = they keep theirs)
+pricing_response_memory = 0.97 # weight of the past in the measured slope of the rivals' price on ours (0.97 = about 30 ticks)
+pricing_response_doubt = 20.0  # evidence the prior counts for, in credits squared x ticks of spread in our own price
+pricing_follow_limit = 0.8     # a measured slope from here up = the field follows us: enhanced_v3 decides for that store
+pricing_max_discount = 0.2     # never price further below what the rivals seem to charge than this share (1 = no limit)
+pricing_drift_memory = 0.8     # weight of the past in each store's rating change per tick
+pricing_trace = false          # keep what the plan held every tick (arena probes only)
 
 # --- auction, one round at a time (src/spicebot/strategy/apex/auction.py; keys start with auction_) ---
 

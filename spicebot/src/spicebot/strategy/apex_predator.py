@@ -13,7 +13,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from spicebot.config import parse_section
+from spicebot.config import parse_section, setting
 from spicebot.strategy.apex.auction import AuctionMixin
 from spicebot.strategy.apex.parallel import ParallelMixin
 from spicebot.strategy.apex.pricing import PricingMixin
@@ -26,6 +26,22 @@ class ApexPredatorConfig(EnhancedV3Config):
     # --- supply (keys start with ``supply_``) ---
 
     # --- pricing (keys start with ``pricing_``) ---
+    pricing_exact_reading: bool = setting()
+    pricing_reading_memory: float = setting(ge=0, le=1)
+    pricing_plan: bool = setting()
+    pricing_cash_guard: bool = setting()
+    pricing_plan_steps: int = setting(ge=1)
+    pricing_plan_sweeps: int = setting(ge=1)
+    pricing_value_weight: float = setting(ge=0)
+    pricing_value_memory: float = setting(ge=0, le=1)
+    pricing_rival_weight: float = setting(ge=0)
+    pricing_field_response: float = setting(ge=0, le=1)
+    pricing_response_memory: float = setting(ge=0, le=1)
+    pricing_response_doubt: float = setting(gt=0)
+    pricing_follow_limit: float = setting(gt=0)
+    pricing_max_discount: float = setting(ge=0, le=1)
+    pricing_drift_memory: float = setting(ge=0, le=1)
+    pricing_trace: bool = setting()
 
     # --- auction, one round at a time (keys start with ``auction_``) ---
 
