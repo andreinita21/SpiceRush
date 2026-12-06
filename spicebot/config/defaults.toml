@@ -318,6 +318,7 @@ evidence_premium = 5
 # branch instead of taking the closest whole price (which jumps to a second, absurd solution).
 pricing_exact_reading = false  # off = the fit of enhanced_v3, unchanged
 pricing_reading_memory = 0.3   # weight of the previous belief when a new reading arrives (enhanced_v3: rival_price_memory)
+pricing_top_reading = false    # with the exact reading: at the top rating, raise the belief to the least the rivals must charge for us to have stayed there (NOT MEASURED YET)
 # The price as an optimal-control problem (docs/apex/pricing.md): what a rating point is worth comes
 # from a plan of the rest of the game instead of rating_weight x today's profit x ticks left.
 pricing_plan = false           # off = the valuation of enhanced_v3, unchanged

@@ -37,7 +37,7 @@ MODULES = (AuctionMixin, ParallelMixin, PricingMixin, SupplyMixin)
 MEANT: dict[type, set[str]] = {
     AuctionMixin: set(),
     ParallelMixin: set(),
-    PricingMixin: set(),
+    PricingMixin: {"__init__", "actions", "_learn_rival_prices", "_best_for_rating"},
     SupplyMixin: set(),
 }
 

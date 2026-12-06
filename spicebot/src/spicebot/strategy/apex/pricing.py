@@ -224,8 +224,8 @@ class PricingMixin:
             allowed = max(cfg.rival_reading_units, cfg.rival_reading_tolerance * sold)
             if sold <= 0 or abs(sold - min(willing, memo.stock)) > allowed:
                 continue  # sales did not go as modelled: no clean reading of the price signal
-            if not p.min_rating + _EPS < store.rating < p.max_rating - _EPS:
-                continue  # clamped: the change says nothing
+            if store.rating <= p.min_rating + _EPS:
+                continue  # on the floor: the change says nothing
             observed = store.rating - memo.rating - fulfillment_delta(willing, sold, p)
 
             def term(candidate: float, memo: Any = memo, sold: int = sold, demand: Sequence[int] = demand) -> float:
@@ -235,6 +235,13 @@ class PricingMixin:
             if solved is None:
                 continue
             previous = self._rival_price.get(store_id)  # type: ignore[attr-defined]
+            if store.rating >= p.max_rating - _EPS:
+                # At the top the change is cut off: the true one was at least what is seen, so the
+                # rivals charge at least ``solved``. A belief below that is raised to it and no
+                # more: this is how a store that holds the top finds out that its zone has moved up.
+                if cfg.pricing_top_reading and (previous is None or previous < solved):
+                    self._rival_price[store_id] = solved  # type: ignore[attr-defined]
+                continue
             keep = cfg.pricing_reading_memory if previous is not None else 0.0
             self._rival_price[store_id] = keep * (previous or 0.0) + (1.0 - keep) * solved  # type: ignore[attr-defined]
 

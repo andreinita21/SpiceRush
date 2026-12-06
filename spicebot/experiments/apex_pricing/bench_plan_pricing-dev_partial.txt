@@ -1,0 +1,4 @@
+A = {"kind": "spicebot", "strategy": "enhanced_v3"}
+B = {"kind": "spicebot", "strategy": "apex_predator", "set": {"pricing_plan": true}}
+celulă (teren:hartă:licitație@scenariu)   n   locA  locB       loc B-A         scor B/A  B/A mai bun loc 1 A/B   top3 A/B    clienți     plătit
+pricewar19:sunday40:seq              6   1.67  1.67  +0.00 ± 0.00    -0.2% ±  2.9%    3/3    50%/ 50%  100%/100%   464/ 464   66%/ 66%

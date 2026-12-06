@@ -28,6 +28,7 @@ class ApexPredatorConfig(EnhancedV3Config):
     # --- pricing (keys start with ``pricing_``) ---
     pricing_exact_reading: bool = setting()
     pricing_reading_memory: float = setting(ge=0, le=1)
+    pricing_top_reading: bool = setting()
     pricing_plan: bool = setting()
     pricing_cash_guard: bool = setting()
     pricing_plan_steps: int = setting(ge=1)
