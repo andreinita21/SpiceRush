@@ -26,6 +26,13 @@ Targets: `enhanced_v3`; `apex_predator` with the merged defaults (supply module 
 - Negative: walls in ZONE_PARALLEL (v3 and apex's planner), sniper, shill, raiders (`raid3` = its `copy3`
   control, identical games), blinker, four deniers on Sunday40.
 
+**Tests** (after merging `apex-predator` 5352791): whole unit suite, 1,724 tests, two failures, neither in my
+files: the known `test_opponents_opus.py::...[11-blind-parallel]`, and
+`test_apex_pricing.py::test_with_the_plan_off_every_decision_is_the_one_of_enhanced_v3` (inherited from the
+integration branch: my branch does not differ from it in `strategy/` or `config/`; with the supply module on by
+default, `apex_predator` with the plan off is no longer `enhanced_v3`, so the test needs `switched_off()`).
+My 62 tests pass; `ruff` is clean on my files (the six known findings elsewhere remain).
+
 **Not done:** the base rates in other fields and maps (`resume3.sh`, never run); whole games on Default with the
 sniper (dev10) and the supply trap against v4 (dev11), dropped at 06:05 for time; attacks on `openai2`, `strong19`,
 the generated map; the real-field cells (merge 5352791) as background: after the checkpoint.
