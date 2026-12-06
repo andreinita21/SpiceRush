@@ -47,6 +47,10 @@ def base_settings() -> Any:
 
 
 #: Strategies a SpiceBot entry can play (``"strategy"`` in its spec); the first is the shipped one.
+#: The modules of apex_predator; each owns the keys of [strategy.apex_predator] that start with its name.
+APEX_MODULES = ("supply", "pricing", "auction", "parallel")
+APEX_PREFIXES = tuple(f"{m}_" for m in APEX_MODULES)
+
 SPICEBOT_STRATEGIES = ("adaptive", "enhanced", "enhanced_v2", "enhanced_v3", "apex_predator", "gemini-carbon",
                        "gemini_carbon")
 
@@ -63,6 +67,18 @@ def strategy_table(spec: dict[str, Any], strategy: dict[str, Any]) -> dict[str, 
         raise ValueError(f"strategie SpiceBot necunoscută: {name!r} (sunt: {', '.join(SPICEBOT_STRATEGIES)})")
     table = copy.deepcopy(dict(strategy))
     section = dict(table.get(name, {}))
+    if spec.get("modules") is not None:
+        # {"strategy": "apex_predator", "modules": ["supply"]}: only the listed modules play, every
+        # on/off switch of the others is off (with all of them off it is enhanced_v3). "set" comes after.
+        if name != "apex_predator":
+            raise ValueError(f'"modules" is for apex_predator, not {name!r}')
+        unknown = set(spec["modules"]) - set(APEX_MODULES)
+        if unknown:
+            raise ValueError(f"unknown apex_predator modules: {sorted(unknown)} (they are: {', '.join(APEX_MODULES)})")
+        keep = tuple(f"{m}_" for m in spec["modules"])
+        for key, value in list(section.items()):
+            if isinstance(value, bool) and key.startswith(APEX_PREFIXES) and not key.startswith(keep):
+                section[key] = False
     for key, value in (spec.get("set") or {}).items():
         section[key] = value
     table["name"] = name

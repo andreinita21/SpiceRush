@@ -126,3 +126,20 @@ def test_it_plays_whole_games_without_an_error_or_a_rejected_action() -> None:
         me = next(r for r in rows if r[0] == "Focus")
         assert me[3] >= 1, "it owns a store"
         assert me[6] == 0 and me[7] == 0, f"rejected actions {me[6]}, errors {me[7]}"
+
+
+def test_a_spec_can_keep_only_some_modules() -> None:
+    from arena.core import strategy_table
+
+    only_supply = strategy_table({"kind": "spicebot", "strategy": "apex_predator", "modules": ["supply"]}, STRATEGY)
+    section = only_supply["apex_predator"]
+    for key, value in own_keys().items():
+        if isinstance(value, bool) and not key.startswith("supply_"):
+            assert section[key] is False, key
+        elif key.startswith("supply_"):
+            assert section[key] == value, key
+    none = strategy_table({"kind": "spicebot", "strategy": "apex_predator", "modules": []}, STRATEGY)["apex_predator"]
+    assert {k: v for k, v in none.items() if k in switched_off()} == switched_off()
+    later = strategy_table({"kind": "spicebot", "strategy": "apex_predator", "modules": [],
+                            "set": {"pricing_plan": True}}, STRATEGY)["apex_predator"]
+    assert later["pricing_plan"] is True, '"set" is applied after "modules"'
