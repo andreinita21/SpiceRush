@@ -171,6 +171,35 @@ gamble early in the game. Leaders' net cost per delivered unit 19.0-19.3 (premiu
 Stefan 1 always +1 at 19.93, 4th); Diana 3 won while losing 62,925 on 139 requests that never got
 capacity.
 
+### What failed or is unsure, risks, when to switch off
+
+* Failed: the first cut of `supply_saving_offer` with the queue hazard pooled over offers lost
+  3.0-3.5% on the contested fields (`pricewar19`, `openai2`, 0 of 8 games better) against the
+  module as at the pause; fixed by learning the hazard per offer level. The +1/-1 premium rule of
+  the first round stays in the code behind `supply_saving_offer = false`.
+* `supply_share_factor` was not varied (1.0 = the base); `supply_growth_irr` (the port of
+  `enhanced_v4`'s length rule) is off and was never played in the simulator; copies of the bot in
+  one game (`apexcopies5`) were not run in this round: by construction the offer never exceeds
+  `f - supply_value_margin` and nothing is ordered where no offer saves, so copies cannot bid each
+  other above the value, but that is not measured.
+* The cash curve has 4 games a cell (12 pooled): the end-of-game slopes are wide; the tick-200
+  slopes and the wide segments are the reliable part. Levels under 5,000 were not measured. It is
+  measured with the simulator's opponents and with `enhanced_v3`'s pricing; the real leaders sell
+  higher while goods are scarce, which would make a credit of early cash worth more, not less.
+* What depends on the simulator: the queue odds the module learns are learned in each game from
+  its own requests, so they hold for any field; the priors (50% miss at list price at a contested
+  tier, 0.4 decay per credit, hazard 0.5) come from the five real matches. The simulated rivals
+  cancel a queued request after two ticks; the real ones wait and roll in place, which makes the
+  real queue move more (hazard 25-60% at list price): the hazard rule then waits longer, as it should.
+* Pieces raise the number of contracts (live cap 120 of the server's 256, and no pieces once a
+  third of the 5,000-contract allowance is used). Switch `supply_split_orders` off if a server
+  enforces a lower contract limit.
+* `supply_fair_split` holds cash back from the first store when capital binds. If one store's
+  demand estimate is badly wrong its share is mis-spent for a few ticks; with plenty of cash it
+  changes nothing (unit-tested: identical orders).
+* Every behaviour falls back to the `enhanced_v3` decision on any exception (`_supply_errors`; 0 in
+  the 336 games of the cash curves, with no rejected action and no agent error).
+
 ### In progress / next (05:00)
 
 Running, one after the other, 3 workers, from a snapshot of commit `532526b`:
