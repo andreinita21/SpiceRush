@@ -3,7 +3,8 @@
 ## STATUS (6 December 2026, resumed at 04:17; updated at every commit)
 
 Branch `apex-parallel`, worktree `/home/razvan/SpiceRush-wt/apex-parallel`, merged with
-`apex-predator` at `d076ea8` (fast-forward). Runs are played from a snapshot of the committed tree
+`apex-predator` at `d076ea8` (fast-forward), then `e5d892e` (enhanced_v4, game 20) and `5352791`
+(real-field cells); neither merge touched the strategies or `[strategy.apex_predator]`. Runs are played from a snapshot of the committed tree
 in the scratchpad (`git archive` of the commit), so that edits cannot change a run in progress.
 CPU: at most 2 workers, one run at a time; the machine is shared (load 16 on 16 cores), so a
 20-team game takes 25-50 s of wall time here.
@@ -64,6 +65,10 @@ Shell for every command below:
   it in the fields that hold a copy of `enhanced_v3` (arena20, v3copies5: +63.7% +- 33.2%); in the
   others (openai2, strong19, pricewar19, investors19) it is level: +3.4% +- 11.2%, 11/12**, and
   strong19 is negative in both seeds. No game without a store, no error, in any arm.
+* On the maps where the module stands aside the games are identical to `enhanced_v3`'s, game for
+  game (checked on two cells), and `enhanced_v4` beats `enhanced_v3` there (19 better / 6 worse over 40
+  games). **`enhanced_v3` itself ended one game without a store** (v3copies5:default:par, game 0,
+  among five copies of itself): the integrated bot, which is `enhanced_v3` on Default, would too.
 
 * Validation of the integrated defaults (W4b-W4f): no DNQ in any scenario (`@cash50 @cash300 @cap1
   @cap3 @fewstores @manystores @crowded @short @long`, 2 games each), auction decisions under 5 ms
