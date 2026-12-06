@@ -1,9 +1,9 @@
 # Post-mortem of game 13 and live hardening of the runtime
 
-## STATUS (6 December 2026, 04:50 EET; updated at every commit)
+## STATUS (6 December 2026, 04:55 EET; updated at every commit)
 
-Branch `apex-postmortem`, worktree `/home/razvan/SpiceRush-wt/apex-postmortem`. Merged
-`apex-predator` (d076ea8) at the start of this session (fast-forward).
+Branch `apex-postmortem`, worktree `/home/razvan/SpiceRush-wt/apex-postmortem`. Merged `apex-predator`
+twice: d076ea8 at the start (fast-forward), e5d892e (`enhanced_v4`) at 04:46 (merge 0205d78, clean).
 
 Commands run from `spicebot/` with
 
@@ -19,31 +19,35 @@ Commands run from `spicebot/` with
 | `3669669` | runtime: rounds missed while the stream is down are closed and counted; `api/sse.py`: the stream is back within 0.5 s of the network (3.2) |
 | `09409b9` | runtime: no order while the agent cannot see the orders of the previous decision (3.3, found live) |
 | `4fc8bc8` | `apex_live --outage`: the focus bot alone loses the server, as in game 13; journal records `rounds_closed` |
-| `633b48b` | the report as it was at the pause (`postmortem_wip/report_at_pause.md`), blackout's shop tables, the final-call sweep |
+| `e3cc279` | runtime: a reconnected stream closes the REST circuit breaker at once (3.2; one public method added to `api/client.py`) |
+| report commits | this file; `postmortem_wip/report_at_pause.md` (the report as it was at the pause), blackout's shop tables, scripts `sweep_final_call.py`, `field_bids.py` |
 
-Tests: `tests/unit/test_runtime_hardening.py` (new, 10 tests, virtual time), `test_sse.py` (+1, one
-changed), `test_apex_live.py` (+1). Runtime-related files pass (`test_runtime_hardening`,
-`test_bot_lifecycle`, `test_state`, `test_sse`, `test_client`, `test_apex_live`, `test_live_runner`,
-`test_models`); `ruff check` passes on my files.
+Tests: `tests/unit/test_runtime_hardening.py` (new, 11 tests, virtual time), `test_sse.py` (+1, one
+changed), `test_apex_live.py` (+1). The runtime-related test files pass after the second merge
+(`test_runtime_hardening`, `test_bot_lifecycle`, `test_state`, `test_sse`, `test_client`, `test_apex_live`,
+`test_live_runner`, plus `test_enhanced_v4`, `test_apex_predator`); `ruff check` passes on my files.
 
-The whole unit suite after the merge (before my changes): 4 failures, only one of them the known
-one. The other three are on the integration branch and are strategy tests, not runtime:
+The whole unit suite after the first merge (before my changes): 4 failures, one of them the known one.
+The other three are strategy tests on the integration branch, not runtime:
 `test_apex_parallel.py::test_a_new_first_lot_is_a_new_auction_even_if_nothing_closed_before`,
 `test_apex_parallel.py::test_it_bids_once_per_lot_at_the_final_call_and_within_its_means`,
 `test_apex_pricing.py::test_with_the_plan_off_every_decision_is_the_one_of_enhanced_v3`
-(output: `postmortem_wip/out/unit_suite_2.log`).
+(`postmortem_wip/out/unit_suite_2.log`).
 
-**Live runs** (local Java server, port 8080, one at a time; outputs `var/arena/apex/live/<tag>/`)
+**Live runs** (local Java server, port 8080, one at a time; outputs `var/arena/apex/live/<tag>/`; runs
+are played from a snapshot of a commit, so that a restart in the middle of a game imports a stable tree)
 
-| tag | what | state |
-|---|---|---|
-| `postmortem-R1-apex-series` | integrated `apex_predator`, practice map SEQUENTIAL, 2 games, one process, 500 ms | done (3.3, 3.5) |
-| `postmortem-R2-apex-restart100` | the same, process killed at tick 100 | PENDING |
-| `postmortem-V3A-series`, `-V3C-par-restart120`, `-V3D-default`, `-V3B-2000ms` | the `enhanced_v3` reference set | PENDING |
-| `postmortem-O1-outage-new`, `-O2-outage-old` | the game-13 outage, new and old runtime | PENDING |
+| tag | what | runtime | state |
+|---|---|---|---|
+| `postmortem-R1-apex-series` | integrated `apex_predator`, practice map SEQUENTIAL, 2 games, one process, 500 ms | d076ea8 | done (3.3, 3.5) |
+| `postmortem-R2-apex-restart100` | the same, process killed at tick 100 | 09409b9 | done (3.4) |
+| `postmortem-V3A/V3C/V3D/V3B` | `enhanced_v3` reference set (4) | 09409b9 | running (chain 1) |
+| `postmortem-O1/O2` | game-13 outage, new and old runtime | e3cc279 / d076ea8 | queued (chain 2) |
+| `postmortem-B1/B2` | `gpt62_blackout_v2` in focus, new and old runtime: the 429 burst live | e3cc279 / d076ea8 | queued (chain 2) |
+| `postmortem-V4C/V4D/V4A/V4B` | `enhanced_v4`, the same reference set | e3cc279 | queued (chain 3) |
 
-**Next:** fill sections 3.4-3.6 and 4 from the pending runs; `apex_series` (kept object against
-fresh ones) for the integrated bot; message to the coordinator at 07:00.
+**Next:** `apex_series` (kept object against fresh ones, simulator) once the timing runs free the worker;
+fill 3.2 live, 3.5 and 4 from the runs; message to the coordinator at 07:00.
 
 ---
 
