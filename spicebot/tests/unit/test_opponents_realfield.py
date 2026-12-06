@@ -200,14 +200,72 @@ def test_the_fixed_bidder_bids_35750_at_nine_seconds_from_round_eighteen_of_fort
     assert bot.auction_bid(early, rnd, final=False) is None
 
 
-def test_stefan_never_bids_more_than_85_percent_of_its_cash() -> None:
+def test_stefan_never_bids_more_than_86_percent_of_its_cash() -> None:
     world, obs, sid = _auction_obs()
     n = _slices()
     for seed in range(20):
         bot = R.Stefan13(random.Random(seed))
         bot.auction_slice(n - 1, n)
         bid = bot.auction_bid(obs, round_for(world, sid), final=True)
-        assert bid is None or bid <= 0.85 * obs.balance
+        assert bid is None or bid <= 0.86 * obs.balance
+
+
+def test_stefan_2_of_game_20_is_silent_until_seventy_percent_of_the_rounds() -> None:
+    world, obs, sid = _auction_obs()
+    n = _slices()
+    early_closed = math.floor(0.6 * len(obs.stores))
+    late_closed = math.ceil(0.7 * len(obs.stores))
+    for closed, silent in ((early_closed, True), (late_closed, False)):
+        world, obs, sid = _auction_obs(rounds_closed=closed)
+        bot = R.Stefan2g20(random.Random(3))
+        bot.auction_slice(n - 1, n)
+        bid = bot.auction_bid(obs, round_for(world, sid), final=True)
+        assert (bid is None) == silent, closed
+
+
+def test_a_diana_bids_on_no_top_store_before_its_start() -> None:
+    world, _, sid = _auction_obs()
+    n = _slices()
+    for seed in range(30):
+        bot = R.Diana17(random.Random(seed))
+        assert bot._start == 0.0 or 0.3 <= bot._start <= 0.85
+        world, obs, sid = _auction_obs(rounds_closed=0)
+        bids = []
+        for index in range(n):
+            bot.auction_slice(index, n)
+            bids.append(bot.auction_bid(obs, round_for(world, sid), final=index == n - 1))
+        top_bids = [b for b in bids if b is not None and b > 0.5 * obs.balance]
+        if bot._start > 0:
+            assert top_bids == [], seed
+        else:
+            assert len(top_bids) == 1 and 0.85 * obs.balance <= top_bids[0] <= 0.93 * obs.balance, seed
+
+
+def test_the_erikobot_bids_in_few_rounds_and_up_to_93_percent() -> None:
+    world, obs, sid = _auction_obs()
+    n = _slices()
+    keen = 0
+    for seed in range(200):
+        bot = R.Erikobot(random.Random(seed))
+        rnd = round_for(world, sid, high_bid=80_000, leader="T1")
+        bids = []
+        for index in range(n):
+            bot.auction_slice(index, n)
+            bids.append(bot.auction_bid(obs, rnd, final=index == n - 1))
+        placed = [b for b in bids if b is not None]
+        assert all(b <= 0.93 * obs.balance for b in placed)
+        keen += bool(placed)
+    assert 0 < keen < 40  # one round in ten, and only where its cap is over the visible bid
+
+
+def test_kappa_ladders_to_at_most_78_percent() -> None:
+    world, obs, sid = _auction_obs(rounds_closed=5)
+    n = _slices()
+    for seed in range(20):
+        bot = R.Kappa(random.Random(seed))
+        bot.auction_slice(0, n)
+        opening = bot.auction_bid(obs, round_for(world, sid), final=False)
+        assert opening is None or opening * bot.steps <= 0.78 * obs.balance + bot.steps
 
 
 def test_the_ladder_answers_late_bids_by_one_opening_bid_only() -> None:

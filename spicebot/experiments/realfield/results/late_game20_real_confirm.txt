@@ -1,0 +1,33 @@
+game20: auction check, 30 auction(s) 'realfield-confirm', real order of the stores
+rk team           seat                 stores r/s   paid real -> sim (sd)        customers real -> sim (sd) | purchase rounds real -> sim mean (first, second)
+ 1 Diana 3        real_diana17         2/2.0   74,185 ->  81,902 ( 6,835)    484 ->  439 ( 43) | R15 R39 -> 10.3 27.3
+ 2 αZ             real_alphaz          2/1.8   79,442 ->  77,759 (14,449)    415 ->  410 (121) | R12 R28 -> 14.3 20.1
+ 3 Diana 1        real_diana17         2/2.0   83,660 ->  80,743 (13,843)    440 ->  431 ( 61) | R16 R35 ->  9.1 25.7
+ 4 Stefan 1       real_stefan1         2/2.0   89,504 ->  93,344 ( 2,648)    430 ->  442 ( 25) | R11 R40 -> 16.5 30.6
+ 5 β              real_beta            2/1.9   49,912 ->  38,538 (24,642)    389 ->  341 ( 50) | R32 R36 -> 32.4 33.7
+ 6 π              real_bot3            2/1.7   91,000 ->  84,700 ( 9,623)    484 ->  377 (120) | R22 R33 -> 21.6 28.3
+ 7 Erikobot-1     real_erikobot        2/2.0   92,830 ->  16,098 (28,707)    472 ->  296 ( 67) | R01 R02 ->  9.2 16.5
+ 8 Sniper         real_sniper_late     2/1.4   75,857 ->  34,859 (11,170)    392 ->  313 (114) | R37 R38 -> 34.3 33.6
+ 9 Erikobot-2     real_erikobot        2/2.0    4,338 ->  23,684 (34,325)    312 ->  300 ( 72) | R09 R26 -> 10.3 16.5
+10 Stefan 3       real_stefan13        1/1.0   85,230 ->  75,323 ( 5,003)    330 ->  299 ( 24) | R08   - -> 14.9  0.0
+11 λ              real_scavenger       2/2.0    3,250 ->   2,504 ( 2,885)    295 ->  286 ( 22) | R04 R05 ->  3.1  5.0
+12 Echipa 14      real_echipa14_late   2/2.0    1,204 ->     146 (   101)    288 ->  276 ( 25) | R03 R06 ->  8.6 13.8
+13 Wildcard2      real_wildcard2_20    2/1.9   78,688 ->  77,831 ( 1,503)    353 ->  303 ( 62) | R21 R23 -> 21.0 27.2
+14 Stefan 2       real_stefan2_20      2/2.0   84,113 ->  94,360 ( 1,905)    284 ->  284 ( 30) | R30 R34 -> 30.0 34.6
+15 Diana 2        real_diana17         2/2.0   90,345 ->  80,633 (14,924)    377 ->  424 ( 73) | R10 R13 ->  6.9 21.4
+16 γ              real_fixed35         2/2.0   61,450 ->  61,450 (     0)    289 ->  308 ( 24) | R18 R27 -> 18.0 27.0
+17 φ              real_bot5            2/2.0   78,880 ->  78,880 (     0)    390 ->  387 ( 31) | R07 R17 ->  7.2 12.1
+18 κ              real_kappa           1/2.0   14,342 ->  78,689 ( 5,184)    147 ->  441 ( 36) | R14   - -> 11.6 24.3
+19 Echipa 13      real_echipa13_20     1/1.8   11,908 ->  33,369 (25,796)    132 ->  345 (108) | R31   - -> 32.1 34.6
+by block of rounds: closing prices summed, real -> sim mean; customers per 1,000 credits, real -> sim mean
+  rounds  1-10:   347,713 ->   333,571 (0.96) | customers per 1,000 credits   5.92 ->   6.11
+  rounds 11-26:   370,535 ->   366,315 (0.99) | customers per 1,000 credits   5.99 ->   6.46
+  rounds 27-40:   431,890 ->   414,925 (0.96) | customers per 1,000 credits   5.62 ->   5.54
+  all rounds: 1,150,138 -> 1,114,811 (0.97) | customers per 1,000 credits   5.83 ->   6.01 | credits per customer  171.6 ->  166.3
+  clones' stores only (our seats left out): credits per customer  171.6 ->  166.3 (sim/real 0.969)
+BIAS (per auction, mean +- 95%): credits per customer sim/real, all stores 0.969 +- 0.014; clones' stores 0.969 +- 0.014; rounds 27-40 1.015 +- 0.031; rounds 27-40 closing sum sim/real 0.961 +- 0.035
+teams without a store and with at least 50,000 at the start of rounds 11 / 27 / 34: real 12 / 4 / 1 -> sim 11.6 / 4.8 / 2.2
+round by round (real order only meaningful): same winner as in the game 0.30 of the rounds; closing price off by 5,948 on average
+stores without a winner: 5 -> 4.6; sold under 1,000: 6 -> 8.6
+Dianas' top store (0.7 and up), round real -> sim: Diana 3 R39 -> 26.6, Diana 1 R35 -> 25.0, Diana 2 R10 -> 20.5; share of Dianas with one: real 1.00 -> sim 0.98; share of the auction when bought: real 0.67 -> sim 0.58
+top four, customers real -> sim: Diana 3 484 -> 439, αZ 415 -> 410, Diana 1 440 -> 431, Stefan 1 430 -> 442
