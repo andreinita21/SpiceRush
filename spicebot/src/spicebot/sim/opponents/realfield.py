@@ -1566,6 +1566,7 @@ class _Answerer7(_Answerer):
     top_cap = 0.1                # stores won for 3,673-8,565 on one-zone stores of 0.4-0.5 of the best
     power = 1.0
     second_cap = 0.06            # second stores for 3.8-5.9% of what was left
+    most_room = True             # 2-12% of their units from the 18-credit suppliers (Q Jumper excepted)
     roll = True
     price = 41.0
 
@@ -1597,6 +1598,7 @@ class QJumper7(_Answerer7):
     name = "real_q_jumper7"
     description = "Real field, Q Jumper (game 7): answers bids up to a few thousand on small stores; +3 offers; price 41"
     premium = 3
+    most_room = False            # 100% of its units from the cheapest suppliers, at +3
 
 
 class Sniper7(_Answerer7):

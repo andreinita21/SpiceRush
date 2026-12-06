@@ -14,7 +14,7 @@ matches (`battles/exports/<match>/`). Branch `apex-realfield`, worktree
 | `real20:sunday40:seq` | game 12 | 18 clones + SpiceBot `adaptive` + focus = 20 | Byte M3 Pro (`enhanced_v2`, 7th) | 0.97 0.95 1.06 0.89 (0.98) | clones pay 0.86 of the real total; `enhanced_v2` gets 498 customers, 371 on the server | 0.96 / 0.91 / 0.86; `enhanced_v2` 1.16 of its real score, place 3.8 (real 7) |
 | `real13:practice13:seq` | game 13 | 18 clones + `gpt62_blackout_v2` + focus = 20 | Byte M3 Pro (`gpt62_apex_v2`, 11th) | 0.97 1.15 1.03 1.10 (1.09) | 0.90; top four 513 / 510 / 445 / 527 customers against 520 / 507 / 444 / 449 | 0.95 / 0.93 / 1.18; `gpt62_apex_v2` 1.15, place 12.5 (real 11) |
 | `real17:practice17:seq` | game 17 | 15 clones + 3 idle seats + focus = 19 | Byte M3 Pro (`gemini_plan`, 14th) | 0.94 0.95 0.92 1.00 (1.00) | 0.95; Echipa 13 misses its 83,627 top store (343 customers against 479) | 0.91 / 1.02 / 0.96; `gemini_plan` 0.97, place 14.8 (real 14) |
-| `real20b:sunday40:seq` | game 7 | 19 clones + focus = 20 | Byte M3 Pro (`enhanced_v2`, 5th) | 0.92 0.85 1.05 0.98 (1.00) | 0.85; `enhanced_v2` 516 customers against 390 | 1.15 / 1.05 / 1.06; `enhanced_v2` 1.31, place 3.2 (real 5) |
+| `real20b:sunday40:seq` | game 7 | 19 clones + focus = 20 | Byte M3 Pro (`enhanced_v2`, 5th) | 0.95 0.88 1.03 0.98 (1.02) | 0.85; `enhanced_v2` 516 customers against 390 | 1.17 / 1.07 / 1.07; `enhanced_v2` 1.30, place 3.0 (real 5) |
 | `realg20:practice20:seq` | game 20 | 19 clones + focus as a 20th team (no bot of ours played) | nobody | 1.04 0.91 0.93 0.96 (0.99) | 0.94; Stefan 1 343 customers against 430 | 1.00 / 0.94 / 0.89; `enhanced_v3` as 20th team: place 4.0 |
 
 Set `realpar` holds the same five line-ups with ZONE_PARALLEL auctions: **an extrapolation**, the real teams
@@ -28,7 +28,7 @@ seed `realfield-confirm`). A whole line-up game combines both errors. Per-team t
 ("Validation").
 
 **What to keep in mind when using these cells (honest summary):**
-- The shop is close: top-four clones end within -15% / +15% of the real score in every match (19 of 20 within
+- The shop is close: top-four clones end within -15% / +15% of the real score in every match (18 of 20 within
   +/-11%), and the clones of the top teams reproduce what the exports show: 100% of units at list <= cheapest
   + 1 for Diana, 67-100% for the Andrei kind (real 67-100%); unit cost per unit sold 18.97-20.63 against
   18.74-20.33 for the top four (Ioan 1 of game 12 excepted: 21.66 against 21.38, it bought at 21); mean price
@@ -36,7 +36,7 @@ seed `realfield-confirm`). A whole line-up game combines both errors. Per-team t
   31 from tick 50, 32 at 150 ... 35 at 450, the real path to the credit; Diana 27 until a third of the game,
   then a ramp to 40-41). The one top store plus a near-free second is what the clones of Diana (games 13, 17,
   20) and Andrei (games 13, 17) buy when the simulated auction lets them (see the auction caveat).
-- The auction is softer than the real one. In every match the clones spend 0.86-0.95 of what the real field
+- The auction is softer than the real one. In every match the clones spend 0.85-0.95 of what the real field
   spent, almost all of the shortfall in the last third of the auction (sum of closing prices in rounds 27-40:
   real 205 / 473 / 440 / 220 / 432 thousand, simulated 152 / 325 / 304 / 115 / 186 thousand in games 12 / 13 /
   7 / 17 / 20), and our own bots get more customers in the simulated auction than they did on the server
@@ -77,9 +77,10 @@ Rules of each kind were read from the exports of all the games where it played (
 is fully out of sample for the auction. For the **shared shop**, the redesign was tuned on the game-12 replay
 only (Andrei start-up trace, supplier mix) and then checked, unchanged, on games 7, 13 and 17 (before any
 replay of those) and on game 20 (which arrived during the session): top four 0.83-1.05 on game 7, 0.97-1.05
-on game 13, 0.87-0.99 on game 17, 0.85-1.04 on game 20 (dev seeds). Two changes were then made from what the
-checks showed and are therefore **in sample** for the games named: the cost guard (game 20, Erikobot-1 0.16
--> 1.00) and `most_room` / Andrei patience 4 (game 12). The Andrei caps of games 13/17/20 are a fit on those
+on game 13, 0.87-0.99 on game 17, 0.85-1.04 on game 20 (dev seeds). Changes made afterwards from what the
+checks showed are **in sample** for the games named: the cost guard (game 20, Erikobot-1 0.16 -> 1.00),
+`most_room` for Octabot / Ioan 1, Andrei's patience 4 and +1/+2 offers after a failed order (game 12), the
+supplier rule of the five of game 7 (game 7). The final confirm-seed numbers above include all of them. The Andrei caps of games 13/17/20 are a fit on those
 three games (`ladder_caps.py`: 0.851 x q^2.45 x left^-0.40, sd 0.26 in logs; game-12 openings give
 0.507 x q^1.95 x left^-0.72, sd 0.27, the same as the fit already in the code).
 
@@ -87,15 +88,15 @@ three games (`ladder_caps.py`: 0.851 x q^2.45 x left^-0.40, sd 0.26 in logs; gam
 
 - Shop replay, clone / real final score, 3 games each, dev seed `realfield-dev` / confirm seed
   `realfield-confirm`: top four game 12 0.97 0.98 1.06 0.92 / 0.97 0.95 1.06 0.89; game 13 1.03 1.12 1.04 1.03 /
-  0.97 1.15 1.03 1.10; game 7 0.89 0.84 1.05 0.96 / 0.92 0.85 1.05 0.98; game 17 0.94 0.94 0.91 1.00 /
+  0.97 1.15 1.03 1.10; game 7 0.93 0.87 1.05 0.99 / 0.95 0.88 1.03 0.98; game 17 0.94 0.94 0.91 1.00 /
   0.94 0.95 0.92 1.00; game 20 1.05 0.95 0.89 0.94 / 1.04 0.91 0.93 0.96. Mean absolute log-residual of all
-  clones (confirm) 0.141 / 0.258 / 0.175 / 0.044 / 0.069 (games 12 / 13 / 7 / 17 / 20). The large residuals are
+  clones (confirm) 0.141 / 0.258 / 0.160 / 0.044 / 0.069 (games 12 / 13 / 7 / 17 / 20). The large residuals are
   teams that broke down or ran a shop the clone does not reproduce: Bot 6 of game 13 (sells at its cost, 5.5x),
   Bot 7 (never supplies), Stefan 2 of game 7 (signed nothing for 280 ticks, 2.7x), Sniper / Echipa 14 of game
   12 (stopped at tick 235; their score is near zero, so the ratio is unstable), Erikobot-1 and Echipa 14 of
   game 13 (stock-outs in the real game, 1.4x).
-- Whole line-up games (auction + shop, 4 games each, confirm seed): the score of places 1 / 4 / 10 is 0.91-1.15
-  / 0.91-1.05 / 0.86-1.18 of the real one; our seat's bot ends 1.15-1.31 of its real score in real20, real13 and
+- Whole line-up games (auction + shop, 4 games each, confirm seed): the score of places 1 / 4 / 10 is 0.91-1.17
+  / 0.91-1.07 / 0.86-1.18 of the real one; our seat's bot ends 1.15-1.30 of its real score in real20, real13 and
   real20b (more customers from the softer auction), 0.97 in real17. Individual clones swing much more in whole
   games than in the shop replay (Andrei 70% of game 12 0.60, Bot 3 of game 13 2.3, gamma of game 17 2.1): which
   store a team gets is where the simulated auction differs from the real one.
@@ -106,10 +107,11 @@ three games (`ladder_caps.py`: 0.851 x q^2.45 x left^-0.40, sd 0.26 in logs; gam
   (real17), 3.75 / 2.50 (real20b), 13.25 / 12.00 (realg20); score B / A +10.4% +/- 1.3% over the 20 pairs,
   the same customers in both arms (the gain is in the shop). `enhanced_v3` places 13th of 20 in realg20, where
   no bot of ours played.
-- Unit suite after the merge of `apex-predator` (e5d892e): my file passes; four failures elsewhere, none in
-  code I touched: `test_apex_parallel.py` (2) and `test_apex_pricing.py` (1) (they came with the merge),
-  `test_opponents_opus.py::test_a_complete_game_is_reproducible_and_decisions_are_quick` (a timing bound,
-  10.3 ms against 10 ms, while my replays were running). `ruff check src arena`: only the 5 findings that came
+- Unit suite after the merge of `apex-predator` (e5d892e), last full run at 05:30-05:42: my file passes; three
+  failures elsewhere, none in code I touched, all from the merge: `test_apex_parallel.py` (2) and
+  `test_apex_pricing.py` (1). (An earlier run also failed the timing bound of
+  `test_opponents_opus.py::test_a_complete_game_is_reproducible_and_decisions_are_quick`, 10.3 ms against 10 ms,
+  while my replays were running; it passed in the last run.) `ruff check src arena`: only the 5 findings that came
   with the merge (`arena/campaign.py`, `arena/live.py`, `arena/server.py`).
 
 ### Not done / next
@@ -216,27 +218,27 @@ clone/real final score: top four 0.97, 1.15, 1.03, 1.10; all clones median 1.09,
 Game 7 (Sunday40):
 
 ```
-   1 Nutmeg House       474  75,128 | 18.95 19.43 | 33.1 33.1 | 10.57  9.67 | 0.92 |  86%  76% | 18.43 18.73 |   17
-   2 Clove House        364  92,690 | 18.81 19.48 | 33.2 33.2 | 12.06 10.22 | 0.85 |  85%  67% | 18.46 18.99 |   14
-   3 Ioan 1             432  53,548 | 20.42 20.71 | 33.7 33.8 |  9.83 10.31 | 1.05 |  94%  98% | 18.18 18.07 |    0
-   4 Stefan 1           400  94,884 | 19.68 20.04 | 32.8 33.0 |  9.95  9.79 | 0.98 |  89%  83% | 18.33 18.51 |    8
-   5 Byte M3 Pro        390  87,259 | 21.34 21.35 | 35.2 35.3 |  8.87  9.07 | 1.02 |  66%  53% | 19.03 19.42 |    6
-   6 Sumac House        383  88,000 | 21.90 20.78 | 34.7 34.7 |  8.86  8.30 | 0.94 |  11%  37% | 20.67 19.90 |   36
-   7 Andreea (Andrei    396  71,271 | 22.46 19.59 | 33.1 33.1 |  8.21  9.92 | 1.20 |  85%  64% | 18.44 19.08 |   20
-   8 Fennel House       252  61,450 | 20.06 20.44 | 34.8 34.9 | 12.23 12.22 | 1.00 |  89%  76% | 18.32 18.72 |    3
-   9 Ioan 2             363  54,565 | 20.04 20.68 | 34.8 33.6 |  8.42  9.24 | 1.09 |  99%  97% | 18.04 18.08 |    2
-  10 Anise House        264  75,422 | 18.97 19.90 | 33.0 33.0 | 10.50  8.73 | 0.83 |  81%  59% | 18.57 19.22 |   12
-  11 Octabot            426  93,000 | 22.62 21.96 | 33.6 34.1 |  6.42  9.00 | 1.40 |   8%   0% | 20.75 21.00 |    0
-  12 Rival Leader       330  65,859 | 23.58 19.56 | 37.6 38.2 |  7.79 10.17 | 1.30 |   2%  96% | 20.94 18.13 |    2
-  13 Moto1              315  60,081 | 21.51 21.87 | 36.0 38.3 |  7.99  7.35 | 0.92 |  98%  66% | 18.07 19.03 |    9
-  14 Cardamom House     255   4,246 | 19.46 20.72 | 33.5 30.3 |  9.43  8.02 | 0.86 |  99%  71% | 18.04 18.88 |    7
-  15 Mace House         254  70,000 | 25.49 21.59 | 33.8 33.6 |  7.42 10.19 | 1.36 |  40%  45% | 19.79 19.65 |   29
-  16 Sniper             276   7,375 | 21.97 19.58 | 40.2 41.1 |  5.97  5.07 | 0.86 |  12%  88% | 20.63 18.37 |    9
-  17 Echipa 13          267  74,016 | 22.24 19.53 | 40.3 41.1 |  6.37  6.93 | 1.09 |   3%  75% | 20.92 18.74 |    9
-  18 Q Jumper           231  11,849 | 21.22 21.58 | 41.6 41.0 |  5.94  6.29 | 1.05 | 100%  88% | 18.00 18.37 |    0
-  19 Echipa 14          254  14,052 | 22.38 19.29 | 40.2 41.1 |  5.21  4.76 | 0.92 |  11%  88% | 20.67 18.37 |    5
-  20 Stefan 2           376  99,467 | 21.33 20.37 | 32.9 33.7 |  3.96 10.66 | 2.69 |  82%  70% | 18.55 18.90 |   10
-clone/real final score: top four 0.92, 0.85, 1.05, 0.98; all clones median 1.00, mean abs log-residual 0.175
+   1 Nutmeg House       474  75,128 | 18.95 19.08 | 33.1 33.0 | 10.57 10.04 | 0.95 |  86%  86% | 18.43 18.42 |   16
+   2 Clove House        364  92,690 | 18.81 19.14 | 33.2 33.2 | 12.06 10.61 | 0.88 |  85%  79% | 18.46 18.63 |   11
+   3 Ioan 1             432  53,548 | 20.42 20.84 | 33.7 33.7 |  9.83 10.13 | 1.03 |  94%  95% | 18.18 18.14 |    0
+   4 Stefan 1           400  94,884 | 19.68 20.01 | 32.8 33.0 |  9.95  9.79 | 0.98 |  89%  88% | 18.33 18.36 |    5
+   5 Byte M3 Pro        390  87,259 | 21.34 21.16 | 35.2 35.3 |  8.87  9.21 | 1.04 |  66%  56% | 19.03 19.33 |    5
+   6 Sumac House        383  88,000 | 21.90 19.98 | 34.7 34.6 |  8.86  9.05 | 1.02 |  11%  65% | 20.67 19.06 |   25
+   7 Andreea (Andrei    396  71,271 | 22.46 19.03 | 33.1 33.0 |  8.21 10.40 | 1.26 |  85%  86% | 18.44 18.43 |   16
+   8 Fennel House       252  61,450 | 20.06 20.39 | 34.8 34.9 | 12.23 12.24 | 1.00 |  89%  77% | 18.32 18.69 |    4
+   9 Ioan 2             363  54,565 | 20.04 20.71 | 34.8 33.6 |  8.42  9.14 | 1.08 |  99%  98% | 18.04 18.06 |    2
+  10 Anise House        264  75,422 | 18.97 19.57 | 33.0 33.0 | 10.50  8.93 | 0.85 |  81%  74% | 18.57 18.79 |   10
+  11 Octabot            426  93,000 | 22.62 22.14 | 33.6 34.1 |  6.42  8.80 | 1.37 |   8%   0% | 20.75 21.16 |    0
+  12 Rival Leader       330  65,859 | 23.58 22.59 | 37.6 38.1 |  7.79  8.37 | 1.07 |   2%   0% | 20.94 21.04 |    0
+  13 Moto1              315  60,081 | 21.51 21.66 | 36.0 38.3 |  7.99  7.31 | 0.92 |  98%  71% | 18.07 18.86 |    5
+  14 Cardamom House     255   4,246 | 19.46 20.13 | 33.5 30.4 |  9.43  8.46 | 0.90 |  99%  84% | 18.04 18.47 |    5
+  15 Mace House         254  70,000 | 25.49 21.09 | 33.8 33.6 |  7.42 10.62 | 1.42 |  40%  58% | 19.79 19.27 |   30
+  16 Sniper             276   7,375 | 21.97 21.29 | 40.2 41.0 |  5.97  4.81 | 0.83 |  12%   0% | 20.63 21.00 |    0
+  17 Echipa 13          267  74,016 | 22.24 21.33 | 40.3 41.0 |  6.37  6.61 | 1.04 |   3%   0% | 20.92 21.07 |    0
+  18 Q Jumper           231  11,849 | 21.22 21.60 | 41.6 41.0 |  5.94  6.22 | 1.04 | 100%  87% | 18.00 18.39 |    0
+  19 Echipa 14          254  14,052 | 22.38 21.23 | 40.2 41.0 |  5.21  4.44 | 0.87 |  11%   0% | 20.67 21.01 |    0
+  20 Stefan 2           376  99,467 | 21.33 20.29 | 32.9 33.7 |  3.96 10.58 | 2.67 |  82%  76% | 18.55 18.71 |    6
+clone/real final score: top four 0.95, 0.88, 1.03, 0.98; all clones median 1.02, mean abs log-residual 0.160
 ```
 
 Game 17 (practice17):
@@ -526,29 +528,29 @@ place 10: real 1,857,962, sim 1,779,853 (0.96)
 ```
 real20b (game7 on sunday40): 4 whole games, seed 'realfield-confirm'; focus = {'kind': 'spicebot', 'strategy': 'enhanced_v2'}
 rk team             real score -> sim mean (ratio) | sim rank | customers real -> sim | paid % real -> sim
- 1 Nutmeg House     2,530,504 -> 2,187,350 (0.86) |  5.8 |  474 ->  419 |  75 ->  85
- 2 Clove House      2,201,259 -> 2,209,267 (1.00) |  3.8 |  364 ->  453 |  93 ->  75
- 3 Ioan 1           2,169,679 -> 2,120,758 (0.98) |  5.8 |  432 ->  416 |  54 ->  64
- 4 Stefan 1         1,997,842 -> 1,768,361 (0.89) |  8.2 |  400 ->  339 |  95 ->  93
- 5 Byte M3 Pro      1,743,864 -> 2,280,144 (1.31) |  3.2 |  390 ->  467 |  87 ->  80
- 6 Sumac House      1,707,251 -> 1,820,518 (1.07) |  7.5 |  383 ->  405 |  88 ->  80
- 7 Andreea (Andrei  1,652,610 -> 1,402,222 (0.85) | 12.0 |  396 ->  233 |  71 ->  23
- 8 Fennel House     1,576,010 -> 1,210,874 (0.77) | 14.5 |  252 ->  243 |  61 ->  61
- 9 Ioan 2           1,573,647 -> 1,437,203 (0.91) | 11.0 |  363 ->  291 |  55 ->  70
-10 Anise House      1,408,158 -> 2,097,698 (1.49) |  5.2 |  264 ->  438 |  75 ->  92
-11 Octabot          1,374,081 -> 1,603,051 (1.17) |  9.5 |  426 ->  371 |  93 ->  72
-12 Rival Leader     1,320,739 -> 1,243,150 (0.94) | 13.8 |  330 ->  266 |  66 ->  12
-13 Moto1            1,299,779 -> 1,348,908 (1.04) | 12.2 |  315 ->  356 |  60 ->  55
-14 Cardamom House   1,296,789 -> 1,261,790 (0.97) | 14.8 |  255 ->  213 |   4 ->   5
-15 Mace House         973,488 -> 2,153,896 (2.21) |  4.8 |  254 ->  455 |  70 ->  91
-16 Sniper             915,529 ->   901,094 (0.98) | 17.2 |  276 ->  277 |   7 ->  10
-17 Echipa 13          875,667 ->   849,239 (0.97) | 18.2 |  267 ->  236 |  74 ->  16
-18 Q Jumper           773,972 ->   780,416 (1.01) | 18.5 |  231 ->  261 |  12 ->   8
-19 Echipa 14          748,456 ->   784,036 (1.05) | 18.2 |  254 ->  227 |  14 ->   7
-20 Stefan 2           743,536 -> 1,874,151 (2.52) |  5.8 |  376 ->  333 |  99 ->  91
-place 1: real 2,530,504, sim 2,910,742 (1.15)
-place 4: real 1,997,842, sim 2,094,463 (1.05)
-place 10: real 1,408,158, sim 1,498,138 (1.06)
+ 1 Nutmeg House     2,530,504 -> 2,299,588 (0.91) |  4.8 |  474 ->  419 |  75 ->  85
+ 2 Clove House      2,201,259 -> 2,287,470 (1.04) |  3.0 |  364 ->  453 |  93 ->  75
+ 3 Ioan 1           2,169,679 -> 2,143,998 (0.99) |  6.0 |  432 ->  416 |  54 ->  64
+ 4 Stefan 1         1,997,842 -> 1,758,623 (0.88) |  8.8 |  400 ->  339 |  95 ->  93
+ 5 Byte M3 Pro      1,743,864 -> 2,275,346 (1.30) |  3.0 |  390 ->  467 |  87 ->  80
+ 6 Sumac House      1,707,251 -> 1,977,840 (1.16) |  6.8 |  383 ->  405 |  88 ->  80
+ 7 Andreea (Andrei  1,652,610 -> 1,437,882 (0.87) | 11.5 |  396 ->  233 |  71 ->  23
+ 8 Fennel House     1,576,010 -> 1,225,130 (0.78) | 13.5 |  252 ->  243 |  61 ->  61
+ 9 Ioan 2           1,573,647 -> 1,444,246 (0.92) | 11.2 |  363 ->  291 |  55 ->  70
+10 Anise House      1,408,158 -> 2,125,878 (1.51) |  5.5 |  264 ->  438 |  75 ->  92
+11 Octabot          1,374,081 -> 1,575,698 (1.15) |  9.8 |  426 ->  371 |  93 ->  72
+12 Rival Leader     1,320,739 -> 1,056,104 (0.80) | 16.2 |  330 ->  266 |  66 ->  12
+13 Moto1            1,299,779 -> 1,348,520 (1.04) | 11.8 |  315 ->  356 |  60 ->  55
+14 Cardamom House   1,296,789 -> 1,243,395 (0.96) | 14.2 |  255 ->  213 |   4 ->   5
+15 Mace House         973,488 -> 2,160,196 (2.22) |  5.2 |  254 ->  455 |  70 ->  91
+16 Sniper             915,529 ->   867,237 (0.95) | 17.2 |  276 ->  277 |   7 ->  10
+17 Echipa 13          875,667 ->   802,074 (0.92) | 18.0 |  267 ->  236 |  74 ->  16
+18 Q Jumper           773,972 ->   777,530 (1.00) | 18.5 |  231 ->  261 |  12 ->   8
+19 Echipa 14          748,456 ->   722,324 (0.97) | 18.5 |  254 ->  227 |  14 ->   7
+20 Stefan 2           743,536 -> 1,833,878 (2.47) |  6.5 |  376 ->  333 |  99 ->  91
+place 1: real 2,530,504, sim 2,957,371 (1.17)
+place 4: real 1,997,842, sim 2,147,272 (1.07)
+place 10: real 1,408,158, sim 1,504,044 (1.07)
 ```
 
 ```
@@ -944,7 +946,12 @@ One shared shop in `_RealTeam`, per-kind class attributes only where the exports
 - Diana's small first bids in game 17 (6.5-17 thousand on stores of 114-203 customers) follow no rule I could
   read; rejected bids are invisible in the exports (only accepted bids are logged).
 - Stefan 2 in game 7 (533 cash left) signed nothing for about 280 ticks, and the three Stefans of game 17
-  never bid: treated as breakdowns, not as behaviour to clone (line-up `real17` will carry three idle seats).
+  never bid: treated as breakdowns, not as behaviour to clone (line-up `real17` carries three idle seats,
+  `real_idle`; in `real20b` Stefan 2 plays the ordinary Stefan clone, hence its 2.7x in the replay).
+- The simulated auction gives every bid in time; on the server our bots lost bids to HTTP 429 (postmortem
+  report) and the real `gpt62_apex_v2` missed rounds 1-6 of game 13 (connection down): our seats' auction
+  results on the server are not what our bots would get with a working connection, which is part of the
+  difference between the "our seat" columns.
 - The five of one author stop at ticks 222-231 in game 12 only (crash or kill): cloned for `real20` as it
   happened; in the other games they play to the end.
 - Rules read in the resumed session: the Andrei ladder opens with exactly cap / 18 (cap / 15 for Andrei 30%),
@@ -956,7 +963,8 @@ One shared shop in `_RealTeam`, per-kind class attributes only where the exports
 - Not reproduced: Erikobot-1's 92,000 in game 20 (the clone's cap is 78%); the Diana targeting of top stores
   (see STATUS); Wildcard2's 74% bid in game 20 (34-36% in game 17); the five of one author bidding big only in
   round 1 is a rule read from two games (13 and 20).
-- Where a `realfield` clone will replace one of the group `observed` (to be confirmed by the replay):
-  `house_leader` -> the Andrei ladder clones (the "House" bots at the top of game 7 are Andrei's ladder bots,
-  and they sell at 31-35 by time, not at 0.8 of the profit price); `human_leader` -> the Diana and Stefan
-  clones; `high_pricer` -> the five as they played in game 7. The group `observed` is left as it is.
+- Where a `realfield` clone can replace one of the group `observed`: `house_leader` -> the Andrei ladder
+  clones (the "House" bots at the top of game 7 are Andrei's ladder bots, and they sell at 31-35 by time, not
+  at 0.8 of the profit price; Nutmeg / Clove replay at 0.92 / 0.85 of their real score); `human_leader` -> the
+  Diana and Stefan clones (0.94-1.15); `high_pricer` -> the five as they played in game 7 (0.83-1.07);
+  `rating_investor` -> the Diana clone (Diana 3 of game 20 at 1.04). The group `observed` is left as it is.
