@@ -30,6 +30,14 @@ the DNQ path with 32 auctions on `redteam-confirm3`; whole games on Default with
 
 ## Findings, ranked (resumed session)
 
+| # | rank | weakness | worst damage measured (95% interval) | seed | decision in our code | module |
+|---|---|---|---|---|---|---|
+| A1 | (a) one store | last slot passes stores that close unbid and loses its late bids | one store in 6/50 auctions with no attacker (12%, 5.6-23.8%); a one-store game -54% to -73% of score | dev3, dev4, confirm2 (1/24) | `EnhancedV2Agent._single_bid`, `_ceiling` (free == 1) | auction |
+| A2 | (a) one store, exploiter | `hostile_closer`: tops every bid for our second store | one store 1/24 -> 8/24 with 3 closers; customers -130 ± 55; one closer -72 ± 55 and holds more customers than we do | **confirm2** | same as A1, plus bids that are a function of public data | auction |
+| A3 | (a) DNQ / one store, exploiter | deniers take our rounds by one credit; copies of our bot tie our at-risk bid, which keeps a reserve | Default sequential, 2 deniers: one store 19/32 -> 30/32, customers **-51 ± 19**; members hold more customers than we do; DNQ 1 in 48 per arm (2%, 0.4-11%) | **confirm3** (DNQ: dev4 only) | bids that are a function of public data; `AdaptiveAgent._first_store_bid` (reserve, `at_the_top` timing); no tie spread in v2/v3 | auction |
+| C1 | (c) griefer | a rival next door selling at cost | two dumpers **-15.7% ± 6.7%** at 500 ticks, -7.6% ± 6.7% at 300; one dumper -14.0% ± 12.9% (300); predator -10.6% ± 8.2% (300), -4.0% ± 10.2% (500) | **confirm1** | `AdaptiveAgent._best_for_rating`, `_learn_rival_prices` | pricing |
+| A4 | (a) searched | walls of bids in ZONE_PARALLEL | Sunday40: one store 3/16 with one flooder, customers -17 ± 84 (no effect measured); no DNQ | dev4 | `_choose_in_batch` never bids under a bid in view | parallel |
+
 ### A1. One store: the last-slot gamble (auction, sequential) — rank (a)
 
 **What happens.** In the two one-store games of dev2a (one dumper, Sunday40, sequential, seed
@@ -201,7 +209,21 @@ equal bid placed earlier can then beat ours. Turn on a team-name spread of a few
 enter several bots). Against one-credit snipes in mid-auction: a private random part of the bid
 (say 0-5% of it) makes "ours plus one" fail as often as it is below the drawn part, at that expected cost.
 
-Confirmation with 32 auctions per arm on `redteam-confirm3`: `experiments/redteam/resume5.sh` (queued).
+**Confirmation**, 32 auctions per arm, `redteam-confirm3` (`docs/apex/redteam_runs/confirm3_default_seq_v3.txt`):
+
+    $PY -m arena.hostile_probe --auction-only --base arena20 --hostile hostile_coalition2_19,hostile_coalition19 \
+        --map default --auction seq --ticks 300 --games 32 --workers 2 --seed redteam-confirm3
+
+| line-up | DNQ | one store | paired customers | fewer / more | each member |
+|---|---|---|---|---|---|
+| arena20 | 0/32 | 19/32 (42-75%) | (172 ± 19) | | |
+| 2 deniers | 0/32 | **30/32** (80-98%) | **-51 ± 19** | 12 / 1 | 1.5-1.8 stores, 169-198 customers |
+| 4 deniers | 0/32 | **30/32** | **-48 ± 21** | 13 / 2 | 1.5-1.9 stores, 168-205 customers |
+
+The DNQ did not recur: 1 in 48 auctions per coalition arm over both seeds (about 2%, interval 0.4-11%);
+the path exists (one complete trace above) but is rare. What is confirmed is the loss of the second store
+where stores are scarce: two deniers take 30% of our customers, and each member ends with more customers
+than we hold even without attackers. On this map the coalition is an exploiter, not a sacrifice.
 
 ### A4. ZONE_PARALLEL: walls of bids (`hostile_flooder`) — weak on Sunday40
 
