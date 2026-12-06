@@ -107,6 +107,12 @@ three games (`ladder_caps.py`: 0.851 x q^2.45 x left^-0.40, sd 0.26 in logs; gam
   (real17), 3.75 / 2.50 (real20b), 13.25 / 12.00 (realg20); score B / A +10.4% +/- 1.3% over the 20 pairs,
   the same customers in both arms (the gain is in the shop). `enhanced_v3` places 13th of 20 in realg20, where
   no bot of ours played.
+- Reference, `apex_bench --a enhanced_v2 --b enhanced_v3 --cells real --games 8 --workers 1 --seed
+  realfield-confirm-v2v3` (code of aa24022, before the supplier rule of the five of game 7): place v2 / v3
+  6.12 / 6.25 (real20; `enhanced_v2` was 7th in the real game 12), 6.38 / 6.38 (real13), 4.75 / 4.75
+  (real17), 3.88 / 4.38 (real20b; 5th in the real game 7), 6.75 / 6.75 (realg20); over the 40 pairs v3 - v2
+  rank +0.13 +/- 0.14, score -0.6% +/- 0.5%: no difference measured between the two on the real field. The
+  place of one arm varies a lot with the seed (realg20: v3 13.25 in the 4 games above, 6.75 in these 8).
 - Unit suite after the merge of `apex-predator` (e5d892e), last full run at 05:30-05:42: my file passes; three
   failures elsewhere, none in code I touched, all from the merge: `test_apex_parallel.py` (2) and
   `test_apex_pricing.py` (1). (An earlier run also failed the timing bound of
