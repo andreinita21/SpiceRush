@@ -137,6 +137,13 @@ for the auction module to design and measure.
 | hostile_plain19 (control) | 4/30 | 5.3-29.7% | 340 ± 36 | -14 ± 39 (fewer stores 3, more 1) |
 | hostile_zone19 (dumper) | 1/30 | 0.6-16.7% | 348 ± 24 | -6 ± 25 (0 / 1) |
 
+**The rate depends on the field** (auction only, no attacker, seed `redteam-dev6`, `resume3.sh`;
+`dev6_base_*.txt`): one store in 0/20 auctions with `openai2`, 0/20 with `strong19` (Sunday40), 0/20 with
+`arena20` on a generated map, 0/12 with the real-field clones `real20` (Sunday40, 10 s rounds). The hazard
+needs a field where several strong rivals bid late for the top stores we wait for, as in `arena20`
+(the Opus bots and two copies of our own strategy took 10 of our 39 lost last-slot bids). The closer of A2
+builds that field on purpose.
+
 So the dumper does not cause it; the two one-store games of dev2a were this base hazard (2 of 6 by
 chance at a rate near 7%). Expected cost: about 7% x 60% = 4% of the expected score on this cell, all
 of it in a tail where the focus finishes 15th to 17th.

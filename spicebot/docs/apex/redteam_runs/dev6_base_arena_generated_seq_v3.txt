@@ -1,0 +1,6 @@
+generated, seq, 500 tick-uri, sămânța redteam-dev6, 20 jocuri, focus {"kind": "spicebot", "strategy": "enhanced_v3"}, doar licitația
+
+arena20                  n= 20 DNQ   0 ( 0.0% [0.0, 16.1])  one store   0 ( 0.0% [0.0, 16.1])  customers   398 ±  26  paid  78686
+    bids refused by the auction (same-slice races included): Focus 6.40/auction
+(157 s)
+detalii: var/arena/redteam/dev6_base_arena_generated_seq_v3.json
