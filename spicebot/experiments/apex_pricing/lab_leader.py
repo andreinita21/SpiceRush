@@ -3,13 +3,14 @@
 until the rating is at the top, then the dearest price that holds it) in OUR seat of the zone
 laboratory, against the same fields as lab_table.py; profit against enhanced_v3 in that seat."""
 import contextlib, io, sys
-from arena.apex_pricing_lab import Lab, Leader, V3, _field, compare, real_zone
+from arena.apex_pricing_lab import Investor, Lab, Leader, V3, _field, compare, real_zone
+
 
 PLAN = {"kind": "spicebot", "strategy": "apex_predator", "modules": ["pricing"], "set": {"pricing_plan": True}}
 ARMS = {"plan": lambda: PLAN, "leader27": lambda: Leader(27), "leader29": lambda: Leader(29),
-        "leader31": lambda: Leader(31), "leader33": lambda: Leader(33)}
+        "leader31": lambda: Leader(31), "leader33": lambda: Leader(33), "investor": Investor}
 FIELDS = sys.argv[1].split(",") if len(sys.argv) > 1 else [
-    "fixed33", "leader31", "followers", "mixed", "attack28", "fixed38", "myopic", "v3", "real:zone10",
+    "fixed33", "leader31", "followers", "mixed", "attack28", "fixed38", "myopic", "v3", "investors", "real:zone10",
     "real:zone3_7", "followers:two", "mixed:two"]
 print("field".ljust(16) + "v3 profit".rjust(11) + "".join(n.rjust(11) for n in ARMS), flush=True)
 tot = {n: [] for n in ARMS}
