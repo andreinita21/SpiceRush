@@ -63,6 +63,9 @@ FIELDS: dict[str, list[dict[str, Any]]] = {
     "pricewar19": [_o("price_warrior", 4), _o("supply_baron", 3), _o("gpt6_vampire", 2), _o("gpt62_blackout_v2", 2),
                    _o("astra_capacity_raider", 2), _o("kelly_bidder", 2), _o("gpt6_atlas_v2", 2),
                    _o("sol_compounder_v2", 2)],
+    # The field of the practice matches as the exports show it (E42, E43): leaders that sell at 0.7-0.8
+    # of the profit price and hold the cheap suppliers, and a tail of teams priced out of their zones.
+    "observed19": [_o("house_leader", 7), _o("human_leader", 5), _o("high_pricer", 5), _o("zone_average_follower", 2)],
     "frugal19": [_o("claude_plan", 4), _o("gemini_plan", 4), _o("supply_baron", 3), _o("price_warrior", 3),
                  _o("supply_ladder", 3), _o("rating_builder", 2)],
 }

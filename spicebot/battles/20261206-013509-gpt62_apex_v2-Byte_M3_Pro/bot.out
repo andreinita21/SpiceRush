@@ -1,0 +1,59 @@
+01:35:09.485 INFO    spicebot.bot: identified team="Byte M3 Pro" balance=1810907
+01:35:10.599 INFO    spicebot.bot: world_discovered phase="FINISHED" stores=40 zones=14 suppliers=7 teams=20 store_slots=null membership_known=40 capacities_known=40 game=null map_id=1
+01:35:10.738 INFO    spicebot.sse: stream_connected connection=1
+01:40:29.008 WARNING spicebot.sse: stream_disconnected connection=1 reason="closed by server" retry_in_s=0.0
+01:40:29.168 WARNING spicebot.sse: stream_disconnected connection=2 reason="open refused: HTTP 502" retry_in_s=0.46
+01:40:29.818 INFO    spicebot.api: http route="GET /game/state" status=502 ms=56.3 attempt=1 code=null
+01:40:29.877 INFO    spicebot.sse: stream_connected connection=3
+01:42:15.752 WARNING spicebot.sse: stream_disconnected connection=3 reason="closed by server" retry_in_s=0.0
+01:42:15.902 WARNING spicebot.sse: stream_disconnected connection=4 reason="open refused: HTTP 502" retry_in_s=0.4
+01:42:16.487 INFO    spicebot.sse: stream_connected connection=5
+01:44:35.354 WARNING spicebot.sse: stream_disconnected connection=5 reason="closed by server" retry_in_s=0.0
+01:44:35.536 WARNING spicebot.sse: stream_disconnected connection=6 reason="open refused: HTTP 502" retry_in_s=0.34
+01:44:36.122 WARNING spicebot.sse: stream_disconnected connection=7 reason="open refused: HTTP 502" retry_in_s=0.61
+01:44:36.912 INFO    spicebot.sse: stream_connected connection=8
+01:45:24.419 WARNING spicebot.sse: stream_disconnected connection=8 reason="closed by server" retry_in_s=0.0
+01:45:24.579 WARNING spicebot.sse: stream_disconnected connection=9 reason="open refused: HTTP 502" retry_in_s=0.48
+01:45:25.224 WARNING spicebot.sse: stream_disconnected connection=10 reason="open refused: HTTP 502" retry_in_s=0.62
+01:45:26.012 INFO    spicebot.sse: stream_connected connection=11
+01:48:47.456 WARNING spicebot.sse: stream_disconnected connection=11 reason="closed by server" retry_in_s=0.0
+01:48:47.617 WARNING spicebot.sse: stream_disconnected connection=12 reason="open refused: HTTP 502" retry_in_s=0.43
+01:48:48.195 WARNING spicebot.sse: stream_disconnected connection=13 reason="open refused: HTTP 502" retry_in_s=0.66
+01:48:49.031 INFO    spicebot.sse: stream_connected connection=14
+01:49:11.987 INFO    spicebot.state: new_game_detected old_phase="FINISHED" new_phase="LOBBY"
+01:49:13.359 INFO    spicebot.bot: world_discovered phase="LOBBY" stores=40 zones=12 suppliers=7 teams=20 store_slots=40 membership_known=40 capacities_known=40 game="practice base" map_id=2
+01:49:17.397 INFO    spicebot.bot: clock_calibrated offset_ms=-9.8 uncertainty_ms=35.5 samples=512
+01:50:20.907 WARNING spicebot.bot: identify_failed error="GET /teams/me: could not connect: ConnectError"
+01:50:30.839 WARNING spicebot.bot: identify_failed error="GET /teams/me: circuit breaker is open"
+01:50:33.421 WARNING spicebot.sse: stream_disconnected connection=14 reason="no data for 40s" retry_in_s=0.0
+01:50:33.428 WARNING spicebot.sse: stream_disconnected connection=15 reason="transport error: ConnectError" retry_in_s=0.4
+01:50:33.837 WARNING spicebot.sse: stream_disconnected connection=16 reason="transport error: ConnectError" retry_in_s=0.77
+01:50:34.616 WARNING spicebot.sse: stream_disconnected connection=17 reason="transport error: ConnectError" retry_in_s=1.49
+01:50:36.105 INFO    spicebot.sse: stream_open_throttled wait_s=12.32
+01:50:41.120 WARNING spicebot.bot: identify_failed error="GET /teams/me: could not connect: ConnectError"
+01:50:48.428 WARNING spicebot.sse: stream_disconnected connection=18 reason="transport error: ConnectError" retry_in_s=3.12
+01:50:51.292 WARNING spicebot.bot: identify_failed error="GET /teams/me: circuit breaker is open"
+01:50:51.549 INFO    spicebot.sse: stream_open_throttled wait_s=11.87
+01:51:01.606 WARNING spicebot.bot: identify_failed error="GET /teams/me: could not connect: ConnectError"
+01:51:03.425 WARNING spicebot.sse: stream_disconnected connection=19 reason="transport error: ConnectError" retry_in_s=6.53
+01:51:09.958 INFO    spicebot.sse: stream_open_throttled wait_s=8.46
+01:51:11.550 WARNING spicebot.bot: identify_failed error="GET /teams/me: circuit breaker is open"
+01:51:18.428 WARNING spicebot.sse: stream_disconnected connection=20 reason="transport error: ConnectError" retry_in_s=7.68
+01:51:21.840 WARNING spicebot.bot: identify_failed error="GET /teams/me: could not connect: ConnectError"
+01:51:26.104 INFO    spicebot.sse: stream_open_throttled wait_s=7.32
+01:51:33.749 INFO    spicebot.sse: stream_connected connection=21
+01:52:26.426 INFO    spicebot.bot: bid_accepted round_id=292 store="Outpost 42" amount=14310 final=true high_bid=6577 ms=119.7
+01:52:26.835 INFO    spicebot.bot: store_won store="Outpost 42" price=14310 outcome="HIGH_BIDDER" balance=85690
+01:52:36.414 INFO    spicebot.bot: bid_accepted round_id=293 store="Outpost 55" amount=6826 final=true high_bid=1 ms=117.0
+01:52:37.077 INFO    spicebot.bot: store_won store="Outpost 55" price=6826 outcome="HIGH_BIDDER" balance=78864
+01:57:12.292 INFO    spicebot.bot: playing_started tick=0 stores=["Outpost 42", "Outpost 55"] balance=78864
+01:57:12.391 INFO    spicebot.api: http route="POST /contracts" status=400 ms=98.4 attempt=1 code=null
+01:57:12.392 INFO    spicebot.state: game_length_inferred duration_limit=50 playing_ticks_low=500 playing_ticks_high=509
+02:13:50.601 INFO    spicebot.bot: game_finished game="practice base" tick=500 rank=11 teams=20 score=1024010 classification=null top=[["Diana 1", 2532588, null], ["Diana 2", 2322022, null], ["Andrei", 1967968, null], ["Diana 3", 1942699, null], ["Stefan 1", 1529364, null]]
+02:14:00.744 WARNING spicebot.sse: stream_disconnected connection=21 reason="closed by server" retry_in_s=0.0
+02:14:00.930 WARNING spicebot.sse: stream_disconnected connection=22 reason="open refused: HTTP 502" retry_in_s=0.29
+02:14:01.375 INFO    spicebot.api: http route="GET /game/state" status=502 ms=129.1 attempt=1 code=null
+02:14:01.474 WARNING spicebot.sse: stream_disconnected connection=23 reason="open refused: HTTP 502" retry_in_s=0.95
+02:14:01.557 INFO    spicebot.api: http route="GET /game/state" status=502 ms=91.3 attempt=2 code=null
+02:14:01.803 INFO    spicebot.api: http route="GET /game/state" status=502 ms=143.2 attempt=3 code=null
+02:14:02.646 INFO    spicebot.sse: stream_connected connection=24

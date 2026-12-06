@@ -116,6 +116,7 @@ def validate_spec(spec: dict[str, Any], strategy: dict[str, Any]) -> None:
 GROUP_LABELS = {
     "challengers": "Provocatori noi (arenă)",
     "openai_plans": "Planuri OpenAI (ChatGPT, Codex)",
+    "observed": "Observați pe serverul de antrenament (E42, E43)",
     "holdout": "Adversari de evaluare (scriși separat)",
     "strategists": "Dezvoltare: modele și adaptare",
     "traders": "Dezvoltare: preț și aprovizionare",

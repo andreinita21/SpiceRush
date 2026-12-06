@@ -33,7 +33,9 @@ from dataclasses import replace
 from typing import Any
 
 from spicebot.core.model import Observation, RoundInfo
+from spicebot.rules.formulas import reservation_price
 from spicebot.strategy.adaptive import AdaptiveAgent, AdaptiveConfig
+from spicebot.strategy.baseline import BaselineAgent
 
 
 class _Prototype(AdaptiveAgent):
@@ -664,8 +666,73 @@ class PremiumOnEvidence(EnhancedV2):
         return orders, spent
 
 
+class GrowthStart(EnhancedV2):
+    """`enhanced_v2` with a cash-poor start that grows faster (E44).
+
+    In the first practice match (E42) the bot left the auction with 12,741 and spent 60 ticks on
+    3-tick contracts: the shop's choice of length values every unit at the reservation price, so
+    with little cash it always takes the shortest contract that buys all the units, at 1.4-1.5
+    times the list price per unit delivered. The rivals that grew twice as fast bought fewer units
+    on 5-10 tick contracts. Two changes, both only while cash cannot pay for all the units:
+
+      * the length is the one with the highest return on the cash it ties up (profit of its
+        deliveries at today's selling price, over the prepayment and the ticks it is held), unless
+        a longer one still pays for every unit;
+      * the cash is split between the stores in proportion to what each lacks, instead of the
+        first store taking it all (in E42 the smaller store stood closed for 12 ticks).
+
+    ``set``: use {"evidence_premium": 5} to measure it on top of `enhanced_v3`."""
+
+    name = "growth_start"
+    description = "enhanced_v2 whose cash-poor start picks contract lengths by return on cash and shares the cash between its stores"
+
+    def __init__(self, cfg: AdaptiveConfig, **knobs: float) -> None:
+        super().__init__(cfg, **knobs)
+        self._share = 1.0
+
+    def _selling_price(self, obs: Observation) -> float:
+        closed = reservation_price(obs.params.demand_elasticity_k, obs.wholesale_mean)
+        prices = [o.price for o in obs.own.values() if o.price is not None and o.price < closed]
+        # No store priced to sell yet: the one-tick profit price at the cheapest list price.
+        cheapest = min(s.price for s in obs.suppliers.values())
+        return sum(prices) / len(prices) if prices else (closed + cheapest) / 2.0
+
+    def _duration(self, obs: Observation, units_per_tick: int = 0, budget: int = 0) -> int | None:
+        self._share = 1.0
+        longest = BaselineAgent._duration(self, obs, units_per_tick, budget)
+        if longest is None or not self.cfg.cash_aware_duration or units_per_tick <= 0 or not obs.suppliers:
+            return longest
+        price = min(s.price for s in obs.suppliers.values()) + self.cfg.queue_premium
+        whole = budget // (units_per_tick * price)  # the longest contract that still buys every unit
+        if whole >= longest:
+            return longest
+        sell = self._selling_price(obs)
+
+        def growth(length: int) -> tuple[float, int]:
+            overhead = self._overhead(obs, length)
+            rolled = overhead < length / (length - 1) - 1e-9
+            deliveries = length - 2 if rolled else length - 1
+            if deliveries < 1:
+                return -1.0, length
+            gain = deliveries * (sell - price * overhead)
+            return gain / (price * length) / (deliveries + 1), length
+
+        best = max(range(self.cfg.min_duration, longest + 1), key=growth)
+        if growth(best)[0] <= 0:
+            return super()._duration(obs, units_per_tick, budget)
+        chosen = max(best, min(whole, longest))
+        self._share = min(1.0, budget / (units_per_tick * price * chosen))
+        return chosen
+
+    def _order(self, obs, store_id, qty, duration, budget, claimed, held, share, market):  # type: ignore[no-untyped-def]
+        if self._share < 1.0:
+            qty = max(self.cfg.min_order_qty, math.floor(qty * self._share))
+        return super()._order(obs, store_id, qty, duration, budget, claimed, held, share, market)
+
+
 PROTOTYPES: Mapping[str, type[AdaptiveAgent]] = {
-    cls.name: cls for cls in (PrizeAuction, CapSurfPricing, PrizeAndSurf, EnhancedV2, QueueJump, PremiumOnEvidence)
+    cls.name: cls
+    for cls in (PrizeAuction, CapSurfPricing, PrizeAndSurf, EnhancedV2, QueueJump, PremiumOnEvidence, GrowthStart)
 }
 
 
