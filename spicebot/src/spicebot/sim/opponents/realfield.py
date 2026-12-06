@@ -103,6 +103,7 @@ class _RealTeam(_Challenger):
     max_over_cheapest: int | None = None  # buys only where the list price is at most the cheapest + this
     pieces = 1                   # contracts an order is cut into (small ones fit leftover capacity)
     most_room = False            # buys first where the most capacity is free, not where it is cheapest
+    escalate = 0                 # after an order given up unserved, offer up to this much over list there
     stop_at: float | None = None  # share of the game after which the team does nothing at all
 
     def __init__(self, rng: random.Random) -> None:
@@ -112,6 +113,7 @@ class _RealTeam(_Challenger):
         self._best: float | None = None
         self._maxed_since: dict[int, int] = {}
         self._slots = 0  # contracts this tick may still add under the live-contract limit
+        self._failed: dict[int, int] = {}  # supplier -> orders given up there unserved, since the last served
 
     # ================================================================== clock and round plan
 
@@ -248,9 +250,19 @@ class _RealTeam(_Challenger):
     def _offer_at(self, obs: Observation, supplier_id: int) -> int:
         sup = obs.suppliers[supplier_id]
         used = sup.used / sup.capacity if sup.capacity else 1.0
+        extra = min(self.escalate, self._failed.get(supplier_id, 0))
         if self.premium_above_cheapest and sup.price <= self.cheapest_price(obs):
-            return sup.price
-        return sup.price + (self.premium if self.premium > 0 and used >= self.premium_from else 0)
+            return sup.price + extra
+        return sup.price + max(extra, self.premium if self.premium > 0 and used >= self.premium_from else 0)
+
+    def _note_queues(self, obs: Observation, gone: set[int]) -> None:
+        """Count the orders given up unserved per supplier (the next offer there goes up by one, up
+        to ``escalate``) and forget them once an order there is served."""
+        for c in obs.contracts:
+            if c.id in gone and not c.active:
+                self._failed[c.supplier_id] = self._failed.get(c.supplier_id, 0) + 1
+            elif c.active and c.start_tick == obs.tick:
+                self._failed.pop(c.supplier_id, None)
 
     def _usable(self, obs: Observation) -> list[SupplierInfo]:
         """The suppliers this kind buys from, cheapest first (some kinds never go past the cheapest
@@ -356,6 +368,8 @@ class _RealTeam(_Challenger):
             return []
         acts: list[Action] = list(self.stale_queued(obs, self.patience, self._queued_since))
         gone = {a.contract_id for a in acts if isinstance(a, CancelContract)}
+        if self.escalate:
+            self._note_queues(obs, gone)
         claimed, waiting = self._queue_state(obs, gone)
         may_order = self._allow_new_orders(obs)
         self._slots = LIVE_CONTRACT_LIMIT - CONTRACT_MARGIN - len(obs.contracts)
@@ -423,6 +437,7 @@ class _Ladder(_RealTeam):
     late_level: tuple[tuple[float, float], ...] = ()  # (share of the game, price) steps at the end
     pieces = 6                   # each order in about six equal contracts (game 12 contracts table)
     patience = 4                 # Andrei 70% / 30% gave up a never-activated order after 2-4 ticks
+    escalate = 2                 # 5-27% of its contracts at +1 / +2, signed after a failed order
 
     def _wake(self, index: int, late: int) -> bool:
         return index <= 2  # it opens as soon as its cooldown from the previous round allows
@@ -512,6 +527,7 @@ class Andrei5(_RealTeam):
     description = "Real field, Andrei 5%: silent fixed bid of 62.5% of cash on a top store, 78% of the rest on a second one"
     pieces = 6                   # the Andrei shop (see _Ladder)
     patience = 4
+    escalate = 2
     first_share = 0.625
     second_share = 0.78
 
