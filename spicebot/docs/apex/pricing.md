@@ -1034,6 +1034,39 @@ What this says:
 
 DEFENCE_RESULT
 
+### 4.9 Where `enhanced_v4`'s +13% in `investors19` comes from (coordinator, 06:50)
+
+`PYTHONPATH=src $PY -m arena.apex_pricing_probe --a <A> --b <B> --cell investors19:sunday40:seq --games 4
+--seed pricing-dev2 --workers 3` (the games of the bench run of sec. 4.6). The stores are the same in
+every pair (customers 596, 641, 700, 744 in games 0-3 for every arm); only the cash paid at the auction
+differs where noted. Means of 4 games; phases 0-100 / 100-300 / 300-500:
+
+| arm A -> arm B | score A -> B | B/A | price A (zone) | price B (zone) | cost per delivered unit A | B | units a tick A | B | rating at end A | B | auction paid (mean) A / B |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| v3 -> gemini-carbon | 2,633,242 -> 2,794,050 | +6.1% (4/0) | 32.8 (32.1) / 34.2 (32.2) / 38.8 (35.8) | 32.5 (32.1) / 33.9 (32.0) / 38.4 (35.6) | 23.80 / 21.41 / 20.65 | 23.19 / 20.62 / 20.08 | 446 / 421 / 312 | 453 / 433 / 325 | 3.22 / 3.33 / 3.23 | 3.23 / 3.38 / 3.36 | 74,780 / 65,999 |
+| v4 without `growth_start` -> v4 | 2,831,966 -> 2,985,261 | +5.4% (4/0) | 32.3 (31.9) / 34.0 (32.0) / 38.5 (35.7) | 32.2 (31.8) / 33.9 (32.0) / 38.1 (35.7) | 22.94 / 20.60 / 20.17 | 21.89 / 20.24 / 19.26 | 466 / 434 / 325 | 463 / 437 / 340 | 3.28 / 3.42 / 3.40 | 3.29 / 3.47 / 3.54 | 58,170 / 58,170 |
+| gemini-carbon -> v4 | 2,794,050 -> 2,985,261 | +6.8% (4/0) | (as above) | (as above) | 23.19 / 20.62 / 20.08 | 21.89 / 20.24 / 19.26 | 453 / 433 / 325 | 463 / 437 / 340 | 3.23 / 3.38 / 3.36 | 3.29 / 3.47 / 3.54 | 65,999 / 58,170 |
+
+v4 against v3 here: 2,985,261 against 2,633,242, +13.4% (the bench said +13.3% +/- 2.0%).
+
+**It is supply, not price.** Between any two arms the mean price differs by 0.4 credit at most and
+stands at the same distance above the zone (+1 to +8%); units sold differ by 0 to 4% (the same stores,
+so units per customer differ by as much). What moves is the cost of a delivered unit:
+* gemini-carbon's shop against v3: 0.6 to 0.8 less a unit in every phase, about 133,000 of its
+  160,000 gain (455 x 0.61 x 100 + 434 x 0.79 x 200 + 325 x 0.57 x 200); about 9,000 is cash kept
+  at the auction (two games of four paid 17,000 to 19,000 less for the same stores); the rest,
+  about 20,000, is price and rating together.
+* `growth_start` on top: 1.05 a unit less in ticks 0-100, 0.36 in 100-300 and **0.91 in 300-500**,
+  about 142,000 of its 153,000 gain. The late saving says it is not only the start: the
+  contracts it signs early change what the shop holds for the rest of the game.
+* Rating ends 0.1 to 0.3 higher for the cheaper arms, a consequence (a lower cost moves the best
+  price down a little), not a cause.
+
+So the lead belongs to the supply agent (`growth_start` and gemini-carbon's ordering), not to this
+module: at equal unit cost the price rules of v3, gemini-carbon and v4 are within 0.4 credit of each
+other. It agrees with the `real13` probe (sec. 4.2): our goods cost 21 to 25 a unit, and that, not
+the price rule, is what keeps us above the zone.
+
 ## 5. What did not work
 
 * **A tighter discount guard** under the exact reading (0.15, 0.10): trades the -4.8% of "mixed,
