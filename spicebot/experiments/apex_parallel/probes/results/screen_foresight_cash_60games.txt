@@ -1,0 +1,25 @@
+field        candidate                                     cust   paid stores none    worth    rival beats early final fallb err    s  worth against the first candidate
+strong19     {}                                             545  88938   2.00    0  2636757  2802364  0.91   0.0   4.5  0.00   0    8
+strong19     {"parallel_plan":false}                        570  90737   2.00    0  2758138  2753034  0.91   0.0   3.5  0.00   0    8    +121381 +- 170899 (better 31, worse 26)
+strong19     {"parallel_foresight":0.8}                     537  86529   2.00    0  2596208  2738176  0.90   0.0   4.7  0.00   0    8     -40549 +- 127403 (better 22, worse 22)
+strong19     {"parallel_foresight":0.6}                     543  90943   2.00    0  2624737  2785471  0.91   0.0   4.8  0.00   0    7     -12020 +- 145822 (better 27, worse 30)
+strong19     {"parallel_cash_value":0.5}                    545  90790   2.00    0  2634446  2773577  0.91   0.0   4.4  0.00   0    8      -2311 +-  12452 (better 1, worse 14)
+strong19     {"parallel_cash_value":2.0}                    544  85273   2.00    0  2633408  2778114  0.91   0.0   4.7  0.00   0    8      -3349 +-  98001 (better 19, worse 8)
+pricewar19   {}                                             626  74946   1.97    0  3053498  2950248  0.86   0.6   4.7  0.00   0   13
+pricewar19   {"parallel_plan":false}                        637  84360   2.00    0  3103112  2846177  0.90   0.0   4.0  0.00   0   12     +49614 +- 325333 (better 30, worse 30)
+pricewar19   {"parallel_foresight":0.8}                     656  81218   1.97    0  3199310  2958387  0.87   0.3   5.6  0.00   0   13    +145811 +- 174544 (better 16, worse 15)
+pricewar19   {"parallel_foresight":0.6}                     678  82807   1.98    0  3305221  2923785  0.89   0.2   5.8  0.00   0   12    +251723 +- 254528 (better 24, worse 18)
+pricewar19   {"parallel_cash_value":0.5}                    626  75211   1.97    0  3053233  2950248  0.86   0.6   4.7  0.00   0   14       -265 +-    392 (better 0, worse 3)
+pricewar19   {"parallel_cash_value":2.0}                    628  72622   1.97    0  3066295  2950054  0.86   0.5   4.8  0.00   0   13     +12797 +-  85906 (better 10, worse 4)
+openai2      {}                                             467  88504   1.97    0  2248163  2938592  0.82   0.4   7.1  0.00   0   22
+openai2      {"parallel_plan":false}                        433  89156   2.00    0  2075955  2908563  0.74   0.1   4.8  0.00   0   19    -172208 +- 190239 (better 26, worse 34)
+openai2      {"parallel_foresight":0.8}                     458  89017   2.00    0  2198747  2933376  0.80   0.1   7.1  0.00   0   18     -49416 +- 133791 (better 18, worse 23)
+openai2      {"parallel_foresight":0.6}                     456  89721   1.97    0  2189917  2967575  0.79   0.1   7.8  0.00   0   18     -58245 +- 170191 (better 20, worse 33)
+openai2      {"parallel_cash_value":0.5}                    469  88736   1.97    0  2254806  2939435  0.82   0.4   7.0  0.00   0   18      +6643 +-  16522 (better 3, worse 6)
+openai2      {"parallel_cash_value":2.0}                    467  87540   1.97    0  2248973  2904120  0.83   0.4   7.3  0.00   0   19       +811 +-  21316 (better 19, worse 4)
+v3copies5    {}                                             527  82514   1.90    0  2553375  2746809  0.82   0.3   5.4  0.00   0   11
+v3copies5    {"parallel_plan":false}                        375  74356   1.78    0  1803061  2906354  0.59   1.0   7.7  0.00   0   11    -750315 +- 287254 (better 12, worse 47)
+v3copies5    {"parallel_foresight":0.8}                     564  87971   2.00    0  2730126  2730741  0.87   0.2   5.2  0.00   0   11    +176751 +- 145533 (better 29, worse 19)
+v3copies5    {"parallel_foresight":0.6}                     593  87623   1.97    0  2875905  2687630  0.90   0.0   5.5  0.00   0   11    +322530 +- 177158 (better 32, worse 22)
+v3copies5    {"parallel_cash_value":0.5}                    533  85024   1.90    0  2578017  2742680  0.82   0.3   5.3  0.00   0   11     +24642 +-  67294 (better 5, worse 15)
+v3copies5    {"parallel_cash_value":2.0}                    526  80476   1.90    0  2551802  2749630  0.82   0.3   5.4  0.00   0   11      -1574 +-  57743 (better 13, worse 6)

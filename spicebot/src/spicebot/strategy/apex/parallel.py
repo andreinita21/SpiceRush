@@ -114,6 +114,7 @@ class ParallelMixin:
     def __init__(self, cfg: ApexPredatorConfig) -> None:
         super().__init__(cfg)  # type: ignore[call-arg]
         self._par_closed = 0
+        self._par_opening: frozenset[tuple[int, int | None]] | None = None
         #: What the auction has taught about rivals: the part worth carrying to the next game of
         #: the same field (a later stage may keep it; today it is cleared with the rest).
         self.parallel_sales: list[Sale] = []
@@ -132,8 +133,13 @@ class ParallelMixin:
     # ------------------------------------------------------------------ the decision
 
     def _choose_bid(self, obs: Observation, rnd: RoundInfo, *, final: bool) -> int | None:
-        if obs.rounds_closed < self._par_closed:  # a new auction
+        # A new auction starts from nothing: the count of closed rounds fell, or (after an auction
+        # that closed nothing while we looked) the first lot is not the one this state was built for.
+        opening = frozenset((r.round_id, r.store_id) for r in obs.open_rounds) if obs.rounds_closed == 0 else None
+        if obs.rounds_closed < self._par_closed or (opening is not None and opening != self._par_opening):
             self._par_reset()
+        if opening is not None:
+            self._par_opening = opening
         self._par_closed = obs.rounds_closed
         outlook = self._par_look(obs, rnd) if self.cfg.parallel_plan else None
         if outlook is None:

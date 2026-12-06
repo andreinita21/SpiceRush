@@ -115,7 +115,7 @@ def auction_only(job: dict[str, Any]) -> dict[str, Any]:
                   balances=dict.fromkeys(agents, config.rules.starting_balance), limits=config.limits)
     result = run_auction(world, agents, config.rules, random.Random(f"{job['seed']}/game"),
                          strategy=config.auction_strategy, reveal_game_length=config.reveal_game_length,
-                         membership_known=config.membership_known)
+                         membership_known=config.membership_known, beliefs=config.beliefs)
     lots = zone_batches(world, list(world.stores)) if config.auction_strategy == ZONE_PARALLEL else [[r.store_id] for r in result.rounds]
     lot_of = {sid: i for i, lot in enumerate(lots) for sid in lot}
     cust = customers_at_start(world)
