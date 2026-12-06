@@ -613,6 +613,26 @@ profit does not survive the simulator's fields: rivals there move with the zone 
 opponents follow the average by construction; the investors and leaders move on schedules) and
 goods are not unlimited at a fixed cost.
 
+**Where the loss comes from** (`PYTHONPATH=src $PY -m arena.apex_pricing_probe --a <v3> --b <plan
+alone> --cell pricewar19:default:seq --games 4 --seed pricing-dev2`, the same games as the bench;
+means over the 4 games, plan alone against `enhanced_v3`, same stores):
+
+| ticks | price (zone) A | price (zone) B | units a tick A / B | customers vs start A / B | rating at end A / B | cost per delivered unit A / B | profit per customer-tick A / B |
+|---|---|---|---|---|---|---|---|
+| 0-100 | 34.9 (35.5) | 34.5 (35.1) | 167.8 / 166.9 | 1.025 / 1.017 | 3.44 / 3.41 | 25.79 / 26.87 | 6.32 / 5.21 |
+| 100-300 | 36.6 (36.0) | 35.4 (35.3) | 165.4 / 173.2 | 1.037 / 1.042 | 4.04 / 4.18 | 22.10 / 22.49 | 9.95 / 9.21 |
+| 300-500 | 41.5 (40.1) | 40.6 (39.4) | 132.1 / 141.2 | 0.995 / 1.028 | 4.48 / 4.66 | 20.98 / 21.33 | 11.23 / 11.23 |
+
+Score 1,189,006 against 1,127,503 (-5.2%). The plan does what it is meant to do: a lower price
+from tick 100, a higher rating (4.66 against 4.48) and 3% more customers in the last 200 ticks.
+But (1) the zone follows it down (the zone average is 0.7 lower in both later phases), so the
+last phase earns exactly what v3 earns, the rating gain paid for by the lower price; and (2) every
+delivered unit costs more in every phase (+1.08, +0.39, +0.35): about 42,000 of the 61,500 lost,
+from the supply plan that the plan's larger volumes ask for (the units sold in ticks 0-100 are the
+same, so it is the contract mix, not the volume, that costs more early; the cash guard does not
+catch it). The supply module of the integrated bot changes that mix (section 4.6). A marginal
+unit cost in the plan would remove part of (2), not (1); it is not implemented.
+
 ### 4.3 A zone-mate that sells at its cost (priority 3)
 
 **What the rules allow.** Let a dumper sell at `d` (its unit cost) with full shelves, our store at
