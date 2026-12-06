@@ -393,6 +393,7 @@ auction_bid_levels = 6            # bids considered for each store still to come
 
 # --- auction, rounds open together (src/spicebot/strategy/apex/parallel.py; keys start with parallel_) ---
 parallel_plan = true           # plan the sealed bid of every lot against the lots still to come (off = enhanced_v3)
+parallel_spare_stores = 1.25   # ... only on maps with at least this many stores per slot of all teams (stores / (teams x store cap)): generated maps have 1.5, Sunday40 and the practice maps 1.0, Default 0.6 (0 = every map)
 parallel_ticks = 500           # game length the plan values a customer with while the real one is not announced
 # What rivals pay is read from the rounds that have closed, for stores about as attractive
 # ("relative appeal": customers with the owners known when the lot opens, as a share of the best

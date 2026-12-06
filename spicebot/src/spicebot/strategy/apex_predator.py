@@ -98,6 +98,7 @@ class ApexPredatorConfig(EnhancedV3Config):
 
     # --- auction, rounds open together (keys start with ``parallel_``) ---
     parallel_plan: bool = setting()
+    parallel_spare_stores: float = setting(ge=0)
     parallel_ticks: int = setting(ge=1)
     parallel_memory: int = setting(ge=1)
     parallel_band: float = setting(gt=0)

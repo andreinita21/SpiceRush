@@ -170,6 +170,8 @@ class ParallelMixin:
             return None
         if rnd.store_id is None or rnd.store_id not in obs.stores or not self._map_known(obs):  # type: ignore[attr-defined]
             return None
+        if not self._par_spare(obs, rules):
+            return None
         owned = len(obs.my_store_ids)
         if owned == 0 and self._first_store_at_risk(obs):  # type: ignore[attr-defined]
             return None  # the protections of the adaptive strategy decide
@@ -184,6 +186,14 @@ class ParallelMixin:
         if self._par_outlook is None or self._par_outlook.key != key:
             self._par_outlook = self._par_build(obs, key, lot, free)
         return self._par_outlook
+
+    def _par_spare(self, obs: Observation, rules: Any) -> bool:
+        """Whether the map has stores to spare: at least ``parallel_spare_stores`` stores per slot
+        of all teams. Where every store is sold (40 stores for 20 teams of 2, the Default map) the
+        first store is always bought by the protections and the plan only chose the second one,
+        worse than `enhanced_v3` in whole games (docs/apex/parallel.md, W1): the module stands aside."""
+        slots = max(1, obs.team_count * rules.max_stores_per_team)
+        return len(obs.stores) >= self.cfg.parallel_spare_stores * slots
 
     # ------------------------------------------------------------------ the schedule
 

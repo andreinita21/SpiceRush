@@ -45,9 +45,14 @@ Shell for every command below:
   three 20-team generated maps: 4 ms for the first call of the first lot (the plan of every later
   lot), 3-5 ms for all final calls of a lot, on a loaded machine.
 
-**Measured** (whole games; see section 2.0)
+**Measured** (whole games; section W below)
 
-* (filled in as the runs end)
+* W1, the module alone against `enhanced_v3` at the defaults of the pause, 25 par cells x 4 games,
+  seed `parallel-confirm1`: pooled +4.6% +- 6.9% of score, rank -0.14 +- 0.76, better in 22 games,
+  worse in 34: no effect measured. Generated maps +34.8% +- 26.2% (11/5); strong19 -5.0% +- 4.1%
+  over all maps; practice17 -8.5% +- 7.9% (3/12), practice13 -2.6% +- 2.3% (0/5). On the maps with 2
+  stores per team the plan spends 94% of the budget (all but the seed money) on the second store and
+  gets no more customers than `enhanced_v3`, which keeps 10-30% of its cash. No DNQ, no error.
 
 **In progress / next**
 
@@ -58,6 +63,75 @@ Shell for every command below:
 * R2: the integrated defaults against `"modules":["supply","pricing","auction"]`, same cells and seed.
 * `cash0.py` with the focus `"modules":["supply","parallel"]`; robustness scenarios; `apex_timing`;
   `apex_series` keep against fresh; the whole unit suite.
+
+## Whole games (resumed work, 6 December)
+
+### W1. The module alone against `enhanced_v3` (seed `parallel-confirm1`, 4 paired games a cell)
+
+    $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator","modules":["parallel"]}' \
+        --cells <the 25 par cells> --games 4 --workers 2 --seed parallel-confirm1 --out r1
+    python3 -I experiments/apex_parallel/bench_summary.py r1
+
+Raw: `experiments/apex_parallel/probes/results/r1_par_vs_v3_confirm1.{txt,json}`. The defaults are
+those of the pause (`dd81b45`), chosen on auction-only screens; nothing was tuned on these games.
+No game without a store in either arm, no agent error, no rejected action (100 paired games).
+
+| cell | rank v3 / par | rank par-v3 | score par/v3-1 | par better / worse | customers v3 / par | paid v3 / par |
+|---|---|---|---|---|---|---|
+| arena20:generated:par | 11.75 / 2.25 | -9.50 ± 5.09 | +95.6% ± 84.3% | 4/0 | 236 / 425 | 66% / 77% |
+| openai2:generated:par | 2.75 / 2.50 | -0.25 ± 1.67 | +8.9% ± 18.5% | 2/2 | 423 / 454 | 92% / 93% |
+| strong19:generated:par | 1.50 / 2.00 | +0.50 ± 0.57 | -9.2% ± 6.1% | 0/4 | 663 / 579 | 88% / 88% |
+| pricewar19:generated:par | 5.25 / 2.25 | -3.00 ± 2.40 | +50.3% ± 53.0% | 3/1 | 508 / 677 | 77% / 81% |
+| v3copies5:generated:par | 9.75 / 6.00 | -3.75 ± 9.00 | +28.7% ± 55.4% | 2/2 | 353 / 420 | 67% / 89% |
+| arena20:sunday40:par | 5.50 / 3.75 | -1.75 ± 2.70 | +16.5% ± 31.9% | 2/2 | 375 / 459 | 82% / 94% |
+| openai2:sunday40:par | 2.25 / 2.75 | +0.50 ± 0.98 | +3.4% ± 3.6% | 3/1 | 399 / 406 | 84% / 90% |
+| strong19:sunday40:par | 2.50 / 2.75 | +0.25 ± 1.23 | -5.3% ± 15.3% | 1/3 | 599 / 541 | 89% / 94% |
+| pricewar19:sunday40:par | 1.25 / 3.50 | +2.25 ± 1.67 | -22.2% ± 23.7% | 1/3 | 623 / 486 | 91% / 94% |
+| v3copies5:sunday40:par | 7.00 / 4.00 | -3.00 ± 8.58 | +19.9% ± 53.3% | 3/1 | 468 / 528 | 67% / 93% |
+| arena20:practice13:par | 2.75 / 3.25 | +0.50 ± 0.98 | -4.2% ± 6.9% | 0/2 | 505 / 505 | 94% / 94% |
+| openai2:practice13:par | 4.75 / 4.75 | +0.00 ± 0.00 | +0.0% ± 0.0% | 0/0 | 485 / 485 | 94% / 94% |
+| strong19:practice13:par | 3.50 / 4.00 | +0.50 ± 0.57 | -3.2% ± 3.7% | 1/3 | 561 / 543 | 85% / 94% |
+| pricewar19:practice13:par | 8.00 / 8.00 | +0.00 ± 0.00 | +0.0% ± 0.0% | 0/0 | 277 / 277 | 0% / 0% |
+| v3copies5:practice13:par | 5.00 / 6.00 | +1.00 ± 1.13 | -5.6% ± 8.2% | 1/3 | 527 / 480 | 74% / 94% |
+| arena20:practice17:par | 5.25 / 7.50 | +2.25 ± 2.02 | -10.9% ± 4.7% | 0/4 | 430 / 421 | 90% / 93% |
+| openai2:practice17:par | 1.25 / 7.25 | +6.00 ± 2.65 | -30.6% ± 7.0% | 0/4 | 528 / 496 | 82% / 94% |
+| strong19:practice17:par | 3.00 / 4.00 | +1.00 ± 1.79 | -6.8% ± 13.6% | 1/3 | 476 / 468 | 84% / 92% |
+| pricewar19:practice17:par | 1.00 / 1.75 | +0.75 ± 0.94 | -7.6% ± 9.9% | 1/3 | 715 / 691 | 94% / 94% |
+| v3copies5:practice17:par | 4.75 / 3.75 | -1.00 ± 1.79 | +13.2% ± 20.0% | 2/1 | 483 / 555 | 82% / 94% |
+| arena20:default:par | 5.25 / 5.75 | +0.50 ± 2.47 | -4.1% ± 12.5% | 1/1 | 174 / 160 | 87% / 87% |
+| openai2:default:par | 5.25 / 5.25 | +0.00 ± 0.00 | -1.1% ± 2.2% | 0/1 | 152 / 152 | 86% / 86% |
+| strong19:default:par | 4.75 / 5.00 | +0.25 ± 0.49 | -0.6% ± 1.2% | 0/1 | 198 / 198 | 79% / 79% |
+| pricewar19:default:par | 3.00 / 5.75 | +2.75 ± 4.11 | -18.0% ± 28.1% | 1/3 | 241 / 180 | 87% / 72% |
+| v3copies5:default:par | 8.25 / 8.00 | -0.25 ± 0.49 | +8.4% ± 16.5% | 1/0 | 136 / 160 | 73% / 86% |
+
+Pooled (+- is the 95% interval):
+
+| group | n | rank par-v3 | score par/v3-1 | better/worse | customers v3/par | paid v3/par |
+|---|---|---|---|---|---|---|
+| generated (3 stores per team) | 20 | -3.20 +- 2.49 | **+34.8% +- 26.2%** | 11/5 | 437/511 | 78%/86% |
+| sunday40 | 20 | -0.35 +- 1.85 | +2.5% +- 14.0% | 6/7 | 493/484 | 83%/93% |
+| practice13 | 20 | +0.40 +- 0.33 | **-2.6% +- 2.3%** | 0/5 | 471/458 | 70%/75% |
+| practice17 | 20 | +1.80 +- 1.30 | **-8.5% +- 7.9%** | 3/12 | 526/526 | 86%/93% |
+| default | 20 | +0.65 +- 0.99 | -3.1% +- 7.3% | 2/5 | 180/170 | 82%/82% |
+| strong19 (all maps) | 20 | +0.50 +- 0.44 | **-5.0% +- 4.1%** | 2/8 | 499/466 | 85%/89% |
+| all | 100 | -0.14 +- 0.76 | +4.6% +- 6.9% | 22/34 | 421/430 | 80%/86% |
+
+Reading:
+
+* Overall: no effect measured (+4.6% +- 6.9%), and the module loses more games than it wins
+  (22/34). The sign depends on the map, which is what the arithmetic of the first store predicts.
+* **Generated maps** (the module chooses both stores): +34.8% +- 26.2%, 74 more customers on
+  average; the gain is in arena20 (+96%: `enhanced_v3` itself bought only 236 customers there),
+  pricewar19 (+50%), v3copies5 (+29%), openai2 (+9%); **strong19 loses** (-9.2% +- 6.1%, 0/4:
+  579 customers against 663), as in the auction-only screens before the pause.
+* **Maps with 2 stores per team** (the module chooses only the second store): the plan spends all
+  but the seed money (94% in 64 of 100 games: 100,000 less 3% x 2 stores), against 70-90% for
+  `enhanced_v3`, and gets no more customers (526/526 on practice17, 471/458 on practice13).
+  practice17 -8.5% +- 7.9% (openai2 -30.6% +- 7.0%, 0/4; arena20 -10.9% +- 4.7%, 0/4), practice13
+  -2.6% +- 2.3% (0/5). With the customers equal, the loss is the cash: a team that starts the game
+  with 6,000 grows slowly or dies in our simulated shop (module `auction`: -10,000 of cash after the
+  auction costs 24% of the score).
+* Default: the module rarely acts (first store always at risk; one store in most games).
 
 ## Findings before the pause (auction only, seed `parallel-dev`)
 

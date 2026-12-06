@@ -315,7 +315,7 @@ def one_lot_open(members: dict[int, tuple[int, ...]], populations: dict[int, int
     (bought in an earlier, closed lot): the module decides, no first store is at risk."""
     world = city({0: (91, 92), **members}, {0: 300, **populations}, owners={91: "Me", 92: "B"},
                  balances={**dict.fromkeys(TEAMS, 100_000), "Me": balance})
-    agent = apex(**settings)
+    agent = apex(**{"parallel_spare_stores": 0.0, **settings})
     rounds = tuple(round_for(world, sid, round_id=i) for i, sid in enumerate(members[min(members)], 1))
     obs = auction_observation(world, "Me", rules=RULES, open_rounds=rounds, rounds_closed=2, auctioned=(91, 92),
                               closing_bids=(20_000, 20_000))
@@ -325,6 +325,23 @@ def one_lot_open(members: dict[int, tuple[int, ...]], populations: dict[int, int
 
 
 EARLY = ({1: (1, 2, 3), 2: tuple(range(11, 17)), 3: tuple(range(21, 27))}, {1: 200, 2: 2000, 3: 2000})
+
+
+def test_on_a_map_without_stores_to_spare_it_stands_aside() -> None:
+    # 18 stores for 6 teams of 2: 1.5 stores per slot. The same map with 9 teams has 1.0: every store
+    # is sold, the first store is the protections' and the module would choose only the second.
+    members = {z: tuple(range(10 * z + 1, 10 * z + 7)) for z in range(1, 4)}
+    for teams, decides in ((TEAMS, True), ((*TEAMS, "G", "H", "I"), False)):
+        world = city(members, balances=dict.fromkeys(teams, 100_000))
+        agent = apex()
+        rounds = tuple(round_for(world, sid, round_id=i) for i, sid in enumerate(members[1], 1))
+        obs = auction_observation(world, "Me", rules=RULES, open_rounds=rounds)
+        assert agent._par_spare(obs, RULES) is decides, teams
+        if not decides:
+            assert agent._par_look(obs, rounds[0]) is None
+            plain = without_parallel()
+            assert [agent.auction_bid(obs, r, final=True) for r in rounds] == [
+                plain.auction_bid(obs, r, final=True) for r in rounds]
 
 
 def test_a_store_is_weighed_against_the_lots_still_to_come() -> None:

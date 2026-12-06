@@ -7,6 +7,7 @@ the games of that report: its rows can be paired with arm A or B there game by g
     PYTHONPATH=src:. python -m experiments.apex_parallel.arms --arm v4='{"kind":"spicebot","strategy":"enhanced_v4"}' \
         --cells arena20:generated:par --games 4 --seed parallel-confirm1 --workers 2 --out FILE
     python3 -I experiments/apex_parallel/arms.py --compare BENCH.json ARMS.json [ARMS.json ...]
+    python3 -I experiments/apex_parallel/arms.py --table ARMS.json --ref v3 --vs par,v4
 """
 
 from __future__ import annotations
@@ -100,6 +101,43 @@ def compare(bench: str, others: list[str]) -> None:
         print(f"{cell:28s} " + "  ".join(parts))
 
 
+def table(path: str, ref: str, others: list[str]) -> None:
+    """Arms of one arms file against the arm ``ref`` of the same file, per cell and pooled by map, field and all."""
+    with open(path, encoding="utf-8") as fh:
+        rows = json.load(fh)["rows"]
+    games: dict[tuple[str, int], dict[str, dict[str, Any]]] = {}
+    for r in rows:
+        if "error" not in r:
+            games.setdefault((r["cell"], r["index"]), {})[r["arm"]] = r
+    cells = list(dict.fromkeys(cell for cell, _ in games))
+    groups = [*cells, *sorted({"map " + c.split(":")[1] for c in cells}), *sorted({"field " + c.split(":")[0] for c in cells}), "all"]
+
+    def member(cell: str, group: str) -> bool:
+        if group == "all":
+            return True
+        if group.startswith("map "):
+            return cell.split(":")[1] == group[4:]
+        if group.startswith("field "):
+            return cell.split(":")[0] == group[6:]
+        return cell == group
+
+    print(f"reference {ref}; per arm: rank - ref, score / ref - 1, better/worse, customers, paid, DNQ (ref DNQ)")
+    for arm in others:
+        print(f"== {arm}")
+        for group in groups:
+            gs = [v for (c, _), v in games.items() if member(c, group) and ref in v and arm in v and v[ref]["score"]]
+            if not gs:
+                continue
+            rank = [g[arm]["rank"] - g[ref]["rank"] for g in gs]
+            score = [g[arm]["score"] / g[ref]["score"] - 1 for g in gs]
+            better = sum(g[arm]["rank"] < g[ref]["rank"] for g in gs)
+            worse = sum(g[arm]["rank"] > g[ref]["rank"] for g in gs)
+            print(f"  {group:30s} n {len(gs):3d}  rank {ci(rank):>15s}  score {ci(score):>15s}  {better:3d}/{worse:<3d} "
+                  f"cust {statistics.fmean(g[ref]['customers'] for g in gs):4.0f}/{statistics.fmean(g[arm]['customers'] for g in gs):<4.0f} "
+                  f"paid {statistics.fmean(g[ref]['paid'] for g in gs):4.2f}/{statistics.fmean(g[arm]['paid'] for g in gs):<4.2f} "
+                  f"DNQ {sum(bool(g[arm]['dnq']) for g in gs)} ({sum(bool(g[ref]['dnq']) for g in gs)})")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--arm", action="append", default=[], help="name=SPEC (JSON)")
@@ -110,7 +148,13 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--out", default=None)
     ap.add_argument("--compare", nargs="+", default=None, help="BENCH.json ARMS.json ...")
+    ap.add_argument("--table", default=None, help="ARMS.json: its arms against --ref")
+    ap.add_argument("--ref", default="v3")
+    ap.add_argument("--vs", default="", help="arms to compare with --ref, separated by commas")
     args = ap.parse_args()
+    if args.table:
+        table(args.table, args.ref, [a for a in args.vs.split(",") if a])
+        return 0
     if args.compare:
         compare(args.compare[0], args.compare[1:])
         return 0
