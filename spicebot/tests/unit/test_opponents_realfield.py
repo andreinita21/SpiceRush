@@ -102,6 +102,8 @@ def test_line_ups_play_whole_games_without_an_exception_or_a_rejected_action(fie
 
 def test_the_real_cells_build_from_their_names() -> None:
     assert SETS["real"] == REAL
+    par = _cells("realpar")
+    assert [c.replace(":par", ":seq") for c in par] == list(REAL)
     cells = _cells("real")
     assert {_split(c)[0] for c in cells} == set(LINE_UPS)
     for cell in cells:

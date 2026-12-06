@@ -16,24 +16,13 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [HERE, ROOT, os.path.join(ROOT, "src")]
 
 import extract  # noqa: E402
-from replay import MATCHES  # noqa: E402
+from replay import MATCHES, OUR_SEATS as OURS  # noqa: E402
 from arena.core import base_settings, build_agent, game_params, make_map, merged_params  # noqa: E402
 from spicebot.core.model import AuctionRules  # noqa: E402
 from spicebot.rules.engine import Limits, World  # noqa: E402
 from spicebot.runtime.state import beliefs_from  # noqa: E402
 from spicebot.sim.auction import run_auction  # noqa: E402
 from spicebot.sim.opponents import realfield  # noqa: E402
-
-#: What played our seats: enhanced_v2 / adaptive in games 7 and 12, the OpenAI plans in 13, enhanced_v3-like in 17.
-OURS = {
-    "game7": {"Byte M3 Pro": {"kind": "spicebot", "strategy": "enhanced_v2"}},
-    "game12": {"Byte M3 Pro": {"kind": "spicebot", "strategy": "enhanced_v2"},
-               "Byte M3 Pro 2": {"kind": "spicebot", "strategy": "adaptive"}},
-    "game13": {"Byte M3 Pro": {"kind": "opponent", "name": "gpt62_apex_v2"},
-               "Byte M3 Pro 2": {"kind": "opponent", "name": "gpt62_blackout_v2"}},
-    "game17": {"Byte M3 Pro": {"kind": "spicebot", "strategy": "enhanced_v2"}},
-}
-
 
 class _FixedFirstShuffle(random.Random):
     """A Random whose first shuffle puts the list in a given order (the real order of the rounds)."""

@@ -30,6 +30,15 @@ MATCHES = {
     "game17": ("20261206-023059-game17-practice-base", "practice17"),
 }
 OURS = {"kind": "spicebot", "strategy": "adaptive"}
+#: What played our seats in each match (the closest arena bot); ``OURS`` elsewhere.
+OUR_SEATS = {
+    "game7": {"Byte M3 Pro": {"kind": "spicebot", "strategy": "enhanced_v2"}},
+    "game12": {"Byte M3 Pro": {"kind": "spicebot", "strategy": "enhanced_v2"},
+               "Byte M3 Pro 2": {"kind": "spicebot", "strategy": "adaptive"}},
+    "game13": {"Byte M3 Pro": {"kind": "opponent", "name": "gpt62_apex_v2"},
+               "Byte M3 Pro 2": {"kind": "opponent", "name": "gpt62_blackout_v2"}},
+    "game17": {"Byte M3 Pro": {"kind": "spicebot", "strategy": "enhanced_v2"}},
+}
 MARKS = extract.MARKS
 
 
@@ -60,7 +69,7 @@ def play(match, seed, specs_override=None, trace=None, until=40):
     agents = {}
     for team in teams:
         name = (specs_override or {}).get(team, clones.get(team))
-        spec = name if isinstance(name, dict) else ({"kind": "opponent", "name": name} if name else OURS)
+        spec = name if isinstance(name, dict) else ({"kind": "opponent", "name": name} if name else OUR_SEATS[match].get(team, OURS))
         agents[team] = build_agent(spec, strategy, random.Random(f"{seed}/agent/{team}"))
     rng = random.Random(f"{seed}/game")
     order = list(teams)
@@ -122,7 +131,8 @@ def play(match, seed, specs_override=None, trace=None, until=40):
         for s in t["stores"]:
             log = store_log[int(s["id"])]
             paths[s["id"]] = [log.get(min(m + 1, 500), (0, 0.0, 0, 0)) for m in MARKS]
-        out[team] = dict(score=final, marks=tuple(score[team].get(m, 0) for m in (100, 200, 300, 500)), sold=sold[team],
+        cust = sum(s["cust0"] for s in t["stores"])
+        out[team] = dict(ppct=(final - cash0[team]) / max(1.0, cust * 500), score=final, marks=tuple(score[team].get(m, 0) for m in (100, 200, 300, 500)), sold=sold[team],
                          cost=spent / max(1, sold[team]), n=len(cs), cancelled=sum(c.status == "CANCELLED" for c in cs) / max(1, len(cs)),
                          premium=st.fmean(prem) if prem else 0.0, lengths=lengths, paths=paths, errors=errors[team], rejected=rejected[team],
                          price=world.revenue[team] / max(1, sold[team]))
@@ -172,6 +182,16 @@ def main():
                 print(f"      {'':12s} price sim  " + " ".join(str(x[0]) if x[0] < 1000 else "X" for x in simp))
                 print(f"      {'':12s} rating real " + " ".join(f"{x[1]:.1f}" for x in real) + " | sold real " + " ".join(str(x[2]) for x in real[::2]))
                 print(f"      {'':12s} rating sim  " + " ".join(f"{x[1]:.1f}" for x in simp) + " | sold sim  " + " ".join(str(x[2]) for x in simp[::2]))
+    print("\nper team: customers at equal ratings | paid at the auction | unit cost real/sim | mean price real/sim | profit per customer-tick real/sim | final score clone/real")
+    for t in data["teams"]:
+        team = t["team"]
+        cust = sum(s["cust0"] for s in t["stores"])
+        paid = sum(s["price"] for s in t["stores"])
+        real_ppct = (t["score"] - t["cash0"]) / max(1.0, cust * 500)
+        s = t["supply"] or dict(cost=0)
+        print(f"  {t['rank']:2d} {team[:16]:16s} {cust:5.0f} {paid:7,d} | {s['cost']:5.2f} {mean(lambda r: r[team]['cost']):5.2f} | "
+              f"{t['price']:4.1f} {mean(lambda r: r[team]['price']):4.1f} | {real_ppct:5.2f} {mean(lambda r: r[team]['ppct']):5.2f} | "
+              f"{mean(lambda r: r[team]['score']) / max(1, t['score']):4.2f}")
     if ratios:
         top = [r for rank, _, r in ratios if rank <= 4]
         print(f"clone/real final score: top four {', '.join(f'{r:.2f}' for r in top)}; all clones median {st.median(r for _, _, r in ratios):.2f}, "
