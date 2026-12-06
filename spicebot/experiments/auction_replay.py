@@ -82,11 +82,13 @@ def _ts(text: str) -> float:
 
 
 class Export:
-    def __init__(self, path: str) -> None:
+    def __init__(self, path: str, drop: frozenset[str] = frozenset()) -> None:
+        """``drop``: teams taken out of the record altogether, as if they had not played (our own
+        other instances, when several of them sat in one match and bid one another up)."""
         self.path = Path(path)
         self.name = self.path.name
         teams = {r["ID"]: r["NAME"] for r in self._rows("db/teams.csv")}
-        self.teams = list(teams.values())
+        self.teams = [t for t in teams.values() if t not in drop]
         zone_stores: dict[int, list[int]] = collections.defaultdict(list)
         for r in self._rows("db/zone_stores.csv"):
             zone_stores[int(r["ZONE_ID"])].append(int(r["STORE_ID"]))
@@ -97,13 +99,16 @@ class Export:
                           for r in self._rows("db/suppliers.csv")]
         bids: dict[str, list[tuple[float, str, int]]] = collections.defaultdict(list)
         for b in self._rows("db/auction_bids.csv"):
-            bids[b["ROUND_ID"]].append((_ts(b["TIMESTAMP"]), teams[b["TEAM_ID"]], int(b["AMOUNT"])))
+            if teams[b["TEAM_ID"]] not in drop:
+                bids[b["ROUND_ID"]].append((_ts(b["TIMESTAMP"]), teams[b["TEAM_ID"]], int(b["AMOUNT"])))
         self.rounds = []
         for r in sorted(self._rows("db/auction_rounds.csv"), key=lambda r: int(r["ID"])):
+            winner, price = teams.get(r["WINNER_TEAM_ID"]), int(r["WINNING_BID"] or 0)
+            if winner in drop:  # the store goes to the best bid of those who stay, if there was one
+                price, winner = max(((amt, team) for _, team, amt in bids.get(r["ID"], [])), default=(0, None))
             self.rounds.append({
                 "id": int(r["ID"]), "store": int(r["STORE_ID"]), "end": _ts(r["END_TIME"]),
-                "bids": sorted(bids.get(r["ID"], [])), "winner": teams.get(r["WINNER_TEAM_ID"]),
-                "price": int(r["WINNING_BID"] or 0),
+                "bids": sorted(bids.get(r["ID"], [])), "winner": winner, "price": price,
             })
         self.zones_of = {sid: [z for z in self.zones if sid in z[3]] for sid, _, _ in self.stores}
 
@@ -228,10 +233,13 @@ def main() -> int:
     ap.add_argument("--lobby", default="", help="teams the live bot counted in each export's lobby, in the order of "
                     "--export and separated by commas (0 or missing: the teams that played)")
     ap.add_argument("--verbose", action="store_true", help="with --trace: every round, not only those we bid in")
+    ap.add_argument("--drop", default="", help="teams left out of every export's record, separated by ';' "
+                    "(our own other instances; the chosen seat is never dropped)")
     ap.add_argument("--out")
     args = ap.parse_args()
     strategy = dict(base_settings().strategy)
-    exports = [Export(p) for p in args.export]
+    drop = frozenset(t for t in args.drop.split(";") if t)
+    exports = [Export(p, drop) for p in args.export]
     counts = [int(c or 0) for c in args.lobby.split(",")] if args.lobby else []
     lobby = {ex.name: (counts[i] if i < len(counts) else 0) for i, ex in enumerate(exports)}
     results: dict[str, list[dict[str, Any]]] = {}

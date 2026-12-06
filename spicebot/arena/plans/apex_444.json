@@ -4,7 +4,7 @@
   "scenarios": [
     {
       "name": "seq-500-apex444",
-      "repeats": 2,
+      "repeats": 1,
       "params": {
         "map": "generated",
         "tickIntervalMs": 500,
