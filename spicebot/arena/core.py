@@ -47,7 +47,7 @@ def base_settings() -> Any:
 
 
 #: Strategies a SpiceBot entry can play (``"strategy"`` in its spec); the first is the shipped one.
-SPICEBOT_STRATEGIES = ("adaptive", "enhanced", "enhanced_v2", "enhanced_v3", "gemini-carbon", "gemini_carbon")
+SPICEBOT_STRATEGIES = ("adaptive", "enhanced", "enhanced_v2", "enhanced_v3", "enhanced_v4", "gemini-carbon", "gemini_carbon")
 
 
 def strategy_table(spec: dict[str, Any], strategy: dict[str, Any]) -> dict[str, Any]:
