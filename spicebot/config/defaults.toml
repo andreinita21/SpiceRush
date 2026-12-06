@@ -388,6 +388,28 @@ auction_cash_steps = 20           # steps of the cash grid of the plan
 auction_bid_levels = 6            # bids considered for each store still to come
 
 # --- auction, rounds open together (src/spicebot/strategy/apex/parallel.py; keys start with parallel_) ---
+parallel_plan = true           # plan the sealed bid of every lot against the lots still to come (off = enhanced_v3)
+parallel_ticks = 500           # game length the plan values a customer with while the real one is not announced
+# What rivals pay is read from the rounds that have closed, for stores about as attractive
+# ("relative appeal": customers with the owners known when the lot opens, as a share of the best
+# store not yet closed). Prices are compared as multiples of what rivals could be expected to pay:
+# their cash spread by appeal over the stores they still have room for.
+parallel_memory = 40           # closed rounds remembered
+parallel_band = 0.2            # a closed round counts for stores whose relative appeal differs by less than this
+parallel_serious = 0.1         # a bid in view below this multiple of the expected price is a token: the store counts as one nobody bids on
+# Before any round has closed (each closed round then counts as much as 1 / parallel_prior_weight of this):
+parallel_prior_weight = 3.0
+parallel_prior_price = 0.8     # rivals pay about this multiple of the expected price for a store they want
+parallel_prior_mid = 0.45      # relative appeal at which a store is as likely as not to get a rival bid
+parallel_prior_width = 0.15    # ... and how fast that chance moves around it
+parallel_prior_hold = 0.3      # chance that a bid in view at the final call is not topped
+parallel_spread = 0.25         # a price paid for one store stands for prices this far below and above it for a store like it
+parallel_floor = 0.02          # no bid below this share of the starting budget: above the token bids of rivals
+parallel_grid = 20             # cash steps of the plan across lots
+parallel_foresight = 1.0       # share of a later bid's estimated chance to win that the plan believes (0 = every lot judged as if it were the last)
+parallel_cash_value = 1.0      # worth of one credit kept, in credits of profit
+parallel_storeless_cost = 3.0  # ending without a store costs this many times what an average team's customers earn
+parallel_jitter = 0.0          # share of a store's worth that depends on our team name (keeps like-minded teams apart; 0 = off)
 
 # SpiceBot enhanced = the adaptive strategy (it reads [strategy.baseline] and [strategy.adaptive];
 # a key repeated here overrides them) with another auction. Used only with strategy.name = "enhanced".

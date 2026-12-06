@@ -97,6 +97,23 @@ class ApexPredatorConfig(EnhancedV3Config):
     auction_bid_levels: int = setting(ge=2)
 
     # --- auction, rounds open together (keys start with ``parallel_``) ---
+    parallel_plan: bool = setting()
+    parallel_ticks: int = setting(ge=1)
+    parallel_memory: int = setting(ge=1)
+    parallel_band: float = setting(gt=0)
+    parallel_serious: float = setting(ge=0)
+    parallel_prior_weight: float = setting(gt=0)
+    parallel_prior_price: float = setting(gt=0)
+    parallel_prior_mid: float = setting(ge=0)
+    parallel_prior_width: float = setting(gt=0)
+    parallel_prior_hold: float = setting(ge=0, le=1)
+    parallel_spread: float = setting(ge=0, le=1)
+    parallel_foresight: float = setting(ge=0, le=1)
+    parallel_floor: float = setting(ge=0, le=1)
+    parallel_grid: int = setting(ge=2)
+    parallel_cash_value: float = setting(ge=0)
+    parallel_storeless_cost: float = setting(ge=0)
+    parallel_jitter: float = setting(ge=0, le=1)
 
     @classmethod
     def from_strategy(cls, strategy: Mapping[str, Any]) -> ApexPredatorConfig:

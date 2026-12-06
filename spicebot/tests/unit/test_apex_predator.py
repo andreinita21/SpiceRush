@@ -36,7 +36,7 @@ MODULES = (AuctionMixin, ParallelMixin, PricingMixin, SupplyMixin)
 #: ``_chances`` made every bid for a first store at risk raise).
 MEANT: dict[type, set[str]] = {
     AuctionMixin: {"__init__", "auction_bid", "_choose_bid", "_single_bid"},
-    ParallelMixin: set(),
+    ParallelMixin: {"__init__", "_choose_bid"},  # its own state, and the bid while several rounds are open
     PricingMixin: {"__init__", "actions", "_learn_rival_prices", "_best_for_rating"},
     SupplyMixin: {"__init__", "actions", "_order", "_retiring", "_retire", "_pipeline", "_duration"},
 }
