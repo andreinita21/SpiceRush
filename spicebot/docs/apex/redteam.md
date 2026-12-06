@@ -351,6 +351,26 @@ whose rivals bid at the final call above the bid in view (our arena) the shaded 
 slot ends empty. This is A1 made worse, before any attacker. The queued-cancel loss deserves its own look
 (`growth_start`, `evidence_premium = 2`). Not tested: v4 in the real-field cells, where the team measured it.
 
+### P. `apex_predator` with its merged defaults attacked (dev, before the checkpoint)
+
+Its sequential auction is `enhanced_v3`'s (`auction_lookahead = false`), so A1-A3 apply unchanged; its
+shop has the supply module (unit cost 20.17 here against 21.7 for `enhanced_v3`) and v3's pricing.
+Sunday40, sequential, 300 ticks, 6 games per arm, `redteam-dev8`, `REDTEAM_SHADOW=apex_predator`
+(`dev8_apex_zone_sunday_seq_300.txt`):
+
+| line-up | rank | score, paired | worse / better | one store | rating t100 / t300 |
+|---|---|---|---|---|---|
+| arena20 | 6.83 ± 6.33 | 1,035,332 | | **3/6** | 3.42 / 4.13 |
+| plain control | +0.83 ± 8.23 | +13.2% ± 62.3% | 3 / 3 | 3/6 | 3.46 / 4.29 |
+| 2 dumpers | -3.67 ± 6.04 | +31.0% ± 56.3% | 4 / 2 | 1/6 | 3.39 / **3.11** |
+| predator | +2.33 ± 8.82 | +1.8% ± 56.6% | 5 / 1 | 3/6 | 3.34 / 3.67 |
+| 3 closers | +5.00 ± 5.01 | -14.9% ± 23.0% | 3 / 3 | 4/6 | 3.50 / 4.40 |
+
+With no attacker the integrated bot ended with one store in 3 of 6 games on this seed: A1 dominates the
+variance, so no attack effect is measurable from 6 games. The zone mechanism is intact (rating 3.11 at
+tick 300 next to two dumpers against 4.13). Until A1 is fixed, every measurement of `apex_predator` on
+Sunday40 sequential needs many more games than 6-8 to see anything else.
+
 ### What did not work (attacks that do not hurt `enhanced_v3`, as measured)
 
 | attack | result | seed, file |
@@ -646,7 +666,7 @@ Everything is run from `spicebot/` of this worktree with the worktree on the pat
 (`PY=/home/razvan/SpiceRush/spicebot/.venv/bin/python`, `export PYTHONPATH=src:.`).
 
 ```bash
-# The tests of the group (66 tests, about 2 minutes)
+# The tests of the group (62 tests, about 2 minutes)
 $PY -m pytest tests/unit/test_opponents_hostile.py -q
 
 # One attack against one bot: the same games with the ordinary line-up and with the attackers in it.
