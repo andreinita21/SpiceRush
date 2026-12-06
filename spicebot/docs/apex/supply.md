@@ -259,8 +259,18 @@ all cells, 24 paired games: rank B-A -1.750 ± 1.187; score B/A-1 +16.47% ± 8.0
 
 No error and no rejected action in any scenario; every scenario positive on average, 22 of 24
 games better. The two games lost are one at `@dur05` (contracts at most 5% of the game) and one
-at `@long` (800+ ticks). With 3 games the intervals are wide; `@pen50` and `@dur25` are large
+at `@long` (1,000 ticks). With 3 games the intervals are wide; `@pen50` and `@dur25` are large
 because `enhanced_v3` collapsed in some of those games (ranks 7.3 and 11.3).
+
+**Same agent object over rounds** (`python -m arena.apex_series --a '{"kind":"spicebot","strategy":"apex_predator"}' --b <same> --keep b --cells arena20:sunday40:seq --series 2 --seed supply-confirm-series`):
+a kept object against fresh ones, 2 series of 3 rounds: all 6 games identical. What the module
+learns sits in `SupplyKnowledge` (queue books, hazards per supplier and offer, `full_since`) and is
+reset when a new game starts; it is the part worth carrying to the next round on the same map.
+
+**Decision time of the whole bot** (`python -m arena.apex_timing --spec '{"kind":"spicebot","strategy":"apex_predator"}' --games 2 --seed supply-confirm-timing`):
+tick decisions mean 3.89 ms, p95 7.28, p99 8.12, worst 9.12 ms (arena20:sunday40:seq, 1,080
+decisions); 3.91 / 7.00 / 7.87 / 8.67 ms on arena20:generated:par. Budget: p99 under 40 ms, worst
+under 150 ms.
 
 ### What failed or is unsure, risks, when to switch off
 
