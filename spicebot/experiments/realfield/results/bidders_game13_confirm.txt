@@ -1,0 +1,24 @@
+game13 rounds 1-10: distinct bidders per round real 3.50 sim 4.93
+game13 rounds 11-26: distinct bidders per round real 2.56 sim 2.59
+game13 rounds 27-40: distinct bidders per round real 2.36 sim 1.64
+team: rounds with an accepted bid in rounds 1-10 / 11-26 / 27-40, real -> simulated mean
+  Andrei          3  3  4 ->  2.9  2.3  2.4
+  Bot 1           5  4  0 ->  2.9  0.0  0.0
+  Bot 2           0  1  1 ->  0.0  1.0  2.5
+  Bot 3           0  0  2 ->  0.0  0.4  2.2
+  Bot 4           2  3  8 ->  2.6  2.7  5.0
+  Bot 5           1  4  0 ->  2.3  3.3  0.0
+  Bot 6           3  5  6 ->  3.7  4.6  3.2
+  Bot 7           3  1  4 ->  1.5  2.5  3.2
+  Bot 8           2  1  0 ->  0.5  2.5  0.0
+  Byte M3 Pro     0  2  0 ->  2.1  0.0  0.0
+  Byte M3 Pro 2   1  3  5 ->  3.0  4.0  1.8
+  Diana 1         1  4  0 ->  1.8  1.2  0.1
+  Diana 2         0  4  0 ->  2.3  1.2  0.0
+  Diana 3         2  0  0 ->  1.9  1.3  0.0
+  Echipa 13       5  0  0 ->  9.7  5.5  0.0
+  Echipa 14       6  0  0 ->  8.3  1.2  0.0
+  Erikobot-1      0  2  1 ->  1.7  3.9  0.4
+  Erikobot-2      0  3  2 ->  1.6  3.5  0.3
+  Stefan 1        0  1  0 ->  0.3  0.3  0.8
+  Stefan 2        1  0  0 ->  0.2  0.0  1.0

@@ -1,0 +1,33 @@
+game7: auction check, 30 auction(s) 'realfield-confirm', random order of the stores
+rk team           seat                 stores r/s   paid real -> sim (sd)        customers real -> sim (sd) | purchase rounds real -> sim mean (first, second)
+ 1 Nutmeg House   real_andrei7         2/2.0   75,128 ->  67,511 (23,417)    474 ->  413 ( 73) | R27 R38 -> 25.6 27.4
+ 2 Clove House    real_andrei7         2/2.0   92,690 ->  71,051 (19,461)    364 ->  427 ( 65) | R24 R37 -> 24.2 26.5
+ 3 Ioan 1         real_ioan1_7         2/1.5   53,548 ->  62,575 ( 4,895)    432 ->  392 (139) | R30 R34 -> 15.8 36.5
+ 4 Stefan 1       real_stefan1         2/2.0   94,884 ->  93,468 ( 2,709)    400 ->  413 ( 59) | R03 R32 ->  7.6 24.9
+ 5 Byte M3 Pro    enhanced_v2          2/2.0   87,259 ->  78,649 ( 7,015)    390 ->  497 ( 72) | R04 R33 -> 19.6 29.0
+ 6 Sumac House    real_sumac           2/2.0   88,000 ->  88,412 (   971)    383 ->  446 ( 62) | R18 R28 -> 16.0 27.5
+ 7 Andreea (Andre real_andreea         2/2.0   71,271 ->  25,986 (19,574)    396 ->  254 ( 40) | R31 R36 -> 12.5 14.6
+ 8 Fennel House   real_fixed35         2/2.0   61,450 ->  61,450 (     0)    252 ->  276 ( 57) | R19 R29 -> 18.7 29.0
+ 9 Ioan 2         real_ioan2           2/1.9   54,565 ->  70,765 ( 3,168)    363 ->  309 ( 94) | R21 R40 -> 35.0 38.2
+10 Anise House    real_andrei5         1/2.0   75,422 ->  90,775 ( 5,251)    264 ->  459 ( 71) | R06   - -> 15.0 26.9
+11 Octabot        real_octabot7        2/1.9   93,000 ->  83,987 (17,215)    426 ->  391 (102) | R10 R20 ->  1.1  9.2
+12 Rival Leader   real_rival_leader7   2/2.0   65,859 ->  12,296 ( 2,245)    330 ->  256 ( 19) | R09 R11 ->  7.3  9.2
+13 Moto1          real_moto1           2/2.0   60,081 ->  53,457 ( 5,980)    315 ->  313 ( 65) | R35 R39 -> 30.5 34.1
+14 Cardamom House real_scavenger       2/2.0    4,246 ->   7,204 ( 3,386)    255 ->  227 ( 29) | R12 R22 -> 11.5 18.4
+15 Mace House     real_bot3            1/2.0   70,000 ->  91,000 (     0)    254 ->  447 ( 59) | R26   - ->  7.9 21.2
+16 Sniper         real_sniper7         2/1.5    7,375 ->   6,105 ( 4,226)    276 ->  193 ( 86) | R14 R17 -> 25.9 26.2
+17 Echipa 13      real_echipa13_7      2/2.0   74,016 ->  16,642 ( 4,024)    267 ->  251 ( 20) | R01 R13 ->  2.8  5.0
+18 Q Jumper       real_q_jumper7       2/1.3   11,849 ->   6,458 ( 3,981)    231 ->  179 (107) | R15 R16 -> 24.3 24.2
+19 Echipa 14      real_echipa14_7      2/1.4   14,052 ->   6,594 ( 4,751)    254 ->  187 (109) | R05 R07 -> 21.6 25.0
+20 Stefan 2       real_stefan2         2/2.0   99,467 ->  89,238 ( 5,059)    376 ->  370 ( 71) | R02 R08 ->  4.6 26.9
+by block of rounds: closing prices summed, real -> sim mean; customers per 1,000 credits, real -> sim mean
+  rounds  1-10:   385,789 ->   322,332 (0.84) | customers per 1,000 credits   4.67 ->   5.43
+  rounds 11-26:   428,692 ->   452,446 (1.06) | customers per 1,000 credits   5.53 ->   6.02
+  rounds 27-40:   439,681 ->   308,845 (0.70) | customers per 1,000 credits   5.75 ->   7.21
+  all rounds: 1,254,162 -> 1,083,624 (0.86) | customers per 1,000 credits   5.34 ->   6.18 | credits per customer  187.2 ->  161.7
+  clones' stores only (our seats left out): credits per customer  184.9 ->  162.0 (sim/real 0.876)
+BIAS (per auction, mean +- 95%): credits per customer sim/real, all stores 0.864 +- 0.014; clones' stores 0.876 +- 0.015; rounds 27-40 0.791 +- 0.039; rounds 27-40 closing sum sim/real 0.702 +- 0.060
+teams without a store and with at least 50,000 at the start of rounds 11 / 27 / 34: real 12 / 4 / 1 -> sim 13.1 / 4.2 / 2.3
+round by round (real order only meaningful): same winner as in the game 0.06 of the rounds; closing price off by 26,217 on average
+stores without a winner: 2 -> 2.5; sold under 1,000: 1 -> 1.3
+top four, customers real -> sim: Nutmeg House 474 -> 413, Clove House 364 -> 427, Ioan 1 432 -> 392, Stefan 1 400 -> 413
