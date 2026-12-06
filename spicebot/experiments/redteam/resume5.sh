@@ -15,4 +15,7 @@ V3='{"kind": "spicebot", "strategy": "enhanced_v3"}'
 run confirm3_default_seq_v3 --auction-only --focus "$V3" --base arena20 \
     --hostile hostile_coalition2_19,hostile_coalition19,hostile_closer2_19 \
     --map default --auction seq --ticks 300 --games 32 --seed redteam-confirm3
+# Does the sniper (an exploiter) finish above us where stores are scarce? Whole games.
+run dev10_default_seq_300_v3 --focus "$V3" --base arena20 --hostile hostile_auction19,hostile_coalition2_19 \
+    --map default --auction seq --ticks 300 --games 8 --seed redteam-dev10
 echo "== done $(date +%H:%M:%S)"
