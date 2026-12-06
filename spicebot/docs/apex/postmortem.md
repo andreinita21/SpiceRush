@@ -5,8 +5,8 @@
 Branch `apex-postmortem`, worktree `/home/razvan/SpiceRush-wt/apex-postmortem`. Merged `apex-predator`
 twice: d076ea8 at the start (fast-forward), e5d892e (`enhanced_v4`) at 04:46 (merge 0205d78, clean).
 
-In short: the report proper is written (sections 1-2); six runtime defects found and fixed with tests
-(3.1-3.3b), three of them seen in the record or live; the restart, second-game and decision-time
+In short: the report proper is written (sections 1-2); seven runtime defects found and fixed with tests
+(3.1-3.3b): five seen in game 13's record or in this session's live games, two found in the code; the restart, second-game and decision-time
 questions answered live and in the simulator (3.4-3.6); the reference set played for `enhanced_v3`
 (complete) and `enhanced_v4` (A, C, D; B at 2,000 ms finishing); the game-13 outage replayed live on the
 new and the old runtime.
@@ -31,7 +31,7 @@ Commands run from `spicebot/` with
 | `5edc9ce` | runtime: the first contracts are sized with the cash left after the last round (3.3b, found live) |
 | report commits | this file; `postmortem_wip/report_at_pause.md` (the report as it was at the pause), blackout's shop tables, scripts `sweep_final_call.py`, `field_bids.py` |
 
-Tests: `tests/unit/test_runtime_hardening.py` (new, 11 tests, virtual time), `test_sse.py` (+1, one
+Tests: `tests/unit/test_runtime_hardening.py` (new, 12 tests, virtual time), `test_sse.py` (+1, one
 changed), `test_apex_live.py` (+1). The runtime-related test files pass after the second merge
 (`test_runtime_hardening`, `test_bot_lifecycle`, `test_state`, `test_sse`, `test_client`, `test_apex_live`,
 `test_live_runner`, plus `test_enhanced_v4`, `test_apex_predator`); `ruff check` passes on my files.
@@ -41,8 +41,8 @@ The other three are strategy tests on the integration branch, not runtime:
 `test_apex_parallel.py::test_a_new_first_lot_is_a_new_auction_even_if_nothing_closed_before`,
 `test_apex_parallel.py::test_it_bids_once_per_lot_at_the_final_call_and_within_its_means`,
 `test_apex_pricing.py::test_with_the_plan_off_every_decision_is_the_one_of_enhanced_v3`
-(`postmortem_wip/out/unit_suite_2.log`). The whole suite again at 6c9d51e (after all my changes and the
-second merge): the same four failures and no other (`postmortem_wip/out/unit_suite_3.log`; 30 s stack
+(`postmortem_wip/out/unit_suite_2.log`). The whole suite again at 6c9d51e (after the second merge and every
+runtime change but the last, `5edc9ce`, whose test files pass): the same four failures and no other (`postmortem_wip/out/unit_suite_3.log`; 30 s stack
 dumps in it are slow opponent simulations on a loaded machine, not failures).
 
 **Live runs** (local Java server, port 8080, one at a time; outputs `var/arena/apex/live/<tag>/`; runs
