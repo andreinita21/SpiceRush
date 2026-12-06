@@ -79,6 +79,7 @@ Reference run on the current `apex_predator` (seed `redteam-accept-ref1`): see b
 | A3 | (a) DNQ / one store, exploiter | deniers take our rounds by one credit; copies of our bot tie our at-risk bid, which keeps a reserve | Default sequential, 2 deniers: one store 19/32 -> 30/32, customers **-51 ± 19**; members hold more customers than we do; DNQ 1 in 48 per arm (2%, 0.4-11%); Default ZONE_PARALLEL: DNQ 1/12 with 4 deniers (customers -59 ± 36), 1/12 with 2 closers | **confirm3** (DNQ: dev4 only) | bids that are a function of public data; `AdaptiveAgent._first_store_bid` (reserve, `at_the_top` timing); no tie spread in v2/v3 | auction |
 | C1 | (c) griefer | a rival next door selling at cost | in `real20` two dumpers **-31.5% ± 12.7%** at 500 ticks, **-21.8% ± 4.3%** at 300 (confirm4); in `investors19` **-24.8% ± 7.3%** (6/0, dev9); in `arena20` two dumpers **-15.7% ± 6.7%** at 500 ticks, -7.6% ± 6.7% at 300; one dumper -14.0% ± 12.9% (300); predator -10.6% ± 8.2% (300), -4.0% ± 10.2% (500) | **confirm1, confirm4** | `AdaptiveAgent._best_for_rating`, `_learn_rival_prices` | pricing |
 | V4 | (a) one store | `enhanced_v4` (not our base) loses its second store with no attacker | one store 3/6 with no attacker, 6/6 with 3 closers; rank 10.2 / 14.5 | dev7 only | `shade_to_market` in `strategy/enhanced_v4.py` | (team's v4) |
+| V4b | (c) supply trap | one blinker destroys `enhanced_v4` (not our base): 212 queued cancels a game | **-95.1% ± 2.8%** (6/0), rank 4.3 -> 15.0 | dev11 only | `BaselineAgent` queue patience + v4/gemini supplier choice | (team's v4); apex: queued |
 | A4 | (a) searched, negative | walls of bids in ZONE_PARALLEL | Sunday40: one store 3/16 with one flooder, customers -17 ± 84; Default: +2 ± 39 (one), -24 ± 37 (four): no effect measured, no DNQ | dev4 | `_choose_in_batch` never bids under a bid in view | parallel |
 
 **Hand-over by module** (details and measurements in each finding):
@@ -466,6 +467,33 @@ whose rivals bid at the final call above the bid in view (our arena) the shaded 
 slot ends empty. This is A1 made worse, before any attacker. The queued-cancel loss deserves its own look
 (`growth_start`, `evidence_premium = 2`). Not tested: v4 in the real-field cells, where the team measured it.
 
+### V4b. The supply trap destroys `enhanced_v4` (dev, after the checkpoint)
+
+Sunday40, sequential, 300 ticks, 6 whole games per arm, `redteam-dev11`, focus `enhanced_v4`
+(`dev11_v4_supply_sunday_seq_300.txt`):
+
+    $PY -m arena.hostile_probe --focus '{"kind":"spicebot","strategy":"enhanced_v4"}' --base arena20 \
+        --hostile hostile_plain19,hostile_supply19,hostile_supply4_19 \
+        --map sunday40 --auction seq --ticks 300 --games 6 --workers 2 --seed redteam-dev11
+
+| line-up | v4's rank | v4's score, paired | worse / better | queued contracts cancelled, lost on them | unit cost | stores closed (share of ticks) | profit per customer |
+|---|---|---|---|---|---|---|---|
+| arena20 | 4.33 ± 3.57 | 1,157,338 | | 40.7, 99,459 | 21.36 | 0.3% | 3,022 |
+| plain control | +3.00 ± 2.53 | -13.5% ± 12.0% | 5 / 1 | | | | |
+| 1 blinker | **+10.67 ± 3.49** | **-95.1% ± 2.8%** | **6 / 0** | **212.5, 546,088** | **43.36** | **19.8%** | 60 |
+| 4 blinkers | +9.50 ± 4.43 | -95.2% ± 2.7% | 6 / 0 | | | | |
+
+One trapper (3-tick blocks at the two cheapest suppliers, offered above our cap: `HostileBlinker`) takes
+v4 from 4th to 15th: its score stays between 60 and 95 thousand for the whole game. Against `enhanced_v3` the
+same trap helped us (+9.5% ± 5.3%, dev0). The cancels come from `BaselineAgent`'s queue patience
+(`strategy/baseline.py`: a contract still queued after `queue_patience_ticks` = 2 is cancelled at -20% of its
+full value and ordered again), which v3 has too; what differs in v4 is its supply (gemini-carbon's choice of
+supplier, `growth_start`, `evidence_premium` = 2 where v3 uses 5): it keeps ordering where the blocks are, at
+an offer the trapper tops, and pays the penalty 212 times. Even without a trap v4 cancels 40.7 queued
+contracts a game (99,459 lost). **Do not take v4's supply into `apex_predator` without this test.** Suggested
+fix: after a cancelled queue at a supplier, do not order there again at the same offer within the block's
+cycle; cap what queue patience may burn per 100 ticks. `apex_predator` against the same trap: queued.
+
 ### P. `apex_predator` with its merged defaults attacked (dev, before the checkpoint)
 
 Its sequential auction is `enhanced_v3`'s (`auction_lookahead = false`), so A1-A3 apply unchanged; its
@@ -485,6 +513,15 @@ With no attacker the integrated bot ended with one store in 3 of 6 games on this
 variance, so no attack effect is measurable from 6 games. The zone mechanism is intact (rating 3.11 at
 tick 300 next to two dumpers against 4.13). Until A1 is fixed, every measurement of `apex_predator` on
 Sunday40 sequential needs many more games than 6-8 to see anything else.
+
+### Default map, whole games: the sniper and the deniers (dev, after the checkpoint)
+
+`arena20`, Default, sequential, 300 ticks, 8 games, `redteam-dev10` (`dev10_default_seq_300_v3.txt`): sniper
++10.6% ± 19.3% (3 / 3), two deniers +9.8% ± 32.3% (4 / 4): no change of our score measured, although the
+deniers take 51 ± 19 of our customers at the auction on the confirm seed (A3). With 8 games and one store in
+62-75% of them, the score test is weak. The attackers do well for themselves: the deniers place 5.9 on
+average, above us in half the games, +242,753 ± 86,447 over the seats they take; the sniper places 6.0
+(38% above us).
 
 ### What did not work (attacks that do not hurt `enhanced_v3`, as measured)
 
