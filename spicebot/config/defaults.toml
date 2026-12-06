@@ -159,6 +159,10 @@ max_contract_duration_fraction = 0.1
 #   enhanced_v2  the adaptive strategy's shop with an auction that buys customers, with its own logic for
 #                zone-parallel auctions (docs/BOT_MODELS.md); in use since 5 December 2026, after the
 #                organizers said games last about 500 ticks (E38, E39)
+#   enhanced_v3  enhanced_v2 with a supplier premium that rises on evidence (E41)
+#   gemini-carbon  enhanced_v2 rebuilt for 500-tick games by the teammates (src/spicebot/strategy/gemini_carbon.py; E46)
+#   enhanced_v4  gemini-carbon with a faster cash-poor start, a first-store risk judged by rivals' cash and
+#                bids shaded to what the auction has shown (E47); SPICEBOT_STRATEGY__NAME=enhanced_v4 selects it
 [strategy]
 name = "enhanced_v3"
 
@@ -411,6 +415,28 @@ parallel_foresight = 1.0       # share of a later bid's estimated chance to win 
 parallel_cash_value = 1.0      # worth of one credit kept, in credits of profit
 parallel_storeless_cost = 3.0  # ending without a store costs this many times what an average team's customers earn
 parallel_jitter = 0.0          # share of a store's worth that depends on our team name (keeps like-minded teams apart; 0 = off)
+
+# SpiceBot enhanced_v4 = gemini-carbon (all of [strategy.gemini-carbon], [strategy.enhanced_v2],
+# [strategy.adaptive] and [strategy.baseline] apply) with what the practice matches against other
+# teams' bots showed (E47; src/spicebot/strategy/enhanced_v4.py). With the three switches off and
+# evidence_premium 0 it is gemini-carbon.
+[strategy.enhanced_v4]
+# --- the shop ---
+growth_start = true          # while cash cannot pay for all the units: the contract length with the highest return on the cash it ties up (at the price scarce goods sell for), and the cash shared between the stores
+evidence_premium = 2         # (overrides the baseline's 0) premium at a contested supplier after one of our contracts lost its queue there (E41, E45)
+# --- the auction, one round at a time ---
+cash_risk = true             # a first store is at risk when rivals can still outbid all our cash, not when they merely have free slots ...
+risk_margin_rounds = 3       # ... that is when the rounds still to come, less the rivals who can outbid all our cash, are fewer than this
+shade_to_market = true       # enhanced_v2's stores and ceilings, but the bid is what this auction says the store takes (price to beat + cover), not the whole ceiling
+late_guard = 0.35            # the cover against last-moment bids: at least this share of the room between the price to beat and the cap; all of it when nothing as good is still to come, or when comparable stores have all closed above the bid in view at their final call
+snipe_prior = 0.5            # share of rounds assumed to close above the bid in view, before the auction has shown its own (counts as price_prior_weight rounds)
+reference_markup = 1.15      # the cap: this multiple of what comparable stores have closed for in this auction, unless the bid in view demands more ...
+urgent_share = 0.5           # ... and, when nothing as good is still to come, this far from there towards the ceiling
+price_bandwidth = 0.2        # stores count as comparable within about this relative difference in customers
+price_memory = 0.9           # a closing price weighs this much less for every round closed since
+price_prior_weight = 1.5     # before the auction has shown its prices: the two best stores for all the cash, in proportion; counts as this many rounds
+other_class_weight = 0.35    # weight of a store with a different number of zones when comparing
+
 
 # SpiceBot enhanced = the adaptive strategy (it reads [strategy.baseline] and [strategy.adaptive];
 # a key repeated here overrides them) with another auction. Used only with strategy.name = "enhanced".

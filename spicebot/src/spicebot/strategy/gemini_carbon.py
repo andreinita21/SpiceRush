@@ -777,9 +777,10 @@ class GeminiCarbonAgent(EnhancedV2Agent):
                 dearer = [s.price for s in ladder[i + 1 :] if s.price > sup.price]
                 if dearer and self.cfg.cliff_queue_premium > 0 and min(dearer) - sup.price >= self.cfg.cliff_gap:
                     offer = min(sup.price + self.cfg.cliff_queue_premium, min(dearer) - 1)
-                elif self.cfg.queue_premium > 0:
-                    ceiling = min(dearer) if dearer else sup.price + self.cfg.queue_premium
-                    offer = max(sup.price, min(sup.price + self.cfg.queue_premium, ceiling))
+                elif self._premium(obs, sup.id) > 0:
+                    premium = self._premium(obs, sup.id)  # queue_premium, or more on evidence (E41)
+                    ceiling = min(dearer) if dearer else sup.price + premium
+                    offer = max(sup.price, min(sup.price + premium, ceiling))
             affordable = (budget - spent) // (offer * duration) if offer > 0 else chunk
             chunk = min(chunk, affordable)
             if chunk < self.cfg.min_order_qty:
