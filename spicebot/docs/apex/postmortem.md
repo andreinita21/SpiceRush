@@ -729,7 +729,7 @@ No exception from `apex_predator`, no fallback, no refused order. What is not ze
 ### 4.5 The final live set (prepared: `arena/apex_final.py`)
 
 The integrated bot against `enhanced_v4` and `enhanced_v3` on the same live games, then the safety runs
-for the integrated bot alone. 16 runs, about 2 h (122 min by the times measured today), one server at a time:
+for the integrated bot alone. 16 runs, about 2 h (120 min by the times measured today), one server at a time:
 
     git merge <the newest apex-predator>                  # the bot and enhanced_v4 as they are then
     export ARENA_JAVA=$HOME/.local/opt/sapmachine-jdk-25.0.5.1/bin/java
