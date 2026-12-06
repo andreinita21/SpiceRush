@@ -1,0 +1,52 @@
+SUPPLY agent running notes (for the report docs/apex/supply.md). All sims: 500 ticks unless said, 4 workers.
+PY=/home/razvan/SpiceRush/spicebot/.venv/bin/python ; cd /home/razvan/SpiceRush-wt/apex-supply/spicebot
+
+== M0 identity (before any code): apex_bench --cells pricewar19:sunday40:seq --games 4 --seed supply-dev0 : +0.00 rank, +0.0% score.
+
+== M1 baseline mechanism of enhanced_v3 (arena.supply_probe --spec v3 --field F --map M --games 8 --seed supply-dev)
+cell | score | net/unit | list | offer | overhead over offer | cheapest-tier share | premium credits | of which bought nothing | lost cancelling queued | never activated | late
+pricewar19:sunday40 | 2,111,069 | 21.85 | 19.14 | 21.05 | 3.8% | 62% | 257,945 | 95,631 (56% of units) | 41,879 | 12.5 | 35.6
+openai2:sunday40    | 2,310,569 | 21.59 | 18.99 | 20.76 | 4.0% | 67% | 247,574 | 93,712 (58%) | 35,707 | 9.9 | 28.8
+arena20:sunday40    | 2,030,070 | 21.40 | 19.06 | 20.71 | 3.4% | 65% | 209,790 | 83,691 (60%) | 21,774 | 6.9 | 24.5
+strong19:sunday40   | 2,706,964 | 21.35 | 19.13 | 20.55 | 3.9% | 62% | 251,900 | 152,646 (69%) | 14,012 | 4.2 | 13.8
+strong19:generated  | 2,658,867 | 22.21 | 20.00 | 21.15 | 5.0% | 38% (18:16% 19:26% 20:26% 21:16% 22:9% 23:5%) | 175,652 | 119,655 (71%) | 11,163 | 2.9 | 11.6
+v3 premium on 100% of units in every cell. median D by signing tick (pricewar19): t0-10: 4 (59% of paid ticks delivered), t11-30: 9 (82%), t31-60: 22, then 50. strong19:sunday40: t0-10 D=3 (49%), t11-30 D=3 (54%), t31-60 D=10.
+v3 cash t10 22,940 t30 36,580 t60 82,245 t100 184,617; score t10 51,399 t30 104,649 t60 203,745 t100 352,489 (pricewar19).
+Rivals in pricewar19 (same games, --all-teams): gpt6_atlas_v2 net 22.60 offer 21.56 cheap 87%; gpt62_blackout_v2 net 22.44 cheap 85%; kelly_bidder net 22.30 cheap 31% no premium; supply_baron 20.99 (10% waste).
+
+== M2 fair_share_factor alone (apex_bench --b apex set fair_share_factor=F --cells pricewar19:sunday40:seq,openai2:sunday40:seq,strong19:sunday40:seq --games 12 --seed supply-dev)
+F=2 : pricewar19 +0.00±0.24 rank, -1.2%±2.6% ; openai2 +0.17±0.22, +0.5%±1.8 ; strong19 -0.17±0.22, +2.8%±1.4 (11/1) ; all 36: rank +0.000±0.135, score +0.7%±1.3
+F=10: pricewar19 +0.08±0.16, -1.8%±2.4 ; openai2 +0.58±0.56, -2.6%±2.9 ; strong19 0.00, +1.2%±1.8 ; all: rank +0.222±0.208 (A better), score -1.1%±1.5
+=> lifting the cap alone: no gain; not pursued.
+
+== M3 start-up model (scratch startup.py: one store, 390 customers, R=62, offer 19, exact contract arithmetic, clearing price; wealth at tick 100)
+start 5,000: base(adaptive._duration) 372,982; fixed 3 rolled 271,261; fixed 5 rolled 371,065; fixed 8 rolled 388,746; longest affordable min5 389,415; growth regime 393,726; marginal(clearing) 398,176; fixed 50: 175,683
+start 12,700: base 398,794; fixed3 rolled 285,110; fixed 8 409,682; longest aff. min5 420,987; growth regime 414,118
+start 25,000: base 436,879; growth 425,916; fixed 10: 430,401 ; start 43,000: base 450,138; growth 448,540
+with price floor 31 (the bot's rating-aware price): start 5,000: base 282,516; fixed 3 rolled 144,341; growth regime 332,586 ; start 12,700: base 299,226; growth 348,577; fixed 3 rolled 150,704 (real game 7: 159,000 at t100 from 12,741 with 3-4 tick contracts; a leader 268,000 from 5,116)
+IRR per tick of one contract (expire/rolled), m=retail/offer: m=1.6: D3 2.6/3.3 D4 6.3/7.1 D5 7.4/8.0 D6 7.6/8.0 D8 7.2/7.4 D10 6.5/6.6 D50 1.9 ; m=2: D3 12.3/9.5 D4 14.7/13.7 D5 14.8/14.1 D8 12.5/12.2 D50 3.0 ; m=3: D3 32.5/23.8 D4 32.2/28.3 D5 30.0/27.8 D50 5.2 ; m=1.3: D3 -5.5/-1.7 D5 1.1/2.9 D8 2.6/3.4 D10 2.7/3.2
+
+== M4 first cuts on pricewar19:sunday40 (probe, 4 games, seed supply-dev; same games for all rows)
+(version 2b3c868 + bounded wait, judgement at T+1, no standing)
+all off (=v3)              2,085,984 net 21.89 cheap 64% queue-cancel loss 46.8k premium 269k
+learned premium only       2,106,164 net 22.12 cheap 59% queue-cancel loss 196.6k (46.8 never activated)
+swap only                  2,125,507 net 21.64 cheap 67%
+wait only (wait_ticks 4)   2,126,977 net 21.64 cheap 63% queue-cancel loss 22.1k
+growth only                2,168,810 net 21.39 cheap 71% score t100 372k vs 359k
+all four on                2,269,663 net 20.51 cheap 74% premium 158.5k (38k bought nothing) queue-cancel loss 30.7k ; t100 382k
+FAILED IDEA: 'cover' (queued contract excluded from pipeline at once, units bought elsewhere with 10-tick contracts): all on = 2,198,486, net 20.98; 65 contracts/game cancelled early by the base's oversupply trim at ~27/unit (65k/game wasted); replaced by bounded wait.
+with standing requests (offer from the renewal book 19-20): 2,285,232 net 20.74 cheap 73%; stood 3-20/game, in vain 0-2; never activated 13.5, queue cancel loss 55.7k -> no gain in cheap share in this field.
+renewals in place: 5-10 per supplier per game, 2-4 of them lost the slot (pricewar19).
+
+== M5 hypothesis 2 check, pricewar19:sunday40, 4 games seed supply-dev (probe --ledger; p2.json): offers by tier
+enhanced_v3: list 18 +1: 13.7% of units (33% of those contracts missed the first queue step); list 18 +3 (=21, the next tier's list price): 50.2% of units (25% missed); list 21 +1 (=22): 36.1% of units, 0% missed the first queue step (premium never needed there); list 21 +0: 0%.
+apex first cut: 18+0 9.7% (23% missed), 18+1 11.7% (19%), 18+2 45.2% (39% missed), 21+0 33.4% (0% missed).
+
+== M6 first paired duel, all on (commit eeedec5 = learned premium, swap, wait 4, growth, standing at renewal-book offers), apex_bench --games 6 --seed supply-dev1 (run from a snapshot of the tree)
+pricewar19:sunday40:seq  rank -0.17±0.33  score +5.1%±3.0% (6/0)
+openai2:sunday40:seq     rank +0.00±0.51  score +6.5%±4.8% (5/1)
+arena20:sunday40:seq     rank -1.00±0.72  score +6.3%±3.2% (6/0)
+strong19:sunday40:seq    rank -0.17±0.33  score +6.4%±2.5% (6/0)
+(strong19:generated:seq, arena20:generated:par, arena20:default:seq failed for a harness reason: the snapshot lacked game-server/; no data)
+all 24 paired games: rank -0.333±0.281 (B better), score +6.0%±1.6%
+LESSON: never edit config/source of the tree a benchmark is running from (first attempt of this run died with ConfigError: unknown setting) -> runs use a private rsync snapshot (scratch snap.sh) + symlink to game-server.

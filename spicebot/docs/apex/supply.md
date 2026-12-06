@@ -1,0 +1,514 @@
+# apex_predator, module `supply`
+
+## STATUS AT PAUSE (6 December 2026, 04:40)
+
+Paused on the coordinator's instruction. No process of mine is running. Everything needed to go on
+is in this file and on branch `apex-supply` (worktree `/home/razvan/SpiceRush-wt/apex-supply`):
+`2b3c868` first cut and probe, `eeedec5` standing requests, queue outcomes read at T+2, unit tests,
+`4c719bf` renewals feed only waiting requests that fit, this report's section 1, `2fcd37b` merge of
+`apex-predator` (949e05c: match exports, baseline queue reset, new bench tools), then the
+`WIP (paused)` commit that adds this section and `experiments/apex_supply/`.
+
+Sections 2 to 7 of this report (algorithm, measurements, failures, risks, open questions) are NOT
+written yet: until they are, this status section is the record.
+
+### A. What is finished
+
+* **Mathematics** of the contract rules: section 1 below. The derivations made after it was written
+  (offer by expected value, waiting by hazard, pieces) are in part E here and not yet in section 1.
+* **Code as committed** (`src/spicebot/strategy/apex/supply.py`, about 590 lines, all behaviours on by
+  default, each with a switch):
+  * `supply_learned_premium`: own supplier ladder; premium per supplier learned from our own queue
+    outcomes (start `supply_premium_start` at the suppliers the market needs, +1 per order that
+    missed its first queue step, up to `supply_premium_max`, -1 after `supply_premium_patience`
+    wins with room to spare), never above the cheapest dearer list price with room minus
+    `supply_value_margin`.
+  * `supply_swap_roll`: a contract at a supplier with no room is cancelled one tick before its end
+    and its successor signed at the same supplier in the same decision (successor reduced by what a
+    request of ours already queued there at no lower an offer will take).
+  * `supply_queue_wait`: a queued contract waits `supply_wait_ticks` (4) before the base's patience
+    (2) starts, while it has `supply_wait_min_left` ticks left and waiting contracts lock at most
+    `supply_wait_cash_share` of the cash; a contract that activated late is always ended a tick early.
+  * `supply_standing_orders`: one small request per store waits in the queue of the cheapest full
+    supplier for units now bought dear and short (`supply_dear_duration`); it is not counted as supply.
+  * `supply_growth_duration`: short of capital, the length whose steady regime earns most (1.4 below).
+  * Fail-safe: any exception in the module -> the `enhanced_v3` decision for that tick
+    (`_supply_errors` counts them; 0 in every run so far). State reset when a new game starts with
+    the same object (coordinator point 1: done, unit-tested; what is learned sits in
+    `SupplyKnowledge`, kept apart so that a later stage can carry it to the next round).
+* **Tests**: 19 in `tests/unit/test_apex_supply.py`, all passing at `4c719bf`. Hook outside my
+  files: `MEANT[SupplyMixin]` in `tests/unit/test_apex_predator.py` (the methods the mixin overrides).
+* **Probe** `arena/supply_probe.py` (same games as `apex_bench`; mechanism numbers; `--ledger`).
+* **Tools kept in the repo because the scratch folder is not durable**: `experiments/apex_supply/`
+  (`snap.sh`, `variants.sh`, `summ.py`, `ledger.py`, `NOTES.txt` = raw log of every run with its
+  command, `startup.py` and `irr.py` = the start-up model of 1.4, `real/*.py` = the analysis of the
+  match exports, part D). The shell scripts take the scratch folder from `$S`.
+
+### B. NOT done, NOT verified (plainly)
+
+* No run on `supply-confirm*` seeds: every number below is from exploration seeds.
+* Not run: the coordinator's scenarios (`@pen50 @pen0 @dur05 @dur25 @short @long @cash50`,
+  `@suppliers4`), the copies fields (`apexcopies5`), `arena.apex_timing`, a `par` cell, the
+  `default` map (three cells of run M6 failed for a harness reason, see C), `observed19`, the two
+  new maps.
+* `apex_bench` with all switches off printed +0.00 only before the code existed (M0); since then
+  the identity is covered by the unit test alone. Whole unit suite and `ruff check` were last run
+  before the merge `2fcd37b`, not after it.
+* Defaults are the first guesses, not tuned: V1 below says what to change.
+* The module docstring is out of date in two places (it says a waiting contract's units are bought
+  elsewhere: that idea was removed; it does not describe standing requests).
+* The redesign of part E is designed, not started: not a line of it is in `supply.py`.
+
+### C. Measured so far in the simulator (exploration seeds; 500 ticks; 4 workers)
+
+Common: `cd spicebot; PY=/home/razvan/SpiceRush/spicebot/.venv/bin/python`. Long runs were started
+from a private copy of the tree (`experiments/apex_supply/snap.sh NAME`, then `cd $S/snap_NAME`)
+because a run re-reads `config/defaults.toml` and the sources for every game: editing the tree
+during a run killed one benchmark (`ConfigError: unknown setting`). The copy needs
+`ln -sfn /home/razvan/SpiceRush-wt/apex-supply/game-server $S/game-server` or the `generated` and
+`default` maps fail (`cannot read the organizers' generator settings`).
+
+* **M0** identity before any code: `PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' --cells pricewar19:sunday40:seq --games 4 --workers 4 --seed supply-dev0`: +0.00, +0.0%.
+* **M1** what `enhanced_v3` pays (`PYTHONPATH=src $PY -m arena.supply_probe --spec '{"kind":"spicebot","strategy":"enhanced_v3"}' --field F --map M --games 8 --seed supply-dev`):
+
+  | cell | score | net/unit | list | offer | overhead | cheapest tier | premium paid | of which bought nothing | lost cancelling queued |
+  |---|---|---|---|---|---|---|---|---|---|
+  | pricewar19:sunday40 | 2,111,069 | 21.85 | 19.14 | 21.05 | 3.8% | 62% | 257,945 | 95,631 | 41,879 |
+  | openai2:sunday40 | 2,310,569 | 21.59 | | | | 67% | 247,574 | 93,712 | 35,707 |
+  | arena20:sunday40 | 2,030,070 | 21.40 | | | | 65% | 209,790 | 83,691 | 21,774 |
+  | strong19:sunday40 | 2,706,964 | 21.35 | | | | 62% | 251,900 | 152,646 | 14,012 |
+  | strong19:generated | 2,658,867 | 22.21 | | | | 16% | 175,652 | 119,655 | 11,163 |
+
+  `enhanced_v3` pays a premium on 100% of its units in every cell. Median length by signing tick
+  (pricewar19): 4 in ticks 0-10 (59% of the paid ticks delivered), 9 in 11-30, 22 in 31-60, then
+  50; on strong19:sunday40 3 until tick 30.
+* **M5** hypothesis 2, same cell, 4 games, `--ledger`: `enhanced_v3` offers 18+1 on 13.7% of its
+  units, **18+3 = 21 (the next tier's list price) on 50.2%** (25% of those contracts still missed
+  the first queue step), and 21+1 on 36.1% **where no order ever missed its queue step**.
+* **M2** lifting `fair_share_factor` alone (`--b '{...,"set":{"fair_share_factor":F}}'`, cells
+  pricewar19, openai2, strong19 on sunday40:seq, 12 games, seed supply-dev): F=2: -1.2% ± 2.6,
+  +0.5% ± 1.8, **+2.8% ± 1.4** (11/1); F=10: -1.8% ± 2.4, -2.6% ± 2.9, +1.2% ± 1.8. Not pursued then;
+  see E6: to be retried together with pieces.
+* **M3** start-up model (`python experiments/apex_supply/startup.py`; one store, 390 customers,
+  wealth at tick 100): start 5,000: base rule 372,982, fixed 3 rolled 271,261, growth regime
+  393,726; start 12,700: 398,794 / 285,110 / 414,118; with a price floor of 31: 5,000: 282,516 /
+  144,341 / 332,586; 12,700: 299,226 / 150,704 / 348,577.
+* **M4** ablation, probe, pricewar19:sunday40, 4 games, seed supply-dev (version `2b3c868` + bounded
+  wait): all off 2,085,984 (net 21.89, cheap 64%); learned premium only 2,106,164 (net 22.12, cheap
+  59%, **196.6k lost cancelling queued contracts**: without waiting a lower offer is a loss);
+  renewal in place only 2,125,507 (21.64, 67%); wait only 2,126,977 (21.64, loss 22.1k); growth
+  length only 2,168,810 (21.39, 71%; score at tick 100 372k against 359k); all four 2,269,663
+  (**+8.8%**, net 20.51, cheap 74%, premium 158.5k of which 38k bought nothing).
+* Standing requests added to that (same games): 2,285,232, net 20.74, cheap 73%; 3-20 requests per
+  game got capacity, 0-2 were given up: no gain in cheap share in this field (rivals pay 21-22, our
+  offer is capped at 20).
+* **M6** first paired duel, all on, commit `eeedec5`, from a copy:
+  `PYTHONPATH=src $PY -m arena.apex_bench --b '{"kind":"spicebot","strategy":"apex_predator"}' --cells pricewar19:sunday40:seq,openai2:sunday40:seq,arena20:sunday40:seq,strong19:sunday40:seq,strong19:generated:seq,arena20:generated:par,arena20:default:seq --games 6 --workers 4 --seed supply-dev1`
+
+  | cell | n | rank B-A | score B/A | B better |
+  |---|---|---|---|---|
+  | pricewar19:sunday40:seq | 6 | -0.17 ± 0.33 | +5.1% ± 3.0% | 6/0 |
+  | openai2:sunday40:seq | 6 | +0.00 ± 0.51 | +6.5% ± 4.8% | 5/1 |
+  | arena20:sunday40:seq | 6 | -1.00 ± 0.72 | +6.3% ± 3.2% | 6/0 |
+  | strong19:sunday40:seq | 6 | -0.17 ± 0.33 | +6.4% ± 2.5% | 6/0 |
+  | all 24 | | -0.333 ± 0.281 | +6.0% ± 1.6% | |
+
+  `strong19:generated:seq`, `arena20:generated:par`, `arena20:default:seq`: no data (the copy lacked
+  `game-server/`; fixed with the symlink above, not re-run).
+* **V1** seven settings on the same games, code `4c719bf`, 4 games per cell, seed supply-dev2
+  (`experiments/apex_supply/variants.sh b v1 4 supply-dev2 pricewar19:sunday40:seq strong19:sunday40:seq strong19:generated:seq`
+  with the seven `set` objects in `$S/variants.list`; table by `summ.py $S/v1_*.json`). Score against
+  the defaults, and the defaults' own mechanism numbers:
+
+  | setting | pricewar19:sunday40 | strong19:sunday40 | strong19:generated |
+  |---|---|---|---|
+  | defaults: score, net/unit, cheap, lost cancelling queued | 2,512,395, 20.99, 69%, 71k | 2,712,216, 20.11, 78%, 16k | 2,980,047, 21.01, 48%, 14k |
+  | `supply_premium_max=1` | -4.4% | +2.6% | +0.1% |
+  | `supply_premium_max=0, supply_premium_start=0` | **-13.2%** (107 contracts never activated, 333k lost) | **+3.4%** (net 19.41) | -0.6% |
+  | `supply_standing_orders=false` | +0.2% | +0.8% | -0.1% |
+  | `supply_wait_min_left=12` | +1.1% | +0.9% | +0.0% |
+  | `supply_value_margin=0` | -0.2% | -0.1% | -1.7% |
+  | `supply_swap_roll=false` | +0.0% | +0.3% | -1.6% |
+
+  Four games per cell: differences under about 3% are noise. What it says: (1) the premium is worth
+  13% where rivals bid (pricewar19) and costs 3% where nobody does (strong19:sunday40), so the
+  rule that lowers it (only "won with room to spare") is too weak: it never fires at a supplier that
+  is full; (2) standing requests, the longer `wait_min_left` and the value margin are not measurable
+  here; (3) the losses are queue losses (71k per game on pricewar19), not unit prices.
+
+### D. The four real matches (coordinator's note, items 1 to 4)
+
+Data: `battles/exports/<match>/` (games 7 and 12 on Sunday40, 13 and 17 on two new maps). Scripts:
+`python3 -I experiments/apex_supply/real/<script>.py`, keys `g7 g12 g13 g17`. Contract timing in the
+export agrees with the rules engine: `END = SUBMITTED + DURATION`, `START = SUBMITTED + 1` when the
+first queue step served it, `CANCELLED_TICK` = the tick after which the cancel was sent.
+
+**D1. Ladders and how full they ran** (`ladders.py`). The module assumes nothing map-specific; it
+reads prices, capacities and room from the observation. What the three maps look like:
+
+| map | cheapest tiers (list: capacity) | then | units sold per tick, ticks 61-300 | how full |
+|---|---|---|---|---|
+| Sunday40 (g7, g12) | 18: 1,490 + 1,589 = 3,079 | 21: 1,881, 1,896, 2,127, 1,873; 24: 1,710 | 4,340-5,070 | both 18s 96-100% from tick 2-5; the 21s 3-42%, never full; 24 unused |
+| practice13 (g13) | 18: 1,684; 19: 1,824 (3,508) | 22: 1,911, 1,799, 1,498; 23; 24 | 5,160 | 18: 100% from tick 1; 19: 95-98% from tick 5; 22s 61-72%, 25-33%, 9-20% |
+| practice17 (g17) | 18: 2,241; 19: 1,796 + 1,650 (5,687) | 20: 1,863; 21; 24; 24 | 5,100-5,290 | 18: 99-100% from tick 2; 19s 83-93% (somebody left waiting at 2-5% of the queue steps); 20: 5-16% |
+
+The maps `practice13.json` and `practice17.json` exist only as untracked files in the real-field
+agent's worktree (`/home/razvan/SpiceRush-wt/apex-realfield/spicebot/arena/maps/`); my probe has not
+been run on them yet (step 9 of F).
+
+**D2. The premium that was needed** (`premium.py`, `queue.py`; requests signed in ticks 3-450).
+
+* At suppliers that never filled (all the 20, 21, 22 tiers), every request at list price was served
+  at its first queue step: 100% of several thousand requests in four games. A premium there buys
+  nothing (`enhanced_v3` pays one on 36% of its units there, M5).
+* At the suppliers that ran full, share of requests served at their first queue step, by credits
+  over list:
+
+  | supplier | +0 | +1 | +2 | +3 |
+  |---|---|---|---|---|
+  | g7 Drill 02 / 03 (18) | 77% / 76% | 80% / 87% | 97% / 96% | 100% |
+  | g12 Drill 02 / 03 (18) | 53% / 75% | 76% / 76% | 94% / 90% | 100% |
+  | g13 Drill 5 (18) | 24% | 77% | 90% | 99% |
+  | g13 Drill 8 (19) | 59% | 76% | 91% | 100% |
+  | g17 Drill 34 (18) | 62% | 98% | (7 requests) | |
+  | g17 Drill 32 / 35 (19) | 97% / 97% | | | |
+
+  In the first 60 ticks list price does worse (g7 ticks 11-30: +0 14-20%, +1 43-76%, +2 100%; g13
+  Drill 5 ticks 11-300: +0 1-19%, +1 45-82%, +2 80-98%, +3 94-100%).
+* Per queue step: somebody was left waiting at 34-47% of the steps at Sunday40's 18s, 86% at g13's
+  18, 54% at g13's 19, 49% at g17's 18. The offer that would have been ahead of everybody left
+  waiting was +1 at 39-100% of those steps, +2 at nearly all the others, +3 at 4-18 steps per
+  supplier per game, +4 twice. Never more: the price of queue priority in four real games was 1 to
+  2 credits, where `enhanced_v3` pays 3 on half of its units.
+* **The queue moves.** Of the requests that missed their first step and were still waiting, the
+  share served at the next step: at +0 53-59% (g7), 34-47% (g12), 25% and 46% (g13), 60% (g17); at
+  +1 71-74%, 61-80%, 63% and 84%; much the same at the steps after. A miss is usually a wait of one
+  or two ticks, not a loss, unless the owner cancels (the base cancels after two).
+* **Small pieces fit.** Served at the first step at +0, by units per tick of the request: 1-5:
+  87-97% (g13: 53%); 6-12: 49-86% (23%); 13-20: 50-66% (17%); 21-40: 26-64%; 41 and more: 5-68%.
+  At +1: 1-5 80-100%, 13-20 71-86%, 81 and more 24-84%. The rule behind it: a request activates
+  only if all of it fits, and the queue skips what does not fit. The leaders sign 4 to 6 pieces of
+  13-20 units per decision.
+
+**D3. Rolling as the leaders do it** (`rolling.py`, `teams.py`).
+
+* 81-95% of the leaders' activated contracts are cancelled exactly one tick before their end. About
+  a third of the successors are signed in the same decision at the same supplier (renewal in place,
+  what `supply_swap_roll` does), a third were ordered 1-2 ticks earlier, the rest elsewhere.
+* Fate of the successors signed in place at the full suppliers: at +0 served at once 67-77% (House
+  bots, g7), 98% and 63% (Andrei, g12), 51-86% (g17), but only 19-40% in g13 (18-28% never); at +1
+  70-76% at once and nearly all the rest one tick late (Diana, g12 and g13; Stefan 90%); at +2 100%
+  (Ioan). So a renewal in place at list price loses its slot to requests already queued a quarter
+  to a third of the time on Sunday40 and most of the time on a map with one cheapest supplier.
+* What it costs them, against the derivation (1.3: one delivery missed per cycle, 2.0% at D = 50;
+  overhead 0.83% at 50, 1.7% at 25, 5% at 10, 13% at 5): units missing against the store's median
+  delivery in ticks 60-450: 1.3-3.9% (g7, g12), 3.8-8.3% (g13), 3.0-10% (g17). Overhead over the
+  offer for the whole game: 1.6-2.2% (g7), 1.7-2.0% (g12), 2.6-6.3% (g13), 1.8-3.0% (g17). Lost on
+  requests that never got capacity: 0.4k to 22k per game, except the three Diana bots in g13
+  (133-141k each, 98-107 requests) that still finished 1st, 2nd and 4th.
+* Net cost per delivered unit of the leaders: 18.83-18.93 in g7 (premium 0.06-0.10, 85-86% of their
+  units from the 18s), 19.0-19.8 in g12 (Diana 2: always +1, 99% from the 18s, 19.34; but Ioan 1
+  finished 3rd buying 96% of its units at the 21s for 21.38: supply cost is not the whole score), 19.9-20.4 in
+  g13, 18.7-18.9 in g17 (no premium at all). Ours: 21.35 in g7 (66% cheap, median length 3 for 60
+  ticks), 20.68 in g12, 21.64 and 22.71 in g13.
+* A suspect for our 62-66% cheap share: the base's `fair_share_factor = 1.0` caps what we hold at a
+  supplier at our share of market demand times its capacity; with 7% of the market that is about
+  104 + 111 units at Sunday40's 18s, 63% of a 330-unit flow. The leaders hold 85-100%. Not verified.
+
+**D4. Start-up from the leaders' cash** (`seat.py`, `replay.py MATCH TEAM`).
+
+* The demand model holds on real data: with `R = 3 x mean list price` (61.71 on Sunday40) the pool
+  computed from (price, demanded) of Clove House's stores is constant within 1% over prices from 31
+  to 56. The leaders settle at 27-32, about `R / 2` (the price that maximises revenue), not at the
+  one-tick profit price (about 40).
+* Replay: the leader's seat (its stores' pool tick by tick, its starting cash), ideal supply for
+  every rule (each order served at once at the cheapest list price), price that clears the shelf
+  but never below the leader's settled price. Wealth = cash + stock + refund value (the score).
+
+  | seat (start cash) | | t10 | t30 | t100 | lengths signed t0-10 / 11-30 / 31-60 |
+  |---|---|---|---|---|---|
+  | g7 Clove House (7,310) | as really played | 31.7k | 90.3k | 318k | 5 / 10 / 28 |
+  | | `enhanced_v3` length rule | 27.0k | 65.1k | 321k | 3 / 3 / 5 |
+  | | this module's rule | 31.4k | 98.8k | 369k | 6 / 29 / 50 |
+  | | leaders' schedule 5/10/25/50 | 32.5k | 96.0k | 342k | 5 / 10 / 25 |
+  | g7 Stefan 1 (5,116) | as really played | 23.1k | 76.0k | 268k | 5 / 11 / 20 |
+  | | `enhanced_v3` / this module / schedule | 23.3k / 27.6k / 29.6k | 56.7k / 99.3k / 93.3k | 266k / 347k / 317k | |
+  | g12 Diana 2 (9,839) | as really played | 28.9k | 88.7k | 277k | 6 / 10 / 25 |
+  | | `enhanced_v3` / this module / schedule | 33.7k / 39.1k / 38.3k | 55.2k / 113.0k / 93.5k | 233k / 340k / 293k | |
+  | g13 Diana 1 (8,209) | as really played | 21.6k | 56.6k | 257k | 5 / 8 / 15 |
+  | | `enhanced_v3` / this module / schedule | 36.5k / 42.5k / 43.6k | 83.3k / 133.9k / 117.0k | 336k / 412k / 364k | |
+  | g13 Andrei (11,479) | as really played | 24.4k | 69.3k | 307k | 5 / 5 / 10 |
+  | | `enhanced_v3` / this module / schedule | 39.0k / 45.1k / 45.4k | 108.0k / 124.1k / 121.1k | 392k / 422k / 391k | |
+
+  (Nutmeg House and Andrei 5% give the same picture.) Inside the model this module's rule is ahead
+  of the leaders' schedule by 2-21% at tick 30 and 8-16% at tick 100, and ahead of the
+  `enhanced_v3` rule by 15-105% at tick 30. The model is trustworthy where the leader's supply was
+  clean (Clove: model of its own schedule 32.5k / 96.0k against 31.7k / 90.3k played) and optimistic
+  where it was not (Diana 1 in g13 delivered one unit per tick in ticks 14-15 and lost 133k on
+  requests that never got capacity at the one 18 supplier).
+* The same question asked decision by decision, in the leader's own state (its capital = cash +
+  prepaid value of live contracts, its flow): length signed by the leader / by this module's rule /
+  by the `enhanced_v3` rule: ticks 0-5: 5-6 / 5-7 / 3-5; 6-10: 5-8 / 6-15 / 3-6; 11-20: 5-13 / 9-22 /
+  3-9; 21-30: 6-26 / 14-42 / 3-17; 31-45: 6-30 / 27-50 / 3-21; 46-60: 15-50 / 42-50 / 14-20; 61-100:
+  38-50 / 38-50 / 31-50. The rule starts where the leaders start and lengthens about twice as
+  fast; the `enhanced_v3` rule is the 3-tick start of our real games.
+* What the leaders know that `enhanced_v3` does not: never the shortest contract (5-6 at tick 0);
+  renewal in place; small pieces; waiting in the queue (they cancel a queued piece after about 3
+  ticks, not 2, and most are served before); nearly all cash committed every tick (the replay says
+  the share of cash matters little: 70%, 90% and 100% are within 1% for this module's rule); a
+  clearing price of 50-59 on the first small deliveries (pricing, not this module).
+* Not accounted for in the replay and a reason for the leaders' slower ladder: a long contract that
+  never gets capacity loses a fifth of its whole price (ten ticks' worth at D = 50). With pieces
+  and waiting (E) that risk is small; without them it argues for shorter lengths early.
+
+### E. Findings not yet in the code: the redesign that was about to start
+
+The real queues (D2) change the picture that M4 and V1 gave in the simulator. All of this is
+derived from the rules; none of it is implemented or measured.
+
+1. **Pieces.** Split every order into pieces of about 12 units (`supply_split_orders`,
+   `supply_piece_units`, at most `supply_max_pieces` per supplier and store; no splitting once
+   about 120 contracts are live or `_contracts_signed` passes a third of `contract_budget`: the
+   server allows 256 live and 5,000 in all, and the base stops rolling at 60% of the budget). With
+   leftover room `L` and an order of `X > L`, one contract gets nothing and pieces get `L` rounded
+   down to whole pieces. Signatures of renewals and standing requests must then be registered per
+   piece.
+2. **The offer by expected saving**, replacing the +1/-1 rule. A premium is paid on every tick of
+   the contract and buys only the wait it avoids, so it pays for short contracts and not for long
+   ones when the queue moves. For a supplier with list price `l`, an alternative at `f` (cheapest
+   dearer list price with room), length `D`, `n` deliveries (`D - 2` rolled), offer `o = l + d`:
+
+   `saving(d) = (1 - miss_d)·(f - o)·n + miss_d·[(1 - never)·((f - o)·max(0, n - w) - w·(pen + m)·o) - never·pen·D·o]`
+
+   with `miss_d` the learned chance that an offer of `l + d` misses its first queue step, `h` the
+   learned chance per step that a waiting request is served, `w = min(1/h, D - 3)`,
+   `never = (1 - h)^max(0, D - 4)`, `pen` the penalty share (0.2) and `m = retail / o - 1` the margin
+   a missing unit loses. Take the `d` in `0 .. min(supply_premium_max, f - margin - l)` with the
+   largest saving (ties: the lower); if no saving is positive, do not order there (this is the
+   "stop bidding" that the copies test asks for, and the cure for the 71k of queue losses on
+   pricewar19). Sort the ladder by expected unit cost `f - saving / n`. Worked with the real rates
+   (miss 50% / 20% / 8% at +0 / +1 / +2, `h = 0.5`, gap 3): D = 50: 126 / 89 / 44 per unit, so list
+   price and wait; D = 5 with the first ticks' margin: all three about zero or negative, so +2 or
+   the sure supplier.
+   Learning: per supplier and kind (fresh order, renewal in place) a `QueueBook` with fading counts
+   `served[d]`, `missed[d]`; one record per decision and offer level; a miss at `d` is a miss at
+   every lower level, a win at `d` a win at every higher one, a win with room left over a win at
+   every level; `miss_d = (missed + prior_d·W) / (missed + served + W)`, prior
+   `supply_prior_miss·supply_prior_miss_decay^d` (0.5 and 0.4 from D2) at suppliers of a contested
+   tier and 0 elsewhere, `W = supply_prior_weight` (4), counts multiplied by `supply_memory` (0.9)
+   at each record, which also brings a lower offer back into play after a while.
+   `h = (served_late + h0·W) / (steps_waited + W)` with `h0 = supply_prior_hazard` (0.5), counted per
+   supplier from every request of ours that missed its first step.
+3. **Waiting by the same arithmetic.** For a queued request with `L` ticks left: one more tick in
+   line pays when `h·(L - 2)·(pen + (f - o)/o) > (1 - h)·r`, where `r = m` while its units are
+   counted as supply and `r = (f·overhead(short) - o)/o` (about 0.15-0.2) once they are bought
+   elsewhere for a short time. So: wait `supply_wait_ticks` (1-2) steps in the pipeline if the
+   first inequality holds, then turn the request into a standing one (out of the pipeline, covered
+   by short dear contracts) while the second holds and the standing share allows, else let the base
+   cancel it. This replaces `supply_wait_min_left`, the fixed `supply_wait_ticks = 4` and
+   `supply_standing_failures`. With `h = 0.5` it waits for anything with 4 ticks left; with
+   `h = 0.05` only for contracts with 35 left (11 as a standing request).
+4. **Prior by price tier**: a supplier is contested when the capacity of all suppliers at its price
+   or less is at most `market x supply_prior_factor` (the base's market estimate is at the one-tick
+   profit price, about 20% under what the real field sells, so 1.25 is right: it flags the 18s on
+   Sunday40, the 18 and the 19 of practice13, only the 18 of practice17, as in D1). Today the rule
+   is per supplier in id order and wrongly flags the first 21 of Sunday40.
+5. **Renewal in place only when it pays**: `(D - 1)·(f - o) > retail - o` (the delivery it misses
+   each cycle against the dearer supplier the base's roll would use) and a positive saving at the
+   renewal book's best offer; `supply_swap_min_duration` stays as a floor. When learning is off, a
+   renewal offers what the old contract paid.
+6. **Our share of a supplier**: an own `supply_share_factor` for the module's ladder instead of the
+   base's `fair_share_factor = 1.0` (D3 last point; M2 measured 2.0 alone at +2.8% ± 1.4 on strong19
+   and nothing elsewhere; to be measured again with pieces and waiting: try 1, 2, 4).
+7. **Worth carrying to the next round on the same map** (not implemented, by instruction): the two
+   `QueueBook`s and `h` per supplier, `full_since`, the game length, and the demand parameters
+   (`k = 3` and the pool per store check out exactly on real data).
+8. Still judged worth under 0.5% and skipped: end of game, shelf overflow, cancelling a dear
+   contract in mid-life (1.5 below). The share of cash committed per tick joins them (D4).
+
+What did not work so far: buying a waiting contract's units elsewhere at once with 10-tick
+contracts (the base then cancelled about 65 contracts a game at 27 credits a unit; score 2,198,486
+against 2,269,663 for a bounded wait); lifting the fair-share cap alone (M2); a learned premium
+without waiting (M4); standing requests in fields where rivals pay more than our value cap (no
+gain, no loss).
+
+Conclusions that depend on the simulator's opponents: everything in C. The simulated rivals
+pre-order a successor two ticks early and cancel a queued request after two ticks; the real ones
+renew in place, split and wait (D2, D3), which makes the real queue cheaper to wait in and list
+price more often enough. `observed19` is the nearest field in the repo; the real-field agent is
+building closer clones (`real20`, in its worktree, not merged).
+
+### F. Next steps, in order
+
+```
+cd /home/razvan/SpiceRush-wt/apex-supply/spicebot
+PY=/home/razvan/SpiceRush/spicebot/.venv/bin/python; RUFF=/home/razvan/SpiceRush/spicebot/.venv/bin/ruff
+export S=/tmp/claude-1000/s/884759033213/scratchpad/supply   # any scratch folder
+mkdir -p $S; ln -sfn /home/razvan/SpiceRush-wt/apex-supply/game-server $S/game-server
+ALL_OFF='{"kind":"spicebot","strategy":"apex_predator","set":{"supply_learned_premium":false,"supply_swap_roll":false,"supply_queue_wait":false,"supply_growth_duration":false,"supply_standing_orders":false}}'
+APEX='{"kind":"spicebot","strategy":"apex_predator"}'
+```
+
+1. Check the tree after the merge: `PYTHONPATH=src $PY -m pytest tests/unit -q -x -p no:cacheprovider`
+   (one known failure that is not mine: `test_opponents_opus.py::...[11-blind-parallel]`) and
+   `$RUFF check src arena tests/unit/test_apex_supply.py` (5 old findings in `arena/campaign.py`,
+   `arena/live.py`, `arena/server.py` are not mine).
+2. Implement E1 to E6 in `supply.py` (keep the hooks: `actions`, `_order`, `_retiring`, `_retire`,
+   `_pipeline`, `_duration`; keep every behaviour behind a boolean, `test_apex_predator.py` switches
+   all booleans off and demands the `enhanced_v3` decisions), the keys in `ApexPredatorConfig` and
+   `config/defaults.toml`, the `learned` sheet of `arena/supply_probe.py`, and rewrite the unit tests
+   that name `premium`, `swap_premium`, `spare`, `supply_wait_min_left`, `supply_standing_failures`.
+   If E2 proves worse than the committed +1/-1 rule in step 4, keep the committed rule and add only
+   pieces, the tier prior, the waiting rule and the share factor.
+3. Identity: `experiments/apex_supply/snap.sh c; cd $S/snap_c; PYTHONPATH=src $PY -m arena.apex_bench --b "$ALL_OFF" --cells pricewar19:sunday40:seq,arena20:generated:par,strong19:default:seq --games 2 --workers 4 --seed supply-dev3` must print +0.00 in every cell.
+4. Explore on `supply-dev*`: one `set` per line in `$S/variants.list` (`{}` = defaults), then
+   `experiments/apex_supply/variants.sh c v2 4 supply-dev4 pricewar19:sunday40:seq strong19:sunday40:seq strong19:generated:seq observed19:sunday40:seq openai2:sunday40:seq`
+   and `$PY experiments/apex_supply/summ.py $S/v2_*.json`. Variants worth a line: pieces off,
+   `supply_piece_units` 8 / 12 / 20, `supply_share_factor` 1 / 2 / 4, `supply_premium_max` 0 / 3,
+   standing off, renewal in place off, `supply_wait_ticks` 0 / 1 / 2, growth length off.
+5. Paired duel of the chosen defaults on dev seeds (`--b "$APEX"`, cells of M6 plus
+   `observed19:sunday40:seq`, 6 games, seed supply-dev5), then fix the defaults.
+6. Copies: `--cells apexcopies5:sunday40:seq,apexcopies5:generated:par,v3copies5:sunday40:seq --games 6 --seed supply-dev6`
+   with the probe's `--all-teams` on one copies game to see whether copies bid each other up (their
+   mean premium against a single copy's).
+7. Scenarios the coordinator asked for: `--cells arena20:sunday40:seq@pen50,arena20:sunday40:seq@pen0,arena20:sunday40:seq@dur05,arena20:sunday40:seq@dur25,arena20:sunday40:seq@short,arena20:sunday40:seq@long,arena20:sunday40:seq@cash50,arena20:generated:seq@suppliers4 --games 4 --seed supply-dev7`:
+   no errors, no rejected actions, no loss against `enhanced_v3`.
+8. Decision time: `PYTHONPATH=src $PY -m arena.apex_timing --spec "$APEX" --games 3` (whole bot: p99
+   under 40 ms, worst under 150 ms; `enhanced_v3` alone: 6 ms mean, 9 ms worst).
+9. The two new maps: copy `practice13.json` and `practice17.json` from
+   `/home/razvan/SpiceRush-wt/apex-realfield/spicebot/arena/maps/` into `$S/snap_c/arena/maps/` (ask
+   the coordinator whether they are final), then
+   `PYTHONPATH=src $PY -m arena.supply_probe --spec "$APEX" --spec '{"kind":"spicebot","strategy":"enhanced_v3"}' --field observed19 --map practice13 --games 4 --seed supply-dev8 --workers 4`
+   and the same with `--map practice17`.
+10. Confirm on fresh seeds, once: `--b "$APEX" --cells pricewar19:sunday40:seq,openai2:sunday40:seq,arena20:sunday40:seq,strong19:sunday40:seq,strong19:generated:seq,observed19:sunday40:seq,arena20:generated:par,arena20:default:seq --games 12 --workers 4 --seed supply-confirm1`.
+11. Write sections 2 to 7 of this report from parts C to E and `experiments/apex_supply/NOTES.txt`,
+    update the module docstring, run step 1 again, commit, and send the final message (headline
+    numbers from step 10 only).
+
+Code: `src/spicebot/strategy/apex/supply.py` (`SupplyMixin`), settings `supply_*` in
+`[strategy.apex_predator]` (`config/defaults.toml`) and `ApexPredatorConfig`, tests
+`tests/unit/test_apex_supply.py`, mechanism probe `arena/supply_probe.py`.
+
+Everything below was measured in the simulator, against our own model opponents, with seeds
+`supply-dev*` (exploring) and `supply-confirm*` (confirming). Section 7 says which conclusions
+depend on those opponents.
+
+## 1. The contract rules, as arithmetic
+
+Notation: a contract of `q` units per tick, offer `o`, length `D`, signed in the decision after
+tick `S`. `c = o·q` is the price of one tick, `ρ` the share of an unused tick that a cancellation
+gives back (`ρ = 0.8` with the documented 20% penalty), `E = S + D` the end tick.
+
+* It pays `D·c` at once. It goes through its first queue step at tick `S + 1`; if it activates at
+  `A = S + 1 + k` (`k` = queue steps missed), it delivers at `A + 1 … E`.
+* The refund clock starts at activation: cancelled in the decision after tick `t`, an ACTIVE
+  contract gets back `ρ·(D − (t − A))·c`; a QUEUED one gets back `ρ·D·c` at any time before `E`
+  and nothing at `E`.
+
+From this, one identity: **a contract cancelled before its end costs `n·c + (1 − ρ)·(D − n)·c`,
+where `n` is the number of deliveries it made.** Every prepaid tick that does not deliver costs
+20% of its price if the contract is cancelled and all of it if the contract is left to run out.
+
+| what happens to the contract | deliveries | net cost | wasted |
+|---|---|---|---|
+| activates at once, runs out | `D − 1` | `D·c` | `1.0·c` |
+| activates at once, ended one tick before its end (the base's roll) | `D − 2` | `(D − 2ρ)·c` | `2(1 − ρ)·c = 0.4·c` |
+| activates `k` ticks late, runs out | `D − 1 − k` | `D·c` | `(1 + k)·c` |
+| activates `k` ticks late, ended one tick before its end | `D − 2 − k` | `(D − ρ(k + 2))·c` | `(1 − ρ)(k + 2)·c = 0.4·c + 0.2·c` per tick waited |
+| cancelled while queued, whenever | 0 | `(1 − ρ)·D·c` | `0.2·D·c` |
+| still queued at its end tick | 0 | `D·c` | `D·c` |
+
+Cost per delivered unit, as a multiple of the offer: `D/(D − 1)` run out, `(D − 1.6)/(D − 2)`
+rolled: 1.40 for `D = 3`, 1.13 for 5, 1.07 for 8, 1.05 for 10, 1.022 for 20, 1.0083 for 50.
+
+Five consequences, each of which became a behaviour or a decision not to build one.
+
+### 1.1 Waiting in a queue is cheap, leaving it is dear
+
+Cancelling a queued contract loses `0.2·D·c` whenever it is done: ten ticks' worth for `D = 50`.
+Waiting and then activating `k` ticks late loses `0.2·k·c` (provided the contract is then ended a
+tick before its end, so that the waited ticks are refunded). The loss of leaving is therefore
+sunk at signing: for the contract's own money, waiting weakly dominates cancelling at every tick
+before `E − 1`, and it is strictly better as soon as the contract will deliver once.
+
+What waiting costs lies outside the contract: the cash it locks (`ρ·D·c`, which matters only
+while capital is short) and the units that do not arrive. One more tick of waiting is worth it
+when `h · (1 − ρ) · (L − 2) > m`, with `h` the chance per tick that capacity comes, `L` the ticks
+the contract still has, and `m` what a missed delivery costs in ticks of the contract's price
+(0 while the shelf buffer covers it, about 0.7 when sales are lost). With the measured `h` (37%
+of the contracts that miss their first queue step activate at the next one, about 20% per tick
+after that) a long contract should wait many ticks and a contract with ten ticks left should not
+wait at all. The base cancels every queued contract after `queue_patience_ticks = 2`.
+
+A contract that did activate late must always be ended one tick before its end: the refund of
+`k + 2` ticks at 80% is worth more than its last delivery as soon as `k ≥ 1`. The base ends it
+only when the shelf covers the missing delivery.
+
+### 1.2 A premium buys a place in one queue, once
+
+At a queue step the requests at a supplier are served highest offer first, then oldest. With
+room `R` and requests for `X ≤ R` everybody is served and a premium bought nothing. The most
+capacity at supplier `s` is worth is what the alternative costs: the list price `f` of the
+cheapest dearer supplier that has room. An offer of `f` at `s` gains nothing and adds queue risk,
+so the offer has to stay strictly under `f`.
+
+### 1.3 Capacity that is cancelled goes to the queue before anybody sees it
+
+Cancelling an ACTIVE contract frees its capacity at once; the next queue step hands it to the
+requests already queued at that supplier, and only what they leave is visible at the next
+decision. An ACTIVE contract is never displaced. Hence:
+
+* A contract at a full supplier can be renewed **at that supplier** by cancelling it one tick
+  before its end and signing its successor in the same decision ("swap"). Nobody sees the
+  capacity free; only requests already queued there (higher offer, or same offer and older) can
+  take the slot. The price per delivered unit is the roll's. The slice misses one delivery per
+  cycle (the successor delivers from `E + 1`, the old contract's last delivery was `E − 1`), so
+  the cycle is `D − 1` ticks for `D − 2` deliveries: 2% fewer units per slot at `D = 50`, 14% at
+  `D = 8`, 25% at `D = 5`. The missing tick comes from the shelf buffer.
+* The base's roll orders the successor two ticks early, where there is room. At a full supplier
+  that is a dearer one, and the cheap capacity it then cancels is shown to everybody. Letting the
+  contract run out shows it too, and loses the roll's refund.
+* A request that already waits in the queue of a full supplier is served before anybody who
+  orders after seeing room. Being in line early beats predicting a release: priority among equal
+  offers is by age, a rival's contract end cannot be read from `used`, and the price of being
+  early is `0.2·c` per tick. It pays when `π·[(f − o)(D − 2 − k) − 0.2·o·k] > (1 − π)·0.2·o·D`
+  (`π` the chance that it gets capacity, `k` the wait): with a gap of 3 credits, `o = 18`,
+  `D = 25` and `k = 5` it needs `π > 71%` for one contract alone, and far less once the slot is
+  kept through renewals.
+
+### 1.4 Short of capital, the length that grows fastest is not the shortest
+
+In a steady regime of contracts of length `D` renewed without a gap, one unit of flow keeps
+`tied(D)` ticks of its price paid in advance: the whole price for the two ticks before the first
+delivery, one tick less after each delivery, averaged over the ticks between two signings.
+`tied(D) = (D² + 3D − 2) / (2(D − 2))` rolled (8.0, 6.5, 6.3, 6.5, 7.2, 8.0, 12.7, 27.6 for
+`D` = 3, 4, 5, 6, 8, 10, 20, 50) and `(D² + 3D) / (2(D − 1))` run out (4.5, 4.7, 5.0 for 3, 4, 5).
+Capital `K` carries `q = K / (p · tied(D))` units per tick; they sell at the price `P(q)` that
+clears `q` and cost `p · overhead(D)` each, so the regime earns `q · (P(q) − p · overhead(D))` per
+tick.
+
+* With very little capital (`P` near the reservation price) the best rolled length is 5, not 3:
+  a 3-tick contract ties as much capital per unit as a 10-tick one, because it pays three ticks
+  for one delivery.
+* As capital grows, `q` reaches what the stores can sell and the best length is the longest the
+  capital carries. With 320 units per tick at 19 credits: `K` = 40,000 carries `D` ≈ 5-6, 60,000
+  ≈ 14, 100,000 ≈ 27, 168,000 = 50. This is the ladder of the leaders of the practice games
+  (median 5-6 in ticks 0-10, 6-10 in 11-30, 12-25 in 31-60, then 50).
+* The base (`AdaptiveAgent._duration`) values every unit at the reservation price, so short of
+  cash it maximises units and takes the shortest length. Internal rate of return per tick of one
+  contract at retail/offer = 1.6 (retail 30 against 19): 3.3% for `D = 3` rolled, 8.0% for 5-6,
+  7.4% for 8, 1.9% for 50.
+
+### 1.5 What is worth less than 0.5% of the score
+
+* **End of the game.** A contract that ends `j ≥ 1` ticks after the last tick wastes
+  `0.2·(j + 1)·c`; one that ends exactly at the last tick wastes `1.0·c`. Ending one tick after
+  the last tick is the optimum (`0.4·c`), which is what the base aims at. The length is known to
+  within ten ticks; aiming at the upper bound instead of the lower one would save about
+  `0.3%` of the score in the worst case (four to five extra ticks bought with 3-tick contracts
+  at 1.4 times the price). Not built.
+* **Shelf overflow.** 0.02% to 0.3% of the units in the simulator, 0.6% in the practice games:
+  under 0.1% of the score. Not built.
+* **Cancelling a dear contract in mid-life to take cheap capacity.** It loses 20% of the
+  remaining value to save `(21 − 18)/21 = 14%` of it. Never worth it with the documented penalty;
+  dear capacity is bought short instead (section 2.5).

@@ -13,17 +13,41 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from spicebot.config import parse_section
+from spicebot.config import parse_section, setting
+from spicebot.rules.formulas import FIRST_DELIVERY_AFTER_TICKS
 from spicebot.strategy.apex.auction import AuctionMixin
 from spicebot.strategy.apex.parallel import ParallelMixin
 from spicebot.strategy.apex.pricing import PricingMixin
-from spicebot.strategy.apex.supply import SupplyMixin
+from spicebot.strategy.apex.supply import SHORTEST_ROLLED_DURATION, SupplyMixin
 from spicebot.strategy.enhanced_v3 import EnhancedV3Agent, EnhancedV3Config
 
 
 @dataclass(frozen=True, slots=True)
 class ApexPredatorConfig(EnhancedV3Config):
     # --- supply (keys start with ``supply_``) ---
+    supply_learned_premium: bool = setting()
+    supply_premium_start: int = setting(ge=0)
+    supply_prior_factor: float = setting(ge=0)
+    supply_premium_step: int = setting(ge=0)
+    supply_premium_max: int = setting(ge=0)
+    supply_premium_patience: int = setting(ge=1)
+    supply_value_margin: int = setting(ge=0)
+    supply_swap_roll: bool = setting()
+    supply_swap_premium: int = setting(ge=0)
+    supply_swap_min_duration: int = setting(ge=SHORTEST_ROLLED_DURATION)
+    supply_queue_wait: bool = setting()
+    supply_wait_min_left: int = setting(ge=FIRST_DELIVERY_AFTER_TICKS)
+    supply_wait_cash_share: float = setting(ge=0, le=1)
+    supply_wait_ticks: int = setting(ge=0)
+    supply_growth_duration: bool = setting()
+    supply_standing_orders: bool = setting()
+    supply_standing_gain: int = setting(ge=1)
+    supply_dear_duration: int = setting(ge=SHORTEST_ROLLED_DURATION)
+    supply_standing_share: float = setting(ge=0, le=1)
+    supply_standing_piece: float = setting(ge=0, le=1)
+    supply_standing_duration: int = setting(ge=SHORTEST_ROLLED_DURATION)
+    supply_standing_premium: int = setting(ge=0)
+    supply_standing_failures: int = setting(ge=1)
 
     # --- pricing (keys start with ``pricing_``) ---
 
