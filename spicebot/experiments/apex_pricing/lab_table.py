@@ -4,7 +4,7 @@ import contextlib, io, json, sys
 from arena.apex_pricing_lab import Lab, Policy, AgentPolicy, Script, V3, _field, compare, real_zone
 
 def spec(**s):
-    return {"kind": "spicebot", "strategy": "apex_predator", "set": s}
+    return {"kind": "spicebot", "strategy": "apex_predator", "modules": ["pricing"], "set": s}
 
 ARMS = json.loads(sys.argv[1]) if len(sys.argv) > 1 else {
     "exact": dict(pricing_exact_reading=True),

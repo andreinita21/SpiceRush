@@ -237,10 +237,17 @@ class PricingMixin:
             previous = self._rival_price.get(store_id)  # type: ignore[attr-defined]
             if store.rating >= p.max_rating - _EPS:
                 # At the top the change is cut off: the true one was at least what is seen, so the
-                # rivals charge at least ``solved``. A belief below that is raised to it and no
-                # more: this is how a store that holds the top finds out that its zone has moved up.
-                if cfg.pricing_top_reading and (previous is None or previous < solved):
-                    self._rival_price[store_id] = solved  # type: ignore[attr-defined]
+                # rivals charge at least ``solved``. That bound alone never moves a store that charges
+                # the dearest price holding the top under its belief (the bound is then the belief
+                # itself), so the belief also creeps up by ``pricing_top_step`` a tick: once it is too
+                # high the price follows, the rating dips under the top for a tick (by about
+                # 0.05 x step / price) and the next reading is exact again. This is how a store
+                # that holds the top finds out that its zone has moved up. It creeps only while our
+                # price tests it (the bound is within a step of the belief): a store that sits well
+                # under the hold price learns nothing at the top, and its belief stays where it is.
+                step = cfg.pricing_top_step
+                if cfg.pricing_top_reading and (previous is None or previous <= solved + step):
+                    self._rival_price[store_id] = max(previous or solved, solved) + step  # type: ignore[attr-defined]
                 continue
             keep = cfg.pricing_reading_memory if previous is not None else 0.0
             self._rival_price[store_id] = keep * (previous or 0.0) + (1.0 - keep) * solved  # type: ignore[attr-defined]
