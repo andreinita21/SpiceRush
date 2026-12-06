@@ -99,6 +99,7 @@ class _RealTeam(_Challenger):
     patience = 2                 # ticks an order may wait in a supplier queue before it is given up
     max_over_cheapest: int | None = None  # buys only where the list price is at most the cheapest + this
     pieces = 1                   # contracts an order is cut into (small ones fit leftover capacity)
+    most_room = False            # buys first where the most capacity is free, not where it is cheapest
     stop_at: float | None = None  # share of the game after which the team does nothing at all
 
     def __init__(self, rng: random.Random) -> None:
@@ -309,7 +310,10 @@ class _RealTeam(_Challenger):
             if left <= 0 or c.supplier_id not in obs.suppliers:
                 break
             left -= place(c.supplier_id, min(left, c.qty))
-        for sup in self._usable(obs):
+        usable = self._usable(obs)
+        if self.most_room:  # the supplier with the most free room first, whatever its price
+            usable.sort(key=lambda x: (-(x.free - claimed.get(x.id, 0)), x.price, x.id))
+        for sup in usable:
             if left <= 0:
                 break
             if sup.id in waiting:
@@ -407,6 +411,7 @@ class _Ladder(_RealTeam):
     second_quality = 0.0         # second store only from this quality on
     late_level: tuple[tuple[float, float], ...] = ()  # (share of the game, price) steps at the end
     pieces = 6                   # each order in about six equal contracts (game 12 contracts table)
+    patience = 4                 # Andrei 70% / 30% gave up a never-activated order after 2-4 ticks
 
     def _wake(self, index: int, late: int) -> bool:
         return index <= 2  # it opens as soon as its cooldown from the previous round allows
@@ -494,6 +499,8 @@ class Andrei5(_RealTeam):
 
     name = "real_andrei5"
     description = "Real field, Andrei 5%: silent fixed bid of 62.5% of cash on a top store, 78% of the rest on a second one"
+    pieces = 6                   # the Andrei shop (see _Ladder)
+    patience = 4
     first_share = 0.625
     second_share = 0.78
 
@@ -701,6 +708,14 @@ class _Ioan(_RealTeam):
 class Ioan1(_Ioan):
     name = "real_ioan1"
     description = "Real field, Ioan 1: 59% of cash on a good store 300 ms before the end, 16% over the visible price for a second; price 28 rising with its rating"
+    most_room = True             # game 12: 96% of its units from the 21-credit suppliers of Sunday40 (the largest)
+
+
+class Ioan1g7(_Ioan):
+    name = "real_ioan1_7"
+    description = "Real field, Ioan 1 as in game 7: the same bids; the cheapest suppliers at 2 over list"
+    premium = 2
+    premium_from = 0.0
 
 
 class Ioan2(_Ioan):
@@ -722,6 +737,7 @@ class _Octabot(_RealTeam):
     roll = False
     max_duration = 28
     cash_cap = 0.462
+    most_room = True             # 92% of its units from the 21-credit suppliers of Sunday40 (the largest)
 
     def _wake(self, index: int, late: int) -> bool:
         return late == EARLY_LATE
@@ -1542,7 +1558,7 @@ OPPONENTS: tuple[type[BaseOpponent], ...] = (
     Andrei, Diana13, Diana17, Stefan13, FixedBidder, Bot3, Bot4, Bot5, Bot6, Bot7, Bot8,
     Erikobot, Scavenger, Echipa13g, Echipa14g, Idle,
     Sniper17, Wildcard1, Wildcard2,
-    Andrei7, Andreea, Octabot7, Moto1, RivalLeader7, Echipa13_7, QJumper7, Sniper7, Echipa14_7,
+    Andrei7, Andreea, Ioan1g7, Octabot7, Moto1, RivalLeader7, Echipa13_7, QJumper7, Sniper7, Echipa14_7,
 )
 
 #: Who is who: for each practice match the real teams in the order of the final ranking, each with
@@ -1576,7 +1592,7 @@ REAL_TEAMS: dict[str, tuple[tuple[str, str | None], ...]] = {
         ("Stefan 1", "real_idle"), ("Stefan 2", "real_idle"), ("Stefan 3", "real_idle"),
     ),
     "game7": (
-        ("Nutmeg House", "real_andrei7"), ("Clove House", "real_andrei7"), ("Ioan 1", "real_ioan1"),
+        ("Nutmeg House", "real_andrei7"), ("Clove House", "real_andrei7"), ("Ioan 1", "real_ioan1_7"),
         ("Stefan 1", "real_stefan1"), ("Byte M3 Pro", None), ("Sumac House", "real_bot8"),
         ("Andreea (Andrei era ocupat)", "real_andreea"), ("Fennel House", "real_fixed35"), ("Ioan 2", "real_ioan2"),
         ("Anise House", "real_andrei5"), ("Octabot", "real_octabot7"), ("Rival Leader", "real_rival_leader7"),

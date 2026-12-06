@@ -132,7 +132,14 @@ def play(match, seed, specs_override=None, trace=None, until=40):
             log = store_log[int(s["id"])]
             paths[s["id"]] = [log.get(min(m + 1, 500), (0, 0.0, 0, 0)) for m in MARKS]
         cust = sum(s["cust0"] for s in t["stores"])
-        out[team] = dict(ppct=(final - cash0[team]) / max(1.0, cust * 500), score=final, marks=tuple(score[team].get(m, 0) for m in (100, 200, 300, 500)), sold=sold[team],
+        cheapest = min(list_price.values())
+        act = [c for c in cs if c.start_tick is not None]
+        units = {c.id: c.qty * max(0, min(cancelled.get(c.id, c.end_tick), c.end_tick) - c.start_tick) for c in act}
+        total = sum(units.values()) or 1
+        cheap = sum(units[c.id] for c in act if list_price[c.supplier_id] <= cheapest + 1) / total
+        list_mean = sum(units[c.id] * list_price[c.supplier_id] for c in act) / total
+        never = sum(1 for c in cs if c.start_tick is None)
+        out[team] = dict(cheap=cheap, list=list_mean, never=never, ppct=(final - cash0[team]) / max(1.0, cust * 500), score=final, marks=tuple(score[team].get(m, 0) for m in (100, 200, 300, 500)), sold=sold[team],
                          cost=spent / max(1, sold[team]), n=len(cs), cancelled=sum(c.status == "CANCELLED" for c in cs) / max(1, len(cs)),
                          premium=st.fmean(prem) if prem else 0.0, lengths=lengths, paths=paths, errors=errors[team], rejected=rejected[team],
                          price=world.revenue[team] / max(1, sold[team]))
@@ -182,7 +189,8 @@ def main():
                 print(f"      {'':12s} price sim  " + " ".join(str(x[0]) if x[0] < 1000 else "X" for x in simp))
                 print(f"      {'':12s} rating real " + " ".join(f"{x[1]:.1f}" for x in real) + " | sold real " + " ".join(str(x[2]) for x in real[::2]))
                 print(f"      {'':12s} rating sim  " + " ".join(f"{x[1]:.1f}" for x in simp) + " | sold sim  " + " ".join(str(x[2]) for x in simp[::2]))
-    print("\nper team: customers at equal ratings | paid at the auction | unit cost real/sim | mean price real/sim | profit per customer-tick real/sim | final score clone/real")
+    print("\nper team: customers at equal ratings | paid at the auction | unit cost real/sim | mean price real/sim | profit per customer-tick real/sim | final score clone/real"
+          " | units from list <= cheapest+1 real/sim | mean list price of units real/sim | never-activated contracts sim")
     for t in data["teams"]:
         team = t["team"]
         cust = sum(s["cust0"] for s in t["stores"])
@@ -191,7 +199,8 @@ def main():
         s = t["supply"] or dict(cost=0)
         print(f"  {t['rank']:2d} {team[:16]:16s} {cust:5.0f} {paid:7,d} | {s['cost']:5.2f} {mean(lambda r: r[team]['cost']):5.2f} | "
               f"{t['price']:4.1f} {mean(lambda r: r[team]['price']):4.1f} | {real_ppct:5.2f} {mean(lambda r: r[team]['ppct']):5.2f} | "
-              f"{mean(lambda r: r[team]['score']) / max(1, t['score']):4.2f}")
+              f"{mean(lambda r: r[team]['score']) / max(1, t['score']):4.2f} | {100 * s.get('cheap', 0):3.0f}% {100 * mean(lambda r: r[team]['cheap']):3.0f}% |"
+              f" {s.get('list', 0):5.2f} {mean(lambda r: r[team]['list']):5.2f} | {mean(lambda r: r[team]['never']):4.0f}")
     if ratios:
         top = [r for rank, _, r in ratios if rank <= 4]
         print(f"clone/real final score: top four {', '.join(f'{r:.2f}' for r in top)}; all clones median {st.median(r for _, _, r in ratios):.2f}, "
