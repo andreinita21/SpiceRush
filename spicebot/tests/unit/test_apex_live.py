@@ -236,3 +236,32 @@ def test_the_cuttable_link_refuses_drops_and_then_resets() -> None:
         link.close()
         echo.shutdown()
         echo.server_close()
+
+
+def test_a_pair_seed_gives_every_arm_the_same_map_and_the_same_rivals(tmp_path: Path) -> None:
+    """The final live set compares bots on the same games: the generated map and each seat's random
+    choices come from the pair seed, not from the match id and the API keys the server issues."""
+    import os
+
+    from arena import apex_live, lab
+
+    class Server:
+        url, port = "http://127.0.0.1:1", 1
+
+    seen: list[str | None] = []
+    original = lab.LabLiveMatch._spawn
+    lab.LabLiveMatch._spawn = lambda self, seat, round_no: seen.append(os.environ.get("ARENA_RNG_SEED"))  # type: ignore[assignment,method-assign]
+    try:
+        matches = [
+            apex_live.SeriesMatch(f"run{k}-sunday-seq-m01", [], {}, 1, Server(), tmp_path, keep=False, lobby_s=0.0,  # type: ignore[arg-type]
+                                  same_name=True, restart=None, stalls=[], stall_s=0.0, pair_seed="final/sunday-seq/m01")
+            for k in (1, 2)
+        ]
+        before = os.environ.get("ARENA_RNG_SEED")
+        for m in matches:
+            m._spawn({"entry": "opus-apex", "team": "opus-apex", "name": f"opus-apex ~{m.id[-4:]}"}, 1)
+        assert matches[0].map_seed == matches[1].map_seed == "final/sunday-seq/m01/map"
+        assert seen[0] == seen[1] == "final/sunday-seq/m01/opus-apex/opus-apex"
+        assert os.environ.get("ARENA_RNG_SEED") == before, "the environment is left as it was"
+    finally:
+        lab.LabLiveMatch._spawn = original  # type: ignore[method-assign]

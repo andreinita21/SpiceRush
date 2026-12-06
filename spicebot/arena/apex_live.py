@@ -182,9 +182,13 @@ class SeriesMatch(lab.LabLiveMatch):
     def __init__(self, match_id: str, roster: list[dict[str, Any]], params: dict[str, Any], rounds: int,
                  server: lab.LabServer, out_dir: Path, *, keep: bool, lobby_s: float, same_name: bool,
                  restart: dict[str, Any] | None, stalls: list[int], stall_s: float,
-                 outage: dict[str, Any] | None = None) -> None:
+                 outage: dict[str, Any] | None = None, pair_seed: str | None = None) -> None:
         super().__init__(match_id, roster, params, rounds, server)
         self.outage = outage
+        #: With a pair seed the map and every seat's random choices come from it, not from the match id
+        #: and the API keys: two matches with the same pair seed differ only in the focus bot.
+        self.pair_seed = pair_seed
+        self.map_seed = f"{pair_seed}/map" if pair_seed else None
         self.link = CuttableLink(server.port, server.port + 1) if outage else None
         self.dir = out_dir / "bots" / match_id
         self.keep = keep
@@ -201,14 +205,21 @@ class SeriesMatch(lab.LabLiveMatch):
     # ------------------------------------------------------------------ processes
 
     def _spawn(self, seat: dict[str, Any], round_no: int) -> subprocess.Popen[Any]:
-        if self.link is None or seat.get("entry") != FOCUS:
-            return super()._spawn(seat, round_no)
+        saved = os.environ.get("ARENA_RNG_SEED")
+        if self.pair_seed:
+            # the seat's label in the line-up, the same whichever bot sits in the focus seat
+            os.environ["ARENA_RNG_SEED"] = f"{self.pair_seed}/{seat.get('entry')}/{seat.get('team')}"
         direct = self.server.url
-        self.server.url = self.link.url  # only this bot's base URL goes through the relay
+        if self.link is not None and seat.get("entry") == FOCUS:
+            self.server.url = self.link.url  # only this bot's base URL goes through the relay
         try:
             return super()._spawn(seat, round_no)
         finally:
             self.server.url = direct
+            if saved is None:
+                os.environ.pop("ARENA_RNG_SEED", None)
+            else:
+                os.environ["ARENA_RNG_SEED"] = saved
 
     def _start(self, seat: dict[str, Any], round_no: int, suffix: str = "") -> subprocess.Popen[Any]:
         name = seat["name"] + suffix
@@ -621,7 +632,7 @@ def play(job: dict[str, Any], server: lab.LabServer, out_dir: Path) -> dict[str,
     match = SeriesMatch(job["match_id"], job["roster"], job["params"], job["rounds"], server, out_dir,
                         keep=job["keep"], lobby_s=job["lobby_s"], same_name=job["same_name"],
                         restart=job.get("restart"), stalls=list(job.get("stalls") or []), stall_s=job.get("stall_s", 0.0),
-                        outage=job.get("outage"))
+                        outage=job.get("outage"), pair_seed=job.get("pair_seed"))
     snapshots: dict[int, dict[str, Any]] = {}
     stop = threading.Event()
 
@@ -838,6 +849,7 @@ def main() -> int:
     ap.add_argument("--stall-at", default="", help="ticks of game 1 at which the server is frozen, comma-separated")
     ap.add_argument("--stall-s", type=float, default=2.5)
     ap.add_argument("--stream-lifetime-s", type=float, default=None, help="server closes every stream after this long")
+    ap.add_argument("--pair-seed", default="", help="map and rivals' random choices from this seed: the same games for every focus bot")
     ap.add_argument("--outage", default="", help="aN:S or tN:S: the focus bot loses the server for S s, N s into the auction or at tick N of game 1")
     ap.add_argument("--watch", default="", help="rivals to report as well (names or labels, comma-separated)")
     ap.add_argument("--path", default="", help="ticks of the watched bots' path to print, e.g. 0,20,40,60,80,90,100,120,150")
@@ -888,6 +900,7 @@ def main() -> int:
                     "restart": {"tick": args.restart_at, "down_s": args.down_s} if args.restart_at is not None and first else None,
                     "stalls": [int(x) for x in args.stall_at.split(",") if x] if first else [], "stall_s": args.stall_s,
                     "outage": parse_outage(args.outage) if args.outage and first else None,
+                    "pair_seed": f"{args.pair_seed}/{fmt}/m{n:02d}" if args.pair_seed else None,
                 }
                 try:
                     record = play(job, server, out_dir)

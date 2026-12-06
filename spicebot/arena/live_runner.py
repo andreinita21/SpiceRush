@@ -105,7 +105,9 @@ def main() -> int:
         except AlreadyRunning as exc:
             print(f"{exc}. Two bots on one key steal each other's event stream; stop the other one first.")
             return 2
-    rng = random.Random(os.environ.get("SPICEBOT_API_KEY", ""))
+    # ARENA_RNG_SEED (set by apex_live --pair-seed) makes a seat's random choices the same in two
+    # matches; otherwise they follow the API key, which the server issues anew for every match.
+    rng = random.Random(os.environ.get("ARENA_RNG_SEED") or os.environ.get("SPICEBOT_API_KEY", ""))
 
     def build() -> Agent:
         return build_agent(spec, dict(settings.strategy), rng, live=True)
