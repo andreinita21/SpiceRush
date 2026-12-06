@@ -70,7 +70,7 @@ LIVE_CONTRACT_LIMIT = 256
 #: Refusal codes of a bid that reached the server after its round had closed.
 LATE_BID_CODES = ("ROUND_EXPIRED", "NO_OPEN_ROUND", "ROUND_CLOSED", "DEADLINE")
 #: Log events that mean the strategy failed and something else decided (or nothing did).
-FAILURE_EVENTS = ("strategy_failed_using_fallback", "agent_actions_failed", "agent_auction_bid_failed",
+FAILURE_EVENTS = ("strategy_failed_using_fallback", "agent_actions_failed", "agent_auction_bid_failed", "early_bid_failed",
                   "round_task_failed")
 
 

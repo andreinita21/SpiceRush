@@ -97,6 +97,11 @@ class LiveBot:
         self._stop = False
         self._round_tasks: dict[int, asyncio.Task[None]] = {}
         self._round_first_seen_ms: dict[int, float] = {}
+        #: Open rounds the agent is to be asked about before their final call; one worker asks.
+        self._early_rounds: set[int] = set()
+        self._early_task: asyncio.Task[None] | None = None
+        self._bids_in_flight = 0
+        self._bid_sent_at = 0.0
         self._background: set[asyncio.Task[Any]] = set()
         self._generation = 0
         self._discovered_generation = -1
@@ -358,6 +363,9 @@ class LiveBot:
             task.cancel()
         self._round_tasks.clear()
         self._round_first_seen_ms.clear()
+        self._early_rounds.clear()
+        if self._early_task is not None:
+            self._early_task.cancel()
         self._playing_started = False
         self._playing_since = None
         self._saw_pre_playing = False
@@ -509,6 +517,7 @@ class LiveBot:
             outcome=ev.win_outcome,
         )
         if rnd is None:
+            self._early_rounds.discard(ev.round_id)
             task = self._round_tasks.pop(ev.round_id, None)
             if task is not None:
                 task.cancel()
@@ -525,7 +534,52 @@ class LiveBot:
         if ev.round_id not in self._round_tasks:
             self._round_tasks[ev.round_id] = asyncio.ensure_future(self._play_round(ev.round_id))
         else:
-            self._spawn(self._bid(ev.round_id, final=False, deadline=None))
+            self._request_early_bid(ev.round_id)
+
+    def _request_early_bid(self, round_id: int) -> None:
+        """Ask the agent about ``round_id`` before its final call, as soon as a bid can be admitted.
+
+        Every auction event of an open round asks. Before, each request was a task of its own that
+        decided its amount, slept out the bid cooldown and then sent it: requests made during one
+        cooldown all woke together, so all but one met HTTP 429 or were already below the new high
+        bid (game 13: 52 and 51 of 146 bids of one bot), and the last of them could start a
+        cooldown that ran into the final call. Now one worker asks, one round at a time.
+        """
+        self._early_rounds.add(round_id)
+        if self._early_task is None or self._early_task.done():
+            self._early_task = self._spawn(self._early_bids())
+
+    async def _early_bids(self) -> None:
+        """Wait until a bid can be admitted, then decide from the state as it is at that moment."""
+        while self._early_rounds and not self._stop:
+            wait = self._bid_wait_s()
+            if wait > 0:
+                await self.clock.sleep(wait)
+                continue
+            round_id = min(self._early_rounds, key=self._ends_at)
+            self._early_rounds.discard(round_id)
+            try:
+                await self._bid(round_id, final=False, deadline=None)
+            except asyncio.CancelledError:
+                raise
+            except Exception:  # e.g. an amount that is not an int: count it, keep the worker alive
+                self.counters.agent_errors += 1
+                log.exception("early_bid_failed")
+
+    def _ends_at(self, round_id: int) -> float:
+        rnd = self.state.open_rounds.get(round_id)
+        return float(rnd.ends_at_ms) if rnd is not None else 0.0
+
+    def _bid_wait_s(self) -> float:
+        """Seconds before the server can admit another bid of ours: the cooldown of the last bid
+        answered and, while one is unanswered, a whole cooldown from the moment it left (the
+        server may have admitted it already)."""
+        wait = self.api.bid_cooldown_remaining_s()
+        auction = self.state.auction
+        if self._bids_in_flight and auction is not None:
+            unanswered = self._bid_sent_at + auction.bid_cooldown_ms / 1000.0 - self.clock.monotonic()
+            wait = max(wait, unanswered)
+        return wait
 
     def _bid_timing(self, round_id: int) -> tuple[float, float] | None:
         """Monotonic (send_at, deadline) for the decisive bid, erring on the early side."""
@@ -580,7 +634,7 @@ class LiveBot:
 
     async def _play_round(self, round_id: int) -> None:
         try:
-            await self._bid(round_id, final=False, deadline=None)
+            self._request_early_bid(round_id)
             timing = self._bid_timing(round_id)
             if timing is None:
                 event(log, logging.WARNING, "bid_timing_unknown", round_id=round_id)
@@ -632,7 +686,12 @@ class LiveBot:
             return
         if amount is None:
             return
-        wait = self.api.bid_cooldown_remaining_s()
+        wait = self._bid_wait_s()
+        if wait > 0 and not final:
+            # Only the worker sends early bids, after the wait: an amount decided now would be
+            # stale by then. Ask again once the cooldown is over.
+            self._request_early_bid(round_id)
+            return
         if wait > 0:
             if deadline is not None and self.clock.monotonic() + wait >= deadline:
                 self.counters.bids_refused += 1
@@ -648,6 +707,8 @@ class LiveBot:
             "final": final,
             "high_bid": rnd.high_bid,
         }
+        self._bids_in_flight += 1
+        self._bid_sent_at = self.clock.monotonic()
         try:
             res = await self.api.place_bid(round_id, amount, deadline=deadline)
         except (Rejected, Conflict, RateLimited, DeadlineExceeded) as exc:
@@ -662,6 +723,8 @@ class LiveBot:
             self.counters.bids_accepted += 1
             event(log, logging.INFO, "bid_accepted", **info, ms=round(res.elapsed_ms, 1))
             self.journal.write("bid", **info, accepted=True, ms=round(res.elapsed_ms, 1))
+        finally:
+            self._bids_in_flight -= 1
 
     async def _after_round_closed(self, ev: AuctionEvent) -> None:
         """Confirm who really owns the store (the event's leader is not always the winner), then
