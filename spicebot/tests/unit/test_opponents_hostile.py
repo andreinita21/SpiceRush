@@ -207,6 +207,7 @@ def test_without_the_target_a_mirror_is_spicebot_itself() -> None:
     plain = row({"kind": "spicebot", "strategy": "enhanced_v3"})
     assert row({"kind": "opponent", "name": "hostile_sniper"}) == plain
     assert row({"kind": "opponent", "name": "hostile_shill"}) == plain
+    assert row({"kind": "opponent", "name": "hostile_raider"}) == plain
 
 
 # ---------------------------------------------------------------- the moves
@@ -254,6 +255,32 @@ def test_the_sniper_bids_one_credit_over_the_target_for_a_store_both_want() -> N
     poor = H.HostileSniper(random.Random(0))
     own = H.spicebot_copy("enhanced_v3").auction_bid(obs, rnd, final=True)
     assert poor.auction_bid(obs, rnd, final=True) == own and (own is None or own < theirs)
+
+
+def test_the_raider_takes_one_of_the_best_stores_a_credit_over_the_target_and_only_once() -> None:
+    names = (FOCUS, "hostile_raider #1", "hostile_raider #2", "A")
+    world = _auction_world(names)
+    raider = H.HostileRaider(random.Random(0))
+    obs0, _ = _obs(world, "hostile_raider #1", next(iter(world.stores)))
+    best = max(world.stores, key=lambda sid: raider._quality(obs0, sid))
+    worst = min(world.stores, key=lambda sid: raider._quality(obs0, sid))
+    obs, rnd = _obs(world, FOCUS, best)
+    theirs = H.spicebot_copy("enhanced_v3").auction_bid(obs, rnd, final=True)
+    assert theirs is not None
+    obs, rnd = _obs(world, "hostile_raider #1", best)
+    assert raider._is_top(obs, rnd) and raider.auction_bid(obs, rnd, final=True) == theirs + 1
+    # The second raider waits for its turn: it plays SpiceBot's own bid.
+    obs, rnd = _obs(world, "hostile_raider #2", best)
+    assert H.HostileRaider(random.Random(0)).auction_bid(obs, rnd, final=True) == theirs
+    # A bid in view above the target's ceiling: one credit over that, within 90% of its cash.
+    obs, rnd = _obs(world, "hostile_raider #1", best, high_bid=theirs + 4_000, leader="A")
+    assert H.HostileRaider(random.Random(0)).auction_bid(obs, rnd, final=True) == theirs + 4_001
+    obs, rnd = _obs(world, "hostile_raider #1", best, high_bid=95_000, leader="A")
+    assert H.HostileRaider(random.Random(0)).auction_bid(obs, rnd, final=True) is None
+    # An ordinary store is left to SpiceBot's own rules.
+    obs, rnd = _obs(world, "hostile_raider #1", worst)
+    own = H.spicebot_copy("enhanced_v3").auction_bid(obs, rnd, final=True)
+    assert H.HostileRaider(random.Random(0)).auction_bid(obs, rnd, final=True) == own
 
 
 def test_one_member_of_the_coalition_tops_the_target_and_the_poorest_that_can_goes_first() -> None:
@@ -336,7 +363,7 @@ def test_the_dumper_follows_the_target_into_its_zone_and_sells_there_at_cost() -
     obs, rnd = _obs(world, "hostile_dumper", b)
     assert dumper.auction_bid(obs, rnd, final=False) is None
     bid = dumper.auction_bid(obs, rnd, final=True)
-    assert bid is not None and bid >= dumper.follow_share * obs.balance - 1
+    assert bid == int(dumper.follow_share * FAST_RULES.starting_balance)
     obs, rnd = _obs(world, "hostile_dumper", c)
     assert dumper.auction_bid(obs, rnd, final=True) is None  # its slots wait for the target's zones
 

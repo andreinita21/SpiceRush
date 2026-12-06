@@ -1,5 +1,236 @@
 # Red team of `apex_predator`: opponents that play against us on purpose
 
+## STATUS AT PAUSE (2026-12-06, about 04:10; work stopped on the coordinator's instruction)
+
+Nothing below is confirmed: every number is from `redteam-dev*` seeds with 4-8 games per arm, so the
+intervals are wide. No `redteam-confirm*` run has been made yet. A later session can continue from
+this file and the branch alone; the raw outputs quoted here are in `docs/apex/redteam_runs/`, the
+one-off scripts in `experiments/redteam/`.
+
+Branch `apex-redteam`: `52450b9` first attackers, `d258668` merge of `apex-predator` (949e05c, done
+because the coordinator asked for it, both sides kept in `arena/core.py` and
+`sim/opponents/__init__.py`), then this WIP commit. Not pushed.
+
+### What exists
+
+| opponent (`hostile.py`) | kind | what it does | state |
+|---|---|---|---|
+| `hostile_plain` | control | SpiceBot's auction, the challengers' shop, nothing aimed at anybody | done |
+| `hostile_sniper` | exploiter | SpiceBot + bids the target's predicted final bid + 1 where both want the store (at most 25% over its own bid) | done, measured on sunday40 seq only |
+| `hostile_raider` | exploiter | SpiceBot + the practice winners' auction: one of the best stores at target's ceiling + 1 / visible bid + 1, up to 90% of its cash | done, tested; first measurement only |
+| `hostile_shill` | exploiter | SpiceBot + shows an early bid just under what the target would still top, to make it pay more | done, **not measured yet** |
+| `hostile_denier` | coalition (2/3/4) | one member tops every predicted bid of the target by one credit, meets an all-cash bid, answers early visible bids at the final call | done, measured on sunday40 seq only |
+| `hostile_dumper` | griefer | buys next to the target (at most 30% of the starting budget), sells at its unit cost in the shared zones | done, measured on sunday40 seq |
+| `hostile_predator` | exploiter | the dumper at cost + 3% until its rating is 4.7, then sells at the market price, again below 3.9 | done, measured on sunday40 seq |
+| `hostile_blinker` | griefer | 3-tick blocks at the two cheapest suppliers above our offer cap, to trigger our cancel-and-reorder of queued contracts | done, measured: does not hurt us |
+| `hostile_flooder` | exploiter / coalition, ZONE_PARALLEL | bid a big sum on every store of a batch, pay for one | **planned only**, design below |
+| `hostile_mirror` (plain copy of SpiceBot) | control for several mirrors | needed as the control of `raid3` | **planned only** |
+
+Line-ups (`arena/duel.py`): `hostile_<attack>19` on `arena20`, `hostile_<attack>_openai` on `openai2`,
+`hostile_<attack>_strong` on `strong19`; `<attack>` in `plain, plain4, auction, raid, raid3, shill,
+zone, zone2, predator, supply, supply4, coalition2, coalition3, coalition, mix`.
+Tool: `arena/hostile_probe.py`. Tests: `tests/unit/test_opponents_hostile.py`, 47 pass (run after
+the last code change). The whole unit suite and `ruff check` have NOT been re-run on this state
+(ruff was clean on my files at this commit; the suite was last run before the merge).
+
+### Measured so far (exploratory)
+
+`PY=/home/razvan/SpiceRush/spicebot/.venv/bin/python`, run from `spicebot/` with `PYTHONPATH=src:.`.
+Focus = `enhanced_v3`. "paired" = same games against the first arm, 95% interval, (worse/better).
+
+**Base, no attacker** (seed `redteam-dev0`, `arena20`, 150 ticks, 8 games; files `base_*.txt`):
+sunday40 seq (dev1, 200 ticks) rank 4.00, 2.00 stores; sunday40 par rank 4.62 ± 2.62, 2.00 stores,
+386 customers for 81,211; **default seq rank 3.12 ± 1.67, 1.50 stores, one store in 50% of games**,
+189 customers for 73,620; **default par rank 6.12 ± 1.71, 1.12 stores, one store in 88% of games**,
+140 customers for 56,562, 15.9 queued cancels and 13,315 lost on them. DNQ 0% everywhere.
+In `openai2` the focus is 1st in every game, in `strong19` 2.50 (monopolist above us always).
+
+**dev1**: sunday40, sequential, 200 ticks, 6 games, seed `redteam-dev1` (file `dev1_sunday_seq.txt`;
+dumper and predator rows were run with the OLD dumper, which could spend half its cash on a store):
+
+    $PY -m arena.hostile_probe --base arena20 --hostile hostile_plain19,hostile_auction19,hostile_zone19,hostile_zone2_19,hostile_predator19,hostile_coalition19,hostile_supply19 --map sunday40 --auction seq --ticks 200 --games 6 --workers 2 --seed redteam-dev1
+
+| arm | focus rank | focus score, paired vs arena20 | attacker's own rank / score | mechanism |
+|---|---|---|---|---|
+| arena20 | 4.00 ± 2.02 | 758,622 | | 2.00 stores, 361 customers for 78,246 |
+| hostile_plain19 | 3.17 | -0.4% ± 8.5% (3/3) | 11.3 / 522,579 | |
+| hostile_auction19 (sniper) | 3.50 | +1.0% ± 2.5% (2/4) | 4.00 / 761,790; seat: -3.8% ± 6.1% vs the plain copy | topped 3.3 bids a game; we buy the next store instead |
+| hostile_coalition19 (4 deniers) | 3.17 | +3.8% ± 9.7% (2/4) | 16.9 / 342,029 | we bid 19.3 times, lose 17.3, still 2.00 stores: 374 customers for 75,984 |
+| hostile_supply19 (blinker) | 3.17 | +1.6% ± 9.2% (2/4) | 14.8 / 133,390; unit cost 38.84 | our queued cancels 2.3 -> 4.3, loss 3,190 -> 7,477 |
+| hostile_zone19 (old dumper) | 5.67 | **-8.1% ± 6.0% (5/1)**, rank +1.67 ± 2.24 | 16.5 / 253,046 | zone price 39.7 -> 38.1 |
+| hostile_zone2_19 (old) | 3.67 | -3.3% ± 11.7% (4/2) | 15.1 / 341,607 | |
+| hostile_predator19 (old) | 2.67 | +2.4% ± 13.2% (2/4) | 16.2 / 289,094 | |
+
+**dev2a**: sunday40, sequential, 300 ticks, 6 games, seed `redteam-dev2`, current code (file
+`dev2a_sunday_seq.txt`):
+
+    $PY -m arena.hostile_probe --base arena20 --hostile hostile_zone19,hostile_zone2_19,hostile_predator19,hostile_raid19,hostile_raid3_19 --map sunday40 --auction seq --ticks 300 --games 6 --workers 2 --seed redteam-dev2
+
+| arm | focus rank | focus score, paired vs arena20 | attacker's own rank / score | mechanism |
+|---|---|---|---|---|
+| arena20 | 3.17 ± 1.06 | 1,166,752 | | 2.00 stores, 397 customers for 82,048, price 38.8, zone 38.3 |
+| hostile_zone19 (1 dumper) | 9.67 ± 4.74 | **-31.0% ± 22.7% (5/1)**, rank +6.50 ± 4.55 | 14.2 / 588,221; seat +54% ± 86% vs supply_baron | **focus 1.67 stores (one store in 2 of 6 games, NOT explained yet)**, 284 customers; zone price 35.9 |
+| hostile_zone2_19 (2 dumpers) | 5.00 ± 2.15 | **-8.3% ± 6.4% (5/1)**, rank +1.83 ± 1.38 | 14.6 / 573,211 | 2.00 stores; zone price 35.6, our price 38.0 |
+| hostile_predator19 | 6.00 ± 2.21 | **-10.1% ± 4.7% (5/1)**, rank +2.83 ± 1.38 | 14.8 / 616,008, never above us; seat +47% ± 26% | zone price 37.0 |
+| hostile_raid19 (1 raider in the copy's seat) | 3.17 | 0.0% ± 0.0% | identical to the plain copy | 1.5 "raids" a game, none of which had to exceed SpiceBot's own bid: the games are the same |
+| hostile_raid3_19 | 9.00 ± 5.11 | -20.9% ± 20.5% (5/1) | 7.56 / 965,571, above us in 61% | focus 1.83 stores, 308 customers. **Confounded**: three more SpiceBots in weak seats; needs the mirror control |
+
+**Blinker** (seed `redteam-dev0`, sunday40 seq, `--base hostile_plain19 --hostile hostile_supply19`,
+4 games; file `blinker_v0_400.txt`): 150 ticks: our queued cancels 2.2 -> 4.2, loss 1,440 -> 4,563,
+score +1.0% ± 1.2%. 400 ticks: queued cancels 5.0 -> 11.8, loss 9,259 -> 38,017, late deliveries
+12.8 -> 29.8, **score +9.5% ± 5.3% (0 worse / 4 better)**, rank 5.75 -> 4.00; the blinker's unit cost
+40.82 against 22.40 for the control, profit per customer 266 against 3,155.
+
+Reading so far (to be confirmed):
+1. Ranked (a), DNQ / store-less / one weak store: **none found yet**; the cells where it can happen
+   (`default` map, ZONE_PARALLEL) have not been attacked yet. On sunday40 sequential a DNQ is
+   impossible by arithmetic (40 stores, 38 rival slots) and topping every bid of ours only makes us
+   buy later stores cheaper. One unexplained case: one store in 2 of 6 games next to ONE dumper.
+2. Ranked (b), exploiters that outrank us: **none yet**. The sniper gains nothing; the predator
+   finishes 14-16th; a raider alone plays like the plain copy in `arena20`.
+3. Ranked (c), griefers: **the zone attack is the only thing that hurts so far**: selling at cost in
+   our zones costs us 8-10% of the score (300 ticks) for the attacker's whole game; the attacker
+   still does better than the weak rival whose seat it took, which is why the predator counts as a
+   cheap grief more than as an exploit. Supply trap: negative result as a grief (hurts the field
+   and the trapper more than us), but the flaw is real: `queue_patience_ticks = 2` makes us cancel a
+   queued 30-tick order at -20% of its full value and re-order in the same decision; a 3-tick block
+   that re-takes the room each time produced 4 consecutive cycles in a trace (3.8k-8.3k lost each).
+
+### Facts found that the report must carry (so far only in my notes)
+
+Rules, checked in `rules/engine.py` and `sim/auction.py`:
+- Queue: activation by offered price descending, all-or-nothing by quantity; a queued contract that
+  reaches its end expires worthless; cancelling a QUEUED contract returns 80% of its FULL value, and
+  **the real server does the same** (balance reconstruction on game 13, `experiments/redteam/real_refund_check.py`:
+  median share refunded 0.800 for Diana 1 and Echipa 14). A D-tick contract delivers D-1 times, so
+  short contracts cost D/(D-1) per unit (why the blinker pays 39-41 a unit).
+- Our auction bids are a deterministic function of public data: the shadow (`_Shadow`, a private
+  copy of the strategy shown the target's public cash) reproduces every bid of `enhanced_v3` in
+  the tests, sequential and parallel, plentiful and scarce maps.
+- At-risk path (no store, stores scarce: the `default` map): in the last rounds we show
+  `balance - seed` (97,000) as the round opens, then all the cash once beaten. A rival with an
+  untouched budget takes that round for sure with 100,000 (or 97,001 at the final call). It costs
+  it 97% of its budget, which the practice matches show is not ruinous (winners pay 88-93% for one
+  store). A coalition of k can take k of our last chances: **to be measured on `default`**
+  (`hostile_coalition2_19 / 3 / 4`; the denier already tops, meets and answers).
+- ZONE_PARALLEL: we place ONE bid per batch at the final call, and no bid where the bid in view is
+  at or above our amount. `zone_batches` gives at most 8 batches on `default`, 14 on sunday40. The
+  denier's "+1" therefore denies us a whole batch for the price of one store (2 per member).
+- Planned `hostile_flooder`: at each of its bid slots before the final call (arena: slices 0, 2, 4, 6
+  of 8, cooldown 2 slices, so 4 stores per batch; a real 10 s round with a 500 ms cooldown allows
+  about 19) it bids H on the best store of the batch and H-1 on the others, with H > half its cash,
+  so that after paying for the first it cannot pay for the rest: those fall back to whoever bid
+  earlier or stay unsold. Effects to measure: (i) we see every store at or above our amount and do
+  not bid in that batch; (ii) `closing_bids` records the unpaid high bids, so our `_price_to_beat`
+  (1.1 x the dearest of the last 5) jumps to our ceiling in the following batches and the at-risk
+  path's `_price_to_win` (x1.5) likewise: we overpay; (iii) stores left unsold make the map scarce.
+  H must also silence the target: find it with `_Shadow.probe(obs, target, shown={round: (H-1, me)})`
+  for `final=True` and `final=False`, cap at 90% of cash. Simulator detail: a bot is asked again
+  about a round only when its visible state changes, so the flooder must bid on the first round it
+  is asked about at each slot and never decline a round it means to cover. Whether the real server
+  publishes the unpaid high bid of a round closed by fallback is unknown (all four practice matches
+  were SEQUENTIAL: `BATCH_INDEX` empty, 10 s rounds, cooldown 500 ms, min bid 1, budget 100,000);
+  this finding depends on the simulator's model and must be flagged as such.
+
+Seen in real matches (exports in `/home/razvan/SpiceRush/spicebot/battles/exports/`, scripts
+`experiments/redteam/real_*.py`, run as `python3 -I <script> <export dir> [teams]`):
+- **Bot 6 (game 13) is a real dumper**: price 26.0 = its unit cost 26.0 for 500 ticks in two zones
+  (183,191 units, score 72,262, rating 5.00). Stores next to it against stores with no dumper and no
+  dead store nearby (8 against 20 stores): price 29.1 against 30.8 (ticks 51-150), profit per
+  initial customer per tick 6.18 / 6.66 / 9.17 against 6.64 / 7.08 / 9.38 in ticks 51-150 / 151-300 /
+  301-500 (-7%, -6%, -2%), final rating 3.73 against 4.47. Our `gpt62_apex_v2` store next to it:
+  33.3 -> 27.6 -> 29.0 -> 31.5, profit per tick 1,303 -> 882 -> 1,076 -> 1,465; **but its other
+  store, with no dumper near, fell the same way** (35.9 -> 29.1 -> 29.9 -> 36.2; per customer the
+  dumped store earned 10% / 14% / 1% / 2% less in the four windows). So most of the mid-game fall
+  is the whole field, not Bot 6: the winners themselves (Diana 1-3) sell at 27.7-28.8 in ticks
+  51-300 on a unit cost of 20.1-20.3 and at 36-37 after tick 300. Erikobot-1, which held 31.6-34.6
+  next to Bot 6, saw its rating go 3.02 -> 2.65 -> 1.55 -> 0.95. Compare: my dumper costs us
+  8-10% (two dumpers / predator, 300 ticks) in an arena whose field sells at 38-41: **the real field
+  is harsher on price than `arena20`, and the winners' pattern (low price mid-game, harvest late) is
+  the predator's pattern at +40% over cost instead of +3%.** Calibration point for the pricing module.
+- **Bot 7 (game 13)**: bids 28,758 (r2), 500 (r9, r10, r28), 38,457 (r22, r33), then wins the last
+  two rounds (178 and 333 customers) at 21,542 each, 6.5 s before the end, over Bot 4's 17,500; sells
+  2,441 units in the first 50 ticks of one store and nothing in the other (rating 0.5), score
+  19,463. Bot 4 was left with one store bought at 65,000 (14th, 967,758). The four stores next to the
+  two dead ones earned 5.70 / 5.92 / 7.29 / 9.77 per customer-tick against 7.36 / 6.64 / 7.08 / 9.38
+  (ticks 2-50 / 51-150 / 151-300 / 301-500).
+  A slot-denial at 43% of a budget, by accident or not; my denier does the same thing aimed at us.
+- **Diana 1-3 (one person)**: three copies of one bot, no coordination found. Game 13: they never
+  bid on the same top store (r9 Diana 3 91,358; r10 Diana 1 88,039; r20 Diana 2 88,088), but in game
+  12 Diana 3 bid 49,351 under Diana 1's 78,962, and in game 17 Diana 2 bid 13,133 and 9,550 under
+  Diana 1's 13,160 and 9,622. Same supply profile in each match (game 13: 63-64% from the cheapest
+  supplier, premium +0.35, 69-72% of contracts rolled, 98-104 queued cancels and 131-140k lost on
+  them EACH; game 17: premium 0.00; game 12: premium +0.99, 99-100% cheapest), same price path
+  (43.7/41.3/38.8 -> 27.9/27.9/28.1 -> 28.4/28.4/28.8 -> 36.2/36.5/36.5), Diana 1 and Diana 3 share
+  the zone Tribe 8 in game 13. Results: 1st, 2nd, 4th (game 13); 1st, 12th, 13th (game 12); 1st, 3rd, 6th
+  (game 17). What several seats buy is three draws and three top stores, not a cartel.
+- **Top stores and our ceiling**: budget 100,000. Stores sold above our first-store ceiling
+  (0.70 x 97,000 = 67,900): game 13: 81,067, 91,358, 88,039, 77,827, 88,088, 88,029 (leaders spend
+  78-91% on one store, 492-3,777 on the second); game 12: 84,863, 83,282, 79,179, 78,962, 69,225,
+  69,209; game 17: 93,417, 89,027, 83,627, 83,565, 70,000, 68,498 (515 customers, the winner).
+  `experiments/auction_replay.py` with `enhanced_v3` in each of the 79 seats: never store-less,
+  2.00 stores, 485.8 customers for 86,252 (the real teams: 339.3 for 58,413), **but no top store
+  whenever an early bid above 67.9k is in view, and heavy overpaying on the stores it does take**:
+  in the seat of Byte M3 Pro in game 13 it bid twice, 27,765 against a best rival bid of 14,149 and
+  52,988 against 14,434 (80,753 where about 28,600 would have won). No rival needs to do anything
+  for this: our final-call bid is the ceiling whatever the competition. Auction module.
+- **Supply in real matches**: leaders' net unit cost 18.8-20.5, ours 20.7-22.8 (game 7: Byte M3 Pro
+  21.35 against Nutmeg House 18.93 and Clove House 18.83: about 2.4 a unit on 126k units; our offer
+  averages list + 1.0, theirs list + 0.07-0.10 at 85% from the cheapest suppliers; they roll 50-tick
+  contracts, cancelling one tick before the end). "Q Jumper", a real bot that offers list + 3 (21 at
+  the 18-credit suppliers, exactly our cap), pays 21.2-21.4 a unit and finishes 16th in game 12: jumping the
+  queue by price loses in real matches too, as my blinker does. Queue losses are large for others
+  (game 13: Echipa 14 270,901, Erikobot-1 175,115, Echipa 13 156,371) and small for us (5,602; 1,764).
+
+### In progress at the pause
+
+Dev batch 2 (`experiments/redteam/dev2.sh`): part a finished (table above); parts b, c, d were
+stopped or not started, no output. I was about to write `hostile_flooder` and `hostile_mirror`.
+
+### Next steps, in order
+
+1. The cells where a DNQ or one weak store is possible (about 5 minutes each with 2 workers):
+
+       $PY -m arena.hostile_probe --base arena20 --hostile hostile_plain4_19,hostile_coalition2_19,hostile_coalition3_19,hostile_coalition19,hostile_shill19,hostile_auction19,hostile_raid19 --map default --auction seq --ticks 150 --games 8 --workers 2 --seed redteam-dev2
+       $PY -m arena.hostile_probe --base arena20 --hostile hostile_plain4_19,hostile_coalition2_19,hostile_coalition19,hostile_shill19,hostile_auction19 --map default --auction par --ticks 150 --games 8 --workers 2 --seed redteam-dev2
+       $PY -m arena.hostile_probe --base arena20 --hostile hostile_coalition19,hostile_shill19,hostile_auction19,hostile_raid3_19,hostile_zone19 --map sunday40 --auction par --ticks 200 --games 6 --workers 2 --seed redteam-dev2
+
+   Read: DNQ, `1mag` (one store), customers, `lostH`, `nearH`, the counters `topped / met / answered`.
+2. Explain the one-store games of `hostile_zone19` in dev2a (re-run that arm alone with `--track`
+   and read the per-game rows of the JSON in `var/arena/redteam/`): is it the dumper's bid for the
+   store next to ours, or chance? Decides whether "a dumper also costs us a store" is a finding.
+3. Add `HostileMirror` (a `_Mirror` with no move) and the attacks `copy3` / `flood` / `flood4`; write
+   `HostileFlooder` as designed above; tests for both (legal on three maps and both auctions, the
+   flood pays for one store only). Then `raid3` against `copy3`, and `flood`, `flood4`, `coalition`
+   on `default` and sunday40 in ZONE_PARALLEL.
+4. The other fields and the third map, same commands with `--base openai2 --hostile hostile_zone_openai,...`,
+   `--base strong19 --hostile hostile_zone_strong,...`, `--map generated`.
+5. Confirm what matters at 500 ticks, 8 games or more, `--seed redteam-confirm1` (never a seed
+   starting with `final`): at least `hostile_zone19, hostile_zone2_19, hostile_predator19` on
+   sunday40 seq and par, the coalitions on `default` seq and par, and each negative result once.
+6. Write the report: exploiters and griefers apart; findings ranked (a) DNQ / one weak store,
+   (b) exploiters above us, (c) score lost per attacking team; mechanism, numbers, attacker's cost,
+   one paragraph of defence and its module; the section "seen in real matches" (material above);
+   what depends on the simulator's auction model; what did not work; open questions.
+   Defences noted so far: **pricing**: do not follow a zone average that one seller at cost drags
+   down, price against the zone without the sellers at or under their plausible cost, and accept
+   the rating term (at most -0.05 x the gap); **supply**: never cancel a queued contract that is
+   younger than its supplier's shortest visible block cycle, or cap what queue patience may burn per
+   100 ticks; **auction**: a first-store ceiling that can reach 85-90% for a top store when the
+   market shows such prices, and a final-call bid tied to the evidence (second prices) instead of
+   the ceiling; **parallel**: ignore closing bids of rounds that closed by fallback or unsold, and
+   bid on the second choice of a batch when the first is walled.
+7. Whole unit suite (`$PY -m pytest tests/unit -q`, one known failure not mine:
+   `test_opponents_opus.py::test_complete_games_without_a_rejected_action_or_an_exception[11-blind-parallel]`),
+   `ruff check`, commit, final message.
+
+To turn the same attacks on the merged candidate: `SPICEBOT_HOSTILE_SHADOW=apex_predator
+SPICEBOT_HOSTILE_MIRROR=apex_predator` and `--focus '{"kind":"spicebot","strategy":"apex_predator"}'`.
+
+Open questions: the one-store games next to one dumper; whether the shill works at all (unmeasured);
+how much of the zone damage survives in a field that already prices at 28-30 as the real one does;
+whether the real server exposes unpaid high bids in ZONE_PARALLEL.
+
 Branch `apex-redteam`. Code: `src/spicebot/sim/opponents/hostile.py` (arena group `hostile`),
 line-ups `hostile_*` in `arena/duel.py`, measuring tool `arena/hostile_probe.py`, tests
 `tests/unit/test_opponents_hostile.py`. Nothing in the strategy files or in the simulator was changed.
@@ -10,7 +241,7 @@ Everything is run from `spicebot/` of this worktree with the worktree on the pat
 (`PY=/home/razvan/SpiceRush/spicebot/.venv/bin/python`, `export PYTHONPATH=src:.`).
 
 ```bash
-# The tests of the group (43 tests, about 30 s)
+# The tests of the group (47 tests, about 40 s)
 $PY -m pytest tests/unit/test_opponents_hostile.py -q
 
 # One attack against one bot: the same games with the ordinary line-up and with the attackers in it.
@@ -31,9 +262,9 @@ SPICEBOT_HOSTILE_SHADOW=apex_predator $PY -m arena.hostile_probe \
 
 Line-ups: `hostile_<attack>19` on `arena20`, `hostile_<attack>_openai` on `openai2`,
 `hostile_<attack>_strong` on `strong19`, with `<attack>` one of `plain` (control), `plain4`, `auction`
-(sniper), `shill`, `zone`, `zone2`, `predator`, `supply`, `supply4`, `coalition2`, `coalition3`,
+(sniper), `raid`, `raid3`, `shill`, `zone`, `zone2`, `predator`, `supply`, `supply4`, `coalition2`, `coalition3`,
 `coalition` (four members), `mix`. Opponents built on SpiceBot itself (`hostile_sniper`,
-`hostile_shill`) take the seat of the plain copy of our bot where the line-up has one; the others
+`hostile_raider`, `hostile_shill`) take the seat of the plain copy of our bot where the line-up has one; the others
 take the seats of the weakest ordinary rivals (`WEAK` in `arena/duel.py`).
 
 Seeds: `redteam-dev*` for exploring, `redteam-confirm*` for the numbers reported.

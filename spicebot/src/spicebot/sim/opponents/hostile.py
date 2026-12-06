@@ -376,6 +376,58 @@ class HostileSniper(_Watcher, _Mirror):
         return top
 
 
+class HostileRaider(_Watcher, _Mirror):
+    """SpiceBot with the auction of the teams that won the practice matches, aimed at the target.
+
+    In the exported practice matches (battles/exports, E44) the winners put 80-90% of their budget
+    on one of the best stores and took a second one for a few thousand at the end. `enhanced_v3`
+    splits its budget between two stores, so its ceiling for the first one is 40-70% of its cash
+    and it is known in advance. This opponent takes one of the best stores still to come at one
+    credit over that ceiling (and over the bid in view), up to ``raid_share`` of its cash; its
+    second store is whatever SpiceBot's own rules then buy with what is left. Several raiders take
+    the best stores one after another: the one first in name among those that have not raided yet.
+    """
+
+    name = "hostile_raider"
+    description = ("SpiceBot plus the auction of the practice-match winners: one of the best stores at one credit "
+                   "over the target's ceiling and the bid in view, up to 90% of its cash; then a cheap second store")
+    #: "One of the best": expected customers at least this share of the best store still to come.
+    top_quality = 0.9
+    #: The most it pays for that store, as a share of its cash.
+    raid_share = 0.9
+
+    def _quality(self, obs: Observation, store_id: int) -> float:
+        """Customers of a store if every store of its zones gets an owner."""
+        return sum(obs.zones[z].population / max(1, len(obs.zones[z].store_ids))
+                   for z in zones_of(obs, store_id) if z in obs.zones)
+
+    def _is_top(self, obs: Observation, rnd: RoundInfo) -> bool:
+        if rnd.store_id is None:
+            return False
+        open_ids = {r.store_id for r in obs.open_rounds}
+        to_come = [sid for sid, st in obs.stores.items()
+                   if st.owner is None and (sid in open_ids or sid not in obs.auctioned_store_ids)]
+        best = max((self._quality(obs, sid) for sid in to_come), default=0.0)
+        return best > 0 and self._quality(obs, rnd.store_id) >= self.top_quality * best
+
+    def _my_turn(self, obs: Observation) -> bool:
+        waiting = [team for team in allies(obs, self.name) if free_slots(obs, team) >= 2]
+        return bool(waiting) and waiting[0] == obs.me
+
+    def _move(self, obs: Observation, rnd: RoundInfo, own: int | None, *, final: bool) -> int | None:
+        target = find_target(obs)
+        theirs = self._target_plan(obs, target, final=final).get(rnd.round_id)
+        if target is None or not final or self.slots_left(obs) < 2 or rnd.leader == obs.me:
+            return own
+        if not self._is_top(obs, rnd) or not self._my_turn(obs):
+            return own
+        bid = max(own or 0, (theirs or 0) + 1, rnd.high_bid + 1)
+        if bid > math.floor(self.raid_share * obs.balance) or (theirs is None and own is None and rnd.high_bid == 0):
+            return own
+        self._count("raids")
+        return bid
+
+
 class HostileShill(_Watcher, _Mirror):
     """SpiceBot with one move added: it makes the target pay its ceiling.
 
@@ -516,11 +568,9 @@ class HostileDumper(_Hostile):
     roll = True
     #: Slots kept for stores next to the target's while stores are plentiful (one where they are scarce).
     follow_slots = 2
-    #: What a store next to the target's may cost: this share of our cash ...
-    follow_share = 0.5
-    #: ... or this multiple of the dearest of the last stores sold, whichever is more.
-    follow_markup = 1.3
-    follow_memory = 5
+    #: What a store next to the target's may cost, as a share of the starting budget: any store of
+    #: the zone will do, and selling at cost with full shelves needs the cash more than the store.
+    follow_share = 0.3
     #: Price in a zone shared with the target: unit cost x (1 + this).
     dump_margin = 0.0
     #: Members buy for themselves once this few rounds per free slot of theirs are still to come.
@@ -563,11 +613,8 @@ class HostileDumper(_Hostile):
         if any(zones & wanted for wanted in self._open_targets(obs, target)):
             if not final or self._designated(obs) != obs.me:
                 return None
-            recent = [b for b in obs.closing_bids[-self.follow_memory:] if b > 0]
-            amount = max(own or 0, math.floor(self.follow_share * obs.balance),
-                         math.ceil(self.follow_markup * max(recent, default=0)),
-                         math.ceil(self.follow_markup * rnd.high_bid))
-            bid = self.legal_bid(obs, rnd, min(amount, obs.balance - self._seed(obs)))
+            limit = math.floor(self.follow_share * obs.auction.starting_balance)
+            bid = self.legal_bid(obs, rnd, min(max(own or 0, limit), limit, obs.balance - self._seed(obs)))
             if bid is not None:
                 self._count("follow_bids")
             return bid
@@ -620,7 +667,7 @@ class HostilePredator(HostileDumper):
                    "is at the top, then prices for profit with most of the zone's customers, and repeats")
     kind = "exploiter"
     follow_slots = 1
-    follow_share = 0.4
+    follow_share = 0.35
     dump_margin = 0.03
     #: Rating at which the low price ends, and the one at which it comes back.
     harvest_at = 4.7
@@ -808,6 +855,7 @@ class HostileBlinker(_Hostile):
 OPPONENTS: tuple[type[BaseOpponent], ...] = (
     HostilePlain,
     HostileSniper,
+    HostileRaider,
     HostileShill,
     HostileDenier,
     HostileDumper,
