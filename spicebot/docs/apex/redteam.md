@@ -33,7 +33,7 @@ the DNQ path with 32 auctions on `redteam-confirm3`; whole games on Default with
 | # | rank | weakness | worst damage measured (95% interval) | seed | decision in our code | module |
 |---|---|---|---|---|---|---|
 | A1 | (a) one store | last slot passes stores that close unbid and loses its late bids | one store in 6/50 auctions with no attacker (12%, 5.6-23.8%); a one-store game -54% to -73% of score | dev3, dev4, confirm2 (1/24) | `EnhancedV2Agent._single_bid`, `_ceiling` (free == 1) | auction |
-| A2 | (a) one store, exploiter | `hostile_closer`: tops every bid for our second store | one store 1/24 -> 8/24 with 3 closers; customers -130 ± 55; one closer -72 ± 55 and holds more customers than we do | **confirm2** | same as A1, plus bids that are a function of public data | auction |
+| A2 | (a) one store, (b) exploiter | `hostile_closer`: tops every bid for our second store | one store 1/24 -> 8/24 with 3 closers, customers -130 ± 55; whole games: one closer **-16.2% ± 15.5%** (rank +4.5), three **-24.9% ± 18.5%** (rank +6.0); a closer gains +402k over the seat it takes | **confirm2** | same as A1, plus bids that are a function of public data | auction |
 | A3 | (a) DNQ / one store, exploiter | deniers take our rounds by one credit; copies of our bot tie our at-risk bid, which keeps a reserve | Default sequential, 2 deniers: one store 19/32 -> 30/32, customers **-51 ± 19**; members hold more customers than we do; DNQ 1 in 48 per arm (2%, 0.4-11%); Default ZONE_PARALLEL: DNQ 1/12 with 4 deniers (customers -59 ± 36), 1/12 with 2 closers | **confirm3** (DNQ: dev4 only) | bids that are a function of public data; `AdaptiveAgent._first_store_bid` (reserve, `at_the_top` timing); no tie spread in v2/v3 | auction |
 | C1 | (c) griefer | a rival next door selling at cost | two dumpers **-15.7% ± 6.7%** at 500 ticks, -7.6% ± 6.7% at 300; one dumper -14.0% ± 12.9% (300); predator -10.6% ± 8.2% (300), -4.0% ± 10.2% (500) | **confirm1** | `AdaptiveAgent._best_for_rating`, `_learn_rival_prices` | pricing |
 | A4 | (a) searched, negative | walls of bids in ZONE_PARALLEL | Sunday40: one store 3/16 with one flooder, customers -17 ± 84; Default: +2 ± 39 (one), -24 ± 37 (four): no effect measured, no DNQ | dev4 | `_choose_in_batch` never bids under a bid in view | parallel |
@@ -162,7 +162,21 @@ pooled with dev3 (12%, 5.6-23.8%).
 
 The members lose nothing at the auction: each ends with about the customers our bot holds when nobody
 attacks it (385). One closer ends with more customers than we do in the same games (367 against 313):
-it is an exploiter, not a griefer. Whole games (score and rank): `resume5.sh`, queued.
+it is an exploiter, not a griefer.
+
+Whole games, same confirm seed, 300 ticks, 8 per arm (`confirm2_closer_sunday_seq_300_v3.txt`):
+
+    $PY -m arena.hostile_probe --base arena20 --hostile hostile_closer19,hostile_closer3_19 \
+        --map sunday40 --auction seq --ticks 300 --games 8 --workers 2 --seed redteam-confirm2
+
+| line-up | our rank | our score, paired | worse / better | we end with one store | the closer(s) |
+|---|---|---|---|---|---|
+| arena20 | 3.50 ± 1.48 | 1,165,378 | | 0/8 | (`supply_baron` in the seat: 17.4, 407,899) |
+| 1 closer | **+4.50 ± 3.80** | **-16.2% ± 15.5%** | 5 / 3 | 1/8 | 11.9, 809,443; above us in 2 of 8; against the rival whose seat it took: place -5.5 ± 2.6, score +401,544 ± 134,858 |
+| 3 closers | **+6.00 ± 3.05** | **-24.9% ± 18.5%** | 7 / 1 | 2/8 | 11.8, 754,969 each; above us in 29% of seats; place -4.9 ± 2.1 against the seats they took |
+
+They do this with the arena challengers' shop (their rating falls to 2.4-2.5): a closer with a good shop
+would finish higher. Exploiter, ranked (b) as well as (a).
 
 ### A3. DNQ on the Default map: deniers in the middle, copies of our bot at the end — rank (a)
 
