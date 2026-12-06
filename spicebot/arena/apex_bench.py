@@ -36,9 +36,8 @@ from pathlib import Path
 from typing import Any
 
 from arena.core import VAR, dumps, merged_params
-from arena.duel import FIELD_PARAMS, SAVED_MAPS
+from arena.duel import FIELD_PARAMS, SAVED_MAPS, run, summarize
 from arena.duel import FIELDS as DUEL_FIELDS
-from arena.duel import run, summarize
 
 
 def _o(name: str) -> dict[str, Any]:

@@ -588,7 +588,7 @@ class _Ioan(_RealTeam):
             return None
         if quality >= 0.8:
             amount = math.ceil(rnd.high_bid * 1.158)
-            return amount if 0 < rnd.high_bid and amount <= 0.5 * cash else None
+            return amount if rnd.high_bid > 0 and amount <= 0.5 * cash else None
         return cash * plan["low"] if self.lowball and plan["keen"] else None
 
     def _level(self, obs: Observation, store_id: int) -> float:
@@ -800,3 +800,17 @@ OPPONENTS: tuple[type[BaseOpponent], ...] = (
     Octabot3, Octabot4,
     RivalLeader, QJumper, Echipa13, Sniper, Echipa14,
 )
+
+#: Who is who: for each practice match the real teams in the order of the final ranking, each with
+#: the clone that plays it (``None`` = one of our own bots, played by SpiceBot in the line-ups).
+REAL_TEAMS: dict[str, tuple[tuple[str, str | None], ...]] = {
+    "game12": (
+        ("Diana 2", "real_diana2"), ("Andrei 70%", "real_andrei70"), ("Ioan 1", "real_ioan1"),
+        ("Andrei 30%", "real_andrei30"), ("Andrei 5%", "real_andrei5"), ("Stefan 1", "real_stefan1"),
+        ("Byte M3 Pro", None), ("Andrei 20%", "real_andrei20"), ("Octabot 4", "real_octabot4"),
+        ("Octabot 3", "real_octabot3"), ("Stefan 2", "real_stefan2"), ("Diana 3", "real_diana3"),
+        ("Diana 1", "real_diana1"), ("Ioan 2", "real_ioan2"), ("Byte M3 Pro 2", None),
+        ("Q Jumper", "real_q_jumper"), ("Echipa 13", "real_echipa13"), ("Rival Leader", "real_rival_leader"),
+        ("Sniper", "real_sniper"), ("Echipa 14", "real_echipa14"),
+    ),
+}
