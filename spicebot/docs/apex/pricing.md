@@ -996,6 +996,44 @@ probe (`arena.apex_pricing_probe --a enhanced_v3 --b enhanced_v4 --cell investor
   pricing-off`, the shipped defaults): +0.00 in every game, rank and score.
 
 
+### 4.8 The zone attack in the simulator at 500 ticks (coordinator, 06:25: top priority)
+
+The red team's confirmed finding (docs/apex/redteam.md C1): two dumpers next to us cost `enhanced_v3`
+-31.5% +/- 12.7% in `real20`, -15.7% +/- 6.7% in `arena20` at 500 ticks, -24.8% in `investors19`. Their
+mechanism: our price stays at 35 to 38 while the zone's falls to 33 to 35, and our rating bleeds
+(4.4 to 2.9 between ticks 300 and 500 in `arena20`). Every arm below is A = `enhanced_v3`, B = the arm,
+in the same attacked games (line-ups `hostile_zone2_real20`, `hostile_zone2_19`,
+`hostile_zone2_investors`, Sunday40, sequential, 500 ticks, 6 paired games a cell, seed
+`pricing-def1`); per-game ratios in the JSON files.
+
+| arm B | real20 + 2 dumpers | arena20 + 2 dumpers | investors19 + 2 dumpers | pooled (18 games) |
+|---|---|---|---|---|
+| PXT7 (the plan, exact and top readings, x0.7) | -0.3% +/- 3.9% (2/4) | -7.0% +/- 6.1% (1/5) | -4.4% +/- 4.7% (1/5) | -3.9% +/- 3.0% (3/15) |
+| `pricing_defend`, weight 0 (let a bleeding rating go) | -34.0% +/- 3.2% (0/6) | -9.8% +/- 11.1% (2/4) | -34.4% +/- 3.9% (0/6) | -26.1% +/- 6.7% |
+| `pricing_defend`, weight 1.0, first version (also on the supply plan) | -4.8% +/- 15.4% (5/1) | -2.8% +/- 2.9% (1/5) | -0.7% +/- 2.6% (2/4) | -2.7% +/- 5.0% |
+| `pricing_defend`, weight 2.0, first version | -8.9% +/- 13.1% (2/4) | -2.0% +/- 6.4% (1/5) | -11.8% +/- 8.6% (0/6) | -7.6% +/- 5.6% |
+
+What this says:
+* **Letting the rating go is a catastrophe** (-34% in the two low-priced fields): the rating IS
+  what the attack takes, and `enhanced_v3`'s weight 0.5 is already defending it.
+* **Defending it harder does not pay in the simulator either**, because the zone follows us down.
+  Probe of `hostile_zone2_19` (`arena.apex_pricing_probe --a enhanced_v3 --b <defend 1.0> --cell
+  hostile_zone2_19:sunday40:seq --ticks 500 --games 3 --seed pricing-def1`): the defended store
+  charges 1.3 to 1.4 less in every phase (32.9 / 33.4 / 37.0 against 33.6 / 34.7 / 38.4), and the
+  zone's average falls by as much (33.8 / 32.2 / 34.1 against 34.9 / 33.4 / 35.6): the same +3.8% and
+  +8.4% above the zone, the same rating path (3.59 and 2.89 against 3.55 and 2.78 at ticks 300 and
+  500), 2 to 8% more units at a lower margin; score -3.0%. Our own volume is a large part of the
+  zone's average, and the arena's rivals price off the zone.
+* **The one large loss of the first defence was supply, not price.** Game 0 of `real20` (-43.6%;
+  the other five +0.4 to +7.7%): the auction left 6,000 credits; the defended valuation also
+  enlarged the free plan that sizes supply, and the store sold 125 units a tick at 31.85 a unit in
+  ticks 0-100 against 251 at 27.20 for v3 (probe `--first 0 --games 2`). The defence now acts on
+  the shelf price only (commit ca01302); its measurement follows.
+* In the laboratory the same attack is answered by the plan (sec. 4.3: +2.6 to +17% over v3). The
+  difference is the field: the laboratory's rivals at 33 do not follow, the simulator's do.
+
+DEFENCE_RESULT
+
 ## 5. What did not work
 
 * **A tighter discount guard** under the exact reading (0.15, 0.10): trades the -4.8% of "mixed,
