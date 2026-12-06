@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 from arena.apex_bench import FIELDS as BENCH_FIELDS
-from arena.duel import FIELDS, FOCUS
+from arena.duel import FIELDS, FOCUS, SUFFIX, WEAK
 from arena.fastsim import expand_roster, play_one
 
 from sim_harness import DEFAULT_PARAMS as P
@@ -517,7 +517,8 @@ def test_hostile_line_ups_seat_the_opponents_in_place_of_ordinary_rivals() -> No
     for key, roster in mine.items():
         assert BENCH_FIELDS[key] is roster, "arena.apex_bench plays them by the same name"
         seats = expand_roster(roster)
-        assert len(seats) == 19, key
+        base_key = next(b for b in WEAK if key.endswith(SUFFIX[b]) or key.endswith(SUFFIX[b].lstrip("_")))
+        assert len(seats) == len(expand_roster(FIELDS[base_key])), key
         teams = [s["team"] for s in seats]
         assert len(set(teams)) == len(teams) and FOCUS not in teams
         hostile = [s for s in seats if s["spec"].get("kind") == "opponent" and s["spec"].get("name") in names]

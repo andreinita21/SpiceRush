@@ -159,12 +159,18 @@ WEAK = {
     # The clones of practice game 12 (realfield): the attackers take the seats of the last four of its
     # final ranking. Play these line-ups with the real 10 s rounds (--param auctionRoundDurationSeconds=10).
     "real20": ["Echipa 14", "Sniper", "Rival Leader", "Echipa 13"],
+    # The other real-field cells (sim/opponents/realfield.py): the last four clones of each match's ranking.
+    "real13": ["Erikobot-1", "Echipa 13", "Bot 3", "Bot 6"],
+    "real17": ["Erikobot-1", "Stefan 1", "Stefan 2", "Stefan 3"],
+    "real20b": ["Sniper", "Echipa 13", "Q Jumper", "Echipa 14"],
+    "realg20": ["Diana 2", "γ", "φ", "κ"],  # noqa: RUF001  (the real teams of game 20 are named by Greek letters)
 }
 COPY = {"arena20": "SpiceBot enhanced v3", "openai2": "SpiceBot adaptive", "real20": "Byte M3 Pro 2"}
 #: Hostile opponents built on SpiceBot itself.
 MIRRORS = ("hostile_sniper", "hostile_shill", "hostile_raider", "hostile_mirror")
 #: Suffix of the line-up names per base line-up.
-SUFFIX = {"arena20": "19", "openai2": "_openai", "strong19": "_strong", "investors19": "_investors", "real20": "_real20"}
+SUFFIX = {"arena20": "19", "openai2": "_openai", "strong19": "_strong", "investors19": "_investors", "real20": "_real20", "real13": "_real13",
+          "real17": "_real17", "real20b": "_real20b", "realg20": "_realg20"}
 #: Attacks: line-up name -> the hostile opponents that enter.
 ATTACKS = {
     "plain": ("hostile_plain",),
